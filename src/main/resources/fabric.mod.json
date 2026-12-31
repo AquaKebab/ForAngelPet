@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "forangelpet_borya",
+  "version": "${version}",
+  "name": "ForAngelPet: Borya",
+  "description": "Объединённая сборка: Боря (mcfriend) + аддон с 6 ветками навыков, 3D-гардеробом, мультиплеером и новогодней гирляндой + AI Chat (голос на [U], текстовый чат с нейросетью, память диалога, приказы голосом). Собрано вручную из трёх официальных jar-файлов в один мод, чтобы не ставить их по отдельности.",
+  "authors": [
+    "DoNila",
+    "Custom Addon",
+    "Borya Addons"
+  ],
+  "license": "All-Rights-Reserved",
+  "icon": "assets/borya_mod/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.donila.friend.McFriend",
+      "com.boryaaddon.BoryaAddonMod",
+      "com.boryaaddon.BoryaPhase8Entry",
+      "com.boryaaddon.command.BoryaHelp",
+      "com.boryaaddon.dialog.CoopDialogSync",
+      "com.boryaaddon.BoryaUpdate28Entry",
+      "com.boryaaichat.BoryaAiChatMod",
+      "com.angelpet.extra.PointsCommand",
+      "com.angelpet.extra.HelpGreeting"
+    ],
+    "client": [
+      "net.donila.friend.client.McFriendClient",
+      "com.boryaaddon.client.BoryaAddonClient",
+      "com.boryaaddon.client.BoryaPhase8ClientEntry",
+      "com.boryaaddon.client.CoopDialogClient",
+      "com.boryaaddon.client.BoryaUpdate28ClientEntry",
+      "com.boryaaichat.client.BoryaAiChatClientMod"
+    ],
+    "modmenu": [
+      "com.boryaaddon.compat.BoryaModMenuCompat"
+    ],
+    "jade": [
+      "com.boryaaddon.compat.BoryaJadeCompat"
+    ]
+  },
+  "mixins": [
+    "mcfriend.mixins.json",
+    {
+      "config": "mcfriend.client.mixins.json",
+      "environment": "client"
+    },
+    "boryaaddon.mixins.json",
+    {
+      "config": "boryaaddon.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
