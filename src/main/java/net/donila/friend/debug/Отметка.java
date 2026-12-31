@@ -32,7 +32,7 @@ public final class Отметка {
    }
 
    public static void снимок(MinecraftServer сервер, int номер) {
-      for (ServerPlayer игрок : сервер.method_3760().getPlayers()) {
+      for (ServerPlayer игрок : сервер.getPlayerList().getPlayers()) {
          ServerLevel мир = игрок.level();
          строка(
             номер,
@@ -52,7 +52,7 @@ public final class Отметка {
 
       int борь = 0;
 
-      for (ServerLevel мир : сервер.method_3738()) {
+      for (ServerLevel мир : сервер.getAllLevels()) {
          for (BoryaEntity боря : мир.getEntities(ModEntities.BORYA, кто -> true)) {
             борь++;
             боря(номер, мир, боря);

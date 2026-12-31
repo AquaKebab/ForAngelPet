@@ -798,7 +798,7 @@ public final class ПроверкаПостройки {
 
    private static void дракон(Проверка.Сцена с) {
       уДомика(с).через(40, б -> {
-         ServerLevel край = с.мир.getServer().method_3847(Level.END);
+         ServerLevel край = с.мир.getServer().getLevel(Level.END);
          if (край != null) {
             край.getChunk(0, 0);
             int y = край.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, 0, 8);

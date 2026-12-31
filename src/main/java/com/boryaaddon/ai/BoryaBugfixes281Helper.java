@@ -534,7 +534,7 @@ public final class BoryaBugfixes281Helper {
 
    public static void tickServer(MinecraftServer var0) {
       if (var0 != null) {
-         long var1 = var0.method_3780();
+         long var1 = var0.getTickCount();
          if (var1 % 20L == 0L) {
             for (BoryaEntity var4 : CoreBugFixHooks.getAllLiveBoryas()) {
                if (var4 != null
@@ -1096,7 +1096,7 @@ public final class BoryaBugfixes281Helper {
    }
 
    public static void preemptForImmediateOrder(BoryaEntity var0) {
-      if (var0 != null && !var0.level().isClientSide) {
+      if (var0 != null && !var0.level().isClientSide()) {
          try {
             AddonBoryaState.Data var1 = AddonBoryaState.of(var0);
             if (var1 != null) {

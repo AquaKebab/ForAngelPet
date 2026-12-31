@@ -33,7 +33,7 @@ public final class ПроверкаИнвентарь {
          с -> ПроверкаГолод.голодный(с, 10.0, б -> {
             ПроверкаПодарки.мешок(б);
             Inventory инв = с.ты.getInventory();
-            инв.setItem(инв.selected, new ItemStack(Items.POPPY));
+            инв.setItem(инв.getSelectedSlot(), new ItemStack(Items.POPPY));
          })
       ),
       new Проверка.Пункт(
@@ -82,7 +82,7 @@ public final class ПроверкаИнвентарь {
             вещи.add(new ItemStack(Items.LEATHER, 10));
             ПроверкаПодарки.мешок(б, вещи.toArray(ItemStack[]::new));
             Inventory инв = с.ты.getInventory();
-            инв.setItem(инв.selected, new ItemStack(Items.IRON_INGOT, 2));
+            инв.setItem(инв.getSelectedSlot(), new ItemStack(Items.IRON_INGOT, 2));
          })
       ),
       new Проверка.Пункт(

@@ -450,7 +450,7 @@ public final class FriendLootRescueTask implements Task {
 
    private static ServerPlayer findOwner(ServerLevel var0, AddonBoryaState.Data var1) {
       if (var1.rescueOwnerUuid != null && var0.getServer() != null) {
-         ServerPlayer var2 = var0.getServer().method_3760().getPlayer(var1.rescueOwnerUuid);
+         ServerPlayer var2 = var0.getServer().getPlayerList().getPlayer(var1.rescueOwnerUuid);
          if (var2 != null && var2.level() == var0 && var2.isAlive() && !var2.isSpectator()) {
             return var2;
          }

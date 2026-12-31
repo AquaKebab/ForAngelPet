@@ -47,7 +47,7 @@ public abstract class BubbleCaseMixin {
          Mob var5 = this.who;
          if (this.who instanceof BoryaEntity) {
             BoryaEntity b = (BoryaEntity)var5;
-            if (b.level().isClientSide) {
+            if (b.level().isClientSide()) {
                line = CoopDialogSync.fallback(b, this.номерСейчас);
             }
          }

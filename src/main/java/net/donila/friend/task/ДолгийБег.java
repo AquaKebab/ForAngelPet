@@ -202,9 +202,9 @@ public final class ДолгийБег {
    }
 
    public void load(CompoundTag tag) {
-      this.бег = tag.getLong("ДолгийБег");
-      this.стоим = tag.getLong("ДолгийБегСтоим");
-      this.второй = tag.getBoolean("ДолгийБегВторой");
+      this.бег = tag.getLongOr("ДолгийБег", 0L);
+      this.стоим = tag.getLongOr("ДолгийБегСтоим", 0L);
+      this.второй = tag.getBooleanOr("ДолгийБегВторой", false);
       this.тыБыл.clear();
    }
 }

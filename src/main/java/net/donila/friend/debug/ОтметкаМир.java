@@ -46,13 +46,13 @@ public final class ОтметкаМир {
          Files.createDirectories(куда);
          Map<ServerLevel, Set<ChunkPos>> куски = new LinkedHashMap<>();
          StringBuilder что = new StringBuilder();
-         ServerLevel верх = сервер.method_30002();
+         ServerLevel верх = сервер.overworld();
          что.append(
             String.format(
                Locale.ROOT,
                "отметка %d; мир «%s», зерно %d; игровое время %d, день %d, время дня %d, %s%n",
                номер,
-               сервер.method_27728().getLevelName(),
+               сервер.getWorldData().getLevelName(),
                верх.getSeed(),
                верх.getGameTime(),
                верх.getDayTime() / 24000L,
@@ -61,7 +61,7 @@ public final class ОтметкаМир {
             )
          );
 
-         for (ServerPlayer игрок : сервер.method_3760().getPlayers()) {
+         for (ServerPlayer игрок : сервер.getPlayerList().getPlayers()) {
             вокруг(куски, игрок.level(), игрок.chunkPosition());
             NbtIo.writeCompressed(игрок.saveWithoutId(new CompoundTag()), куда.resolve("ты.nbt"));
             что.append(
@@ -78,7 +78,7 @@ public final class ОтметкаМир {
 
          int борь = 0;
 
-         for (ServerLevel мир : сервер.method_3738()) {
+         for (ServerLevel мир : сервер.getAllLevels()) {
             for (BoryaEntity боря : мир.getEntities(ModEntities.BORYA, кто -> true)) {
                борь++;
                вокруг(куски, мир, боря.chunkPosition());
@@ -122,7 +122,7 @@ public final class ОтметкаМир {
          }
 
          верх.getDataStorage().saveAndJoin();
-         Path данные = сервер.method_27050(LevelResource.ROOT).resolve("data");
+         Path данные = сервер.getWorldPath(LevelResource.ROOT).resolve("data");
          Path данныеКуда = куда.resolve("данные");
          Files.createDirectories(данныеКуда);
          if (Files.isDirectory(данные)) {

@@ -47,7 +47,7 @@ public class Stamp extends Item {
    public InteractionResult useOn(UseOnContext context) {
       Level level = context.getLevel();
       Player player = context.getPlayer();
-      if (!level.isClientSide && player != null) {
+      if (!level.isClientSide() && player != null) {
          List<Path> worlds = worlds(player);
          if (worlds.isEmpty()) {
             return InteractionResult.SUCCESS;
@@ -65,7 +65,7 @@ public class Stamp extends Item {
 
    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
       ItemStack held = player.getItemInHand(hand);
-      if (level.isClientSide) {
+      if (level.isClientSide()) {
          return InteractionResultHolder.success(held);
       }
 

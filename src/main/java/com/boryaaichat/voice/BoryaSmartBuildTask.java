@@ -512,7 +512,7 @@ public final class BoryaSmartBuildTask {
 
    private static void triggerPortalEntry(BoryaEntity var0, ServerLevel var1, UUID var2) {
       try {
-         ServerPlayer var3 = var2 != null ? var1.getServer().method_3760().getPlayer(var2) : null;
+         ServerPlayer var3 = var2 != null ? var1.getServer().getPlayerList().getPlayer(var2) : null;
          if (var3 != null && BoryaActionBridge.hasAddon()) {
             BoryaAddonBridge.executeAction(var0, var1, var3, "portal", "", null);
          }

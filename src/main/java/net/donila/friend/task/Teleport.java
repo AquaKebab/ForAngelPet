@@ -408,7 +408,7 @@ public final class Teleport {
          return false;
       }
 
-      for (ServerPlayer п : who.getServer().method_3760().getPlayers()) {
+      for (ServerPlayer п : who.getServer().getPlayerList().getPlayers()) {
          if (п.containerMenu instanceof ОкноБори окно && окно.чей() == who) {
             return true;
          }

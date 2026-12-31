@@ -83,9 +83,9 @@ public final class ElytraFlightHelper {
    }
 
    public static void loadChestplateFromNbt(BoryaEntity var0, CompoundTag var1) {
-      if (var0 != null && var1 != null && var1.contains("BoryaAddonSavedChestplate", 10)) {
+      if (var0 != null && var1 != null && var1.contains("BoryaAddonSavedChestplate")) {
          RegistryAccess var2 = var0.level().registryAccess();
-         ItemStack.parse(var2, var1.getCompound("BoryaAddonSavedChestplate")).ifPresent(var1x -> {
+         ItemStack.parse(var2, var1.getCompoundOrEmpty("BoryaAddonSavedChestplate")).ifPresent(var1x -> {
             if (!var1x.isEmpty()) {
                ElytraFlightHelper.FlightState var2x = STATES.computeIfAbsent(var0.getUUID(), var0xx -> new ElytraFlightHelper.FlightState());
                var2x.savedChestplate = var1x;

@@ -357,7 +357,7 @@ final class ПроверкаЖелезо {
    }
 
    private static Path файлНавыков(ServerLevel мир) {
-      return мир.getServer().method_27050(LevelResource.ROOT).resolve("железо-навыки.txt");
+      return мир.getServer().getWorldPath(LevelResource.ROOT).resolve("железо-навыки.txt");
    }
 
    private static Проверка.Сцена навыки(Проверка.Сцена с, String... ид) {
@@ -471,11 +471,11 @@ final class ПроверкаЖелезо {
    }
 
    private static Проверка.Сцена тебеВРуку(Проверка.Сцена с, ItemStack что) {
-      return с.через(1, б -> с.ты.getInventory().setItem(с.ты.getInventory().selected, что.copy()));
+      return с.через(1, б -> с.ты.getInventory().setItem(с.ты.getInventory().getSelectedSlot(), что.copy()));
    }
 
    private static Проверка.Сцена тебеВСоседнюю(Проверка.Сцена с, ItemStack что) {
-      return с.через(1, б -> с.ты.getInventory().setItem((с.ты.getInventory().selected + 1) % 9, что.copy()));
+      return с.через(1, б -> с.ты.getInventory().setItem((с.ты.getInventory().getSelectedSlot() + 1) % 9, что.copy()));
    }
 
    private enum Печь {

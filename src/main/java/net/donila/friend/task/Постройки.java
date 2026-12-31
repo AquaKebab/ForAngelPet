@@ -1165,7 +1165,7 @@ public final class Постройки {
          }
       });
       UseBlockCallback.EVENT.register((UseBlockCallback)(ты, мир, рука, удар) -> {
-         if (!мир.isClientSide && мир instanceof ServerLevel сервер && !ты.isSpectator()) {
+         if (!мир.isClientSide() && мир instanceof ServerLevel сервер && !ты.isSpectator()) {
             ItemStack вРуке = ты.getItemInHand(рука);
             BlockPos где = удар.getBlockPos();
             BlockState s = мир.getBlockState(где);
@@ -1181,14 +1181,14 @@ public final class Постройки {
          }
       });
       UseEntityCallback.EVENT.register((UseEntityCallback)(ты, мир, рука, кто, удар) -> {
-         if (!мир.isClientSide && кто.getType() == EntityType.CHEST_MINECART) {
+         if (!мир.isClientSide() && кто.getType() == EntityType.CHEST_MINECART) {
             ТРОНУТЫ.add(кто.getUUID());
          }
 
          return InteractionResult.PASS;
       });
       AttackEntityCallback.EVENT.register((AttackEntityCallback)(ты, мир, рука, кто, удар) -> {
-         if (!мир.isClientSide && кто.getType() == EntityType.CHEST_MINECART) {
+         if (!мир.isClientSide() && кто.getType() == EntityType.CHEST_MINECART) {
             ТРОНУТЫ.add(кто.getUUID());
          }
 
@@ -1263,27 +1263,27 @@ public final class Постройки {
 
    public void load(CompoundTag tag) {
       if (tag.contains("mcfriend_постройки")) {
-         CompoundTag моё = tag.getCompound("mcfriend_постройки");
+         CompoundTag моё = tag.getCompoundOrEmpty("mcfriend_постройки");
          this.сказано.clear();
 
-         for (Tag с : моё.getList("сказано", 8)) {
+         for (Tag с : моё.getListOrEmpty("сказано")) {
             this.сказано.add(с.getAsString());
          }
 
          this.спавнеры.clear();
 
-         for (Tag т : моё.getList("спавнеры", 10)) {
+         for (Tag т : моё.getListOrEmpty("спавнеры")) {
             CompoundTag с = (CompoundTag)т;
-            this.спавнеры.put(с.getLong("где"), с.getString("чей"));
+            this.спавнеры.put(с.getLongOr("где", 0L), с.getStringOr("чей", ""));
          }
 
          this.темницы.clear();
 
-         for (long к : моё.getLongArray("темницы")) {
+         for (long к : моё.getLongArray("темницы").orElse(new long[0])) {
             this.темницы.add(к);
          }
 
-         this.жеодуВидел = моё.getBoolean("жеодуВидел");
+         this.жеодуВидел = моё.getBooleanOr("жеодуВидел", false);
       }
    }
 

@@ -349,7 +349,7 @@ public final class BoryaBed {
    public static Set<BlockPos> кроватиИгроков(ServerLevel мир) {
       Set<BlockPos> все = new HashSet<>();
 
-      for (ServerPlayer игрок : мир.getServer().method_3760().getPlayers()) {
+      for (ServerPlayer игрок : мир.getServer().getPlayerList().getPlayers()) {
          if (игрок.getRespawnPosition() != null && игрок.getRespawnDimension() == мир.dimension()) {
             все.add(игрок.getRespawnPosition());
          }
@@ -625,16 +625,16 @@ public final class BoryaBed {
 
    public void load(CompoundTag tag) {
       if (tag.contains("Кровать")) {
-         CompoundTag к = tag.getCompound("Кровать");
-         this.где = к.contains("где") ? BlockPos.of(к.getLong("где")) : null;
-         this.назначена = к.getBoolean("назначена");
+         CompoundTag к = tag.getCompoundOrEmpty("Кровать");
+         this.где = к.contains("где") ? BlockPos.of(к.getLongOr("где", 0L)) : null;
+         this.назначена = к.getBooleanOr("назначена", false);
          if (к.contains("несу")) {
-            Block какая = (Block)BuiltInRegistries.BLOCK.get(Identifier.parse(к.getString("несу")));
+            Block какая = (Block)BuiltInRegistries.BLOCK.get(Identifier.parse(к.getStringOr("несу", "")));
             this.несу = какая instanceof BedBlock ? какая : Blocks.RED_BED;
-            this.взялОтсюда = к.contains("откуда") ? BlockPos.of(к.getLong("откуда")) : null;
+            this.взялОтсюда = к.contains("откуда") ? BlockPos.of(к.getLongOr("откуда", 0L)) : null;
             if (к.contains("куда")) {
-               this.несуВ = BlockPos.of(к.getLong("куда"));
-               this.несуСмотрит = Direction.from2DDataValue(к.getInt("смотрит"));
+               this.несуВ = BlockPos.of(к.getLongOr("куда", 0L));
+               this.несуСмотрит = Direction.from2DDataValue(к.getIntOr("смотрит", 0));
             }
          }
       }

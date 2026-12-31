@@ -73,7 +73,7 @@ final class ПроверкаКамень {
          "Ты в домике у входа, в руке 6 булыжников. Открой H. Открыты «Добыча» и каменные инструменты, кирки и боя нет. Когда Боря попросит булыжник, кинь ему все (Ctrl+Q).",
          "Делает деревянные топор, лопату и мотыгу. Кирку и меч не делает, в H их значков нет. Просит булыжник один раз. Ты кинул: говорит спасибо и делает каменные топор, лопату, мотыгу.",
          с -> дома(основа(с, "добыча", "и1", "и2"), 8, 0)
-            .через(1, б -> с.ты.getInventory().setItem(с.ты.getInventory().selected, new ItemStack(Items.COBBLESTONE, 6)))
+            .через(1, б -> с.ты.getInventory().setItem(с.ты.getInventory().getSelectedSlot(), new ItemStack(Items.COBBLESTONE, 6)))
       ),
       new Проверка.Пункт(
          "Камень: копает сам",
@@ -206,7 +206,7 @@ final class ПроверкаКамень {
    }
 
    private static Path файлНавыков(ServerLevel мир) {
-      return мир.getServer().method_27050(LevelResource.ROOT).resolve("камень-навыки.txt");
+      return мир.getServer().getWorldPath(LevelResource.ROOT).resolve("камень-навыки.txt");
    }
 
    private static void открытьЕщё(ServerLevel мир, String ветка, String узел) {

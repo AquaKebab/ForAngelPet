@@ -27,7 +27,7 @@ public class Call extends Item {
 
    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
       ItemStack held = player.getItemInHand(hand);
-      if (level.isClientSide) {
+      if (level.isClientSide()) {
          return InteractionResultHolder.success(held);
       }
 

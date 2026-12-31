@@ -576,7 +576,7 @@ public record Face(
             get(tag, "зу", CALM.pupilY),
             get(tag, "зш", CALM.pupilW),
             get(tag, "зв", CALM.pupilH),
-            tag.contains("целимся") && tag.getBoolean("целимся"),
+            tag.contains("целимся") && tag.getBooleanOr("целимся", false),
             get(tag, "цх", 0.0F),
             get(tag, "цу", 0.0F),
             get(tag, "цз", 0.0F),
@@ -607,7 +607,7 @@ public record Face(
             get(tag, "бликХ", CALM.glintX),
             get(tag, "бликУ", CALM.glintY),
             get(tag, "бликВторой", CALM.glintSecond),
-            tag.contains("живая") && tag.getBoolean("живая"),
+            tag.contains("живая") && tag.getBooleanOr("живая", false),
             get(tag, "плавРазмах", CALM.sway),
             get(tag, "плавНаЖивом", CALM.swayAlive),
             get(tag, "плавЖдёт", CALM.swayWait),
@@ -618,8 +618,8 @@ public record Face(
             tag.getInt("выходкаНомер"),
             get(tag, "выходкаДержит", CALM.trickHold),
             get(tag, "отпускатьЗа", CALM.hurtBack),
-            !tag.contains("торецЗрачком") || tag.getBoolean("торецЗрачком"),
-            tag.contains("торецЦеликом") && tag.getBoolean("торецЦеликом"),
+            !tag.contains("торецЗрачком") || tag.getBooleanOr("торецЗрачком", false),
+            tag.contains("торецЦеликом") && tag.getBooleanOr("торецЦеликом", false),
             get(tag, "ширина", CALM.spread),
             get(tag, "выше", CALM.lift),
             get(tag, "вперёд", CALM.ahead),
@@ -630,6 +630,6 @@ public record Face(
    }
 
    private static float get(CompoundTag tag, String key, float fallback) {
-      return tag.contains(key) ? tag.getFloat(key) : fallback;
+      return tag.contains(key) ? tag.getFloatOr(key, 0.0F) : fallback;
    }
 }

@@ -71,7 +71,7 @@ public final class BoryaCoopBranchClient {
          return false;
       } else if (!var0.isLocalServer()) {
          return true;
-      } else if (var0.getSingleplayerServer() != null && var0.getSingleplayerServer().method_3860()) {
+      } else if (var0.getSingleplayerServer() != null && var0.getSingleplayerServer().isPublished()) {
          return true;
       } else {
          return var0.getConnection() != null && var0.getConnection().getOnlinePlayers().size() >= 2 ? true : AddonClientState.get(AddonBranch.COOP).discovered;
@@ -116,7 +116,7 @@ public final class BoryaCoopBranchClient {
    public static void syncBeforeSkillsOpen(Minecraft var0) {
       if (var0 != null && var0.level != null) {
          IntegratedServer var1 = var0.getSingleplayerServer();
-         if (var1 != null && var1.method_3860()) {
+         if (var1 != null && var1.isPublished()) {
             var1.execute(() -> BoryaCoopSocialHelper.checkDiscoverCoopBranch(var1));
          }
 

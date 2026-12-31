@@ -65,7 +65,7 @@ public final class Печка {
    }
 
    static int горит(ServerLevel мир, AbstractFurnaceBlockEntity печь) {
-      return печь.saveWithoutMetadata(мир.registryAccess()).getShort("BurnTime");
+      return печь.saveWithoutMetadata(мир.registryAccess()).getShortOr("BurnTime", (short) 0);
    }
 
    static int огня(ServerLevel мир, AbstractFurnaceBlockEntity печь) {

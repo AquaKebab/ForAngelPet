@@ -135,7 +135,7 @@ public final class BoryaPhase8Entry implements ModInitializer {
             if (var4 != null) {
                var4.ensureFirstMeetDay(var2);
                BoryaDiaryData.sendSyncTo(var3, false);
-               if (!var4.isBetaPrompted() && (!var2.method_3816() || var3.hasPermissions(2))) {
+               if (!var4.isBetaPrompted() && (!var2.isDedicatedServer() || var3.hasPermissions(2))) {
                   BoryaPetNetwork.sendBetaPromptTo(var3);
                }
             }
@@ -162,7 +162,7 @@ public final class BoryaPhase8Entry implements ModInitializer {
                                        if (var1x != null) {
                                           var1x.setBetaChoice(true);
 
-                                          for (ServerPlayer var3 : ((CommandSourceStack)var0x.getSource()).getServer().method_3760().getPlayers()) {
+                                          for (ServerPlayer var3 : ((CommandSourceStack)var0x.getSource()).getServer().getPlayerList().getPlayers()) {
                                              BoryaDiaryData.sendSyncTo(var3, false);
                                           }
                                        }
@@ -186,7 +186,7 @@ public final class BoryaPhase8Entry implements ModInitializer {
                                     if (var1x != null) {
                                        var1x.setBetaChoice(false);
 
-                                       for (ServerPlayer var3 : ((CommandSourceStack)var0x.getSource()).getServer().method_3760().getPlayers()) {
+                                       for (ServerPlayer var3 : ((CommandSourceStack)var0x.getSource()).getServer().getPlayerList().getPlayers()) {
                                           BoryaDiaryData.sendSyncTo(var3, false);
                                        }
                                     }
@@ -239,7 +239,7 @@ public final class BoryaPhase8Entry implements ModInitializer {
                                        if (var1x != null) {
                                           var1x.setBetaChoice(true);
 
-                                          for (ServerPlayer var3 : ((CommandSourceStack)var0x.getSource()).getServer().method_3760().getPlayers()) {
+                                          for (ServerPlayer var3 : ((CommandSourceStack)var0x.getSource()).getServer().getPlayerList().getPlayers()) {
                                              BoryaDiaryData.sendSyncTo(var3, false);
                                           }
                                        }
@@ -260,7 +260,7 @@ public final class BoryaPhase8Entry implements ModInitializer {
                            if (var1x != null) {
                               var1x.setBetaChoice(false);
 
-                              for (ServerPlayer var3 : ((CommandSourceStack)var0x.getSource()).getServer().method_3760().getPlayers()) {
+                              for (ServerPlayer var3 : ((CommandSourceStack)var0x.getSource()).getServer().getPlayerList().getPlayers()) {
                                  BoryaDiaryData.sendSyncTo(var3, false);
                               }
                            }
@@ -344,7 +344,7 @@ public final class BoryaPhase8Entry implements ModInitializer {
                         .executes(
                            var0x -> {
                               MinecraftServer var1x = ((CommandSourceStack)var0x.getSource()).getServer();
-                              ServerLevel var2x = var1x != null ? var1x.method_30002() : null;
+                              ServerLevel var2x = var1x != null ? var1x.overworld() : null;
                               if (var2x != null && CoreBugFixHooks.getLiveBoryaCount() > 0) {
                                  BoryaProgress.боряЕсть(var2x);
                               }
@@ -386,7 +386,7 @@ public final class BoryaPhase8Entry implements ModInitializer {
                                  BoryaPetNetwork.tickWorldSkillsSync(var1x, true);
                                  AddonSkillsData var2x = AddonSkillsData.get(var1x);
                                  if (var2x != null && var1x != null) {
-                                    for (ServerPlayer var4 : var1x.method_3760().getPlayers()) {
+                                    for (ServerPlayer var4 : var1x.getPlayerList().getPlayers()) {
                                        AddonNetworking.syncTo(var4, var2x);
                                     }
                                  }
@@ -585,7 +585,7 @@ public final class BoryaPhase8Entry implements ModInitializer {
          );
       ServerLifecycleEvents.SERVER_STOPPING.register((ServerStopping)var0 -> {
          if (var0 != null) {
-            for (ServerLevel var2 : var0.method_3738()) {
+            for (ServerLevel var2 : var0.getAllLevels()) {
                if (var2 != null) {
                   for (Entity var4 : var2.getAllEntities()) {
                      if (var4 instanceof BoryaEntity var5) {

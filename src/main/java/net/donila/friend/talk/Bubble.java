@@ -364,7 +364,7 @@ public final class Bubble {
    }
 
    public void tick() {
-      if (!this.who.level().isClientSide) {
+      if (!this.who.level().isClientSide()) {
          if (this.звучит() || this.звучалоВ == Long.MIN_VALUE) {
             this.звучалоВ = this.who.level().getGameTime();
          }
@@ -554,9 +554,9 @@ public final class Bubble {
 
    private void разобрать() {
       CompoundTag свёрток = (CompoundTag)this.who.getEntityData().get(this.КЛЮЧ);
-      this.текст = свёрток.getString("т");
-      this.какСейчас = свёрток.getString("как");
-      this.номерСейчас = свёрток.getInt("н");
+      this.текст = свёрток.getStringOr("т", "");
+      this.какСейчас = свёрток.getStringOr("как", "");
+      this.номерСейчас = свёрток.getIntOr("н", 0);
    }
 
    public String текст() {

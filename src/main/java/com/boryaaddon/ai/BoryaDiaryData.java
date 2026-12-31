@@ -197,7 +197,7 @@ public final class BoryaDiaryData extends SavedData {
          return var1;
       }
 
-      ServerLevel var2 = var0.method_30002();
+      ServerLevel var2 = var0.overworld();
       if (var2 == null) {
          return null;
       }
@@ -269,7 +269,7 @@ public final class BoryaDiaryData extends SavedData {
          BoryaDiaryData var1 = get(var0);
          int var2 = var1 != null ? var1.getOutfitMask() : 16397;
 
-         for (ServerPlayer var4 : var0.method_3760().getPlayers()) {
+         for (ServerPlayer var4 : var0.getPlayerList().getPlayers()) {
             BoryaPetNetwork.sendOutfitSyncTo(var4, var2, false);
          }
       }
@@ -322,7 +322,7 @@ public final class BoryaDiaryData extends SavedData {
    }
 
    private static long currentWorldDay(MinecraftServer var0) {
-      return var0 != null && var0.method_30002() != null ? Math.max(1L, var0.method_30002().getDayTime() / 24000L + 1L) : 1L;
+      return var0 != null && var0.overworld() != null ? Math.max(1L, var0.overworld().getDayTime() / 24000L + 1L) : 1L;
    }
 
    public synchronized boolean ensureFirstMeetDay(MinecraftServer var1) {
@@ -367,8 +367,8 @@ public final class BoryaDiaryData extends SavedData {
 
          if (var7 && var8) {
             ServerPlayer var9 = var1;
-            if (var9 == null && !var0.method_3760().getPlayers().isEmpty()) {
-               var9 = (ServerPlayer)var0.method_3760().getPlayers().get(0);
+            if (var9 == null && !var0.getPlayerList().getPlayers().isEmpty()) {
+               var9 = (ServerPlayer)var0.getPlayerList().getPlayers().get(0);
             }
 
             if (var9 != null && !var9.hasDisconnected()) {
@@ -760,11 +760,11 @@ public final class BoryaDiaryData extends SavedData {
          return var2;
       }
 
-      var2.betaPrompted = var0.getBoolean("betaPrompted");
-      var2.betaEnabled = var0.getBoolean("betaEnabled");
-      var2.amuletGifted = var0.getBoolean("amuletGifted");
+      var2.betaPrompted = var0.getBooleanOr("betaPrompted", false);
+      var2.betaEnabled = var0.getBooleanOr("betaEnabled", false);
+      var2.amuletGifted = var0.getBooleanOr("amuletGifted", false);
       if (var0.contains("outfitMask")) {
-         int var3 = var0.getInt("outfitMask") & 65535;
+         int var3 = var0.getIntOr("outfitMask", 0) & 65535;
          if ((var3 & 16384) == 0) {
             var3 = var3 & 7 | 8 | 16384;
          }
@@ -775,44 +775,44 @@ public final class BoryaDiaryData extends SavedData {
       }
 
       if (var0.contains("extraOutfitMask")) {
-         var2.extraOutfitMask = var0.getInt("extraOutfitMask") & 511;
-         var2.hasSavedExtraOutfit = var0.getBoolean("hasSavedExtraOutfit") || var2.extraOutfitMask != 0;
+         var2.extraOutfitMask = var0.getIntOr("extraOutfitMask", 0) & 511;
+         var2.hasSavedExtraOutfit = var0.getBooleanOr("hasSavedExtraOutfit", false) || var2.extraOutfitMask != 0;
       }
 
-      var2.firstMeetDay = var0.contains("firstMeetDay") ? var0.getLong("firstMeetDay") : -1L;
-      var2.totalPets = var0.getInt("totalPets");
-      var2.totalGifts = var0.getInt("totalGifts");
-      var2.mobsDefeated = var0.getInt("mobsDefeated");
-      var2.diamondsFound = var0.getInt("diamondsFound");
-      if (var0.contains("unlockedChapters", 9)) {
-         ListTag var9 = var0.getList("unlockedChapters", 10);
+      var2.firstMeetDay = var0.contains("firstMeetDay") ? var0.getLongOr("firstMeetDay", 0L) : -1L;
+      var2.totalPets = var0.getIntOr("totalPets", 0);
+      var2.totalGifts = var0.getIntOr("totalGifts", 0);
+      var2.mobsDefeated = var0.getIntOr("mobsDefeated", 0);
+      var2.diamondsFound = var0.getIntOr("diamondsFound", 0);
+      if (var0.contains("unlockedChapters")) {
+         ListTag var9 = var0.getListOrEmpty("unlockedChapters");
 
          for (int var4 = 0; var4 < var9.size(); var4++) {
-            CompoundTag var5 = var9.getCompound(var4);
-            String var6 = var5.getString("id");
-            long var7 = Math.max(1L, var5.getLong("day"));
+            CompoundTag var5 = var9.getCompoundOrEmpty(var4);
+            String var6 = var5.getStringOr("id", "");
+            long var7 = Math.max(1L, var5.getLongOr("day", 0L));
             if (var6 != null && !var6.isBlank()) {
                var2.unlockedChapters.put(var6, var7);
             }
          }
       }
 
-      if (var0.contains("discoveredLiked", 9)) {
-         ListTag var10 = var0.getList("discoveredLiked", 8);
+      if (var0.contains("discoveredLiked")) {
+         ListTag var10 = var0.getListOrEmpty("discoveredLiked");
 
          for (int var12 = 0; var12 < var10.size(); var12++) {
-            String var14 = var10.getString(var12);
+            String var14 = var10.getStringOr(var12, "");
             if (var14 != null && !var14.isBlank()) {
                var2.discoveredLiked.add(var14);
             }
          }
       }
 
-      if (var0.contains("discoveredDisliked", 9)) {
-         ListTag var11 = var0.getList("discoveredDisliked", 8);
+      if (var0.contains("discoveredDisliked")) {
+         ListTag var11 = var0.getListOrEmpty("discoveredDisliked");
 
          for (int var13 = 0; var13 < var11.size(); var13++) {
-            String var15 = var11.getString(var13);
+            String var15 = var11.getStringOr(var13, "");
             if (var15 != null && !var15.isBlank()) {
                var2.discoveredDisliked.add(var15);
             }

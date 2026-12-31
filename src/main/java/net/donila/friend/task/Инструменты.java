@@ -137,7 +137,7 @@ public final class Инструменты {
       this.реестры = who.registryAccess();
       if (this.сырые != null) {
          for (int i = 0; i < this.сырые.size(); i++) {
-            ItemStack.parse(this.реестры, this.сырые.getCompound(i)).ifPresent(this.послеЗагрузки::add);
+            ItemStack.parse(this.реестры, this.сырые.getCompoundOrEmpty(i)).ifPresent(this.послеЗагрузки::add);
          }
 
          this.сырые = null;
@@ -584,20 +584,20 @@ public final class Инструменты {
    }
 
    public void прочитать(CompoundTag тег) {
-      CompoundTag и = тег.getCompound("Инструменты");
-      CompoundTag когда = и.getCompound("Фраза");
+      CompoundTag и = тег.getCompoundOrEmpty("Инструменты");
+      CompoundTag когда = и.getCompoundOrEmpty("Фраза");
       this.фразаВ.clear();
 
       for (Инструменты.Род р : Инструменты.Род.values()) {
          if (когда.contains(р.имя)) {
-            this.фразаВ.put(р, когда.getLong(р.имя));
+            this.фразаВ.put(р, когда.getLongOr(р.имя, 0L));
          }
       }
 
       this.ждут.clear();
       this.некуда.clear();
       this.послеЗагрузки.clear();
-      this.сырые = и.contains("Некуда") ? и.getList("Некуда", 10).copy() : null;
+      this.сырые = и.contains("Некуда") ? и.getListOrEmpty("Некуда").copy() : null;
    }
 
    record Возврат(ItemStack что, boolean некуда) {

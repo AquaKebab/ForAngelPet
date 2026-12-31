@@ -109,7 +109,7 @@ public final class Enemies {
    static final double ДРАКА_РЯДОМ = 8.0;
 
    public void tick(BoryaEntity who) {
-      if (!who.level().isClientSide && who.isAlive()) {
+      if (!who.level().isClientSide() && who.isAlive()) {
          this.сейчас = who.level().getGameTime();
 
          for (Mob м : this.злые) {

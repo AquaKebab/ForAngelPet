@@ -90,10 +90,10 @@ public final class Notes {
       this.marks.clear();
       this.counters.clear();
       if (tag.contains("Заметки")) {
-         CompoundTag mine = tag.getCompound("Заметки");
+         CompoundTag mine = tag.getCompoundOrEmpty("Заметки");
 
          for (String name : mine.keySet()) {
-            if (mine.getBoolean(name)) {
+            if (mine.getBooleanOr(name, false)) {
                this.flags.put(name, true);
             }
          }

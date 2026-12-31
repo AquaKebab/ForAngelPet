@@ -58,7 +58,7 @@ public final class ЗлыеВокругБори {
          }
 
          ГДЕ.put(мир, где);
-         if (мир.getGameRules().getBoolean(GameRules.SPAWN_MOBS) && мир.getDifficulty() != Difficulty.PEACEFUL && мир.getServer().method_3783()) {
+         if (мир.getGameRules().getBoolean(GameRules.SPAWN_MOBS) && мир.getDifficulty() != Difficulty.PEACEFUL && мир.getServer().isSpawningMonsters()) {
             Set<Long> куски = куски(мир, бори);
             if (!куски.isEmpty()) {
                int предел = MobCategory.MONSTER.getMaxInstancesPerChunk() * куски.size() / 289;

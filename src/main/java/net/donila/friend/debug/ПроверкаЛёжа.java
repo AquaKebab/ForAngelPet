@@ -41,14 +41,14 @@ final class ПроверкаЛёжа {
          зверь.discard();
       }
 
-      с.ты.getInventory().setItem(с.ты.getInventory().selected, new ItemStack(Items.DIAMOND, 3));
+      с.ты.getInventory().setItem(с.ты.getInventory().getSelectedSlot(), new ItemStack(Items.DIAMOND, 3));
       с.ты.getInventory().add(new ItemStack(Items.OAK_PLANKS, 16));
       Husk[] кадавры = new Husk[]{null};
       return с.потом(б -> б.teleportTo(-47.5, земля(мир, -48, -240), -239.5)).когда(б -> кадавры[0] != null && !б.погиб(), б -> {
          кадавры[0].discard();
          McFriend.LOGGER.info("ПРОВЕРКА | лёжа: очнулся — кадавр прочь");
       }).через(20, б -> {
-         Husk кадавр = (Husk)EntityType.HUSK.create(мир);
+         Husk кадавр = (Husk)EntityType.HUSK.create(мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
          if (кадавр != null) {
             кадавры[0] = кадавр;
             кадавр.snapTo(-57.5, земля(мир, -58, -240), -239.5, 270.0F, 0.0F);

@@ -101,7 +101,7 @@ public class FriendEntity extends PathfinderMob {
             this.setItemSlot(EquipmentSlot.MAINHAND, offered.copyWithCount(1));
             offered.shrink(1);
             if (!had.isEmpty()) {
-               this.spawnAtLocation(had);
+               this.spawnAtLocation((net.minecraft.server.level.ServerLevel) this.level(), had);
             }
 
             player.sendSystemMessage(Component.literal("<Друг> Дай сюда. Я попробую этой штукой."));
@@ -294,7 +294,7 @@ public class FriendEntity extends PathfinderMob {
 
    public void readAdditionalSaveData(CompoundTag tag) {
       super.readAdditionalSaveData(tag);
-      this.bag.fromItemList(tag.getList("Bag", 10), this.registryAccess());
+      this.bag.fromItemList(tag.getListOrEmpty("Bag"), this.registryAccess());
    }
 
    public void requestLook() {

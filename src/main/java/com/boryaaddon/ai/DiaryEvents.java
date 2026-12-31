@@ -24,7 +24,7 @@ public final class DiaryEvents {
       if (source instanceof BoryaEntity borya) {
          UUID id = BoryaMultiplayerHelper.getOwnerUuid(borya);
          if (id != null) {
-            ServerPlayer owner = world.getServer().method_3760().getPlayer(id);
+            ServerPlayer owner = world.getServer().getPlayerList().getPlayer(id);
             return owner != null
                   && owner.level() == world
                   && !owner.hasDisconnected()
@@ -42,8 +42,8 @@ public final class DiaryEvents {
    public static void record(BoryaEntity borya, ServerLevel world, ServerPlayer player, BoryaDiaryData data, Map<String, Long> chapters) {
       if (player != null && player.isAlive() && !player.isSpectator() && !player.hasDisconnected() && !player.isSleeping() && data.isBetaEnabled()) {
          MinecraftServer server = world.getServer();
-         if (server != null && server.method_30002() != null) {
-            long day = Math.max(1L, server.method_30002().getDayTime() / 24000L + 1L);
+         if (server != null && server.overworld() != null) {
+            long day = Math.max(1L, server.overworld().getDayTime() / 24000L + 1L);
             boolean overworld = Level.OVERWORLD.equals(world.dimension());
             BlockPos here = borya.blockPosition();
             BlockPos there = player.blockPosition();

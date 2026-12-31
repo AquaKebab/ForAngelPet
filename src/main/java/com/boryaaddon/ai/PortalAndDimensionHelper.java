@@ -881,7 +881,7 @@ public final class PortalAndDimensionHelper {
             var7 = isNether(var1) ? Level.OVERWORLD : Level.NETHER;
          }
 
-         ServerLevel var8 = var6.method_3847(var7);
+         ServerLevel var8 = var6.getLevel(var7);
          if (var8 != null) {
             if (isNether(var1)) {
                var3.lastNetherPortalPos = var0.blockPosition();
@@ -1776,7 +1776,7 @@ public final class PortalAndDimensionHelper {
       ResourceKey var3 = var2
          ? (isEnd(var1) ? Level.OVERWORLD : Level.END)
          : (isNether(var1) ? Level.OVERWORLD : Level.NETHER);
-      ServerLevel var4 = var0.method_3847(var3);
+      ServerLevel var4 = var0.getLevel(var3);
       if (var4 == null) {
          return null;
       }
@@ -1795,7 +1795,7 @@ public final class PortalAndDimensionHelper {
          return null;
       }
 
-      List var2 = var0.method_3760().getPlayers();
+      List var2 = var0.getPlayerList().getPlayers();
       if (var1 != null) {
          for (Object var4 : var2) {
             if (((ServerPlayer)var4).getUUID().equals(var1)) {

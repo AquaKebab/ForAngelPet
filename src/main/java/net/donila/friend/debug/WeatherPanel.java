@@ -120,7 +120,7 @@ public final class WeatherPanel {
    }
 
    private static void тик(MinecraftServer сервер) {
-      ServerLevel верхний = сервер.method_30002();
+      ServerLevel верхний = сервер.overworld();
       String кнопка = КНОПКА.getAndSet(null);
       if (кнопка != null) {
          нажать(верхний, кнопка);
@@ -188,7 +188,7 @@ public final class WeatherPanel {
          int x = Mth.floor(куда.x);
          int z = Mth.floor(куда.z);
          int y = мир.getHeight(Types.MOTION_BLOCKING, x, z);
-         LightningBolt удар = (LightningBolt)EntityType.LIGHTNING_BOLT.create(мир);
+         LightningBolt удар = (LightningBolt)EntityType.LIGHTNING_BOLT.create(мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
          if (удар != null) {
             удар.snapTo(x + 0.5, y, z + 0.5);
             удар.setVisualOnly(true);
@@ -214,7 +214,7 @@ public final class WeatherPanel {
    }
 
    public static void боря(BoryaEntity who) {
-      if (включено && !who.level().isClientSide && who.level().getGameTime() % 10L == 0L) {
+      if (включено && !who.level().isClientSide() && who.level().getGameTime() % 10L == 0L) {
          Weather.Сводка с = who.погода().сейчас();
          BlockPos ноги = who.blockPosition();
          BlockPos голова = Weather.голова(who);

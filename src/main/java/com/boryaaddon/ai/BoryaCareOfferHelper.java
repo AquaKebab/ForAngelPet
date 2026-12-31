@@ -290,7 +290,7 @@ public final class BoryaCareOfferHelper {
    }
 
    private static void tickActiveSession(BoryaEntity var0, ServerLevel var1, BoryaCareOfferHelper.CareSession var2, long var3) {
-      ServerPlayer var5 = var1.getServer() != null ? var1.getServer().method_3760().getPlayer(var2.playerUuid) : null;
+      ServerPlayer var5 = var1.getServer() != null ? var1.getServer().getPlayerList().getPlayer(var2.playerUuid) : null;
       if (var5 != null && var5.isAlive() && !var5.hasDisconnected() && var5.level() == var1) {
          long var6 = var3 - var2.phaseStartTick;
          if (var2.phase == BoryaCareOfferHelper.Phase.APPROACH) {
@@ -592,7 +592,7 @@ public final class BoryaCareOfferHelper {
       double var4 = var2 * var2;
       UUID var6 = BoryaMultiplayerHelper.getOwnerUuid(var1);
       if (var6 != null && var0.getServer() != null) {
-         ServerPlayer var14 = var0.getServer().method_3760().getPlayer(var6);
+         ServerPlayer var14 = var0.getServer().getPlayerList().getPlayer(var6);
          return var14 != null && var14.isAlive() && var14.level() == var0 && var14.distanceToSqr(var1) <= var4 ? var14 : null;
       }
 

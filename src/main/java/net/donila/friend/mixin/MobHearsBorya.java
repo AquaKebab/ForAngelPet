@@ -39,7 +39,7 @@ public abstract class MobHearsBorya implements Hears {
    @Inject(method = "<init>", at = @At("TAIL"))
    private void mcfriend$замечатьБорю(EntityType<? extends Mob> type, Level level, CallbackInfo info) {
       Mob сам = (Mob)this;
-      if (level != null && !level.isClientSide && Lines.знаем(сам)) {
+      if (level != null && !level.isClientSide() && Lines.знаем(сам)) {
          List<WrappedGoal> наИгрока = new ArrayList<>();
 
          for (WrappedGoal дело : this.goalSelector.getAvailableGoals()) {

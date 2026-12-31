@@ -53,23 +53,23 @@ public final class SkillMirror {
    }
 
    static boolean install(CompoundTag var0, Provider var1, boolean var2) {
-      if (var0 != null && var0.contains("прожито", 4) && var0.contains("открытые", 9)) {
+      if (var0 != null && var0.contains("прожито") && var0.contains("открытые")) {
          CompoundTag var3 = var0.copy();
          if (var2 && installed != null && WorldSkills.get() == installed) {
             CompoundTag var4 = installed.save(new CompoundTag(), var1);
-            boolean var5 = var3.getLong("прожито") >= 0L;
-            boolean var6 = var3.getInt("уровеньБоя") > 0 || hasBranchOpen(var3, "borya.бой");
-            boolean var7 = var3.getInt("уровеньШахты") > 0 || hasBranchOpen(var3, "borya.шахта");
+            boolean var5 = var3.getLongOr("прожито", 0L) >= 0L;
+            boolean var6 = var3.getIntOr("уровеньБоя", 0) > 0 || hasBranchOpen(var3, "borya.бой");
+            boolean var7 = var3.getIntOr("уровеньШахты", 0) > 0 || hasBranchOpen(var3, "borya.шахта");
             if (var5) {
                preserveMaxIntIfPresent(var4, var3, "ступеньБориПоказана");
-               int var8 = var4.getInt("очкиБориПоказано");
-               if (var8 > var3.getInt("очкиБориПоказано")) {
+               int var8 = var4.getIntOr("очкиБориПоказано", 0);
+               if (var8 > var3.getIntOr("очкиБориПоказано", 0)) {
                   var3.putInt("очкиБориПоказано", var8);
                }
             }
 
             if (var6) {
-               if (var4.getBoolean("замокБояСломан")) {
+               if (var4.getBooleanOr("замокБояСломан", false)) {
                   var3.putBoolean("замокБояСломан", true);
                }
 
@@ -79,7 +79,7 @@ public final class SkillMirror {
             }
 
             if (var7) {
-               if (var4.getBoolean("киркаШахтыПоказана")) {
+               if (var4.getBooleanOr("киркаШахтыПоказана", false)) {
                   var3.putBoolean("киркаШахтыПоказана", true);
                }
 
@@ -99,7 +99,7 @@ public final class SkillMirror {
    }
 
    private static boolean hasBranchOpen(CompoundTag var0, String var1) {
-      ListTag var2 = var0.getList("открытые", 8);
+      ListTag var2 = var0.getListOrEmpty("открытые");
 
       for (int var3 = 0; var3 < var2.size(); var3++) {
          if (var1.equals(var2.getString(var3))) {
@@ -111,21 +111,21 @@ public final class SkillMirror {
    }
 
    private static void preserveMaxIntIfPresent(CompoundTag var0, CompoundTag var1, String var2) {
-      if (var0.contains(var2, 3)) {
-         int var3 = var0.getInt(var2);
-         if (!var1.contains(var2, 3) || var3 > var1.getInt(var2)) {
+      if (var0.contains(var2)) {
+         int var3 = var0.getIntOr(var2, 0);
+         if (!var1.contains(var2) || var3 > var1.getIntOr(var2, 0)) {
             var1.putInt(var2, var3);
          }
       }
    }
 
    private static void mergeIntList(CompoundTag var0, CompoundTag var1, String var2) {
-      boolean var3 = var0.contains(var2, 9);
-      boolean var4 = var1.contains(var2, 9);
+      boolean var3 = var0.contains(var2);
+      boolean var4 = var1.contains(var2);
       if (var3 || var4) {
          LinkedHashSet var5 = new LinkedHashSet();
          if (var4) {
-            ListTag var6 = var1.getList(var2, 3);
+            ListTag var6 = var1.getListOrEmpty(var2);
 
             for (int var7 = 0; var7 < var6.size(); var7++) {
                var5.add(var6.getInt(var7));
@@ -133,7 +133,7 @@ public final class SkillMirror {
          }
 
          if (var3) {
-            ListTag var9 = var0.getList(var2, 3);
+            ListTag var9 = var0.getListOrEmpty(var2);
 
             for (int var11 = 0; var11 < var9.size(); var11++) {
                var5.add(var9.getInt(var11));
@@ -151,12 +151,12 @@ public final class SkillMirror {
    }
 
    private static void mergeStringList(CompoundTag var0, CompoundTag var1, String var2) {
-      boolean var3 = var0.contains(var2, 9);
-      boolean var4 = var1.contains(var2, 9);
+      boolean var3 = var0.contains(var2);
+      boolean var4 = var1.contains(var2);
       if (var3 || var4) {
          LinkedHashSet var5 = new LinkedHashSet();
          if (var4) {
-            ListTag var6 = var1.getList(var2, 8);
+            ListTag var6 = var1.getListOrEmpty(var2);
 
             for (int var7 = 0; var7 < var6.size(); var7++) {
                var5.add(var6.getString(var7));
@@ -164,7 +164,7 @@ public final class SkillMirror {
          }
 
          if (var3) {
-            ListTag var9 = var0.getList(var2, 8);
+            ListTag var9 = var0.getListOrEmpty(var2);
 
             for (int var11 = 0; var11 < var9.size(); var11++) {
                var5.add(var9.getString(var11));

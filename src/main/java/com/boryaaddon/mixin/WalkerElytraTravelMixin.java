@@ -21,7 +21,7 @@ public abstract class WalkerElytraTravelMixin extends Mob {
 
    @Inject(method = "travel(Lnet/minecraft/world/phys/Vec3;)V", at = @At("HEAD"), cancellable = true, remap = false)
    private void boryaaddon$smoothElytraTravel(Vec3 var1, CallbackInfo var2) {
-      if (!this.level().isClientSide && this instanceof BoryaEntity var3 && ElytraFlightHelper.isFlying(var3)) {
+      if (!this.level().isClientSide() && this instanceof BoryaEntity var3 && ElytraFlightHelper.isFlying(var3)) {
          this.move(MoverType.SELF, this.getDeltaMovement());
          this.calculateEntityAnimation(true);
          this.resetFallDistance();

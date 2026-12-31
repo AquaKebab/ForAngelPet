@@ -387,7 +387,7 @@ public final class Replay {
    }
 
    private static void завестиАктёра(Replay.Показ п) {
-      WalkerEntity актёр = (WalkerEntity)ModEntities.WALKER.create(п.мир);
+      WalkerEntity актёр = (WalkerEntity)ModEntities.WALKER.create(п.мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
       if (актёр != null) {
          актёр.addTag("mcfriend_povtor");
          актёр.setNoAi(true);
@@ -451,7 +451,7 @@ public final class Replay {
       Replay.Игрок ты = п.запись.ты.get(п.тик());
       if (ты != null) {
          if (п.ты == null || п.ты.isRemoved()) {
-            ArmorStand стойка = (ArmorStand)EntityType.ARMOR_STAND.create(п.мир);
+            ArmorStand стойка = (ArmorStand)EntityType.ARMOR_STAND.create(п.мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
             if (стойка == null) {
                return;
             }
@@ -472,7 +472,7 @@ public final class Replay {
    }
 
    private static Mob завестиКуклу(Replay.Показ п, Replay.Злой з) {
-      if (EntityType.byString(з.тип()).map(т -> т.create(п.мир)).orElse(null) instanceof Mob кукла) {
+      if (EntityType.byString(з.тип()).map(т -> т.create(п.мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND)).orElse(null) instanceof Mob кукла) {
          кукла.addTag("mcfriend_povtor");
          кукла.setNoAi(true);
          кукла.setNoGravity(true);
@@ -677,7 +677,7 @@ public final class Replay {
    }
 
    private static ServerPlayer игрок(Replay.Показ п) {
-      return п.кто == null ? null : п.мир.getServer().method_3760().getPlayer(п.кто);
+      return п.кто == null ? null : п.мир.getServer().getPlayerList().getPlayer(п.кто);
    }
 
    private static void сказать(Replay.Показ п, String текст) {
@@ -756,7 +756,7 @@ public final class Replay {
    }
 
    private static int пуск(CommandSourceStack кто, int номер) {
-      String ответ = начать(кто.getServer().method_30002(), номер, кто.getPlayer());
+      String ответ = начать(кто.getServer().overworld(), номер, кто.getPlayer());
       кто.sendSuccess(() -> Component.literal(ответ), false);
       return 1;
    }

@@ -2103,7 +2103,7 @@ public final class BoryaSmartChestHelper {
          try {
             ServerLevel var2 = var0;
             if (var1.openLidDim != null && var0 != null && var0.getServer() != null && !var0.dimension().equals(var1.openLidDim)) {
-               var2 = var0.getServer().method_3847(var1.openLidDim);
+               var2 = var0.getServer().getLevel(var1.openLidDim);
             }
 
             if (var2 != null && var2.isLoaded(var1.openLidPos)) {

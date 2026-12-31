@@ -115,41 +115,41 @@ public final class Met {
       this.колода.clear();
       this.прошлая.clear();
       if (tag.contains("Встречи")) {
-         CompoundTag всё = tag.getCompound("Встречи");
-         CompoundTag встречи = всё.getCompound("сколько");
+         CompoundTag всё = tag.getCompoundOrEmpty("Встречи");
+         CompoundTag встречи = всё.getCompoundOrEmpty("сколько");
 
          for (String вид : встречи.keySet()) {
             Identifier кто = Identifier.tryParse(вид);
             if (кто != null) {
-               this.сколько.put(кто, встречи.getInt(вид));
+               this.сколько.put(кто, встречи.getIntOr(вид, 0));
             }
          }
 
-         ListTag раз = всё.getList("один раз", 8);
+         ListTag раз = всё.getListOrEmpty("один раз");
 
          for (int i = 0; i < раз.size(); i++) {
-            this.сказаноРаз.add(раз.getString(i));
+            this.сказаноРаз.add(раз.getStringOr(i, ""));
          }
 
-         CompoundTag колоды = всё.getCompound("колода");
+         CompoundTag колоды = всё.getCompoundOrEmpty("колода");
 
          for (String вид : колоды.keySet()) {
             Identifier кто = Identifier.tryParse(вид);
             if (кто != null) {
-               ListTag сказано = колоды.getList(вид, 8);
+               ListTag сказано = колоды.getListOrEmpty(вид);
 
                for (int i = 0; i < сказано.size(); i++) {
-                  this.колода(кто).add(сказано.getString(i));
+                  this.колода(кто).add(сказано.getStringOr(i, ""));
                }
             }
          }
 
-         CompoundTag последние = всё.getCompound("прошлая");
+         CompoundTag последние = всё.getCompoundOrEmpty("прошлая");
 
          for (String вид : последние.keySet()) {
             Identifier кто = Identifier.tryParse(вид);
             if (кто != null) {
-               this.прошлая.put(кто, последние.getString(вид));
+               this.прошлая.put(кто, последние.getStringOr(вид, ""));
             }
          }
       }

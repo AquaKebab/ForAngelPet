@@ -39,13 +39,13 @@ public final class BoryaGiftRitual {
    }
 
    private static void transfer(BoryaMultiplayerData data, CompoundTag tag, boolean writing) {
-      if (data != null && tag != null && tag.contains("profiles", 9)) {
-         ListTag profiles = tag.getList("profiles", 10);
+      if (data != null && tag != null && tag.contains("profiles")) {
+         ListTag profiles = tag.getListOrEmpty("profiles");
 
          for (int i = 0; i < profiles.size(); i++) {
-            CompoundTag entry = profiles.getCompound(i);
-            if (entry.hasUUID("owner")) {
-               BoryaMultiplayerData.Profile p = data.getByOwner(entry.getUUID("owner"));
+            CompoundTag entry = profiles.getCompoundOrEmpty(i);
+            if (entry.contains("owner")) {
+               BoryaMultiplayerData.Profile p = data.getByOwner(entry.read("owner", net.minecraft.core.UUIDUtil.CODEC).orElse(null));
                if (p != null) {
                   if (writing) {
                      GiftAlbum.Memory m;
@@ -68,17 +68,17 @@ public final class BoryaGiftRitual {
                            }
                         }
                      }
-                  } else if (entry.contains("boryaaddon:gift_album_v1", 10)) {
-                     CompoundTag gift = entry.getCompound("boryaaddon:gift_album_v1");
+                  } else if (entry.contains("boryaaddon:gift_album_v1")) {
+                     CompoundTag gift = entry.getCompoundOrEmpty("boryaaddon:gift_album_v1");
                      List<String> history = new ArrayList<>(3);
 
                      for (int j = 0; j < 3; j++) {
-                        history.add(gift.getString("g" + j));
+                        history.add(gift.getStringOr("g" + j, ""));
                      }
 
                      GiftAlbum.Memory m = memory(p);
                      synchronized (m) {
-                        m.restore(history, gift.getInt("fulfilled"), gift.getLong("lastDay"));
+                        m.restore(history, gift.getIntOr("fulfilled", 0), gift.getLongOr("lastDay", 0L));
                      }
                   }
                }
@@ -92,7 +92,7 @@ public final class BoryaGiftRitual {
    }
 
    private static long day(ServerLevel level) {
-      ServerLevel overworld = level.getServer().method_30002();
+      ServerLevel overworld = level.getServer().overworld();
       return GiftAlbum.day((overworld == null ? level : overworld).getDayTime());
    }
 

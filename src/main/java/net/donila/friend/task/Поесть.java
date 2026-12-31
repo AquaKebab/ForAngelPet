@@ -2069,7 +2069,7 @@ public final class Поесть implements Task {
 
    private boolean заказ(BoryaEntity who, ServerLevel мир) {
       long сейчас = мир.getGameTime();
-      ServerPlayer ты = мир.getServer().method_3760().getPlayer(who.найдиЕды());
+      ServerPlayer ты = мир.getServer().getPlayerList().getPlayer(who.найдиЕды());
       if (this.приВстрече && this.приВстречеДля != who.найдиЕдыС()) {
          this.приВстрече = false;
       }

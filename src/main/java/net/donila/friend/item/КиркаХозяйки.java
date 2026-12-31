@@ -41,7 +41,7 @@ public final class КиркаХозяйки {
    public static boolean она(ItemStack s) {
       if (!s.isEmpty() && s.is(Items.WOODEN_PICKAXE)) {
          CustomData д = (CustomData)s.get(DataComponents.CUSTOM_DATA);
-         return д != null && д.copyTag().getBoolean("mcfriend_kirka_hozyaiki");
+         return д != null && д.copyTag().getBooleanOr("mcfriend_kirka_hozyaiki", false);
       } else {
          return false;
       }

@@ -260,7 +260,7 @@ public final class BoryaSmartWheelPostMixin {
       }
 
       Inventory var1 = var0.getInventory();
-      int var2 = var1.selected;
+      int var2 = var1.getSelectedSlot();
       if (var2 >= 0 && var2 < 9) {
          ItemStack var3 = var1.getItem(var2);
          if (BoryaCookingHelper.isReadyToEatFood(var3) || BoryaCookingHelper.isCookableRawFood(var3)) {

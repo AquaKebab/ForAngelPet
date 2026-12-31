@@ -22,7 +22,7 @@ public abstract class MobVoice implements Enemies.Голос {
    @Inject(method = "playAmbientSound", at = @At("HEAD"))
    private void mcfriend$подалГолос(CallbackInfo info) {
       Mob сам = (Mob)this;
-      if (!сам.level().isClientSide && !сам.isSilent() && this.getAmbientSound() != null) {
+      if (!сам.level().isClientSide() && !сам.isSilent() && this.getAmbientSound() != null) {
          this.mcfriend$звучал = сам.level().getGameTime();
       }
    }
@@ -30,7 +30,7 @@ public abstract class MobVoice implements Enemies.Голос {
    @Inject(method = "playHurtSound", at = @At("HEAD"))
    private void mcfriend$крикнул(DamageSource откуда, CallbackInfo info) {
       Mob сам = (Mob)this;
-      if (!сам.level().isClientSide && !сам.isSilent()) {
+      if (!сам.level().isClientSide() && !сам.isSilent()) {
          this.mcfriend$звучал = сам.level().getGameTime();
       }
    }

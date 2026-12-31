@@ -819,8 +819,8 @@ public final class ПроверкаКирки {
          "Боря не спрашивает: ты поспал, и счёт начался заново.",
          с -> {
             долгийБег(с, 0, 3.0, 110, 0, false, false);
-            с.мир.getServer().method_30002().setDayTime(108600L);
-            BoryaProgress.часыСдвинули(с.мир.getServer().method_30002());
+            с.мир.getServer().overworld().setDayTime(108600L);
+            BoryaProgress.часыСдвинули(с.мир.getServer().overworld());
             бегКровать(с.мир);
          }
       ),
@@ -1594,7 +1594,7 @@ public final class ПроверкаКирки {
    }
 
    static void дождь(Проверка.Сцена с) {
-      с.мир.getServer().method_30002().setWeatherParameters(0, 6000, true, false);
+      с.мир.getServer().overworld().setWeatherParameters(0, 6000, true, false);
       Проверка.погодаТебе(с.мир.getServer(), true);
    }
 
@@ -1640,7 +1640,7 @@ public final class ПроверкаКирки {
       ServerLevel мир = (ServerLevel)б.level();
       int x = б.getBlockX() - 12;
       int z = б.getBlockZ();
-      Skeleton скелет = (Skeleton)EntityType.SKELETON.create(мир);
+      Skeleton скелет = (Skeleton)EntityType.SKELETON.create(мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
       скелет.snapTo(x + 0.5, земля(мир, x, z), z + 0.5, -90.0F, 0.0F);
       скелет.finalizeSpawn(мир, мир.getCurrentDifficultyAt(скелет.blockPosition()), EntitySpawnReason.COMMAND, null);
       скелет.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
@@ -1782,8 +1782,8 @@ public final class ПроверкаКирки {
    static void ступенька(Проверка.Сцена с, int земли) {
       с.мир.getChunk(290, -194);
       уступ(с.мир);
-      с.мир.getServer().method_30002().setDayTime(121500L);
-      BoryaProgress.часыСдвинули(с.мир.getServer().method_30002());
+      с.мир.getServer().overworld().setDayTime(121500L);
+      BoryaProgress.часыСдвинули(с.мир.getServer().overworld());
       с.домик(ПроверкаДомИд.ДОМИК);
       с.наМесте(new BlockPos(4658, 64, -3094), 90.0F).заТобой().потом(б -> {
          б.teleportTo(4650.5, 62.0, -3093.5);
@@ -1813,7 +1813,7 @@ public final class ПроверкаКирки {
          OpenSkills.открыть("fight", навык);
       }
 
-      ServerLevel верх = с.мир.getServer().method_30002();
+      ServerLevel верх = с.мир.getServer().overworld();
       long сейчас = верх.getDayTime();
       верх.setDayTime(сейчас - Math.floorMod(сейчас, 24000L) + 12400L);
       BoryaProgress.часыСдвинули(верх);
@@ -1832,7 +1832,7 @@ public final class ПроверкаКирки {
    static void зомбиУДвери(Проверка.Сцена с) {
       int x = ПроверкаДомИд.ДОМИК.getX();
       int z = ПроверкаДомИд.ДОМИК.getZ() + 11;
-      Zombie зомби = (Zombie)EntityType.ZOMBIE.create(с.мир);
+      Zombie зомби = (Zombie)EntityType.ZOMBIE.create(с.мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
       зомби.snapTo(x + 0.5, земля(с.мир, x, z), z + 0.5, 180.0F, 0.0F);
       зомби.setPersistenceRequired();
       зомби.setHealth(6.0F);
@@ -2212,13 +2212,13 @@ public final class ПроверкаКирки {
    }
 
    static void день(Проверка.Сцена с) {
-      ServerLevel верх = с.мир.getServer().method_30002();
+      ServerLevel верх = с.мир.getServer().overworld();
       long сейчас = верх.getDayTime();
       верх.setDayTime(сейчас - Math.floorMod(сейчас, 24000L) + 1000L);
    }
 
    static void ночь(Проверка.Сцена с) {
-      ServerLevel верх = с.мир.getServer().method_30002();
+      ServerLevel верх = с.мир.getServer().overworld();
       long сейчас = верх.getDayTime();
       верх.setDayTime(сейчас - Math.floorMod(сейчас, 24000L) + 14000L);
    }

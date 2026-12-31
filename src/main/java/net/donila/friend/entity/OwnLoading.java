@@ -40,7 +40,7 @@ public final class OwnLoading extends SavedData {
    private static void разбудить(MinecraftServer server) {
       int радиус = Settings.get().ownLoading();
 
-      for (ServerLevel level : server.method_3738()) {
+      for (ServerLevel level : server.getAllLevels()) {
          for (Entry<UUID, Long> е : of(level).где.entrySet()) {
             ChunkPos кусок = new ChunkPos(е.getValue());
             level.getChunkSource().addRegionTicket(БУДИЛЬНИК, кусок, радиус, кусок);
@@ -96,11 +96,11 @@ public final class OwnLoading extends SavedData {
 
    public static OwnLoading load(CompoundTag tag, Provider registries) {
       OwnLoading данные = new OwnLoading();
-      CompoundTag все = tag.getCompound("borya");
+      CompoundTag все = tag.getCompoundOrEmpty("borya");
 
       for (String ключ : все.keySet()) {
          try {
-            данные.где.put(UUID.fromString(ключ), все.getLong(ключ));
+            данные.где.put(UUID.fromString(ключ), все.getLongOr(ключ, 0L));
          } catch (IllegalArgumentException var7) {
          }
       }

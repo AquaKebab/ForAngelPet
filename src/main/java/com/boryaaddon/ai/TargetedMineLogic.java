@@ -285,7 +285,7 @@ public final class TargetedMineLogic {
                   }
                } else {
                   if (var4.targetedMineDeliverTo != null && var3.getServer() != null) {
-                     ServerPlayer var28 = var3.getServer().method_3760().getPlayer(var4.targetedMineDeliverTo);
+                     ServerPlayer var28 = var3.getServer().getPlayerList().getPlayer(var4.targetedMineDeliverTo);
                      if (var28 != null && var28.level() == var3 && (!var3.isLoaded(this.currentTarget) || var1.distanceToSqr(var28) > 2304.0)) {
                         var3.destroyBlockProgress(var1.getId(), this.currentTarget, -1);
                         this.currentTarget = null;
@@ -762,7 +762,7 @@ public final class TargetedMineLogic {
    }
 
    private void tickDelivery(BoryaEntity var1, ServerLevel var2, AddonBoryaState.Data var3) {
-      ServerPlayer var4 = var3.targetedMineDeliverTo != null ? var2.getServer().method_3760().getPlayer(var3.targetedMineDeliverTo) : null;
+      ServerPlayer var4 = var3.targetedMineDeliverTo != null ? var2.getServer().getPlayerList().getPlayer(var3.targetedMineDeliverTo) : null;
       if (var4 != null && var4.isAlive() && !var4.isSpectator() && var4.level() == var2 && ++this.deliverTicks <= 600) {
          double var17 = var1.distanceToSqr(var4);
          if (var17 <= 6.25) {

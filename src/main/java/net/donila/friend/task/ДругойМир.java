@@ -48,7 +48,7 @@ public final class ДругойМир {
 
    public static void подключить() {
       ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((AfterPlayerChange)(ты, откуда, куда) -> {
-         for (ServerLevel мир : ты.server.method_3738()) {
+         for (ServerLevel мир : ты.server.getAllLevels()) {
             if (верхний(мир)) {
                for (BoryaEntity боря : мир.getEntities(ModEntities.BORYA, б -> б.isAlive())) {
                   боря.другойМир().тыПерешёл(боря, ДругойМир.Мир.какой(откуда), ДругойМир.Мир.какой(куда));
@@ -63,7 +63,7 @@ public final class ДругойМир {
                   && кто.getRemovalReason() == RemovalReason.KILLED
                   && ДругойМир.Мир.какой(край) == ДругойМир.Мир.КРАЙ
                   && !край.players().isEmpty()) {
-                  for (ServerLevel мир : край.getServer().method_3738()) {
+                  for (ServerLevel мир : край.getServer().getAllLevels()) {
                      if (верхний(мир)) {
                         for (BoryaEntity боря : мир.getEntities(ModEntities.BORYA, б -> б.isAlive())) {
                            if (боря.met().встреч(Lines.ШАХТА_ДРАКОН) == 0) {
@@ -194,7 +194,7 @@ public final class ДругойМир {
    private void держать(ServerLevel мир, BoryaEntity who) {
       boolean надо = this.домойПешком;
 
-      for (ServerPlayer игрок : мир.getServer().method_3760().getPlayers()) {
+      for (ServerPlayer игрок : мир.getServer().getPlayerList().getPlayers()) {
          if (!верхний(игрок.level())) {
             надо = true;
          }
@@ -259,14 +259,14 @@ public final class ДругойМир {
 
    public void load(CompoundTag tag) {
       if (tag.contains("mcfriend_другой_мир")) {
-         CompoundTag моё = tag.getCompound("mcfriend_другой_мир");
-         this.домойПешком = моё.getBoolean("домойПешком");
-         this.тыВернулся = моё.getBoolean("тыВернулся");
-         this.драконПобеждён = моё.getBoolean("драконПобеждён");
-         this.куда = моё.contains("куда") ? BlockPos.of(моё.getLong("куда")) : null;
+         CompoundTag моё = tag.getCompoundOrEmpty("mcfriend_другой_мир");
+         this.домойПешком = моё.getBooleanOr("домойПешком", false);
+         this.тыВернулся = моё.getBooleanOr("тыВернулся", false);
+         this.драконПобеждён = моё.getBooleanOr("драконПобеждён", false);
+         this.куда = моё.contains("куда") ? BlockPos.of(моё.getLongOr("куда", 0L)) : null;
          this.держу.clear();
 
-         for (long к : моё.getLongArray("держу")) {
+         for (long к : моё.getLongArray("держу").orElse(new long[0])) {
             this.держу.add(к);
          }
       }

@@ -555,13 +555,13 @@ public final class СвояШахта {
 
       т.putBoolean("button", this.вернутьКнопку);
       if (this.послеДождяЧей != null) {
-         т.putUUID("rainOwner", this.послеДождяЧей);
+         т.store("rainOwner", net.minecraft.core.UUIDUtil.CODEC, this.послеДождяЧей);
          т.putLong("rainSince", this.послеДождяС);
       }
 
       if (this.поход != null) {
          CompoundTag п = new CompoundTag();
-         п.putUUID("owner", this.поход.чей);
+         п.store("owner", net.minecraft.core.UUIDUtil.CODEC, this.поход.чей);
          п.putLong("start", this.поход.начат);
          п.putInt("quota", this.поход.норма);
          п.putIntArray("share", this.поход.доля);
@@ -597,16 +597,16 @@ public final class СвояШахта {
       this.окно = null;
       this.неКопать.clear();
       if (tag.contains("СвояШахта")) {
-         CompoundTag т = tag.getCompound("СвояШахта");
-         if (т.hasUUID("rainOwner")) {
-            this.послеДождяЧей = т.getUUID("rainOwner");
-            this.послеДождяС = Math.min(т.getLong("rainSince"), сейчас);
+         CompoundTag т = tag.getCompoundOrEmpty("СвояШахта");
+         if (т.contains("rainOwner")) {
+            this.послеДождяЧей = т.read("rainOwner", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
+            this.послеДождяС = Math.min(т.getLongOr("rainSince", 0L), сейчас);
          }
 
          if (т.contains("entry")) {
-            this.вход = BlockPos.of(т.getLong("entry"));
+            this.вход = BlockPos.of(т.getLongOr("entry", 0L));
 
-            for (long ступень : т.getLongArray("steps")) {
+            for (long ступень : т.getLongArray("steps").orElse(new long[0])) {
                BlockPos с = BlockPos.of(ступень);
                this.ступени.add(с);
                this.учесть(с);
@@ -617,59 +617,59 @@ public final class СвояШахта {
             }
 
             for (int i = 0; i < this.этажи.length; i++) {
-               this.этажи[i].load(т.getCompound("floor" + i));
+               this.этажи[i].load(т.getCompoundOrEmpty("floor" + i));
 
                for (BlockPos клетка : this.этажи[i].клетки()) {
                   this.учестьХод(i, клетка);
                }
             }
 
-            for (long крошка : т.getLongArray("crumbs")) {
+            for (long крошка : т.getLongArray("crumbs").orElse(new long[0])) {
                this.крошки.add(BlockPos.of(крошка));
             }
 
-            for (long о : т.getLongArray("danger")) {
+            for (long о : т.getLongArray("danger").orElse(new long[0])) {
                this.опасные.add(BlockPos.of(о));
             }
 
-            for (long с : т.getLongArray("walls")) {
+            for (long с : т.getLongArray("walls").orElse(new long[0])) {
                this.стены.add(BlockPos.of(с));
             }
          }
 
-         this.вернутьКнопку = т.getBoolean("button");
+         this.вернутьКнопку = т.getBooleanOr("button", false);
          if (т.contains("trip")) {
-            CompoundTag п = т.getCompound("trip");
+            CompoundTag п = т.getCompoundOrEmpty("trip");
             СвояШахта.Поход поход = new СвояШахта.Поход();
-            поход.чей = п.hasUUID("owner") ? п.getUUID("owner") : null;
-            поход.начат = Math.min(п.getLong("start"), сейчас);
-            поход.норма = Math.max(1, п.getInt("quota"));
-            int[] доля = п.getIntArray("share");
-            int[] добыто = п.getIntArray("got");
+            поход.чей = п.contains("owner") ? п.read("owner", net.minecraft.core.UUIDUtil.CODEC).orElse(null) : null;
+            поход.начат = Math.min(п.getLongOr("start", 0L), сейчас);
+            поход.норма = Math.max(1, п.getIntOr("quota", 0));
+            int[] доля = п.getIntArray("share").orElse(new int[0]);
+            int[] добыто = п.getIntArray("got").orElse(new int[0]);
 
             for (int i = 0; i < 3; i++) {
                поход.доля[i] = i < доля.length ? доля[i] : 0;
                поход.добыто[i] = i < добыто.length ? добыто[i] : 0;
             }
 
-            int[] виды = п.getIntArray("kinds");
+            int[] виды = п.getIntArray("kinds").orElse(new int[0]);
 
             for (int i = 0; i < поход.виды.length && i < виды.length; i++) {
                поход.виды[i] = виды[i];
             }
 
             try {
-               поход.шаг = СвояШахта.Шаг.valueOf(п.getString("step"));
+               поход.шаг = СвояШахта.Шаг.valueOf(п.getStringOr("step", ""));
             } catch (IllegalArgumentException неизвестный) {
                поход.шаг = СвояШахта.Шаг.НАВЕРХ;
             }
 
-            поход.заМной = п.getBoolean("follow");
-            поход.бросил = п.getString("quit");
-            поход.неРаньше = п.contains("notBefore") ? Math.min(п.getLong("notBefore"), сейчас + 1200L) : -1L;
-            поход.гость = п.getBoolean("guest");
-            поход.согнали = п.getInt("scared");
-            this.наверхСам = п.getBoolean("upself");
+            поход.заМной = п.getBooleanOr("follow", false);
+            поход.бросил = п.getStringOr("quit", "");
+            поход.неРаньше = п.contains("notBefore") ? Math.min(п.getLongOr("notBefore", 0L), сейчас + 1200L) : -1L;
+            поход.гость = п.getBooleanOr("guest", false);
+            поход.согнали = п.getIntOr("scared", 0);
+            this.наверхСам = п.getBooleanOr("upself", false);
             if (!this.есть() && поход.шаг == СвояШахта.Шаг.ВНИЗ) {
                поход.шаг = СвояШахта.Шаг.МЕСТО;
             }
@@ -946,13 +946,13 @@ public final class СвояШахта {
          Arrays.fill(this.ветка, 0);
          Arrays.fill(this.веткаЗакрыта, false);
          if (т.contains("landing")) {
-            this.площадка = BlockPos.of(т.getLong("landing"));
-            this.вдоль = Math.floorMod(т.getInt("along"), 4);
-            int[] длина = т.getIntArray("length");
-            int[] веткиДо = т.getIntArray("branchesUpTo");
-            int[] ветка = т.getIntArray("branch");
-            byte[] закрыт = т.getByteArray("closed");
-            byte[] ветки = т.getByteArray("branchClosed");
+            this.площадка = BlockPos.of(т.getLongOr("landing", 0L));
+            this.вдоль = Math.floorMod(т.getIntOr("along", 0), 4);
+            int[] длина = т.getIntArray("length").orElse(new int[0]);
+            int[] веткиДо = т.getIntArray("branchesUpTo").orElse(new int[0]);
+            int[] ветка = т.getIntArray("branch").orElse(new int[0]);
+            byte[] закрыт = т.getByteArray("closed").orElse(new byte[0]);
+            byte[] ветки = т.getByteArray("branchClosed").orElse(new byte[0]);
 
             for (int i = 0; i < 2; i++) {
                this.длина[i] = i < длина.length ? Math.max(0, Math.min(64, длина[i])) : 0;

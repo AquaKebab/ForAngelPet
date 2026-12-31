@@ -597,7 +597,7 @@ public final class ЗапасЖелеза {
       if (this.долг > 0 && this.долгКто != null) {
          t.putInt("ЖелезоДолг", this.долг);
          t.putInt("ЖелезоДолгЧто", this.долгЧто.ordinal());
-         t.putUUID("ЖелезоДолгКто", this.долгКто);
+         t.store("ЖелезоДолгКто", net.minecraft.core.UUIDUtil.CODEC, this.долгКто);
          t.putString("ЖелезоДолгВещь", BuiltInRegistries.ITEM.getKey(this.долгВещь).toString());
       }
 
@@ -608,33 +608,33 @@ public final class ЗапасЖелеза {
          t.putInt("ЖелезоСЗемлиТоплива", this.сЗемлиТоплива);
          t.putString("ЖелезоТопливо", BuiltInRegistries.ITEM.getKey(this.былоТопливо).toString());
          if (this.сломалКто != null) {
-            t.putUUID("ЖелезоСломалКто", this.сломалКто);
+            t.store("ЖелезоСломалКто", net.minecraft.core.UUIDUtil.CODEC, this.сломалКто);
          }
       }
    }
 
    public void прочитать(CompoundTag t) {
-      this.просил = t.getBoolean("ЖелезоПросил");
-      this.просилНужно = t.getInt("ЖелезоПросилНужно");
-      this.просилКамень = t.getBoolean("ЖелезоПросилКамень");
-      this.печка = t.contains("ЖелезоПечка") ? BlockPos.of(t.getLong("ЖелезоПечка")) : null;
-      this.уличная = t.getBoolean("ЖелезоПечкаНаУлице");
-      this.плавит = t.contains("ЖелезоПлавит") ? BlockPos.of(t.getLong("ЖелезоПлавит")) : null;
-      this.положил = t.getInt("ЖелезоПоложил");
-      this.забрал = t.getInt("ЖелезоЗабрал");
-      this.чужого = t.getInt("ЖелезоЧужого");
-      this.сказалУПечки = t.getBoolean("ЖелезоСказалУПечки");
+      this.просил = t.getBooleanOr("ЖелезоПросил", false);
+      this.просилНужно = t.getIntOr("ЖелезоПросилНужно", 0);
+      this.просилКамень = t.getBooleanOr("ЖелезоПросилКамень", false);
+      this.печка = t.contains("ЖелезоПечка") ? BlockPos.of(t.getLongOr("ЖелезоПечка", 0L)) : null;
+      this.уличная = t.getBooleanOr("ЖелезоПечкаНаУлице", false);
+      this.плавит = t.contains("ЖелезоПлавит") ? BlockPos.of(t.getLongOr("ЖелезоПлавит", 0L)) : null;
+      this.положил = t.getIntOr("ЖелезоПоложил", 0);
+      this.забрал = t.getIntOr("ЖелезоЗабрал", 0);
+      this.чужого = t.getIntOr("ЖелезоЧужого", 0);
+      this.сказалУПечки = t.getBooleanOr("ЖелезоСказалУПечки", false);
       this.былоРуды = -1;
-      this.долг = t.hasUUID("ЖелезоДолгКто") ? t.getInt("ЖелезоДолг") : 0;
-      this.долгЧто = ЗапасЖелеза.Что.values()[Math.floorMod(t.getInt("ЖелезоДолгЧто"), ЗапасЖелеза.Что.values().length)];
-      this.долгКто = t.hasUUID("ЖелезоДолгКто") ? t.getUUID("ЖелезоДолгКто") : null;
-      this.долгВещь = вещь(t.getString("ЖелезоДолгВещь"));
-      this.сломана = t.contains("ЖелезоСломана") ? BlockPos.of(t.getLong("ЖелезоСломана")) : null;
-      this.сломанаСвоя = t.getBoolean("ЖелезоСломанаСвоя");
-      this.сЗемли = t.getInt("ЖелезоСЗемли");
-      this.сЗемлиТоплива = t.getInt("ЖелезоСЗемлиТоплива");
-      this.былоТопливо = вещь(t.getString("ЖелезоТопливо"));
-      this.сломалКто = t.hasUUID("ЖелезоСломалКто") ? t.getUUID("ЖелезоСломалКто") : null;
+      this.долг = t.contains("ЖелезоДолгКто") ? t.getIntOr("ЖелезоДолг", 0) : 0;
+      this.долгЧто = ЗапасЖелеза.Что.values()[Math.floorMod(t.getIntOr("ЖелезоДолгЧто", 0), ЗапасЖелеза.Что.values().length)];
+      this.долгКто = t.contains("ЖелезоДолгКто") ? t.read("ЖелезоДолгКто", net.minecraft.core.UUIDUtil.CODEC).orElse(null) : null;
+      this.долгВещь = вещь(t.getStringOr("ЖелезоДолгВещь", ""));
+      this.сломана = t.contains("ЖелезоСломана") ? BlockPos.of(t.getLongOr("ЖелезоСломана", 0L)) : null;
+      this.сломанаСвоя = t.getBooleanOr("ЖелезоСломанаСвоя", false);
+      this.сЗемли = t.getIntOr("ЖелезоСЗемли", 0);
+      this.сЗемлиТоплива = t.getIntOr("ЖелезоСЗемлиТоплива", 0);
+      this.былоТопливо = вещь(t.getStringOr("ЖелезоТопливо", ""));
+      this.сломалКто = t.contains("ЖелезоСломалКто") ? t.read("ЖелезоСломалКто", net.minecraft.core.UUIDUtil.CODEC).orElse(null) : null;
       this.пересчитать();
    }
 

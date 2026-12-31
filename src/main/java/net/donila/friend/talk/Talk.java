@@ -60,7 +60,7 @@ public final class Talk {
          }
       }
 
-      long until = wait ? server.method_3780() + 20L * Math.max(1, Math.min(600, seconds)) : Long.MAX_VALUE;
+      long until = wait ? server.getTickCount() + 20L * Math.max(1, Math.min(600, seconds)) : Long.MAX_VALUE;
       Talk.Line line = new Talk.Line(nextId++, to.getUUID(), who.getUUID(), own, wait && wantsGift, until);
       prompt(who, name, task, own, wait, line.wantsGift, line.id);
       if (llm) {
@@ -140,7 +140,7 @@ public final class Talk {
 
    public static void tick(MinecraftServer server) {
       if (!open.isEmpty()) {
-         long now = server.method_3780();
+         long now = server.getTickCount();
          Iterator<Talk.Line> it = open.values().iterator();
 
          while (it.hasNext()) {

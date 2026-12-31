@@ -1,8 +1,8 @@
 package net.donila.friend.client.skills;
 
 import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.platform.GlStateManager.class_4534;
-import com.mojang.blaze3d.platform.GlStateManager.class_4535;
+import com.mojang.blaze3d.platform.GlStateManager.DestFactor;
+import com.mojang.blaze3d.platform.GlStateManager.SourceFactor;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -1023,7 +1023,7 @@ public class MineScreen extends Screen {
       RenderSystem.enableBlend();
       RenderSystem.setShaderTexture(0, tex);
       RenderSystem.setShader(GameRenderer::getPositionTexShader);
-      RenderSystem.blendFuncSeparate(class_4535.ONE, class_4534.ONE_MINUS_SRC_COLOR, class_4535.ZERO, class_4534.ONE);
+      RenderSystem.blendFuncSeparate(SourceFactor.ONE, DestFactor.ONE_MINUS_SRC_COLOR, SourceFactor.ZERO, DestFactor.ONE);
       квадрат(g, x0, y0, x1, y1, 0.0F, 0.0F, 1.0F, 1.0F);
       RenderSystem.defaultBlendFunc();
    }

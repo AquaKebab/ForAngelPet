@@ -169,7 +169,7 @@ public final class BoryaPetHelper {
          BoryaPetHelper.PetSession var2 = SESSIONS.get(var0.getUUID());
          if (var2 != null) {
             long var3 = var1.getGameTime();
-            ServerPlayer var5 = var1.getServer() != null ? var1.getServer().method_3760().getPlayer(var2.playerUuid) : null;
+            ServerPlayer var5 = var1.getServer() != null ? var1.getServer().getPlayerList().getPlayer(var2.playerUuid) : null;
             if (var5 != null
                && var5.isAlive()
                && !var5.hasDisconnected()
@@ -250,7 +250,7 @@ public final class BoryaPetHelper {
       SESSIONS.remove(var0.getUUID());
       BoryaPetNetwork.broadcastScene(var1, var0.getId(), var2.playerUuid, false, 0);
       if (var5 && var0.isAlive()) {
-         ServerPlayer var6 = var1.getServer() != null ? var1.getServer().method_3760().getPlayer(var2.playerUuid) : null;
+         ServerPlayer var6 = var1.getServer() != null ? var1.getServer().getPlayerList().getPlayer(var2.playerUuid) : null;
          Vec3 var7 = var6 != null ? var6.getEyePosition() : var0.getEyePosition();
          AddonSpeech.speakExact(var0, FINISH_LINES[RNG.nextInt(FINISH_LINES.length)], "радость", 9, null, var7);
          BoryaHumanBehaviorHelper.onPositiveBond(var0, var1, var6);

@@ -819,17 +819,17 @@ public final class ЗапасБлоков {
    }
 
    public void прочитать(CompoundTag tag) {
-      this.нужда = tag.getBoolean("БлокиНужда");
-      this.сказалУход = tag.getBoolean("БлокиСказалУход");
-      this.переехало = tag.getBoolean("БлокиПереехало");
-      this.отпущен = tag.getBoolean("БлокиОтпущен");
+      this.нужда = tag.getBooleanOr("БлокиНужда", false);
+      this.сказалУход = tag.getBooleanOr("БлокиСказалУход", false);
+      this.переехало = tag.getBooleanOr("БлокиПереехало", false);
+      this.отпущен = tag.getBooleanOr("БлокиОтпущен", false);
       this.отпустилВ = 0L;
       this.место = null;
       if (tag.contains("БлокиМесто") && tag.contains("БлокиВерх")) {
-         int[] верх = tag.getIntArray("БлокиВерх");
+         int[] верх = tag.getIntArray("БлокиВерх").orElse(new int[0]);
          int n = 17;
          if (верх.length == n * n) {
-            this.место = new ЗапасБлоков.Яма(BlockPos.of(tag.getLong("БлокиМесто")), 8, 2, верх, Math.max(2, tag.getInt("БлокиРадиус")));
+            this.место = new ЗапасБлоков.Яма(BlockPos.of(tag.getLongOr("БлокиМесто", 0L)), 8, 2, верх, Math.max(2, tag.getIntOr("БлокиРадиус", 0)));
          }
       }
    }

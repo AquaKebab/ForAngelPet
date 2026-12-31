@@ -339,7 +339,7 @@ public final class BoryaVehicleHelper {
       }
 
       if (var5.autoBoard && var3 - var5.boardTick > 40L) {
-         ServerPlayer var13 = var5.playerUuid != null && var1.getServer() != null ? var1.getServer().method_3760().getPlayer(var5.playerUuid) : null;
+         ServerPlayer var13 = var5.playerUuid != null && var1.getServer() != null ? var1.getServer().getPlayerList().getPlayer(var5.playerUuid) : null;
          boolean var14 = var13 != null
             && var13.isAlive()
             && var13.level() == var1
@@ -496,7 +496,7 @@ public final class BoryaVehicleHelper {
    private static void tickPendingCart(BoryaEntity var0, ServerLevel var1, BoryaVehicleHelper.PendingCart var2, long var3) {
       if (var3 <= var2.untilTick && !BoryaCombatHelper.isUnavailable(var0)) {
          if (var1.getEntity(var2.cartUuid) instanceof Minecart var6 && var6.isAlive() && var6.getPassengers().isEmpty()) {
-            ServerPlayer var7 = var2.playerUuid != null && var1.getServer() != null ? var1.getServer().method_3760().getPlayer(var2.playerUuid) : null;
+            ServerPlayer var7 = var2.playerUuid != null && var1.getServer() != null ? var1.getServer().getPlayerList().getPlayer(var2.playerUuid) : null;
             double var8 = var0.distanceToSqr(var6);
             if (var8 <= 6.25) {
                PENDING_CARTS.remove(var0.getUUID());

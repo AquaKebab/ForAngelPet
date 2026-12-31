@@ -360,7 +360,7 @@ public class WalkerEntity extends PathfinderMob {
       this.applyDefaultSpeed();
       this.readBag(tag);
       if (tag.contains("Режим")) {
-         this.mode = tag.getBoolean("Режим") ? WalkerEntity.Mode.DIRECTION : WalkerEntity.Mode.FULL;
+         this.mode = tag.getBooleanOr("Режим", false) ? WalkerEntity.Mode.DIRECTION : WalkerEntity.Mode.FULL;
       }
    }
 
@@ -408,11 +408,11 @@ public class WalkerEntity extends PathfinderMob {
 
    private void readBag(CompoundTag tag) {
       this.bag.clearContent();
-      ListTag list = tag.getList("Мешок", 10);
+      ListTag list = tag.getListOrEmpty("Мешок");
 
       for (int i = 0; i < list.size(); i++) {
-         CompoundTag one = list.getCompound(i);
-         int slot = one.getByte("Место") & 255;
+         CompoundTag one = list.getCompoundOrEmpty(i);
+         int slot = one.getByteOr("Место", (byte) 0) & 255;
          if (slot < this.bag.getContainerSize()) {
             ItemStack.parse(this.registryAccess(), one).ifPresent(stack -> this.bag.setItem(slot, stack));
          }
@@ -535,11 +535,11 @@ public class WalkerEntity extends PathfinderMob {
    }
 
    public boolean sendTo(BlockPos destination, Player owner) {
-      if (!this.level().isClientSide && !this.точно) {
+      if (!this.level().isClientSide() && !this.точно) {
          destination = Terrain.footing(this.level(), destination, this.body().height());
       }
 
-      if (owner == null && !this.level().isClientSide) {
+      if (owner == null && !this.level().isClientSide()) {
          destination = this.cooler(destination);
       }
 
@@ -596,7 +596,7 @@ public class WalkerEntity extends PathfinderMob {
    }
 
    public boolean перецелиться(BlockPos destination, boolean точно) {
-      if (!this.level().isClientSide && this.goal != null && this.выбираюсь <= 0 && !this.fleeing && !this.наверхПоход) {
+      if (!this.level().isClientSide() && this.goal != null && this.выбираюсь <= 0 && !this.fleeing && !this.наверхПоход) {
          BlockPos куда = точно ? destination : Terrain.footing(this.level(), destination, this.body().height());
          куда = this.cooler(куда);
          BlockPos тут = this.blockPosition();
@@ -882,7 +882,7 @@ public class WalkerEntity extends PathfinderMob {
       for (int slot = 0; slot < this.bag.getContainerSize(); slot++) {
          ItemStack stack = this.bag.getItem(slot);
          if (!stack.isEmpty()) {
-            this.spawnAtLocation(stack);
+            this.spawnAtLocation((net.minecraft.server.level.ServerLevel) this.level(), stack);
          }
       }
 
@@ -894,7 +894,7 @@ public class WalkerEntity extends PathfinderMob {
    }
 
    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-      if (this.level().isClientSide) {
+      if (this.level().isClientSide()) {
          return InteractionResult.SUCCESS;
       }
 
@@ -1784,7 +1784,7 @@ public class WalkerEntity extends PathfinderMob {
    }
 
    private void swimLook() {
-      if (!this.level().isClientSide && !this.isSleeping() && !this.безСознания()) {
+      if (!this.level().isClientSide() && !this.isSleeping() && !this.безСознания()) {
          boolean afloat = this.deepWater() && this.гребёт();
          if (afloat != this.isSwimming()) {
             this.setSwimming(afloat);
@@ -3490,7 +3490,7 @@ public class WalkerEntity extends PathfinderMob {
    }
 
    private void угроза() {
-      if (СПОСОБ_ЗЛЫЕ >= 3 && !this.fleeing && this.goal != null && this.выбираюсь <= 0 && !this.level().isClientSide && this.tickCount % 5 == 0) {
+      if (СПОСОБ_ЗЛЫЕ >= 3 && !this.fleeing && this.goal != null && this.выбираюсь <= 0 && !this.level().isClientSide() && this.tickCount % 5 == 0) {
          boolean сЗемли = !this.leaping && (this.onGround() || this.isInWater());
          Danger злые = this.объезжатьЗлых() ? this.злыеРядом() : Danger.NONE;
          if (!злые.есть()) {
@@ -4207,7 +4207,7 @@ public class WalkerEntity extends PathfinderMob {
    }
 
    public boolean hurtClient(DamageSource source, float amount) {
-      if (!this.level().isClientSide) {
+      if (!this.level().isClientSide()) {
          McFriend.LOGGER
             .info(
                this.ярлык() + "Ходок: УРОН {} от «{}» | здоровье {} -> {} | стоял {} | ход {} из {} | в прыжке={}",

@@ -253,7 +253,7 @@ public final class BoryaCampHelper {
       if (var0 != null && var1 != null) {
          BoryaCampHelper.CampJob var2 = ACTIVE_CAMPS.get(var0.getUUID());
          if (var2 != null) {
-            ServerPlayer var3 = var1.getServer().method_3760().getPlayer(var2.playerUuid);
+            ServerPlayer var3 = var1.getServer().getPlayerList().getPlayer(var2.playerUuid);
             boolean var4 = var0.isSleeping()
                || BoryaPortalAndSleepHelper.isSleepActive(var0)
                || var0.tasks() != null && var0.tasks().current() instanceof Sleep

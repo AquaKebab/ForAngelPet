@@ -69,7 +69,7 @@ public final class BoryaSmartOrders {
    public static void reportToPlayer(BoryaEntity var0, ServerLevel var1, UUID var2, String var3) {
       if (var0 != null && var1 != null && var3 != null && !var3.isBlank()) {
          try {
-            ServerPlayer var4 = var2 != null ? var1.getServer().method_3760().getPlayer(var2) : null;
+            ServerPlayer var4 = var2 != null ? var1.getServer().getPlayerList().getPlayer(var2) : null;
             if (var4 != null && !var4.hasDisconnected() && var4.level() == var1) {
                var0.getLookControl().setLookAt(var4.getX(), var4.getEyeY(), var4.getZ(), 50.0F, 50.0F);
                BoryaActionBridge.speak(var0, var4, var3, "радость");

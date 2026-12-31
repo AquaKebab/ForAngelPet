@@ -3988,7 +3988,7 @@ public final class CoreBugFixHooks {
          }
 
          if (var7 == null && var0.level() instanceof ServerLevel var8 && var8.getServer() != null) {
-            List var9 = var8.getServer().method_3760().getPlayers();
+            List var9 = var8.getServer().getPlayerList().getPlayers();
             if (var9.size() == 1 && var2.isNoTeleport(((ServerPlayer)var9.get(0)).getUUID())) {
                return true;
             }
@@ -6173,8 +6173,8 @@ public final class CoreBugFixHooks {
       long var3 = 0L;
 
       try {
-         if (var0 != null && var0.method_30002() != null) {
-            var3 = var0.method_30002().getGameTime();
+         if (var0 != null && var0.overworld() != null) {
+            var3 = var0.overworld().getGameTime();
          }
       } catch (Throwable var8) {
       }

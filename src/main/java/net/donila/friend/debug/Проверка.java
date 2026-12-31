@@ -366,11 +366,11 @@ public final class Проверка {
          ServerLifecycleEvents.SERVER_STOPPING.register((ServerStopping)вышел -> ПроверкаСписок.вернуть());
       }
 
-      сервер.method_30002().setDayTime(97000L);
-      BoryaProgress.часыСдвинули(сервер.method_30002());
-      сервер.method_30002().setWeatherParameters(24000, 0, false, false);
-      сервер.method_30002().setRainLevel(0.0F);
-      сервер.method_30002().setThunderLevel(0.0F);
+      сервер.overworld().setDayTime(97000L);
+      BoryaProgress.часыСдвинули(сервер.overworld());
+      сервер.overworld().setWeatherParameters(24000, 0, false, false);
+      сервер.overworld().setRainLevel(0.0F);
+      сервер.overworld().setThunderLevel(0.0F);
       мир.setRainLevel(0.0F);
       мир.setThunderLevel(0.0F);
       погодаТебе(сервер, false);
@@ -416,16 +416,16 @@ public final class Проверка {
    }
 
    public static void погодаТебе(MinecraftServer сервер, boolean дождь) {
-      PlayerList все = сервер.method_3760();
+      PlayerList все = сервер.getPlayerList();
       все.broadcastAll(new ClientboundGameEventPacket(дождь ? ClientboundGameEventPacket.START_RAINING : ClientboundGameEventPacket.STOP_RAINING, 0.0F));
       все.broadcastAll(new ClientboundGameEventPacket(ClientboundGameEventPacket.RAIN_LEVEL_CHANGE, дождь ? 1.0F : 0.0F));
       все.broadcastAll(new ClientboundGameEventPacket(ClientboundGameEventPacket.THUNDER_LEVEL_CHANGE, 0.0F));
    }
 
    public static void клавиша(MinecraftServer сервер, boolean дальше) {
-      ServerPlayer ты = (ServerPlayer)сервер.method_3760().getPlayers().stream().findFirst().orElse(null);
+      ServerPlayer ты = (ServerPlayer)сервер.getPlayerList().getPlayers().stream().findFirst().orElse(null);
       if (ты != null) {
-         ServerLevel мир = сервер.method_30002();
+         ServerLevel мир = сервер.overworld();
          if (мир.getSeed() != 20261031L) {
             ты.displayClientMessage(Component.literal("Это не мир проверки. Выйди в главное меню и нажми клавишу там.").withStyle(ChatFormatting.YELLOW), false);
          } else {
@@ -448,7 +448,7 @@ public final class Проверка {
                      Component.literal("Проверять клавишей пока нечего: в тест-листе нет сцен для неё.").withStyle(ChatFormatting.YELLOW), false
                   );
                } else {
-                  Path файл = сервер.method_27050(LevelResource.ROOT).resolve("проверка.txt");
+                  Path файл = сервер.getWorldPath(LevelResource.ROOT).resolve("проверка.txt");
                   int номер = место(круг, прочитать(файл));
                   if (дальше) {
                      номер = (номер + 1) % круг.size();
@@ -477,7 +477,7 @@ public final class Проверка {
    }
 
    public static boolean мусорный(MinecraftServer сервер) {
-      Path папка = сервер.method_27050(LevelResource.ROOT).toAbsolutePath().normalize().getFileName();
+      Path папка = сервер.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize().getFileName();
       return папка != null && "borya-uhod-proverka".equals(папка.toString());
    }
 
@@ -672,7 +672,7 @@ public final class Проверка {
          this.ты.teleportTo(this.мир, x + 4.5, y, z + 0.5, 90.0F, 39.0F);
          this.ты.setDeltaMovement(Vec3.ZERO);
          this.ты.resetFallDistance();
-         this.ты.getInventory().setItem(this.ты.getInventory().selected, new ItemStack(Items.DIRT, 16));
+         this.ты.getInventory().setItem(this.ты.getInventory().getSelectedSlot(), new ItemStack(Items.DIRT, 16));
          this.боряВ = new BlockPos(x, y, z);
          this.держать = true;
          return this;
@@ -701,20 +701,20 @@ public final class Проверка {
          this.ты.teleportTo(this.мир, x + 2.5, y, z + 0.5, 90.0F, 24.0F);
          this.ты.setDeltaMovement(Vec3.ZERO);
          this.ты.resetFallDistance();
-         this.ты.getInventory().setItem(this.ты.getInventory().selected, new ItemStack(Items.DIRT, 16));
+         this.ты.getInventory().setItem(this.ты.getInventory().getSelectedSlot(), new ItemStack(Items.DIRT, 16));
          this.боряВ = new BlockPos(x, y - 2, z);
          this.держать = true;
          return this;
       }
 
       public Проверка.Сцена вРуку(Item что) {
-         this.ты.getInventory().setItem(this.ты.getInventory().selected, new ItemStack(что));
+         this.ты.getInventory().setItem(this.ты.getInventory().getSelectedSlot(), new ItemStack(что));
          return this;
       }
 
       public Проверка.Сцена ночью() {
-         this.мир.getServer().method_30002().setDayTime(110000L);
-         BoryaProgress.часыСдвинули(this.мир.getServer().method_30002());
+         this.мир.getServer().overworld().setDayTime(110000L);
+         BoryaProgress.часыСдвинули(this.мир.getServer().overworld());
          return this;
       }
 
@@ -800,7 +800,7 @@ public final class Проверка {
             боря.setYRot(90.0F);
             боря.setYBodyRot(90.0F);
             боря.setYHeadRot(90.0F);
-            Husk кадавр = (Husk)EntityType.HUSK.create(this.мир);
+            Husk кадавр = (Husk)EntityType.HUSK.create(this.мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
             кадавр.snapTo(x - 2 + 0.5, this.мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x - 2, z), z + 0.5, -90.0F, 0.0F);
             кадавр.setNoAi(true);
             кадавр.setPersistenceRequired();
@@ -815,7 +815,7 @@ public final class Проверка {
          int y = this.мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z);
          this.безЗверей(new BlockPos(x - 5, y, z));
          this.наМесте(new BlockPos(x, y, z), 90.0F);
-         this.ты.getInventory().setItem(this.ты.getInventory().selected, new ItemStack(Items.DIRT, 64));
+         this.ты.getInventory().setItem(this.ты.getInventory().getSelectedSlot(), new ItemStack(Items.DIRT, 64));
          return this.потом(боря -> боря.teleportTo(x - 5 + 0.5, this.мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x - 5, z), z + 0.5));
       }
 
@@ -921,8 +921,8 @@ public final class Проверка {
 
          this.безЗверей(new BlockPos(x, y, z));
          this.наМесте(new BlockPos(x + 5, y, z), 90.0F);
-         this.ты.getInventory().setItem(this.ты.getInventory().selected, new ItemStack(Items.DIRT, 64));
-         this.мир.getServer().method_30002().setWeatherParameters(0, 24000, true, false);
+         this.ты.getInventory().setItem(this.ты.getInventory().getSelectedSlot(), new ItemStack(Items.DIRT, 64));
+         this.мир.getServer().overworld().setWeatherParameters(0, 24000, true, false);
          return this.потом(боря -> боря.teleportTo(x + 0.5, y, z + 0.5));
       }
 
@@ -970,7 +970,7 @@ public final class Проверка {
          int y = this.мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z);
          this.безЗверей(new BlockPos(x - 3, y, z));
          this.наМесте(new BlockPos(x, y, z), 90.0F);
-         this.ты.getInventory().setItem(this.ты.getInventory().selected, new ItemStack(Items.DIRT, 64));
+         this.ты.getInventory().setItem(this.ты.getInventory().getSelectedSlot(), new ItemStack(Items.DIRT, 64));
          return this.потом(боря -> боря.teleportTo(x - 3 + 0.5, this.мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x - 3, z), z + 0.5));
       }
 
@@ -1037,7 +1037,7 @@ public final class Проверка {
       }
 
       private BoryaEntity новыйБоря() {
-         for (ServerLevel уровень : this.мир.getServer().method_3738()) {
+         for (ServerLevel уровень : this.мир.getServer().getAllLevels()) {
             for (BoryaEntity старый : уровень.getEntities(ModEntities.BORYA, кто -> true)) {
                старый.discard();
             }

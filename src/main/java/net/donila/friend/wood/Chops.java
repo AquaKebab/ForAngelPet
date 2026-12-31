@@ -113,7 +113,7 @@ public final class Chops {
       static final String СЕРИИ = "серии";
 
       public static Chops.Помнит of(ServerLevel мир) {
-         return (Chops.Помнит)мир.getServer().method_30002().getDataStorage().computeIfAbsent(FACTORY, "mcfriend_chops");
+         return (Chops.Помнит)мир.getServer().overworld().getDataStorage().computeIfAbsent(FACTORY, "mcfriend_chops");
       }
 
       void рубка(UUID кто, Chops.Рубка р) {
@@ -211,19 +211,19 @@ public final class Chops {
 
       public static Chops.Помнит load(CompoundTag tag, Provider registries) {
          Chops.Помнит п = new Chops.Помнит();
-         CompoundTag рубки = tag.getCompound("рубки");
+         CompoundTag рубки = tag.getCompoundOrEmpty("рубки");
 
          for (String кто : рубки.keySet()) {
             try {
                Deque<Chops.Рубка> мои = new ArrayDeque<>();
 
-               for (Tag т : рубки.getList(кто, 10)) {
+               for (Tag т : рубки.getListOrEmpty(кто)) {
                   CompoundTag одна = (CompoundTag)т;
-                  Identifier имя = Identifier.tryParse(одна.getString("порода"));
+                  Identifier имя = Identifier.tryParse(одна.getStringOr("порода", ""));
                   Block порода = имя == null ? null : (Block)BuiltInRegistries.BLOCK.getOptional(имя).orElse(null);
                   if (порода != null) {
                      мои.addLast(
-                        new Chops.Рубка(одна.getLong("когда"), BlockPos.of(одна.getLong("где")), порода, одна.getInt("топор"))
+                        new Chops.Рубка(одна.getLongOr("когда", 0L), BlockPos.of(одна.getLongOr("где", 0L)), порода, одна.getIntOr("топор", 0))
                      );
                   }
                }
@@ -233,11 +233,11 @@ public final class Chops {
             }
          }
 
-         CompoundTag серии = tag.getCompound("серии");
+         CompoundTag серии = tag.getCompoundOrEmpty("серии");
 
          for (String кто : серии.keySet()) {
             try {
-               п.серии.put(UUID.fromString(кто), серии.getLong(кто));
+               п.серии.put(UUID.fromString(кто), серии.getLongOr(кто, 0L));
             } catch (IllegalArgumentException var12) {
             }
          }
@@ -246,7 +246,7 @@ public final class Chops {
             try {
                Deque<Identifier> мои = new ArrayDeque<>();
 
-               for (Tag т : tag.getList(кто, 8)) {
+               for (Tag т : tag.getListOrEmpty(кто)) {
                   Identifier имя = Identifier.tryParse(т.getAsString());
                   if (имя != null) {
                      мои.addLast(имя);

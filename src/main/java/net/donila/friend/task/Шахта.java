@@ -439,18 +439,18 @@ public final class Шахта {
    }
 
    public void load(CompoundTag tag) {
-      this.внизу = tag.getBoolean("ШахтаВнизу");
-      this.спустилсяВ = tag.getLong("ШахтаСпустилсяВ");
-      this.ждатьДо = tag.contains("ШахтаЖдатьДо") ? tag.getLong("ШахтаЖдатьДо") : -1L;
-      this.рядомПриСпуске = tag.getBoolean("ШахтаРядомПриСпуске");
-      this.занятПриСпуске = tag.getBoolean("ШахтаЗанятПриСпуске");
-      this.прыгнутьДо = tag.contains("ШахтаПрыгнутьДо") ? tag.getLong("ШахтаПрыгнутьДо") : -1L;
-      this.встретитьДо = tag.contains("ШахтаВстретитьДо") ? tag.getLong("ШахтаВстретитьДо") : -1L;
-      this.вместе = tag.getBoolean("ШахтаВместе");
-      this.просится = tag.getBoolean("ШахтаПросится");
-      this.ждётОтвета = tag.getBoolean("ШахтаЖдётОтвета");
-      this.непроситьДо = tag.contains("ШахтаНеПроситьДо") ? tag.getLong("ШахтаНеПроситьДо") : -1L;
+      this.внизу = tag.getBooleanOr("ШахтаВнизу", false);
+      this.спустилсяВ = tag.getLongOr("ШахтаСпустилсяВ", 0L);
+      this.ждатьДо = tag.contains("ШахтаЖдатьДо") ? tag.getLongOr("ШахтаЖдатьДо", 0L) : -1L;
+      this.рядомПриСпуске = tag.getBooleanOr("ШахтаРядомПриСпуске", false);
+      this.занятПриСпуске = tag.getBooleanOr("ШахтаЗанятПриСпуске", false);
+      this.прыгнутьДо = tag.contains("ШахтаПрыгнутьДо") ? tag.getLongOr("ШахтаПрыгнутьДо", 0L) : -1L;
+      this.встретитьДо = tag.contains("ШахтаВстретитьДо") ? tag.getLongOr("ШахтаВстретитьДо", 0L) : -1L;
+      this.вместе = tag.getBooleanOr("ШахтаВместе", false);
+      this.просится = tag.getBooleanOr("ШахтаПросится", false);
+      this.ждётОтвета = tag.getBooleanOr("ШахтаЖдётОтвета", false);
+      this.непроситьДо = tag.contains("ШахтаНеПроситьДо") ? tag.getLongOr("ШахтаНеПроситьДо", 0L) : -1L;
       this.сам.load(tag);
-      this.вход = tag.contains("ШахтаВход") ? BlockPos.of(tag.getLong("ШахтаВход")) : null;
+      this.вход = tag.contains("ШахтаВход") ? BlockPos.of(tag.getLongOr("ШахтаВход", 0L)) : null;
    }
 }

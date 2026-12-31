@@ -45,7 +45,7 @@ public final class BoryaBag extends AbstractContainerMenu {
    public static void register() {
       AttackEntityCallback.EVENT.register((AttackEntityCallback)(игрок, мир, рука, кто, попал) -> {
          if (кто instanceof BoryaEntity боря && можно(игрок)) {
-            if (!мир.isClientSide) {
+            if (!мир.isClientSide()) {
                открыть(игрок, боря);
             }
 

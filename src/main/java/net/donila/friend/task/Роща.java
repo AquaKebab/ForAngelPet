@@ -844,29 +844,29 @@ public final class Роща {
       this.угол = null;
       this.верх = null;
       if (tag.contains("РощаУгол") && tag.contains("РощаВерх")) {
-         int[] в = tag.getIntArray("РощаВерх");
+         int[] в = tag.getIntArray("РощаВерх").orElse(new int[0]);
          if (в.length == 400) {
-            this.угол = BlockPos.of(tag.getLong("РощаУгол"));
+            this.угол = BlockPos.of(tag.getLongOr("РощаУгол", 0L));
             this.верх = в;
          }
       }
 
-      this.сажал = tag.getBoolean("РощаСажал");
-      this.досадить = tag.getBoolean("РощаДосадить");
+      this.сажал = tag.getBooleanOr("РощаСажал", false);
+      this.досадить = tag.getBooleanOr("РощаДосадить", false);
       this.срубленные.clear();
-      ListTag список = tag.getList("РощаСрубленные", 10);
+      ListTag список = tag.getListOrEmpty("РощаСрубленные");
 
       for (int i = 0; i < список.size(); i++) {
-         CompoundTag t = список.getCompound(i);
+         CompoundTag t = список.getCompoundOrEmpty(i);
          AABB р = new AABB(
-            t.getDouble("X0"), t.getDouble("Y0"), t.getDouble("Z0"), t.getDouble("X1"), t.getDouble("Y1"), t.getDouble("Z1")
+            t.getDoubleOr("X0", 0.0), t.getDoubleOr("Y0", 0.0), t.getDoubleOr("Z0", 0.0), t.getDoubleOr("X1", 0.0), t.getDoubleOr("Y1", 0.0), t.getDoubleOr("Z1", 0.0)
          );
          this.срубленные
             .add(
                new Роща.Срубленное(
-                  BlockPos.of(t.getLong("Низ")),
+                  BlockPos.of(t.getLongOr("Низ", 0L)),
                   р,
-                  Math.min(t.getLong("Когда"), сейчас),
+                  Math.min(t.getLongOr("Когда", 0L), сейчас),
                   t.getBoolean("ВРоще"),
                   t.getInt("Заходов")
                )

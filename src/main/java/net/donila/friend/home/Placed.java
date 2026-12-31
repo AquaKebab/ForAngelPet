@@ -216,7 +216,7 @@ public final class Placed extends SavedData {
 
    public static Placed load(CompoundTag tag, Provider registries) {
       Placed отметки = new Placed();
-      ListTag список = tag.getList("cells", 12);
+      ListTag список = tag.getListOrEmpty("cells");
 
       for (int i = 0; i < список.size(); i++) {
          for (long к : ((LongArrayTag)список.get(i)).getAsLongArray()) {
@@ -224,7 +224,7 @@ public final class Placed extends SavedData {
          }
       }
 
-      for (long к : tag.getLongArray("grown")) {
+      for (long к : tag.getLongArray("grown").orElse(new long[0])) {
          отметки.выросло.add(к);
       }
 

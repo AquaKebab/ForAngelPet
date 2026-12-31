@@ -576,7 +576,7 @@ public final class ПроверкаХодьба {
    }
 
    private static Mob злой(Проверка.Сцена с, EntityType<? extends Mob> вид, double x, int y, double z) {
-      Mob м = (Mob)вид.create(с.мир);
+      Mob м = (Mob)вид.create(с.мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
       м.snapTo(ЗАЛ.getX() + x, ЗАЛ.getY() + y, ЗАЛ.getZ() + z, 90.0F, 0.0F);
       м.setNoAi(true);
       м.setPersistenceRequired();
@@ -634,7 +634,7 @@ public final class ПроверкаХодьба {
       с.поле(4650, -3100, 3);
 
       for (int н = 0; н < что.length; н++) {
-         с.ты.getInventory().setItem((с.ты.getInventory().selected + н) % 9, что[н]);
+         с.ты.getInventory().setItem((с.ты.getInventory().getSelectedSlot() + н) % 9, что[н]);
       }
 
       return с.через(0, б -> б.addTag("mcfriend.без_драки"));
@@ -703,7 +703,7 @@ public final class ПроверкаХодьба {
    }
 
    private static Zombie зомби(Проверка.Сцена с, BlockPos где) {
-      Zombie злой = (Zombie)EntityType.ZOMBIE.create(с.мир);
+      Zombie злой = (Zombie)EntityType.ZOMBIE.create(с.мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
       злой.snapTo(где.getX() + 0.5, где.getY(), где.getZ() + 0.5, -90.0F, 0.0F);
       с.мир.addFreshEntity(злой);
       return злой;

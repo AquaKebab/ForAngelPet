@@ -330,13 +330,13 @@ public final class СамПросится {
    }
 
    void load(CompoundTag tag) {
-      this.деньЖребия = tag.contains("СамДеньЖребия") ? tag.getLong("СамДеньЖребия") : -1L;
-      this.хочетВШахту = tag.getBoolean("СамХочетВШахту");
-      this.деньВШахте = tag.contains("СамДеньВШахте") ? tag.getLong("СамДеньВШахте") : -1L;
-      this.ночьЖребия = tag.contains("СамНочьЖребия") ? tag.getLong("СамНочьЖребия") : -1L;
-      this.хочетДраться = tag.getBoolean("СамХочетДраться");
-      this.ночьПросьбы = tag.contains("СамНочьПросьбы") ? tag.getLong("СамНочьПросьбы") : -1L;
-      this.ночьДраки = tag.contains("СамНочьДраки") ? tag.getLong("СамНочьДраки") : -1L;
+      this.деньЖребия = tag.contains("СамДеньЖребия") ? tag.getLongOr("СамДеньЖребия", 0L) : -1L;
+      this.хочетВШахту = tag.getBooleanOr("СамХочетВШахту", false);
+      this.деньВШахте = tag.contains("СамДеньВШахте") ? tag.getLongOr("СамДеньВШахте", 0L) : -1L;
+      this.ночьЖребия = tag.contains("СамНочьЖребия") ? tag.getLongOr("СамНочьЖребия", 0L) : -1L;
+      this.хочетДраться = tag.getBooleanOr("СамХочетДраться", false);
+      this.ночьПросьбы = tag.contains("СамНочьПросьбы") ? tag.getLongOr("СамНочьПросьбы", 0L) : -1L;
+      this.ночьДраки = tag.contains("СамНочьДраки") ? tag.getLongOr("СамНочьДраки", 0L) : -1L;
       this.проситсяДраться = false;
       this.просится = false;
       this.ждётОтвета = false;

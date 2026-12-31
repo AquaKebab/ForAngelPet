@@ -385,13 +385,13 @@ public final class ЗапасДерева {
    }
 
    public void прочитать(CompoundTag t, long сейчас) {
-      this.нетДеревьевДо = t.contains("ДеревоНетДо") ? Math.min(t.getLong("ДеревоНетДо"), сейчас + 12000L) : -1L;
-      this.просилДерево = t.getBoolean("ДеревоПросил");
-      this.уличныйВерстак = t.contains("ДеревоУличныйВерстак") ? BlockPos.of(t.getLong("ДеревоУличныйВерстак")) : null;
-      this.камняНетДо = t.contains("КаменьНетДо") ? Math.min(t.getLong("КаменьНетДо"), сейчас + 12000L) : -1L;
-      this.камняПросил = t.getBoolean("КаменьПросил");
-      this.лесенка = t.contains("КаменьЛесенка") ? BlockPos.of(t.getLong("КаменьЛесенка")) : null;
-      this.лесенкаКуда = Direction.from2DDataValue(t.getInt("КаменьЛесенкаКуда"));
-      this.лесенкаГлубже = t.getInt("КаменьЛесенкаГлубже");
+      this.нетДеревьевДо = t.contains("ДеревоНетДо") ? Math.min(t.getLongOr("ДеревоНетДо", 0L), сейчас + 12000L) : -1L;
+      this.просилДерево = t.getBooleanOr("ДеревоПросил", false);
+      this.уличныйВерстак = t.contains("ДеревоУличныйВерстак") ? BlockPos.of(t.getLongOr("ДеревоУличныйВерстак", 0L)) : null;
+      this.камняНетДо = t.contains("КаменьНетДо") ? Math.min(t.getLongOr("КаменьНетДо", 0L), сейчас + 12000L) : -1L;
+      this.камняПросил = t.getBooleanOr("КаменьПросил", false);
+      this.лесенка = t.contains("КаменьЛесенка") ? BlockPos.of(t.getLongOr("КаменьЛесенка", 0L)) : null;
+      this.лесенкаКуда = Direction.from2DDataValue(t.getIntOr("КаменьЛесенкаКуда", 0));
+      this.лесенкаГлубже = t.getIntOr("КаменьЛесенкаГлубже", 0);
    }
 }

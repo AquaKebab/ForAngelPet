@@ -165,7 +165,7 @@ public final class BoryaFoodForageHelper {
             if (BoryaCombatHelper.isUnavailable(var0) || var0.isPassenger() || var0.isSleeping() || var3 - var2.startTick > 1800L) {
                JOBS.remove(var0.getUUID());
             } else if (var3 % 4L == 0L || var2.phase == BoryaFoodForageHelper.Phase.FORAGE) {
-               ServerPlayer var5 = var1.getServer() != null ? var1.getServer().method_3760().getPlayer(var2.playerUuid) : null;
+               ServerPlayer var5 = var1.getServer() != null ? var1.getServer().getPlayerList().getPlayer(var2.playerUuid) : null;
                if (var5 == null || !var5.isAlive() || var5.level() != var1) {
                   JOBS.remove(var0.getUUID());
                } else if (var0.getTarget() == null || !var0.getTarget().isAlive() || var0.getTarget() instanceof Animal) {

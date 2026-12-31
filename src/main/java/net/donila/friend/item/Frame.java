@@ -34,7 +34,7 @@ public class Frame extends Item {
 
    public InteractionResult useOn(UseOnContext context) {
       Player player = context.getPlayer();
-      if (!context.getLevel().isClientSide && player instanceof ServerPlayer server) {
+      if (!context.getLevel().isClientSide() && player instanceof ServerPlayer server) {
          if (player.isShiftKeyDown()) {
             BOXES.remove(player.getUUID());
             show(server);
@@ -62,7 +62,7 @@ public class Frame extends Item {
 
    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
       ItemStack held = player.getItemInHand(hand);
-      if (!level.isClientSide && player instanceof ServerPlayer server) {
+      if (!level.isClientSide() && player instanceof ServerPlayer server) {
          this.save(server);
          return InteractionResultHolder.consume(held);
       } else {

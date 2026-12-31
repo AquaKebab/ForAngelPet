@@ -21,8 +21,8 @@ public final class BoryaBedSync {
    }
 
    public static void тик(MinecraftServer server) {
-      if (server.method_3780() % 20 == 0) {
-         for (ServerLevel мир : server.method_3738()) {
+      if (server.getTickCount() % 20 == 0) {
+         for (ServerLevel мир : server.getAllLevels()) {
             List<ServerPlayer> игроки = мир.players();
             if (!игроки.isEmpty()) {
                long[] кровати = кровати(мир);

@@ -45,7 +45,7 @@ public final class ОкноБориСервер {
          .min(Comparator.comparingDouble(игрок::distanceToSqr))
          .orElse(null);
       if (тут == null && !ДругойМир.верхний(игрок.level())) {
-         for (ServerLevel мир : игрок.server.method_3738()) {
+         for (ServerLevel мир : игрок.server.getAllLevels()) {
             if (тут == null && ДругойМир.верхний(мир)) {
                тут = (BoryaEntity)мир.getEntities(ModEntities.BORYA, б -> б.isAlive()).stream().findFirst().orElse(null);
             }
@@ -93,23 +93,23 @@ public final class ОкноБориСервер {
    }
 
    static void тик(MinecraftServer сервер) {
-      for (ServerPlayer игрок : сервер.method_3760().getPlayers()) {
+      for (ServerPlayer игрок : сервер.getPlayerList().getPlayers()) {
          if (игрок.containerMenu instanceof ОкноБори окно && окно.чей() != null) {
             ServerPlayNetworking.send(игрок, ОкноБориФигура.из(окно.чей()));
             ServerPlayNetworking.send(игрок, ОкноБориСущества.из(окно.чей()));
          }
       }
 
-      if (сервер.method_3780() % 5 == 0) {
-         for (ServerPlayer игрок : сервер.method_3760().getPlayers()) {
+      if (сервер.getTickCount() % 5 == 0) {
+         for (ServerPlayer игрок : сервер.getPlayerList().getPlayers()) {
             if (игрок.containerMenu instanceof ОкноБори окно) {
                послатьМир(игрок, окно);
             }
          }
       }
 
-      if (сервер.method_3780() % 10 == 0) {
-         for (ServerLevel мир : сервер.method_3738()) {
+      if (сервер.getTickCount() % 10 == 0) {
+         for (ServerLevel мир : сервер.getAllLevels()) {
             for (BoryaEntity боря : мир.getEntities(ModEntities.BORYA, б -> б.isAlive())) {
                if (боря.bag() instanceof МешокБори мешок) {
                   мешок.прибрать(вРуках(боря));
@@ -117,7 +117,7 @@ public final class ОкноБориСервер {
             }
          }
 
-         for (ServerPlayer игрок : сервер.method_3760().getPlayers()) {
+         for (ServerPlayer игрок : сервер.getPlayerList().getPlayers()) {
             if (игрок.containerMenu instanceof ОкноБори окно && окно.чей() != null) {
                ServerPlayNetworking.send(игрок, ОкноБориСостояние.из(окно.чей()));
             }

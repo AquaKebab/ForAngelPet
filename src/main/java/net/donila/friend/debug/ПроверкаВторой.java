@@ -119,8 +119,8 @@ public final class ПроверкаВторой {
                сундук(б, 0);
                int y = б.level().getHeight(Types.MOTION_BLOCKING_NO_LEAVES, ДОМИК.getX() - 1, ДОМИК.getZ() + 4);
                б.teleportTo(ДОМИК.getX() - 1 + 0.5, y, ДОМИК.getZ() + 4 + 0.5);
-               б.level().getServer().method_30002().setDayTime(106700L);
-               BoryaProgress.часыСдвинули(б.level().getServer().method_30002());
+               б.level().getServer().overworld().setDayTime(106700L);
+               BoryaProgress.часыСдвинули(б.level().getServer().overworld());
             })
          ),
          new Проверка.Пункт(
@@ -295,7 +295,7 @@ public final class ПроверкаВторой {
 
    private static void кадавр(BoryaEntity б) {
       ServerLevel мир = (ServerLevel)б.level();
-      Husk кадавр = (Husk)EntityType.HUSK.create(мир);
+      Husk кадавр = (Husk)EntityType.HUSK.create(мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
       if (кадавр != null) {
          int x = б.getBlockX() + 6;
          int z = б.getBlockZ();
@@ -345,7 +345,7 @@ public final class ПроверкаВторой {
 
    private static void кадаврНаНего(BoryaEntity б, int dx, int dz, int живёт) {
       ServerLevel мир = (ServerLevel)б.level();
-      Husk кадавр = (Husk)EntityType.HUSK.create(мир);
+      Husk кадавр = (Husk)EntityType.HUSK.create(мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
       if (кадавр != null) {
          int x = б.getBlockX() + dx;
          int z = б.getBlockZ() + dz;

@@ -87,7 +87,7 @@ public final class BoryaCommand {
    private static int очнись(CommandSourceStack откуда) {
       int сколько = 0;
 
-      for (ServerLevel мир : откуда.getServer().method_3738()) {
+      for (ServerLevel мир : откуда.getServer().getAllLevels()) {
          for (BoryaEntity боря : мир.getEntities(ModEntities.BORYA, BoryaEntity::погиб)) {
             боря.очнуться();
             сколько++;

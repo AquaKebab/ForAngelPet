@@ -93,7 +93,7 @@ final class ПроверкаБета21 {
          McFriend.LOGGER.info("ПРОВЕРКА | б21: навык каменного меча (м2) закрыл");
       }
 
-      с.ты.getInventory().setItem(с.ты.getInventory().selected, new ItemStack(Items.STONE_SWORD));
+      с.ты.getInventory().setItem(с.ты.getInventory().getSelectedSlot(), new ItemStack(Items.STONE_SWORD));
       return ПроверкаГолод.голодный(с, 10.0, б -> силы(б, 10.0)).заТобой();
    }
 
@@ -114,7 +114,7 @@ final class ПроверкаБета21 {
    }
 
    private static void погода(ServerLevel мир, boolean льёт) {
-      ServerLevel верх = мир.getServer().method_30002();
+      ServerLevel верх = мир.getServer().overworld();
       if (льёт) {
          верх.setWeatherParameters(0, 24000, true, false);
       } else {

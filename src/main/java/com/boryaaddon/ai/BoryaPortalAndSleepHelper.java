@@ -165,7 +165,7 @@ public final class BoryaPortalAndSleepHelper {
 
       UUID var4 = BoryaMultiplayerHelper.getOwnerUuid(var0);
       if (var4 != null && var1.getServer() != null) {
-         ServerPlayer var3 = var1.getServer().method_3760().getPlayer(var4);
+         ServerPlayer var3 = var1.getServer().getPlayerList().getPlayer(var4);
          if (var3 == null || !var3.isAlive() || !var3.level().dimension().equals(Level.OVERWORLD) || !var3.isSleeping()) {
             return true;
          }
@@ -272,7 +272,7 @@ public final class BoryaPortalAndSleepHelper {
       if (var0 != null) {
          tickPendingChunkRecalls(var0);
 
-         for (ServerPlayer var2 : var0.method_3760().getPlayers()) {
+         for (ServerPlayer var2 : var0.getPlayerList().getPlayers()) {
             if (var2 != null) {
                ServerLevel var3 = var2.level();
                if (var3 != null) {
@@ -329,7 +329,7 @@ public final class BoryaPortalAndSleepHelper {
 
    private static void enqueueChunkRecall(MinecraftServer var0, ServerPlayer var1, BoryaPortalAndSleepHelper.StrandedBoryaSnapshot var2, String var3) {
       if (var0 != null && var1 != null && var2 != null) {
-         ServerLevel var4 = var0.method_3847(var2.dim);
+         ServerLevel var4 = var0.getLevel(var2.dim);
          if (var4 != null) {
             BoryaPortalAndSleepHelper.PendingChunkRecall var5 = PENDING_CHUNK_RECALLS.get(var1.getUUID());
             boolean var6 = var5 != null && var5.srcDim.equals(var2.dim) && var5.chunkX == var2.chunkX && var5.chunkZ == var2.chunkZ;
@@ -357,7 +357,7 @@ public final class BoryaPortalAndSleepHelper {
 
    private static void releaseForcedChunk(MinecraftServer var0, BoryaPortalAndSleepHelper.PendingChunkRecall var1) {
       if (var0 != null && var1 != null && var1.forcedByUs) {
-         ServerLevel var2 = var0.method_3847(var1.srcDim);
+         ServerLevel var2 = var0.getLevel(var1.srcDim);
          if (var2 != null) {
             try {
                var2.setChunkForced(var1.chunkX, var1.chunkZ, false);
@@ -373,8 +373,8 @@ public final class BoryaPortalAndSleepHelper {
 
          while (var1.hasNext()) {
             BoryaPortalAndSleepHelper.PendingChunkRecall var2 = (BoryaPortalAndSleepHelper.PendingChunkRecall)((Entry)var1.next()).getValue();
-            ServerPlayer var3 = var0.method_3760().getPlayer(var2.playerUuid);
-            ServerLevel var4 = var0.method_3847(var2.srcDim);
+            ServerPlayer var3 = var0.getPlayerList().getPlayer(var2.playerUuid);
+            ServerLevel var4 = var0.getLevel(var2.srcDim);
             if (var3 != null && var3.isAlive() && var4 != null) {
                if (var4.getEntity(var2.boryaUuid) instanceof BoryaEntity var6
                   && var6.isAlive()
@@ -539,7 +539,7 @@ public final class BoryaPortalAndSleepHelper {
                   ServerPlayer var20 = null;
                   UUID var21 = BoryaMultiplayerHelper.getOwnerUuid(var0);
                   if (var21 != null && var1.getServer() != null) {
-                     ServerPlayer var22 = var1.getServer().method_3760().getPlayer(var21);
+                     ServerPlayer var22 = var1.getServer().getPlayerList().getPlayer(var21);
                      if (var22 != null && var22.isAlive() && var22.level() == var1) {
                         var20 = var22;
                      }
@@ -842,7 +842,7 @@ public final class BoryaPortalAndSleepHelper {
          if (var9 == null) {
             BoryaPortalAndSleepHelper.StrandedBoryaSnapshot var10 = getSnapshotForPlayer(var1);
             if (var10 != null) {
-               ServerLevel var11 = var3.method_3847(var10.dim);
+               ServerLevel var11 = var3.getLevel(var10.dim);
                if (var11 != null) {
                   if (!(var11.getEntity(var10.boryaUuid) instanceof BoryaEntity var13)
                      || !var13.isAlive()
@@ -898,7 +898,7 @@ public final class BoryaPortalAndSleepHelper {
          }
 
          if (var6 == null) {
-            for (ServerLevel var26 : var22.method_3738()) {
+            for (ServerLevel var26 : var22.getAllLevels()) {
                for (Entity var10 : var26.getAllEntities()) {
                   if (var10 instanceof BoryaEntity var11 && var11.isAlive() && !var11.isRemoved()) {
                      if (var5 != null && var5.equals(var11.getUUID())) {
@@ -925,7 +925,7 @@ public final class BoryaPortalAndSleepHelper {
             }
 
             if (var24 != null) {
-               ServerLevel var27 = var22.method_3847(var24.dim);
+               ServerLevel var27 = var22.getLevel(var24.dim);
                if (var27 != null) {
                   var27.getChunk(var24.chunkX, var24.chunkZ);
                   if (var27.getEntity(var24.boryaUuid) instanceof BoryaEntity var31
@@ -939,7 +939,7 @@ public final class BoryaPortalAndSleepHelper {
          }
 
          if (var6 == null) {
-            BoryaEntity var25 = (BoryaEntity)ModEntities.BORYA.create(var1);
+            BoryaEntity var25 = (BoryaEntity)ModEntities.BORYA.create(var1, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
             if (var25 == null) {
                var0.sendSystemMessage(Component.literal("§cНе удалось вернуть Борю — попробуй ещё раз в другом месте."));
                return 0;
@@ -1108,7 +1108,7 @@ public final class BoryaPortalAndSleepHelper {
    private static void pullBoryasFromDimToPlayer(
       MinecraftServer var0, ServerPlayer var1, ServerLevel var2, ResourceKey<Level> var3, BoryaPortalAndSleepHelper.StrandedBoryaSnapshot var4, boolean var5
    ) {
-      ServerLevel var6 = var0.method_3847(var3);
+      ServerLevel var6 = var0.getLevel(var3);
       if (var6 != null) {
          ArrayList var7 = new ArrayList();
 
@@ -1735,7 +1735,7 @@ public final class BoryaPortalAndSleepHelper {
             if (var4.approachTicks % 8 == 1) {
                Set var6 = collectBlockedBedHeads(var0, var1);
                if (!isBedHeadAvailable(var1, var4.bedHeadPos, var6)) {
-                  ServerPlayer var7 = var4.requesterId != null ? var1.getServer().method_3760().getPlayer(var4.requesterId) : null;
+                  ServerPlayer var7 = var4.requesterId != null ? var1.getServer().getPlayerList().getPlayer(var4.requesterId) : null;
                   BlockPos var8 = findPreferredFreeBedHead(var0, var1, var0.blockPosition(), var4.bedHeadPos, 28, var7);
                   if (var8 == null) {
                      cancelSleep(var0);
@@ -1783,7 +1783,7 @@ public final class BoryaPortalAndSleepHelper {
    private static void tryLieDownOrRedirect(BoryaEntity var0, ServerLevel var1, BoryaPortalAndSleepHelper.SleepSession var2, long var3) {
       Set var5 = collectBlockedBedHeads(var0, var1);
       if (!isBedHeadAvailable(var1, var2.bedHeadPos, var5)) {
-         ServerPlayer var6 = var2.requesterId != null ? var1.getServer().method_3760().getPlayer(var2.requesterId) : null;
+         ServerPlayer var6 = var2.requesterId != null ? var1.getServer().getPlayerList().getPlayer(var2.requesterId) : null;
          BlockPos var7 = findPreferredFreeBedHead(var0, var1, var0.blockPosition(), var2.bedHeadPos, 28, var6);
          if (var7 != null) {
             var2.bedHeadPos = var7.immutable();
@@ -1967,7 +1967,7 @@ public final class BoryaPortalAndSleepHelper {
       UUID var12 = BoryaMultiplayerHelper.getOwnerUuid(var1);
       boolean var13 = true;
       if (var12 != null && var0.getServer() != null) {
-         ServerPlayer var14 = var0.getServer().method_3760().getPlayer(var12);
+         ServerPlayer var14 = var0.getServer().getPlayerList().getPlayer(var12);
          if (var14 != null && var14.isAlive() && var14.level().dimension().equals(Level.OVERWORLD) && !var14.isSleeping()) {
             var13 = false;
          }

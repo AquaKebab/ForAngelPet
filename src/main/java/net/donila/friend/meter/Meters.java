@@ -98,11 +98,11 @@ public final class Meters {
 
    public void load(CompoundTag tag) {
       if (tag.contains("Показатели")) {
-         CompoundTag mine = tag.getCompound("Показатели");
+         CompoundTag mine = tag.getCompoundOrEmpty("Показатели");
 
          for (Meter meter : this.all.values()) {
             if (mine.contains(meter.name())) {
-               meter.set(mine.getDouble(meter.name()));
+               meter.set(mine.getDoubleOr(meter.name(), 0.0));
             }
 
             this.wasLevel.put(meter.name(), meter.level());

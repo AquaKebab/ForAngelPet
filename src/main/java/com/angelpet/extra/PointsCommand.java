@@ -130,7 +130,7 @@ public final class PointsCommand implements ModInitializer {
 
    private static void syncFightMine(MinecraftServer var0) {
       try {
-         for (ServerPlayer var2 : var0.method_3760().getPlayers()) {
+         for (ServerPlayer var2 : var0.getPlayerList().getPlayers()) {
             try {
                WorldSkillsRelay.send(var2, var0);
             } catch (Throwable var4) {

@@ -504,7 +504,7 @@ public final class ПроверкаСам {
    }
 
    private static void дваЗомбиВ(ServerLevel мир, BlockPos к) {
-      Zombie зомби = (Zombie)EntityType.ZOMBIE.create(мир);
+      Zombie зомби = (Zombie)EntityType.ZOMBIE.create(мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
       зомби.snapTo(к.getX() + 0.5, к.getY(), к.getZ() + 0.5, 0.0F, 0.0F);
       зомби.setPersistenceRequired();
       мир.addFreshEntity(зомби);
@@ -890,9 +890,9 @@ public final class ПроверкаСам {
 
    static void погода(MinecraftServer сервер, boolean дождь) {
       if (дождь) {
-         сервер.method_30002().setWeatherParameters(0, 24000, true, false);
+         сервер.overworld().setWeatherParameters(0, 24000, true, false);
       } else {
-         сервер.method_30002().setWeatherParameters(24000, 0, false, false);
+         сервер.overworld().setWeatherParameters(24000, 0, false, false);
       }
 
       Проверка.погодаТебе(сервер, дождь);
@@ -910,7 +910,7 @@ public final class ПроверкаСам {
       } else {
          BlockPos к = ступени.get(ближняя - выше);
          ЗаписьСцены.начать(с.мир, б);
-         Zombie зомби = (Zombie)EntityType.ZOMBIE.create(с.мир);
+         Zombie зомби = (Zombie)EntityType.ZOMBIE.create(с.мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
          зомби.snapTo(к.getX() + 0.5, к.getY(), к.getZ() + 0.5, 0.0F, 0.0F);
          зомби.setPersistenceRequired();
          зомби.setTarget(б);
@@ -1004,7 +1004,7 @@ public final class ПроверкаСам {
          б -> {
             BlockPos окно = б.свояШахта().окно();
             ЗаписьСцены.начать(с.мир, б);
-            Zombie зомби = (Zombie)EntityType.ZOMBIE.create(с.мир);
+            Zombie зомби = (Zombie)EntityType.ZOMBIE.create(с.мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
             зомби.snapTo(окно.getX() + 0.5, окно.getY(), окно.getZ() + 0.5, 0.0F, 0.0F);
             зомби.setPersistenceRequired();
             зомби.setTarget(б);
@@ -1176,7 +1176,7 @@ public final class ПроверкаСам {
    }
 
    private static ПроверкаСам.Память память(MinecraftServer сервер) {
-      return (ПроверкаСам.Память)сервер.method_30002().getDataStorage().computeIfAbsent(ПроверкаСам.Память.FACTORY, "mcfriend_scene_mine");
+      return (ПроверкаСам.Память)сервер.overworld().getDataStorage().computeIfAbsent(ПроверкаСам.Память.FACTORY, "mcfriend_scene_mine");
    }
 
    private static void запомнить(ServerLevel мир, CompoundTag шахта) {
@@ -1191,7 +1191,7 @@ public final class ПроверкаСам {
    }
 
    private static void снять(MinecraftServer сервер) {
-      for (ServerLevel уровень : сервер.method_3738()) {
+      for (ServerLevel уровень : сервер.getAllLevels()) {
          for (BoryaEntity боря : уровень.getEntities(ModEntities.BORYA, кто -> true)) {
             if (боря.свояШахта().есть()) {
                CompoundTag шахта = new CompoundTag();
@@ -1210,7 +1210,7 @@ public final class ПроверкаСам {
       if (!слежу) {
          слежу = true;
          ServerTickEvents.END_SERVER_TICK.register((EndTick)идёт -> {
-            if (идёт.method_3780() % 100 == 0) {
+            if (идёт.getTickCount() % 100 == 0) {
                снять(идёт);
             }
          });
@@ -1223,7 +1223,7 @@ public final class ПроверкаСам {
 
       private static ПроверкаСам.Память прочитать(CompoundTag тег, Provider реестры) {
          ПроверкаСам.Память память = new ПроверкаСам.Память();
-         память.шахта = тег.getCompound("mine");
+         память.шахта = тег.getCompoundOrEmpty("mine");
          return память;
       }
 

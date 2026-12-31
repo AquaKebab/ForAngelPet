@@ -37,7 +37,7 @@ public final class BoryaAiProactive {
             if (var1.enabled && (var1.proactiveReplies || var1.persistMemory)) {
                long var2 = System.currentTimeMillis();
 
-               for (ServerPlayer var5 : var0.method_3760().getPlayers()) {
+               for (ServerPlayer var5 : var0.getPlayerList().getPlayers()) {
                   if (var5 != null && var5.isAlive() && !var5.isSpectator() && !var5.hasDisconnected()) {
                      tickPlayer(var0, var5, var1, var2);
                   }

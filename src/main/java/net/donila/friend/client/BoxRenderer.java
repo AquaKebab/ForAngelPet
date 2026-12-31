@@ -1,7 +1,7 @@
 package net.donila.friend.client;
 
-import com.mojang.blaze3d.platform.GlStateManager.class_4534;
-import com.mojang.blaze3d.platform.GlStateManager.class_4535;
+import com.mojang.blaze3d.platform.GlStateManager.DestFactor;
+import com.mojang.blaze3d.platform.GlStateManager.SourceFactor;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.donila.friend.debug.BoxReport;
 import net.fabricmc.api.EnvType;
@@ -75,7 +75,7 @@ public final class BoxRenderer {
    private static void lines(PoseStack stack, BoxReport box) {
       if (box.hasA() && box.hasB()) {
          RenderSystem.enableBlend();
-         RenderSystem.blendFuncSeparate(class_4535.SRC_ALPHA, class_4534.ONE_MINUS_SRC_ALPHA, class_4535.ONE, class_4534.ZERO);
+         RenderSystem.blendFuncSeparate(SourceFactor.SRC_ALPHA, DestFactor.ONE_MINUS_SRC_ALPHA, SourceFactor.ONE, DestFactor.ZERO);
          RenderSystem.lineWidth(3.0F);
          RenderSystem.depthMask(false);
          RenderSystem.disableCull();

@@ -29,7 +29,7 @@ public class Gauge extends Item {
    }
 
    public InteractionResult useOn(UseOnContext context) {
-      if (context.getLevel().isClientSide) {
+      if (context.getLevel().isClientSide()) {
          return InteractionResult.SUCCESS;
       } else if (context.getPlayer() instanceof ServerPlayer player) {
          BlockPos var4 = Terrain.footing(context.getLevel(), context.getClickedPos().relative(context.getClickedFace()), 1.8);
@@ -79,7 +79,7 @@ public class Gauge extends Item {
 
    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
       ItemStack held = player.getItemInHand(hand);
-      if (!level.isClientSide && player instanceof ServerPlayer server) {
+      if (!level.isClientSide() && player instanceof ServerPlayer server) {
          if (player.isShiftKeyDown()) {
             WalkerEntity.tracing = !WalkerEntity.tracing;
             say(player, WalkerEntity.tracing ? "След включён — теперь каждый тик пишется в лог" : "След выключен");

@@ -31,12 +31,12 @@ public final class WorldSkillsRelay {
       return server != null
          && player != null
          && !player.hasDisconnected()
-         && (server.method_3816() || !server.method_19466(player.getGameProfile()))
+         && (server.isDedicatedServer() || !server.isSingleplayerOwner(player.getGameProfile()))
          && ServerPlayNetworking.canSend(player, BoryaPetNetwork.WorldSkillsSyncPayload.TYPE);
    }
 
    private static BoryaPetNetwork.WorldSkillsSyncPayload snapshot(MinecraftServer server) {
-      return new BoryaPetNetwork.WorldSkillsSyncPayload(WorldSkills.get().save(new CompoundTag(), server.method_30611()));
+      return new BoryaPetNetwork.WorldSkillsSyncPayload(WorldSkills.get().save(new CompoundTag(), server.registryAccess()));
    }
 
    public static void send(ServerPlayer player, MinecraftServer server) {
@@ -61,12 +61,12 @@ public final class WorldSkillsRelay {
 
    public static void tick(MinecraftServer server, boolean force, Map<UUID, Long> pending) {
       if (server != null) {
-         ServerLevel level = server.method_30002();
+         ServerLevel level = server.overworld();
          if (level != null && !pending.isEmpty()) {
             long now = level.getGameTime();
             each(pending.entrySet(), entry -> {
                if (now >= entry.getValue() && pending.remove(entry.getKey(), entry.getValue())) {
-                  ServerPlayer player = server.method_3760().getPlayer(entry.getKey());
+                  ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
                   if (player != null && !player.hasDisconnected()) {
                      send(player, server);
                      AddonSkillsData addon = AddonSkillsData.get(server);
@@ -78,9 +78,9 @@ public final class WorldSkillsRelay {
             });
          }
 
-         if (force || server.method_3780() % 20 == 0) {
+         if (force || server.getTickCount() % 20 == 0) {
             BoryaPetNetwork.WorldSkillsSyncPayload[] view = new BoryaPetNetwork.WorldSkillsSyncPayload[1];
-            each(server.method_3760().getPlayers(), player -> {
+            each(server.getPlayerList().getPlayers(), player -> {
                if (canReceive(player, server)) {
                   if (view[0] == null) {
                      view[0] = snapshot(server);

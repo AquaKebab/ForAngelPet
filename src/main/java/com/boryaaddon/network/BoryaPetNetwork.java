@@ -234,8 +234,8 @@ public final class BoryaPetNetwork {
                            String var5 = var0.node();
 
                            try {
-                              if (var3.method_30002() != null) {
-                                 BoryaProgress.боряЕсть(var3.method_30002());
+                              if (var3.overworld() != null) {
+                                 BoryaProgress.боряЕсть(var3.overworld());
                               }
 
                               if ("borya".equals(var4)) {
@@ -286,7 +286,7 @@ public final class BoryaPetNetwork {
          }
 
          if (!var3 && !var6 && var0.getServer() != null) {
-            ServerPlayer var9 = var0.getServer().method_3760().getPlayer(var2);
+            ServerPlayer var9 = var0.getServer().getPlayerList().getPlayer(var2);
             if (var9 != null && ServerPlayNetworking.canSend(var9, BoryaPetNetwork.PetScenePayload.TYPE)) {
                ServerPlayNetworking.send(var9, var5);
             }
@@ -309,7 +309,7 @@ public final class BoryaPetNetwork {
          }
 
          if (!var4 && !var8 && var0.getServer() != null) {
-            ServerPlayer var11 = var0.getServer().method_3760().getPlayer(var2);
+            ServerPlayer var11 = var0.getServer().getPlayerList().getPlayer(var2);
             if (var11 != null && ServerPlayNetworking.canSend(var11, BoryaPetNetwork.SocialScenePayload.TYPE)) {
                ServerPlayNetworking.send(var11, var7);
             }
@@ -457,8 +457,8 @@ public final class BoryaPetNetwork {
    }
 
    public static void scheduleDelayedWorldSkillsSync(ServerPlayer var0, MinecraftServer var1) {
-      if (var0 != null && var1 != null && var1.method_30002() != null) {
-         long var2 = var1.method_30002().getGameTime();
+      if (var0 != null && var1 != null && var1.overworld() != null) {
+         long var2 = var1.overworld().getGameTime();
          UUID var4 = var0.getUUID();
          PENDING_DELAYED_SKILL_SYNC.put(var4, var2 + 20L);
          PENDING_SECOND_SKILL_SYNC.put(var4, var2 + 80L);
@@ -490,7 +490,7 @@ public final class BoryaPetNetwork {
 
    public static void tickServerMainBranchProgress(MinecraftServer var0) {
       if (var0 != null) {
-         ServerLevel var1 = var0.method_30002();
+         ServerLevel var1 = var0.overworld();
          if (var1 != null) {
             boolean var2 = hasAnyBorya(var0);
             if (var2) {
@@ -503,7 +503,7 @@ public final class BoryaPetNetwork {
                long var7 = var4.boryaaddon$getProzhito();
                if (var7 >= 0L && lastServerProgressGameTime >= 0L && lastObservedProzhito >= 0L) {
                   long var9 = var17 - lastServerProgressGameTime;
-                  if (var9 > 0L && var7 <= lastObservedProzhito && !var0.method_3760().getPlayers().isEmpty() && var2) {
+                  if (var9 > 0L && var7 <= lastObservedProzhito && !var0.getPlayerList().getPlayers().isEmpty() && var2) {
                      long var11 = Math.min(var9, 200L);
                      long var13 = AddonSkillsData.applyAllBranchLongBonus("native_borya", var11);
                      long var15 = var7 + Math.max(1L, var13);
@@ -515,7 +515,7 @@ public final class BoryaPetNetwork {
 
                lastServerProgressGameTime = var17;
                lastObservedProzhito = var7;
-               if (var0.method_3816()) {
+               if (var0.isDedicatedServer()) {
                   if (!MineProgress.первоеКопаниеМожно()) {
                      long var18 = System.currentTimeMillis();
                      if (firstDigWaitStartedMs < 0L) {
@@ -554,7 +554,7 @@ public final class BoryaPetNetwork {
       } else {
          return !ServerPlayNetworking.canSend(var0, BoryaPetNetwork.WorldSkillsSyncPayload.TYPE)
             ? false
-            : var1.method_3816() || !var1.method_3724() || var1.method_3860() || var1.method_3760().getPlayerCount() > 1;
+            : var1.isDedicatedServer() || !var1.isSingleplayer() || var1.isPublished() || var1.getPlayerList().getPlayerCount() > 1;
       }
    }
 
@@ -565,8 +565,8 @@ public final class BoryaPetNetwork {
                return;
             }
 
-            if (var1.method_30002() != null && hasAnyBorya(var1)) {
-               BoryaProgress.боряЕсть(var1.method_30002());
+            if (var1.overworld() != null && hasAnyBorya(var1)) {
+               BoryaProgress.боряЕсть(var1.overworld());
             }
 
             WorldSkills var2 = WorldSkills.get();
@@ -574,7 +574,7 @@ public final class BoryaPetNetwork {
                return;
             }
 
-            CompoundTag var3 = var2.save(new CompoundTag(), var1.method_30611());
+            CompoundTag var3 = var2.save(new CompoundTag(), var1.registryAccess());
             ServerPlayNetworking.send(var0, new BoryaPetNetwork.WorldSkillsSyncPayload(var3));
             LAST_SYNCED_KEY_BY_PLAYER.put(var0.getUUID(), var3.toString());
          } catch (Throwable var4) {
@@ -590,8 +590,8 @@ public final class BoryaPetNetwork {
                return;
             }
 
-            if (var1.method_30002() != null && hasAnyBorya(var1)) {
-               BoryaProgress.боряЕсть(var1.method_30002());
+            if (var1.overworld() != null && hasAnyBorya(var1)) {
+               BoryaProgress.боряЕсть(var1.overworld());
             }
 
             WorldSkills var2 = WorldSkills.get();
@@ -599,7 +599,7 @@ public final class BoryaPetNetwork {
                return;
             }
 
-            CompoundTag var3 = var2.save(new CompoundTag(), var1.method_30611());
+            CompoundTag var3 = var2.save(new CompoundTag(), var1.registryAccess());
             ServerPlayNetworking.send(var0, new BoryaPetNetwork.WorldSkillsSyncPayload(var3));
             LAST_SYNCED_KEY_BY_PLAYER.put(var0.getUUID(), var3.toString());
          } catch (Throwable var4) {
@@ -616,7 +616,7 @@ public final class BoryaPetNetwork {
             Entry var5 = (Entry)var4.next();
             if (var2 >= (Long)var5.getValue()) {
                var4.remove();
-               ServerPlayer var6 = var0.method_3760().getPlayer((UUID)var5.getKey());
+               ServerPlayer var6 = var0.getPlayerList().getPlayer((UUID)var5.getKey());
                if (var6 != null && !var6.hasDisconnected()) {
                   sendWorldSkillsTo(var6, var0);
 
@@ -640,7 +640,7 @@ public final class BoryaPetNetwork {
 
    public static void tickWorldSkillsSync(MinecraftServer var0, boolean var1) {
       if (var0 != null) {
-         ServerLevel var2 = var0.method_30002();
+         ServerLevel var2 = var0.overworld();
          if (var2 != null) {
             long var3 = var2.getGameTime();
             flushPendingMap(var0, PENDING_DELAYED_SKILL_SYNC, var3);
@@ -651,7 +651,7 @@ public final class BoryaPetNetwork {
             try {
                ArrayList var18 = new ArrayList();
 
-               for (ServerPlayer var5 : var0.method_3760().getPlayers()) {
+               for (ServerPlayer var5 : var0.getPlayerList().getPlayers()) {
                   if (shouldReceiveWorldSkillsSync(var5, var0)) {
                      var18.add(var5);
                   }
@@ -666,7 +666,7 @@ public final class BoryaPetNetwork {
                   return;
                }
 
-               CompoundTag var20 = var19.save(new CompoundTag(), var0.method_30611());
+               CompoundTag var20 = var19.save(new CompoundTag(), var0.registryAccess());
                String var6 = var20.toString();
                int var7 = var18.size();
                boolean var8 = var7 != lastSyncedPlayerCount;

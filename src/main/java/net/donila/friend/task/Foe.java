@@ -3447,7 +3447,7 @@ public final class Foe implements Task {
    }
 
    private static boolean никогоВИгре(ServerLevel мир) {
-      return мир.getServer().method_3760().getPlayerCount() == 0;
+      return мир.getServer().getPlayerList().getPlayerCount() == 0;
    }
 
    static Player игрок(BoryaEntity who, double даль) {

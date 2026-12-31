@@ -293,7 +293,7 @@ public final class BoryaSocialChatHelper {
          }
 
          if (var1 % 25L == 13L && CoreBugFixHooks.getLiveBoryaCount() >= 2) {
-            for (ServerLevel var25 : var0.method_3738()) {
+            for (ServerLevel var25 : var0.getAllLevels()) {
                List var27 = CoreBugFixHooks.getLiveBoryasInLevel(var25);
                if (var27.size() >= 2) {
                   ArrayList var29 = new ArrayList(var27.size());

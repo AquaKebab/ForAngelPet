@@ -320,7 +320,7 @@ public final class HomeMemory {
          д.putBoolean("ночует", this.дом.ночует());
          д.putLong("с", this.дом.с());
          if (this.дом.чей() != null) {
-            д.putUUID("чей", this.дом.чей());
+            д.store("чей", net.minecraft.core.UUIDUtil.CODEC, this.дом.чей());
          }
 
          tag.put("Дом", д);
@@ -330,16 +330,16 @@ public final class HomeMemory {
    public void load(CompoundTag tag) {
       this.дом = null;
       this.ждёт = null;
-      this.ночей = tag.getInt("ДомНочей");
-      this.другойX = tag.getDouble("ДомДругойX");
-      this.другойZ = tag.getDouble("ДомДругойZ");
-      this.день = tag.contains("ДомДень") ? tag.getLong("ДомДень") : -1L;
+      this.ночей = tag.getIntOr("ДомНочей", 0);
+      this.другойX = tag.getDoubleOr("ДомДругойX", 0.0);
+      this.другойZ = tag.getDoubleOr("ДомДругойZ", 0.0);
+      this.день = tag.contains("ДомДень") ? tag.getLongOr("ДомДень", 0L) : -1L;
       if (tag.contains("Дом")) {
-         CompoundTag д = tag.getCompound("Дом");
+         CompoundTag д = tag.getCompoundOrEmpty("Дом");
 
          HomeGuess.Ступень ступень;
          try {
-            ступень = HomeGuess.Ступень.valueOf(д.getString("ступень"));
+            ступень = HomeGuess.Ступень.valueOf(д.getStringOr("ступень", ""));
          } catch (IllegalArgumentException беда) {
             ступень = HomeGuess.Ступень.ПОСТРОЙКА;
          }
@@ -349,13 +349,13 @@ public final class HomeMemory {
             д.getDouble("z"),
             д.getInt("низ"),
             д.getInt("верх"),
-            числа(д.getIntArray("углыX")),
-            числа(д.getIntArray("углыZ")),
+            числа(д.getIntArray("углыX").orElse(new int[0])),
+            числа(д.getIntArray("углыZ").orElse(new int[0])),
             ступень,
             д.getDouble("вероятность"),
             д.getBoolean("ночует"),
             д.getLong("с"),
-            д.hasUUID("чей") ? д.getUUID("чей") : null
+            д.contains("чей") ? д.read("чей", net.minecraft.core.UUIDUtil.CODEC).orElse(null) : null
          );
       }
    }

@@ -90,7 +90,7 @@ public final class AddonNetworking {
       if (server != null && data != null) {
          AddonNetworking.SyncSkillsPayload payload = buildPayload(data);
 
-         for (ServerPlayer player : server.method_3760().getPlayers()) {
+         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             ServerPlayNetworking.send(player, payload);
          }
       }

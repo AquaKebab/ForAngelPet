@@ -768,29 +768,29 @@ public final class ПодЗемлёй {
 
    public void load(CompoundTag tag) {
       this.темнотаВид.clear();
-      CompoundTag темнота = tag.getCompound("ШахтаТемнота");
+      CompoundTag темнота = tag.getCompoundOrEmpty("ШахтаТемнота");
 
       for (String вид : темнота.keySet()) {
-         this.темнотаВид.put(вид, темнота.getLong(вид));
+         this.темнотаВид.put(вид, темнота.getLongOr(вид, 0L));
       }
 
       this.вспомнить.clear();
-      CompoundTag вспомнить = tag.getCompound("ШахтаВспомнить");
+      CompoundTag вспомнить = tag.getCompoundOrEmpty("ШахтаВспомнить");
 
       for (String ключ : вспомнить.keySet()) {
          Identifier вид = Identifier.tryParse(ключ);
          if (вид != null) {
-            this.вспомнить.put(вид, вспомнить.getString(ключ));
+            this.вспомнить.put(вид, вспомнить.getStringOr(ключ, ""));
          }
       }
 
       this.твоя.clear();
 
-      for (Tag т : tag.getList("ШахтаТвояРуда", 10)) {
+      for (Tag т : tag.getListOrEmpty("ШахтаТвояРуда")) {
          CompoundTag к = (CompoundTag)т;
-         Identifier id = Identifier.tryParse(к.getString("id"));
-         if (id != null && BuiltInRegistries.ITEM.containsKey(id) && к.getInt("n") > 0) {
-            this.твоя.merge((Item)BuiltInRegistries.ITEM.get(id), к.getInt("n"), Integer::sum);
+         Identifier id = Identifier.tryParse(к.getStringOr("id", ""));
+         if (id != null && BuiltInRegistries.ITEM.containsKey(id) && к.getIntOr("n", 0) > 0) {
+            this.твоя.merge((Item)BuiltInRegistries.ITEM.get(id), к.getIntOr("n", 0), Integer::sum);
          }
       }
    }

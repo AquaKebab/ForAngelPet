@@ -104,7 +104,7 @@ final class ПроверкаДрака {
          "Сперва голова на кадавре, потом фраза, на тебя не оборачивается. Подходит и бьёт, не отводя от него глаз. Бьёшь больше, чем Боря: кадавр идёт на тебя и примерно раз в 5 секунд задевает Борю. Бьёт больше Боря: идёт на него. Победили вместе: фраза про вас двоих.",
          с -> {
             драка(с);
-            с.ты.getInventory().setItem(с.ты.getInventory().selected, new ItemStack(Items.WOODEN_SWORD));
+            с.ты.getInventory().setItem(с.ты.getInventory().getSelectedSlot(), new ItemStack(Items.WOODEN_SWORD));
             с.через(100, б -> злой(б, КАДАВР, 6, 10, с.ты));
          }
       ),
@@ -129,7 +129,7 @@ final class ПроверкаДрака {
          "Подбирает, держит меч перед собой, полсекунды смотрит на него, говорит про деревянный меч, глядя на тебя, и убирает. Кадавр идёт: Боря полностью оборачивается, смотрит 0,3 секунды и только потом идёт в драку. Фразы спокойнее: нейтральные. Меч у него в руке, бьёт быстрее и сильнее кулака. Драка кончилась: через пару секунд меч убран.",
          с -> {
             драка(с, "м1");
-            с.ты.getInventory().setItem(с.ты.getInventory().selected, new ItemStack(Items.WOODEN_SWORD));
+            с.ты.getInventory().setItem(с.ты.getInventory().getSelectedSlot(), new ItemStack(Items.WOODEN_SWORD));
             с.когда(ПроверкаДрака::естьМеч, б -> Проверка.через(60, кто -> злой(кто, КАДАВР, -12, 0, кто)));
          }
       ),
@@ -139,7 +139,7 @@ final class ПроверкаДрака {
          "Подбирает, кидает обратно тебе под ноги и говорит про алмазный. Пока говорит, смотрит на тебя головой и поворачивается за тобой, если ты ходишь. В чате серая строка: почему не взял.",
          с -> {
             драка(с, "м1");
-            с.ты.getInventory().setItem(с.ты.getInventory().selected, new ItemStack(Items.DIAMOND_SWORD));
+            с.ты.getInventory().setItem(с.ты.getInventory().getSelectedSlot(), new ItemStack(Items.DIAMOND_SWORD));
          }
       ),
       new Проверка.Пункт(
@@ -148,7 +148,7 @@ final class ПроверкаДрака {
          "Кожаный: надевает сразу, на нём видно, и уже потом говорит. Смотри, как выглядит броня на нём: сделал обычным слоем игры, в игре не смотрел. Железный: кидает обратно тебе под ноги, говорит про железо, в чате серая строка: почему не взял.",
          с -> {
             драка(с, "б1");
-            int ячейка = с.ты.getInventory().selected;
+            int ячейка = с.ты.getInventory().getSelectedSlot();
             с.ты.getInventory().setItem(ячейка, new ItemStack(Items.LEATHER_CHESTPLATE));
             с.ты.getInventory().setItem((ячейка + 1) % 9, new ItemStack(Items.IRON_CHESTPLATE));
          }
@@ -204,7 +204,7 @@ final class ПроверкаДрака {
          "Берёт лук и говорит про лук. Стрелы берёт молча: про лук только что сказал. Кадавр далеко: стоит, секунду натягивает лук и стреляет. Подошёл ближе 5 блоков: лук убран, в руке меч, бьёт. Драка кончилась: лук убран. Смотри позу с луком: на стенде её не видно. Первая стрела тоже с луком в руках, стрела вылетает из лука, а не из-за спины.",
          с -> {
             драка(с, "м1", "м2", "лук").через(0, б -> б.bag().setItem(0, new ItemStack(Items.STONE_SWORD)));
-            int ячейка = с.ты.getInventory().selected;
+            int ячейка = с.ты.getInventory().getSelectedSlot();
             с.ты.getInventory().setItem(ячейка, new ItemStack(Items.BOW));
             с.ты.getInventory().setItem((ячейка + 1) % 9, new ItemStack(Items.ARROW, 32));
             с.когда(ПроверкаДрака::лукИСтрелы, б -> Проверка.через(60, кто -> злой(кто, КАДАВР, -12, 0, кто)));
@@ -216,7 +216,7 @@ final class ПроверкаДрака {
          "Подбирает, берёт лук в руку и смотрит на него, пока говорит, что не умеет. На «Держи» кидает тебе под ноги; нет во фразе «Держи»: кидает, когда договорил. В чате серая строка: почему не взял.",
          с -> {
             драка(с, "м1");
-            с.ты.getInventory().setItem(с.ты.getInventory().selected, new ItemStack(Items.BOW));
+            с.ты.getInventory().setItem(с.ты.getInventory().getSelectedSlot(), new ItemStack(Items.BOW));
          }
       ),
       new Проверка.Пункт(
@@ -800,7 +800,7 @@ final class ПроверкаДрака {
                б.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.GOLDEN_LEGGINGS));
                б.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
             });
-            int ячейка = с.ты.getInventory().selected;
+            int ячейка = с.ты.getInventory().getSelectedSlot();
             с.ты.getInventory().setItem(ячейка, new ItemStack(Items.CHAINMAIL_LEGGINGS));
             с.ты.getInventory().setItem((ячейка + 1) % 9, чары(с.мир, new ItemStack(Items.IRON_CHESTPLATE), Enchantments.PROTECTION, 4));
          }
@@ -907,7 +907,7 @@ final class ПроверкаДрака {
       double даль = Math.max(0.01, Math.sqrt(dx * dx + dz * dz));
       double кX = (dx - dz) / даль / Math.sqrt(2.0);
       double кZ = (dz + dx) / даль / Math.sqrt(2.0);
-      Husk второй = (Husk)EntityType.HUSK.create(мир);
+      Husk второй = (Husk)EntityType.HUSK.create(мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
       второй.snapTo(боря.getX() + кX * 1.5, боря.getY(), боря.getZ() + кZ * 1.5, мир.random.nextFloat() * 360.0F, 0.0F);
       второй.setPersistenceRequired();
       второй.setTarget(боря);
@@ -1194,7 +1194,7 @@ final class ПроверкаДрака {
       ServerLevel мир = (ServerLevel)боря.level();
       int x = боря.getBlockX() + dx;
       int z = боря.getBlockZ() + dz;
-      T злой = (T)вид.create(мир);
+      T злой = (T)вид.create(мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
       злой.snapTo(x + 0.5, мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5, мир.random.nextFloat() * 360.0F, 0.0F);
       злой.setPersistenceRequired();
       if (наКого != null) {

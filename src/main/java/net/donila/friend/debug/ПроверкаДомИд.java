@@ -459,7 +459,7 @@ final class ПроверкаДомИд {
 
    private static void скелет(BoryaEntity б) {
       ServerLevel мир = (ServerLevel)б.level();
-      Mob м = (Mob)EntityType.SKELETON.create(мир);
+      Mob м = (Mob)EntityType.SKELETON.create(мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
       int x = б.getBlockX() + 4;
       int z = б.getBlockZ() - 12;
       м.snapTo(x + 0.5, земля(мир, x, z), z + 0.5, 0.0F, 0.0F);
@@ -488,7 +488,7 @@ final class ПроверкаДомИд {
 
    private static void стрела(BoryaEntity б, Mob стрелок) {
       ServerLevel мир = (ServerLevel)б.level();
-      Arrow а = (Arrow)EntityType.ARROW.create(мир);
+      Arrow а = (Arrow)EntityType.ARROW.create(мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
       Vec3 от = стрелок.position().subtract(б.position()).multiply(1.0, 0.0, 1.0).normalize();
       Vec3 цель = б.position().add(б.getDeltaMovement()).add(0.0, б.getBbHeight() * 0.6, 0.0);
       Vec3 старт = цель.add(от.scale(2.0));
@@ -501,7 +501,7 @@ final class ПроверкаДомИд {
 
    private static void пчела(BoryaEntity б) {
       ServerLevel мир = (ServerLevel)б.level();
-      Mob м = (Mob)EntityType.BEE.create(мир);
+      Mob м = (Mob)EntityType.BEE.create(мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
       м.snapTo(б.getX() + 1.5, б.getY() + 1.0, б.getZ(), 0.0F, 0.0F);
       м.setPersistenceRequired();
       мир.addFreshEntity(м);
@@ -537,7 +537,7 @@ final class ПроверкаДомИд {
 
    private static void зверь(BoryaEntity б, EntityType<? extends Mob> вид, int dx, int dz) {
       ServerLevel мир = (ServerLevel)б.level();
-      Mob м = (Mob)вид.create(мир);
+      Mob м = (Mob)вид.create(мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
       int x = б.getBlockX() + dx;
       int z = б.getBlockZ() + dz;
       м.snapTo(x + 0.5, земля(мир, x, z), z + 0.5, 0.0F, 0.0F);
@@ -562,7 +562,7 @@ final class ПроверкаДомИд {
    private static void тыВпереди(BoryaEntity б) {
       ServerLevel мир = (ServerLevel)б.level();
       HomeMemory.Дом дом = б.дом().дом();
-      ServerPlayer ты = (ServerPlayer)мир.getServer().method_3760().getPlayers().stream().findFirst().orElse(null);
+      ServerPlayer ты = (ServerPlayer)мир.getServer().getPlayerList().getPlayers().stream().findFirst().orElse(null);
       if (дом != null && ты != null && б.домойПоКнопке()) {
          double dx = дом.x() - б.getX();
          double dz = дом.z() - б.getZ();
@@ -594,7 +594,7 @@ final class ПроверкаДомИд {
 
    private static void когдаУшёл(BoryaEntity б) {
       if (б.isAlive()) {
-         ServerPlayer ты = (ServerPlayer)((ServerLevel)б.level()).getServer().method_3760().getPlayers().stream().findFirst().orElse(null);
+         ServerPlayer ты = (ServerPlayer)((ServerLevel)б.level()).getServer().getPlayerList().getPlayers().stream().findFirst().orElse(null);
          if (б.домойПоКнопке() && ты != null && б.distanceTo(ты) > 65.0) {
             тыВпереди(б);
          } else {
@@ -621,7 +621,7 @@ final class ПроверкаДомИд {
 
    private static void бьёт(BoryaEntity б) {
       ServerLevel мир = (ServerLevel)б.level();
-      Mob з = (Mob)EntityType.ZOMBIE.create(мир);
+      Mob з = (Mob)EntityType.ZOMBIE.create(мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
       int x = б.getBlockX() - 2;
       int z = б.getBlockZ();
       з.snapTo(x + 0.5, земля(мир, x, z), z + 0.5, 0.0F, 0.0F);
@@ -657,7 +657,7 @@ final class ПроверкаДомИд {
       Mob первый = null;
 
       for (int dx : new int[]{-1, 1}) {
-         Mob м = (Mob)EntityType.ZOMBIE.create(мир);
+         Mob м = (Mob)EntityType.ZOMBIE.create(мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
          int x = bx + dx;
          int z = bz - 2;
          м.snapTo(x + 0.5, земля(мир, x, z), z + 0.5, 0.0F, 0.0F);
@@ -672,7 +672,7 @@ final class ПроверкаДомИд {
 
    private static void дождь(BoryaEntity б) {
       MinecraftServer сервер = б.level().getServer();
-      сервер.method_30002().setWeatherParameters(0, 24000, true, false);
+      сервер.overworld().setWeatherParameters(0, 24000, true, false);
       Проверка.погодаТебе(сервер, true);
    }
 

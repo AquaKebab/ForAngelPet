@@ -63,7 +63,7 @@ public final class ActionLog {
    }
 
    public static void тик(BoryaEntity who) {
-      if (!ВЫКЛЮЧЕН && !сломался && !who.level().isClientSide && !who.getTags().contains("mcfriend_povtor")) {
+      if (!ВЫКЛЮЧЕН && !сломался && !who.level().isClientSide() && !who.getTags().contains("mcfriend_povtor")) {
          ActionLog.Было было = БЫЛО.computeIfAbsent(who.getId(), id -> new ActionLog.Было());
          long сейчас = who.level().getGameTime();
          if (было.тик0 < 0L) {
@@ -421,7 +421,7 @@ public final class ActionLog {
    }
 
    public static void тикКлиента(BoryaEntity who) {
-      if (!ВЫКЛЮЧЕН && !сломалсяКлиент && who.level().isClientSide) {
+      if (!ВЫКЛЮЧЕН && !сломалсяКлиент && who.level().isClientSide()) {
          float голова = who.getYHeadRot();
          float тело = who.yBodyRot;
          float наклон = who.getXRot();

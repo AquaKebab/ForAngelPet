@@ -88,7 +88,7 @@ public final class BoryaMultiplayerData extends SavedData {
          return var1;
       }
 
-      ServerLevel var2 = var0.method_30002();
+      ServerLevel var2 = var0.overworld();
       if (var2 == null) {
          return null;
       }
@@ -405,10 +405,10 @@ public final class BoryaMultiplayerData extends SavedData {
 
       for (BoryaMultiplayerData.Profile var5 : this.byOwner.values()) {
          CompoundTag var6 = new CompoundTag();
-         var6.putUUID("owner", var5.ownerUuid);
+         var6.store("owner", net.minecraft.core.UUIDUtil.CODEC, var5.ownerUuid);
          var6.putString("ownerName", var5.ownerName != null ? var5.ownerName : "Игрок");
          if (var5.boryaUuid != null) {
-            var6.putUUID("borya", var5.boryaUuid);
+            var6.store("borya", net.minecraft.core.UUIDUtil.CODEC, var5.boryaUuid);
          }
 
          var6.putInt("personality", var5.personalityId);
@@ -446,7 +446,7 @@ public final class BoryaMultiplayerData extends SavedData {
 
       for (UUID var20 : this.noTeleportPlayers) {
          CompoundTag var9 = new CompoundTag();
-         var9.putUUID("u", var20);
+         var9.store("u", net.minecraft.core.UUIDUtil.CODEC, var20);
          var16.add(var9);
       }
 
@@ -456,7 +456,7 @@ public final class BoryaMultiplayerData extends SavedData {
 
       for (UUID var22 : this.disabledPlayers) {
          CompoundTag var10 = new CompoundTag();
-         var10.putUUID("u", var22);
+         var10.store("u", net.minecraft.core.UUIDUtil.CODEC, var22);
          var19.add(var10);
       }
 
@@ -470,21 +470,21 @@ public final class BoryaMultiplayerData extends SavedData {
          return var2;
       }
 
-      var2.coopXp = var0.getInt("coopXp");
-      var2.sharedSingleMode = var0.getBoolean("sharedSingleMode");
-      if (var0.contains("disabledPlayers", 9)) {
-         ListTag var3 = var0.getList("disabledPlayers", 10);
+      var2.coopXp = var0.getIntOr("coopXp", 0);
+      var2.sharedSingleMode = var0.getBooleanOr("sharedSingleMode", false);
+      if (var0.contains("disabledPlayers")) {
+         ListTag var3 = var0.getListOrEmpty("disabledPlayers");
 
          for (int var4 = 0; var4 < var3.size(); var4++) {
-            CompoundTag var5 = var3.getCompound(var4);
-            if (var5.hasUUID("u")) {
-               var2.disabledPlayers.add(var5.getUUID("u"));
+            CompoundTag var5 = var3.getCompoundOrEmpty(var4);
+            if (var5.contains("u")) {
+               var2.disabledPlayers.add(var5.read("u", net.minecraft.core.UUIDUtil.CODEC).orElse(null));
             }
          }
       }
 
-      if (var0.contains("metPairs", 9)) {
-         ListTag var17 = var0.getList("metPairs", 10);
+      if (var0.contains("metPairs")) {
+         ListTag var17 = var0.getListOrEmpty("metPairs");
 
          for (int var21 = 0; var21 < var17.size(); var21++) {
             String var25 = var17.getCompound(var21).getString("k");
@@ -494,8 +494,8 @@ public final class BoryaMultiplayerData extends SavedData {
          }
       }
 
-      if (var0.contains("lockedChests", 9)) {
-         ListTag var18 = var0.getList("lockedChests", 10);
+      if (var0.contains("lockedChests")) {
+         ListTag var18 = var0.getListOrEmpty("lockedChests");
 
          for (int var22 = 0; var22 < var18.size(); var22++) {
             String var26 = var18.getCompound(var22).getString("k");
@@ -505,36 +505,36 @@ public final class BoryaMultiplayerData extends SavedData {
          }
       }
 
-      if (var0.contains("noTeleportPlayers", 9)) {
-         ListTag var19 = var0.getList("noTeleportPlayers", 10);
+      if (var0.contains("noTeleportPlayers")) {
+         ListTag var19 = var0.getListOrEmpty("noTeleportPlayers");
 
          for (int var23 = 0; var23 < var19.size(); var23++) {
-            CompoundTag var27 = var19.getCompound(var23);
-            if (var27.hasUUID("u")) {
-               var2.noTeleportPlayers.add(var27.getUUID("u"));
+            CompoundTag var27 = var19.getCompoundOrEmpty(var23);
+            if (var27.contains("u")) {
+               var2.noTeleportPlayers.add(var27.read("u", net.minecraft.core.UUIDUtil.CODEC).orElse(null));
             }
          }
       }
 
-      if (!var0.contains("profiles", 9)) {
+      if (!var0.contains("profiles")) {
          return var2;
       }
 
-      ListTag var20 = var0.getList("profiles", 10);
+      ListTag var20 = var0.getListOrEmpty("profiles");
       BoryaMultiplayerData.Profile var24 = null;
       boolean var28 = false;
 
       for (int var6 = 0; var6 < var20.size(); var6++) {
-         CompoundTag var7 = var20.getCompound(var6);
-         if (var7.hasUUID("owner")) {
-            UUID var8 = var7.getUUID("owner");
-            String var9 = var7.getString("ownerName");
-            UUID var10 = var7.hasUUID("borya") ? var7.getUUID("borya") : null;
-            int var11 = var7.getInt("personality");
+         CompoundTag var7 = var20.getCompoundOrEmpty(var6);
+         if (var7.contains("owner")) {
+            UUID var8 = var7.read("owner", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
+            String var9 = var7.getStringOr("ownerName", "");
+            UUID var10 = var7.contains("borya") ? var7.read("borya", net.minecraft.core.UUIDUtil.CODEC).orElse(null) : null;
+            int var11 = var7.getIntOr("personality", 0);
             String var12 = var7.getString("favoriteFood").toLowerCase(Locale.ROOT);
-            int var13 = var7.getInt("hobby");
-            int var14 = var7.contains("furColor") ? var7.getInt("furColor") : 0;
-            String var15 = var7.contains("customNick") ? var7.getString("customNick") : "";
+            int var13 = var7.getIntOr("hobby", 0);
+            int var14 = var7.contains("furColor") ? var7.getIntOr("furColor", 0) : 0;
+            String var15 = var7.contains("customNick") ? var7.getStringOr("customNick", "") : "";
             BoryaMultiplayerData.Profile var16 = new BoryaMultiplayerData.Profile(var8, var9, var10, var11, var12, var13, var14, var15);
             if (var24 == null) {
                var24 = var16;

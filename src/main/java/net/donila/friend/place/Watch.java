@@ -23,7 +23,7 @@ public final class Watch {
 
    public static void register() {
       UseBlockCallback.EVENT.register((UseBlockCallback)(player, level, hand, hit) -> {
-         if (!level.isClientSide && level instanceof ServerLevel server) {
+         if (!level.isClientSide() && level instanceof ServerLevel server) {
             ItemStack held = player.getItemInHand(hand);
             if (held.getItem() instanceof BlockItem item && item.getBlock() instanceof EntityBlock) {
                watch(server, hit.getBlockPos(), player);

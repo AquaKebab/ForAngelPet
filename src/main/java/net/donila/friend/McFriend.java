@@ -152,7 +152,7 @@ public class McFriend implements ModInitializer {
       UseBlockCallback.EVENT
          .register(
             (UseBlockCallback)(игрок, мир, рука, куда) -> {
-               if (!мир.isClientSide && мир instanceof ServerLevel сервер) {
+               if (!мир.isClientSide() && мир instanceof ServerLevel сервер) {
                   BlockPos где = куда.getBlockPos();
                   BlockState s = сервер.getBlockState(где);
                   if (!(s.getBlock() instanceof BedBlock)) {

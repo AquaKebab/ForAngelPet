@@ -32,7 +32,7 @@ public class Marker extends Item {
    }
 
    public InteractionResult useOn(UseOnContext context) {
-      if (context.getLevel().isClientSide) {
+      if (context.getLevel().isClientSide()) {
          return InteractionResult.SUCCESS;
       }
 

@@ -136,9 +136,9 @@ public final class Инвентарь {
    }
 
    public void load(CompoundTag t) {
-      this.предупредил = t.getBoolean("Предупредил");
-      this.выкинулФразаВ = t.contains("ВыкинулФраза") ? t.getLong("ВыкинулФраза") : -4611686018427387904L;
-      this.неДошёлДо = t.contains("НеДошёлДо") ? t.getLong("НеДошёлДо") : -4611686018427387904L;
+      this.предупредил = t.getBooleanOr("Предупредил", false);
+      this.выкинулФразаВ = t.contains("ВыкинулФраза") ? t.getLongOr("ВыкинулФраза", 0L) : -4611686018427387904L;
+      this.неДошёлДо = t.contains("НеДошёлДо") ? t.getLongOr("НеДошёлДо", 0L) : -4611686018427387904L;
    }
 
    public record Запрос(ItemEntity вещь, long когда, double даль, boolean кнопка) {

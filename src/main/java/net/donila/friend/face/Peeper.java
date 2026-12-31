@@ -51,7 +51,7 @@ public class Peeper extends PathfinderMob implements Faced {
 
    public boolean hurtClient(DamageSource откуда, float сколько) {
       boolean больно = super.hurtClient(откуда, сколько);
-      if (больно && !this.level().isClientSide) {
+      if (больно && !this.level().isClientSide()) {
          this.eyes.ударили(откуда);
       }
 

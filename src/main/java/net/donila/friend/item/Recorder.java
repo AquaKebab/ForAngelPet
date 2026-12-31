@@ -24,7 +24,7 @@ public class Recorder extends Item {
 
    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
       ItemStack held = player.getItemInHand(hand);
-      if (!level.isClientSide) {
+      if (!level.isClientSide()) {
          toggle(player);
       }
 
@@ -33,7 +33,7 @@ public class Recorder extends Item {
 
    public InteractionResult useOn(UseOnContext context) {
       Player player = context.getPlayer();
-      if (!context.getLevel().isClientSide && player != null) {
+      if (!context.getLevel().isClientSide() && player != null) {
          toggle(player);
       }
 

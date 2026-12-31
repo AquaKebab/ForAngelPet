@@ -34,16 +34,16 @@ public final class BoryaJadeCompat implements IWailaPlugin {
 
       public void appendTooltip(ITooltip var1, EntityAccessor var2, IPluginConfig var3) {
          CompoundTag var4 = var2.getServerData();
-         if (var4.getBoolean("borya_valid")) {
+         if (var4.getBooleanOr("borya_valid", false)) {
             String var5;
-            if (var4.getBoolean("downed")) {
+            if (var4.getBooleanOr("downed", false)) {
                var5 = "Без сил (нужна помощь)";
-            } else if (var4.getBoolean("fainted")) {
+            } else if (var4.getBooleanOr("fainted", false)) {
                var5 = "В обмороке";
-            } else if (var4.getBoolean("sleeping")) {
+            } else if (var4.getBooleanOr("sleeping", false)) {
                var5 = "Спит";
             } else {
-               String var6 = var4.getString("order");
+               String var6 = var4.getStringOr("order", "");
                var5 = var6 != null && !var6.isEmpty() ? mapOrderLabel(var6) : "Свободен";
             }
 
@@ -52,14 +52,14 @@ public final class BoryaJadeCompat implements IWailaPlugin {
                   .withStyle(ChatFormatting.GRAY)
                   .append(Component.literal(var5).withStyle(ChatFormatting.GOLD))
             );
-            int var13 = (int)Math.round(var4.getDouble("food"));
-            int var7 = (int)Math.round(var4.getDouble("energy"));
-            int var8 = (int)Math.round(var4.getDouble("rel"));
+            int var13 = (int)Math.round(var4.getDoubleOr("food", 0.0));
+            int var7 = (int)Math.round(var4.getDoubleOr("energy", 0.0));
+            int var8 = (int)Math.round(var4.getDoubleOr("rel", 0.0));
             var1.add(Component.literal(String.format("Сытость: %d%%  Энергия: %d%%  Дружба: %d%%", var13, var7, var8)).withStyle(ChatFormatting.YELLOW));
             if (var4.contains("bag_total")) {
-               int var9 = var4.getInt("bag_used");
-               int var10 = var4.getInt("bag_total");
-               int var11 = var4.getInt("nether_lvl");
+               int var9 = var4.getIntOr("bag_used", 0);
+               int var10 = var4.getIntOr("bag_total", 0);
+               int var11 = var4.getIntOr("nether_lvl", 0);
                String var12 = String.format("Мешок: %d/%d", var9, var10) + (var11 > 0 ? String.format("  |  Ад ур. %d", var11) : "");
                var1.add(Component.literal(var12).withStyle(ChatFormatting.AQUA));
             }

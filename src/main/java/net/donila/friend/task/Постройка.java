@@ -48,7 +48,7 @@ public final class Постройка {
    public void load(CompoundTag tag) {
       this.блоки.clear();
 
-      for (long где : tag.getLongArray("Постройка")) {
+      for (long где : tag.getLongArray("Постройка").orElse(new long[0])) {
          this.блоки.add(BlockPos.of(где));
       }
    }

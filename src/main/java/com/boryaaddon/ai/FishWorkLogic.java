@@ -647,7 +647,7 @@ public final class FishWorkLogic {
             .withOptionalParameter(LootContextParams.THIS_ENTITY, var1)
             .withLuck(var5 + (AddonSkillsData.has(AddonSkill.FISH_MASTER) ? 1.0F : 0.0F))
             .create(LootContextParamSets.FISHING);
-         LootTable var15 = var2.getServer().method_58576().getLootTable(var12);
+         LootTable var15 = var2.getServer().reloadableRegistries().getLootTable(var12);
          ObjectArrayList var16 = var15.getRandomItems(var14);
          ItemStack var17 = var16.isEmpty() ? new ItemStack(Items.COD) : ((ItemStack)var16.get(0)).copy();
          boolean var18 = false;

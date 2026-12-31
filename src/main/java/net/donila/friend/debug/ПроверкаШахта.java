@@ -703,7 +703,7 @@ public final class ПроверкаШахта {
    }
 
    static <E extends Mob> E живой(Проверка.Сцена с, EntityType<E> вид, BlockPos где) {
-      E м = (E)вид.create(с.мир);
+      E м = (E)вид.create(с.мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
       if (м == null) {
          return null;
       }
@@ -715,7 +715,7 @@ public final class ПроверкаШахта {
    }
 
    private static <E extends Mob> E безУма(Проверка.Сцена с, EntityType<E> вид, BlockPos где) {
-      E м = (E)вид.create(с.мир);
+      E м = (E)вид.create(с.мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
       if (м == null) {
          return null;
       }
@@ -1196,7 +1196,7 @@ public final class ПроверкаШахта {
       int y = с.мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, 4366, -2888);
       с.ты.setRespawnPosition(Level.OVERWORLD, new BlockPos(4366, y, -2888), 90.0F, true, false);
       с.поле(4604, -2876, 3).заТобой().через(6000, б -> {
-         for (ServerPlayer игрок : с.мир.getServer().method_3760().getPlayers()) {
+         for (ServerPlayer игрок : с.мир.getServer().getPlayerList().getPlayers()) {
             игрок.setRespawnPosition(Level.OVERWORLD, null, 0.0F, false, false);
          }
       });
@@ -1393,7 +1393,7 @@ public final class ПроверкаШахта {
    private static void криперНаБегу(Проверка.Сцена с) {
       зал(с, true);
       встать(с, ЛИСТ_ТЫ, 90.0F).потом(б -> боря(б, ЛИСТ_БОРЯ, -90.0F)).через(60, б -> {
-         Creeper крипер = (Creeper)EntityType.CREEPER.create(с.мир);
+         Creeper крипер = (Creeper)EntityType.CREEPER.create(с.мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
          if (крипер != null) {
             крипер.snapTo(ЛИСТ_БОРЯ.getX() + 0.5, ЛИСТ_БОРЯ.getY(), ЛИСТ_БОРЯ.getZ() + 4 + 0.5, 180.0F, 0.0F);
             крипер.setPersistenceRequired();
@@ -1410,7 +1410,7 @@ public final class ПроверкаШахта {
       встать(с, ГИБЕЛЬ_ТЫ, 135.0F).заТобой().потом(б -> боря(б, боряТут != null ? боряТут : ГИБЕЛЬ_БОРЯ, -45.0F)).через(20, б -> {
          for (BlockPos где : ГИБЕЛЬ_КРИПЕРЫ) {
             BlockPos тут = гдеВстать(с.мир, где);
-            Creeper крипер = (Creeper)EntityType.CREEPER.create(с.мир);
+            Creeper крипер = (Creeper)EntityType.CREEPER.create(с.мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
             if (тут != null && крипер != null) {
                крипер.snapTo(тут.getX() + 0.5, тут.getY(), тут.getZ() + 0.5, 0.0F, 0.0F);
                крипер.setPersistenceRequired();

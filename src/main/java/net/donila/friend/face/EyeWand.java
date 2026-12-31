@@ -56,7 +56,7 @@ public class EyeWand extends Item {
 
    public InteractionResult useOn(UseOnContext context) {
       Level level = context.getLevel();
-      if (level.isClientSide) {
+      if (level.isClientSide()) {
          return InteractionResult.SUCCESS;
       }
 
@@ -69,7 +69,7 @@ public class EyeWand extends Item {
 
    public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity кто, InteractionHand hand) {
       Level level = player.level();
-      if (level.isClientSide) {
+      if (level.isClientSide()) {
          return InteractionResult.SUCCESS;
       }
 
@@ -81,12 +81,12 @@ public class EyeWand extends Item {
    }
 
    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-      if (!level.isClientSide) {
+      if (!level.isClientSide()) {
          forget();
          сказать(player, "[глаза] отпустил, взгляд снова по ползункам");
       }
 
-      return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
+      return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide());
    }
 
    private static void сказать(Player кому, String что) {

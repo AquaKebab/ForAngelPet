@@ -499,7 +499,7 @@ public final class BoryaCaveEscapeHelper {
          if (var6 == null && var1.getServer() != null) {
             UUID var7 = BoryaMultiplayerHelper.getOwnerUuid(var0);
             if (var7 != null) {
-               var6 = var1.getServer().method_3760().getPlayer(var7);
+               var6 = var1.getServer().getPlayerList().getPlayer(var7);
             }
          }
 
@@ -582,7 +582,7 @@ public final class BoryaCaveEscapeHelper {
          AddonSpeech.speakExact(var0, var10, "радость", 9, null, var9 != null ? var9.getEyePosition() : null);
          if (var1.getServer() != null) {
             UUID var11 = BoryaMultiplayerHelper.getOwnerUuid(var0);
-            ServerPlayer var12 = var11 != null ? var1.getServer().method_3760().getPlayer(var11) : null;
+            ServerPlayer var12 = var11 != null ? var1.getServer().getPlayerList().getPlayer(var11) : null;
             if (var12 != null && !var12.hasDisconnected() && (var12.level() != var1 || var12.distanceToSqr(var0) > 576.0)) {
                var12.sendSystemMessage(Component.literal("§6✦ §eБоря §8» §aсам пришёл в себя и снова на лапах!"));
             }
@@ -3045,7 +3045,7 @@ public final class BoryaCaveEscapeHelper {
          if (!BoryaFollowHelper.isStayMode(var0) && !var0.вПутиДомой()) {
             BoryaCaveEscapeHelper.CallRescue var4 = PENDING_CALL_RESCUE.get(var0.getUUID());
             if (var4 != null) {
-               ServerPlayer var5 = var1.getServer() != null ? var1.getServer().method_3760().getPlayer(var4.playerUuid) : null;
+               ServerPlayer var5 = var1.getServer() != null ? var1.getServer().getPlayerList().getPlayer(var4.playerUuid) : null;
                if (var5 == null || !var5.isAlive() || var5.level() != var1) {
                   PENDING_CALL_RESCUE.remove(var0.getUUID());
                } else if (var2 >= var4.triggerAtTick) {
@@ -3177,7 +3177,7 @@ public final class BoryaCaveEscapeHelper {
       UUID var4 = BoryaMultiplayerHelper.getOwnerUuid(var0);
       MinecraftServer var5 = var1.getServer();
       if (var4 != null && var5 != null) {
-         ServerPlayer var13 = var5.method_3760().getPlayer(var4);
+         ServerPlayer var13 = var5.getPlayerList().getPlayer(var4);
          return var13 != null && var13.isAlive() && !var13.isSpectator() && var13.level() == var1 && var13.distanceToSqr(var0) <= var2 * var2
             ? var13
             : null;

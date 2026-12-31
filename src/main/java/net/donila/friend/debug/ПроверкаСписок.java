@@ -315,7 +315,7 @@ public final class ПроверкаСписок {
       безЗлых(с);
       int[] проводов = new int[]{0};
       с.когда(боря -> боря.проводить() == BoryaEntity.Проводить.ПРОВОЖАЮТ && ++проводов[0] > 200, боря -> {
-         Zombie зомби = (Zombie)EntityType.ZOMBIE.create(с.мир);
+         Zombie зомби = (Zombie)EntityType.ZOMBIE.create(с.мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
          if (зомби != null) {
             double x = с.ты.getX() - с.ты.getLookAngle().x * 14.0;
             double z = с.ты.getZ() - с.ты.getLookAngle().z * 14.0;

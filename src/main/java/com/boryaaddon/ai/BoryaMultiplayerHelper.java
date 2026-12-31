@@ -96,7 +96,7 @@ public final class BoryaMultiplayerHelper {
 
          syncAllFurColorsTo(var0, var1);
          if (var2 == null || !var2.isPlayerDisabled(var0.getUUID())) {
-            long var6 = var1.method_30002() != null ? var1.method_30002().getGameTime() : 0L;
+            long var6 = var1.overworld() != null ? var1.overworld().getGameTime() : 0L;
             PENDING_JOIN_CHECKS.put(var0.getUUID(), var6 + 50L);
          }
       }
@@ -214,8 +214,8 @@ public final class BoryaMultiplayerHelper {
    }
 
    public static void onServerTick(MinecraftServer var0) {
-      if (var0 != null && var0.method_30002() != null) {
-         long var1 = var0.method_30002().getGameTime();
+      if (var0 != null && var0.overworld() != null) {
+         long var1 = var0.overworld().getGameTime();
          if (!PENDING_JOIN_CHECKS.isEmpty()) {
             Iterator var3 = PENDING_JOIN_CHECKS.entrySet().iterator();
 
@@ -223,7 +223,7 @@ public final class BoryaMultiplayerHelper {
                Entry var4 = (Entry)var3.next();
                if (var1 >= (Long)var4.getValue()) {
                   var3.remove();
-                  ServerPlayer var5 = var0.method_3760().getPlayer((UUID)var4.getKey());
+                  ServerPlayer var5 = var0.getPlayerList().getPlayer((UUID)var4.getKey());
                   if (var5 != null && var5.isAlive() && !var5.hasDisconnected()) {
                      ensurePlayerHasPersonalBorya(var0, var5);
                   }
@@ -233,7 +233,7 @@ public final class BoryaMultiplayerHelper {
 
          if (var1 % 100L == 20L) {
             BoryaMultiplayerData var6 = BoryaMultiplayerData.get(var0);
-            if (var6 != null && (var6.profileCount() >= 2 || var0.method_3760().getPlayerCount() >= 2)) {
+            if (var6 != null && (var6.profileCount() >= 2 || var0.getPlayerList().getPlayerCount() >= 2)) {
                refreshMultiplayerNameplates(var0, var6);
             }
          }
@@ -432,7 +432,7 @@ public final class BoryaMultiplayerHelper {
                if (var6 != null) {
                   BoryaMultiplayerData.Profile var7 = var6.getByOwner(var5);
                   if (var7 == null || !var0.getUUID().equals(var7.boryaUuid)) {
-                     ServerPlayer var8 = var1.getServer().method_3760().getPlayer(var5);
+                     ServerPlayer var8 = var1.getServer().getPlayerList().getPlayer(var5);
                      String var9 = var8 != null ? var8.getName().getString() : (var7 != null ? var7.ownerName : "Игрок");
                      var6.bindBorya(var5, var9, var0.getUUID());
                   }
@@ -479,7 +479,7 @@ public final class BoryaMultiplayerHelper {
          ServerLevel var12 = var1.level();
          BoryaEntity var7 = findNearestUnownedBorya(var12, var1, 96.0);
          if (var7 == null) {
-            for (ServerLevel var9 : var0.method_3738()) {
+            for (ServerLevel var9 : var0.getAllLevels()) {
                var7 = findAnyUnownedBoryaInLevel(var9);
                if (var7 != null) {
                   break;
@@ -508,16 +508,16 @@ public final class BoryaMultiplayerHelper {
             return null;
          }
 
-         if (!var0.method_3816() && var0.method_3760().getPlayerCount() <= 1 && var2.profileCount() <= 1) {
-            if (var0.method_30002().getGameTime() < 600L) {
-               PENDING_JOIN_CHECKS.put(var1.getUUID(), var0.method_30002().getGameTime() + 60L);
+         if (!var0.isDedicatedServer() && var0.getPlayerList().getPlayerCount() <= 1 && var2.profileCount() <= 1) {
+            if (var0.overworld().getGameTime() < 600L) {
+               PENDING_JOIN_CHECKS.put(var1.getUUID(), var0.overworld().getGameTime() + 60L);
             }
 
             return null;
          } else {
             boolean var14 = hasAnyLiveBoryaOnServer(var0);
-            if (!var14 && var0.method_30002().getGameTime() < 240L) {
-               PENDING_JOIN_CHECKS.put(var1.getUUID(), var0.method_30002().getGameTime() + 80L);
+            if (!var14 && var0.overworld().getGameTime() < 240L) {
+               PENDING_JOIN_CHECKS.put(var1.getUUID(), var0.overworld().getGameTime() + 80L);
                return null;
             } else {
                return spawnPersonalBorya(var12, var1, var4, var2, isMultiplayerWorld(var0, var2));
@@ -530,7 +530,7 @@ public final class BoryaMultiplayerHelper {
 
    private static BoryaEntity spawnPersonalBorya(ServerLevel var0, ServerPlayer var1, BoryaMultiplayerData.Profile var2, BoryaMultiplayerData var3, boolean var4) {
       try {
-         BoryaEntity var5 = (BoryaEntity)ModEntities.BORYA.create(var0);
+         BoryaEntity var5 = (BoryaEntity)ModEntities.BORYA.create(var0, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
          if (var5 == null) {
             return null;
          }
@@ -543,8 +543,8 @@ public final class BoryaMultiplayerHelper {
          }
 
          bindEntityToOwner(var5, var1.getUUID(), var1.getName().getString(), var3, var4);
-         if (var0.getServer() != null && var0.getServer().method_30002() != null) {
-            BoryaProgress.боряЕсть(var0.getServer().method_30002());
+         if (var0.getServer() != null && var0.getServer().overworld() != null) {
+            BoryaProgress.боряЕсть(var0.getServer().overworld());
          }
 
          var0.sendParticles(ParticleTypes.HEART, var5.getX(), var5.getY() + 1.2, var5.getZ(), 10, 0.45, 0.35, 0.45, 0.04);
@@ -573,7 +573,7 @@ public final class BoryaMultiplayerHelper {
    }
 
    private static boolean isMultiplayerWorld(MinecraftServer var0, BoryaMultiplayerData var1) {
-      return var0 != null && var0.method_3760().getPlayerCount() >= 2 ? true : var1 != null && var1.profileCount() >= 2;
+      return var0 != null && var0.getPlayerList().getPlayerCount() >= 2 ? true : var1 != null && var1.profileCount() >= 2;
    }
 
    public static String getDisplayNick(BoryaEntity var0, MinecraftServer var1) {
@@ -633,8 +633,8 @@ public final class BoryaMultiplayerHelper {
             applyNameplateFor(var0, var10, var3);
             if (var10 != null) {
                try {
-                  if (var10.method_30002() != null) {
-                     BoryaProgress.боряЕсть(var10.method_30002());
+                  if (var10.overworld() != null) {
+                     BoryaProgress.боряЕсть(var10.overworld());
                   }
 
                   BoryaPetNetwork.tickWorldSkillsSync(var10, true);
@@ -698,7 +698,7 @@ public final class BoryaMultiplayerHelper {
 
       UUID var3 = getOwnerUuid(var0);
       if (var3 != null && var1 != null) {
-         ServerPlayer var4 = var1.method_3760().getPlayer(var3);
+         ServerPlayer var4 = var1.getPlayerList().getPlayer(var3);
          if (var4 != null) {
             return var4.getName().getString();
          }
@@ -740,7 +740,7 @@ public final class BoryaMultiplayerHelper {
          if (!isSharedSingleMode(var4)) {
             UUID var7 = getOwnerUuid(var1);
             if (var7 != null && var4 != null) {
-               ServerPlayer var15 = var4.method_3760().getPlayer(var7);
+               ServerPlayer var15 = var4.getPlayerList().getPlayer(var7);
                if (var15 != null && var15.isAlive() && !var15.isSpectator() && var15.level() == var0 && var15.distanceToSqr(var1) <= var5) {
                   return var15;
                }
@@ -993,7 +993,7 @@ public final class BoryaMultiplayerHelper {
             }
          }
 
-         for (ServerLevel var11 : var0.method_3738()) {
+         for (ServerLevel var11 : var0.getAllLevels()) {
             if (var11 != null) {
                for (BoryaEntity var8 : var11.getEntities(
                   ModEntities.BORYA, var0x -> var0x != null && var0x.isAlive() && !var0x.isRemoved() && !var0x.погиб()
@@ -1726,13 +1726,13 @@ public final class BoryaMultiplayerHelper {
          }
 
          PENDING_JOIN_CHECKS.remove(var1);
-         ServerPlayer var5 = var0.method_3760().getPlayer(var1);
+         ServerPlayer var5 = var0.getPlayerList().getPlayer(var1);
          ServerPlayer var6 = var5 != null && var5.isAlive() ? var5 : var2;
          BoryaMultiplayerData.Profile var7 = var4.getByOwner(var1);
          UUID var8 = var7 != null ? var7.boryaUuid : null;
          ArrayList var9 = new ArrayList();
 
-         for (ServerLevel var11 : var0.method_3738()) {
+         for (ServerLevel var11 : var0.getAllLevels()) {
             if (var11 != null) {
                for (Entity var13 : var11.getAllEntities()) {
                   if (var13 instanceof BoryaEntity var14 && !var14.isRemoved()) {
@@ -1808,9 +1808,9 @@ public final class BoryaMultiplayerHelper {
       var3.setSharedSingleMode(var2);
       if (!var2) {
          refreshMultiplayerNameplates(var0, var3);
-         long var15 = var0.method_30002() != null ? var0.method_30002().getGameTime() : 0L;
+         long var15 = var0.overworld() != null ? var0.overworld().getGameTime() : 0L;
 
-         for (ServerPlayer var20 : var0.method_3760().getPlayers()) {
+         for (ServerPlayer var20 : var0.getPlayerList().getPlayers()) {
             if (var20 != null
                && var20.isAlive()
                && !var3.isPlayerDisabled(var20.getUUID())
@@ -1823,7 +1823,7 @@ public final class BoryaMultiplayerHelper {
       } else {
          ArrayList var4 = new ArrayList();
 
-         for (ServerLevel var6 : var0.method_3738()) {
+         for (ServerLevel var6 : var0.getAllLevels()) {
             if (var6 != null) {
                for (Entity var8 : var6.getAllEntities()) {
                   if (var8 instanceof BoryaEntity var9 && !var9.isRemoved()) {
@@ -1869,7 +1869,7 @@ public final class BoryaMultiplayerHelper {
          for (BoryaEntity var25 : var4) {
             if (var25 != var17 && !var25.isRemoved()) {
                UUID var26 = getOwnerUuid(var25);
-               ServerPlayer var27 = var26 != null ? var0.method_3760().getPlayer(var26) : null;
+               ServerPlayer var27 = var26 != null ? var0.getPlayerList().getPlayer(var26) : null;
                if (var27 != null && var27.isAlive()) {
                   flushAndReturnAllItems(var25, var27);
                } else {
@@ -1907,7 +1907,7 @@ public final class BoryaMultiplayerHelper {
       deduplicateSameOwnerBoryas(var0);
       ArrayList var3 = new ArrayList();
 
-      for (ServerLevel var5 : var0.method_3738()) {
+      for (ServerLevel var5 : var0.getAllLevels()) {
          if (var5 != null) {
             for (Entity var7 : var5.getAllEntities()) {
                if (var7 instanceof BoryaEntity var8 && !var8.isRemoved()) {
@@ -1923,7 +1923,7 @@ public final class BoryaMultiplayerHelper {
       for (BoryaEntity var15 : var3) {
          UUID var16 = getOwnerUuid(var15);
          if (var16 != null && var2 != null && var2.isPlayerDisabled(var16)) {
-            ServerPlayer var17 = var0.method_3760().getPlayer(var16);
+            ServerPlayer var17 = var0.getPlayerList().getPlayer(var16);
             flushAndReturnAllItems(var15, var17 != null ? var17 : var1);
             var2.unbindBorya(var16);
             CoreBugFixHooks.unregisterLiveBorya(var15);

@@ -66,7 +66,7 @@ public final class VillagerInBed {
 
       BlockState s = мир.getBlockState(кровать);
       if (s.getBlock() instanceof BedBlock && !(Boolean)s.getValue(BedBlock.OCCUPIED)) {
-         Villager житель = (Villager)EntityType.VILLAGER.create(мир);
+         Villager житель = (Villager)EntityType.VILLAGER.create(мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
          if (житель == null) {
             return 0;
          }

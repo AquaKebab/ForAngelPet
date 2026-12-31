@@ -2,8 +2,8 @@ package net.donila.friend.client.skills;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.TextureUtil;
-import com.mojang.blaze3d.platform.GlStateManager.class_4534;
-import com.mojang.blaze3d.platform.GlStateManager.class_4535;
+import com.mojang.blaze3d.platform.GlStateManager.DestFactor;
+import com.mojang.blaze3d.platform.GlStateManager.SourceFactor;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.io.IOException;
 import java.io.InputStream;
@@ -181,11 +181,11 @@ final class SkillArt implements AutoCloseable {
       RenderSystem.setShaderTexture(0, т.id());
       RenderSystem.enableBlend();
       if (смесь == 1) {
-         RenderSystem.blendFunc(class_4535.ONE, class_4534.ONE);
+         RenderSystem.blendFunc(SourceFactor.ONE, DestFactor.ONE);
       } else if (смесь == 2) {
-         RenderSystem.blendFuncSeparate(class_4535.DST_COLOR, class_4534.ONE_MINUS_SRC_ALPHA, class_4535.ZERO, class_4534.ONE);
+         RenderSystem.blendFuncSeparate(SourceFactor.DST_COLOR, DestFactor.ONE_MINUS_SRC_ALPHA, SourceFactor.ZERO, DestFactor.ONE);
       } else {
-         RenderSystem.blendFunc(class_4535.ONE, class_4534.ONE_MINUS_SRC_ALPHA);
+         RenderSystem.blendFunc(SourceFactor.ONE, DestFactor.ONE_MINUS_SRC_ALPHA);
       }
 
       BufferBuilder bb = Tesselator.getInstance().begin(Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);

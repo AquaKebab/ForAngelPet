@@ -86,7 +86,7 @@ public final class BoryaTaskQueue {
                      && var7.isAlive()
                      && !var7.isSleeping()
                      && var7.level() == var3.level) {
-                     ServerPlayer var8 = var0.method_3760().getPlayer(var3.playerId);
+                     ServerPlayer var8 = var0.getPlayerList().getPlayer(var3.playerId);
                      if (var8 != null && !var8.hasDisconnected() && var8.level() == var3.level) {
                         long var9 = var4 - var3.currentStartedTick;
                         boolean var11 = isBoryaBusyWithStep(var7, var3.currentAction);

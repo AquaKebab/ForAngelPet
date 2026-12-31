@@ -49,7 +49,7 @@ public final class Появление extends SavedData {
 
    private static Появление load(CompoundTag тег, Provider реестры) {
       Появление память = new Появление();
-      память.решено = тег.getBoolean("решено");
+      память.решено = тег.getBooleanOr("решено", false);
       return память;
    }
 
@@ -96,7 +96,7 @@ public final class Появление extends SavedData {
    private static void вошёл(ServerPlayer игрок, MinecraftServer сервер) {
       ЗАГРУЖЕНЫ.remove(игрок.getUUID());
       if (System.getProperty("fabric-api.gametest") == null) {
-         ServerLevel мир = сервер.method_30002();
+         ServerLevel мир = сервер.overworld();
          Появление память = (Появление)мир.getDataStorage().computeIfAbsent(FACTORY, "mcfriend_borya_appeared");
          if (!память.решено) {
             память.решено = true;
@@ -118,7 +118,7 @@ public final class Появление extends SavedData {
          return null;
       }
 
-      BoryaEntity боря = (BoryaEntity)ModEntities.BORYA.create(мир);
+      BoryaEntity боря = (BoryaEntity)ModEntities.BORYA.create(мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
       if (боря == null) {
          return null;
       }

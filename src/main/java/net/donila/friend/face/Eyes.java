@@ -397,7 +397,7 @@ public final class Eyes {
    }
 
    public void tick() {
-      if (this.who.level().isClientSide) {
+      if (this.who.level().isClientSide()) {
          if (this.выходкаЗнал == null) {
             this.разобратьЛицо();
          }
@@ -754,8 +754,8 @@ public final class Eyes {
    private void разобратьЛицо() {
       CompoundTag свёрток = (CompoundTag)this.who.getEntityData().get(this.FACE);
       this.face = Face.load(свёрток);
-      this.клиентКто = свёрток.contains("кто") ? свёрток.getInt("кто") : -1;
-      this.сонныеКлиент = свёрток.getFloat("сонные");
+      this.клиентКто = свёрток.contains("кто") ? свёрток.getIntOr("кто", 0) : -1;
+      this.сонныеКлиент = свёрток.getFloatOr("сонные", 0.0F);
       if (this.blinkKnown == null) {
          this.blinkKnown = this.face.blink();
       } else if (this.blinkKnown != this.face.blink()) {
@@ -1361,7 +1361,7 @@ public final class Eyes {
    }
 
    public void выходка(int какая, float держит) {
-      if (!this.who.level().isClientSide) {
+      if (!this.who.level().isClientSide()) {
          this.откудаЛица = Откуда.где();
          if (Math.abs(какая) == 5 || !this.испугИграет() && (!this.выходкаРеплики || this.выходкаКакая == 0)) {
             this.начать(какая, держит);
@@ -1382,7 +1382,7 @@ public final class Eyes {
    }
 
    public void лицоРеплики(int какая, float держит) {
-      if (!this.who.level().isClientSide) {
+      if (!this.who.level().isClientSide()) {
          if (Math.abs(какая) != 5 && this.испугИграет()) {
             this.отложить(какая, держит, true);
          } else {
@@ -1429,7 +1429,7 @@ public final class Eyes {
    }
 
    public void злиться(float осталось, boolean важное) {
-      if (!this.who.level().isClientSide) {
+      if (!this.who.level().isClientSide()) {
          this.злится = осталось > 0.0F;
          if (this.злится && !this.испугИграет() && this.ждётКакая == 0) {
             float держит = this.выходкаДержит != null ? this.выходкаДержит : FacePanel.face().trickHold();
@@ -1451,7 +1451,7 @@ public final class Eyes {
    }
 
    public void бой(int какая) {
-      if (!this.who.level().isClientSide) {
+      if (!this.who.level().isClientSide()) {
          long сейчас = this.who.level().getGameTime();
          this.бойЛицо = какая;
          this.бойДо = сейчас + 2L;
@@ -1492,25 +1492,25 @@ public final class Eyes {
    }
 
    public void погасить(int какая) {
-      if (!this.who.level().isClientSide && this.ждётКакая == какая) {
+      if (!this.who.level().isClientSide() && this.ждётКакая == какая) {
          this.ждётКакая = 0;
       }
 
-      if (!this.who.level().isClientSide && this.выходкаКакая == какая) {
+      if (!this.who.level().isClientSide() && this.выходкаКакая == какая) {
          float было = this.выходкаДержит != null ? this.выходкаДержит : FacePanel.face().trickHold();
          this.выходкаДержит = Math.min(было, Trick.держатьДо(какая, this.выходкаИдётТиков / 20.0F));
       }
    }
 
    public void продлить(int какая, float ещё) {
-      if (!this.who.level().isClientSide && this.выходкаКакая == какая) {
+      if (!this.who.level().isClientSide() && this.выходкаКакая == какая) {
          float было = this.выходкаДержит != null ? this.выходкаДержит : FacePanel.face().trickHold();
          this.выходкаДержит = Math.max(было, Trick.держатьЕщё(какая, this.выходкаИдётТиков / 20.0F, ещё));
       }
    }
 
    public void продлитьРеплики(int какая, float ещё) {
-      if (!this.who.level().isClientSide && this.выходкаКакая == какая) {
+      if (!this.who.level().isClientSide() && this.выходкаКакая == какая) {
          this.продлить(какая, ещё);
          this.выходкаРеплики = true;
       }

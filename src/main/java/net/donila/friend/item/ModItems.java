@@ -99,7 +99,7 @@ public class ModItems {
       }
 
       public static void watchTools(MinecraftServer server) {
-         for (ServerPlayer player : server.method_3760().getPlayers()) {
+         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             ModItems.Wand.Plan plan = PLANS.get(player.getUUID());
             if (plan != null) {
                ItemStack now = player.getOffhandItem();
@@ -154,7 +154,7 @@ public class ModItems {
 
       public InteractionResult useOn(UseOnContext context) {
          Level level = context.getLevel();
-         if (level.isClientSide) {
+         if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
          }
 
@@ -165,7 +165,7 @@ public class ModItems {
 
       public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
          ItemStack held = player.getItemInHand(hand);
-         if (level.isClientSide) {
+         if (level.isClientSide()) {
             return InteractionResultHolder.success(held);
          } else if (!player.isShiftKeyDown()) {
             return InteractionResultHolder.pass(held);

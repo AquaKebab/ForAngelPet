@@ -93,7 +93,7 @@ public final class PlayerTrace {
       UseBlockCallback.EVENT
          .register(
             (UseBlockCallback)(игрок, мир, рука, удар) -> {
-               if (!мир.isClientSide && игрок instanceof ServerPlayer кто) {
+               if (!мир.isClientSide() && игрок instanceof ServerPlayer кто) {
                   BlockPos где = удар.getBlockPos();
                   строка(
                      кто,
@@ -115,7 +115,7 @@ public final class PlayerTrace {
             }
          );
       UseItemCallback.EVENT.register((UseItemCallback)(игрок, мир, рука) -> {
-         if (!мир.isClientSide && игрок instanceof ServerPlayer кто) {
+         if (!мир.isClientSide() && игрок instanceof ServerPlayer кто) {
             строка(кто, String.format(Locale.ROOT, "жмёт %d %s", кто.level().getGameTime(), предмет(игрок.getItemInHand(рука))));
          }
 
@@ -158,8 +158,8 @@ public final class PlayerTrace {
    }
 
    private static void тик(MinecraftServer сервер) {
-      if (!ПИШЕМ.isEmpty() && сервер.method_3780() % 2 == 0) {
-         for (ServerPlayer кто : сервер.method_3760().getPlayers()) {
+      if (!ПИШЕМ.isEmpty() && сервер.getTickCount() % 2 == 0) {
+         for (ServerPlayer кто : сервер.getPlayerList().getPlayers()) {
             if (ПИШЕМ.containsKey(кто.getUUID())) {
                строка(
                   кто,

@@ -1,8 +1,8 @@
 package net.donila.friend.client.skills;
 
 import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.platform.GlStateManager.class_4534;
-import com.mojang.blaze3d.platform.GlStateManager.class_4535;
+import com.mojang.blaze3d.platform.GlStateManager.DestFactor;
+import com.mojang.blaze3d.platform.GlStateManager.SourceFactor;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -1395,7 +1395,7 @@ public class SkillsScreen extends Screen {
          GL11.glTexParameteri(3553, 10241, 9987);
          GL11.glTexParameteri(3553, 10240, 9729);
          RenderSystem.enableBlend();
-         RenderSystem.blendFunc(class_4535.ONE, class_4534.ONE_MINUS_SRC_ALPHA);
+         RenderSystem.blendFunc(SourceFactor.ONE, DestFactor.ONE_MINUS_SRC_ALPHA);
          RenderSystem.setShader(GameRenderer::getPositionTexShader);
          RenderSystem.setShaderTexture(0, this.слой.getColorTexture());
          g.pose().pushPose();

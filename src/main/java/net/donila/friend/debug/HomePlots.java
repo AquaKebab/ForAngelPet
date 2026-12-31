@@ -260,7 +260,7 @@ public final class HomePlots {
             String.format(
                Locale.ROOT,
                "%s\n%d\n%d %d %d\n%d\n",
-               мир.getServer().method_27728().getLevelName(),
+               мир.getServer().getWorldData().getLevelName(),
                мир.getSeed(),
                начало.getX(),
                начало.getY(),
@@ -364,7 +364,7 @@ public final class HomePlots {
             return null;
          } else {
             List<String> s = Files.readAllLines(файл, StandardCharsets.UTF_8);
-            if (s.size() >= 3 && s.get(0).equals(мир.getServer().method_27728().getLevelName()) && s.get(1).trim().equals(Long.toString(мир.getSeed()))) {
+            if (s.size() >= 3 && s.get(0).equals(мир.getServer().getWorldData().getLevelName()) && s.get(1).trim().equals(Long.toString(мир.getSeed()))) {
                String[] ч = s.get(2).trim().split(" ");
                return new BlockPos(Integer.parseInt(ч[0]), Integer.parseInt(ч[1]), Integer.parseInt(ч[2]));
             } else {

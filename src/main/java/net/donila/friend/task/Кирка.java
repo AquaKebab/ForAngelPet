@@ -1358,36 +1358,36 @@ public final class Кирка {
    public void load(CompoundTag tag) {
       this.своя.clear();
 
-      for (Tag т : tag.getList("КиркаСвояРуда", 10)) {
+      for (Tag т : tag.getListOrEmpty("КиркаСвояРуда")) {
          CompoundTag к = (CompoundTag)т;
-         Identifier id = Identifier.tryParse(к.getString("id"));
-         if (id != null && BuiltInRegistries.ITEM.containsKey(id) && к.getInt("n") > 0) {
-            this.своя.merge((Item)BuiltInRegistries.ITEM.get(id), к.getInt("n"), Integer::sum);
+         Identifier id = Identifier.tryParse(к.getStringOr("id", ""));
+         if (id != null && BuiltInRegistries.ITEM.containsKey(id) && к.getIntOr("n", 0) > 0) {
+            this.своя.merge((Item)BuiltInRegistries.ITEM.get(id), к.getIntOr("n", 0), Integer::sum);
          }
       }
 
       this.показал.clear();
 
-      for (Tag т : tag.getList("КиркаПоказал", 10)) {
+      for (Tag т : tag.getListOrEmpty("КиркаПоказал")) {
          CompoundTag к = (CompoundTag)т;
 
          try {
             this.показал
                .add(
-                  new Кирка.Показанная(BlockPos.of(к.getLong("где")), ПодЗемлёй.Руда.valueOf(к.getString("руда")), к.getLong("когда"))
+                  new Кирка.Показанная(BlockPos.of(к.getLongOr("где", 0L)), ПодЗемлёй.Руда.valueOf(к.getStringOr("руда", "")), к.getLongOr("когда", 0L))
                );
          } catch (IllegalArgumentException var6) {
          }
       }
 
-      this.окноЖдёт = tag.getBoolean("КиркаОкноЖдёт");
-      this.трещалаСказал = tag.getBoolean("КиркаТрещала");
-      this.сломаласьВ = tag.contains("КиркаСломалась") ? tag.getLong("КиркаСломалась") : -1L;
-      this.просилЗаСпуск = tag.getBoolean("КиркаПросил");
-      this.кроватьПослеСна = tag.contains("КиркаКроватьСна") ? BlockPos.of(tag.getLong("КиркаКроватьСна")) : null;
-      this.тыБылТут = tag.getBoolean("КиркаТыБылТут");
-      this.проснулсяВ = tag.contains("КиркаПроснулся") ? tag.getLong("КиркаПроснулся") : -1L;
-      this.несётКровать = tag.getBoolean("КиркаНесётКровать");
+      this.окноЖдёт = tag.getBooleanOr("КиркаОкноЖдёт", false);
+      this.трещалаСказал = tag.getBooleanOr("КиркаТрещала", false);
+      this.сломаласьВ = tag.contains("КиркаСломалась") ? tag.getLongOr("КиркаСломалась", 0L) : -1L;
+      this.просилЗаСпуск = tag.getBooleanOr("КиркаПросил", false);
+      this.кроватьПослеСна = tag.contains("КиркаКроватьСна") ? BlockPos.of(tag.getLongOr("КиркаКроватьСна", 0L)) : null;
+      this.тыБылТут = tag.getBooleanOr("КиркаТыБылТут", false);
+      this.проснулсяВ = tag.contains("КиркаПроснулся") ? tag.getLongOr("КиркаПроснулся", 0L) : -1L;
+      this.несётКровать = tag.getBooleanOr("КиркаНесётКровать", false);
    }
 
    static final class Жила {

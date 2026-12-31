@@ -85,7 +85,7 @@ public class КуклаБори extends BoryaEntity {
       this.кровать = ф.кровать() >= 0 ? Direction.from2DDataValue(ф.кровать()) : null;
       this.tickCount = ф.тик();
       this.приняла = true;
-      if (this.level().isClientSide) {
+      if (this.level().isClientSide()) {
          this.eyes().tick();
       }
    }

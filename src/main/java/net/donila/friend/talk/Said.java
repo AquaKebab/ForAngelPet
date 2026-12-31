@@ -255,12 +255,12 @@ public final class Said {
 
    public void load(CompoundTag tag, long сейчас) {
       this.когда.clear();
-      CompoundTag когда = tag.getCompound("Молчание");
+      CompoundTag когда = tag.getCompoundOrEmpty("Молчание");
 
       for (String вид : когда.keySet()) {
          Identifier кто = Identifier.tryParse(вид);
          if (кто != null) {
-            this.когда.put(кто, Math.min(когда.getLong(вид), сейчас));
+            this.когда.put(кто, Math.min(когда.getLongOr(вид, 0L), сейчас));
          }
       }
    }

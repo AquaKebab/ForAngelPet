@@ -211,7 +211,7 @@ public final class BoryaModCompatHelper {
 
    public static void tickServer(MinecraftServer var0) {
       if (var0 != null) {
-         long var1 = var0.method_3780();
+         long var1 = var0.getTickCount();
          if (var1 % 10L == 0L) {
             for (BoryaEntity var4 : CoreBugFixHooks.getAllLiveBoryas()) {
                if (var4 != null

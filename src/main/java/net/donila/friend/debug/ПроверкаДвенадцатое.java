@@ -216,7 +216,7 @@ public final class ПроверкаДвенадцатое {
             мир.addFreshEntity(лодка);
          }
 
-         Minecart вагонетка = (Minecart)EntityType.MINECART.create(мир);
+         Minecart вагонетка = (Minecart)EntityType.MINECART.create(мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
          if (вагонетка != null) {
             вагонетка.snapTo(var12 - 5.0, y, z - 3.0, 0.0F, 0.0F);
             мир.addFreshEntity(вагонетка);

@@ -266,7 +266,7 @@ final class ПроверкаРоща {
    }
 
    private static Path вМире(ServerLevel мир, String имя) {
-      return мир.getServer().method_27050(LevelResource.ROOT).resolve(имя);
+      return мир.getServer().getWorldPath(LevelResource.ROOT).resolve(имя);
    }
 
    static void безСледов(ServerLevel мир) {
@@ -581,10 +581,10 @@ final class ПроверкаРоща {
    private static void дождь(BoryaEntity б, boolean льёт) {
       MinecraftServer сервер = б.level().getServer();
       if (льёт) {
-         сервер.method_30002().setWeatherParameters(0, 24000, true, false);
+         сервер.overworld().setWeatherParameters(0, 24000, true, false);
       } else {
-         сервер.method_30002().setWeatherParameters(24000, 0, false, false);
-         сервер.method_30002().setRainLevel(0.0F);
+         сервер.overworld().setWeatherParameters(24000, 0, false, false);
+         сервер.overworld().setRainLevel(0.0F);
       }
 
       Проверка.погодаТебе(сервер, льёт);
@@ -592,7 +592,7 @@ final class ПроверкаРоща {
    }
 
    private static void тебеСаженцы(Проверка.Сцена с) {
-      с.ты.getInventory().setItem(с.ты.getInventory().selected, new ItemStack(Items.OAK_SAPLING, 3));
+      с.ты.getInventory().setItem(с.ты.getInventory().getSelectedSlot(), new ItemStack(Items.OAK_SAPLING, 3));
    }
 
    private static void тебеБрёвна(Проверка.Сцена с) {

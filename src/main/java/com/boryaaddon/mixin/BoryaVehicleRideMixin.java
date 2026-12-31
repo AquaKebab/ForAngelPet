@@ -23,7 +23,7 @@ public abstract class BoryaVehicleRideMixin {
    private void boryaaddon$blockPassiveMinecartReboard(Entity var1, boolean var2, CallbackInfoReturnable<Boolean> var3) {
       if (this instanceof BoryaEntity var4
          && !var2
-         && !var4.level().isClientSide
+         && !var4.level().isClientSide()
          && var1 instanceof AbstractMinecart
          && !BoryaVehicleHelper.isIntentionalCartBoard()
          && BoryaVehicleHelper.isCartCooldownActive(var4)) {

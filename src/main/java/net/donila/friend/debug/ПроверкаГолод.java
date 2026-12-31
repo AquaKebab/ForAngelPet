@@ -100,7 +100,7 @@ public final class ПроверкаГолод {
          "Идёт дождь. Он голоден, еды нет, рядом корова. Отойди от него блоков на 15 и подожди, пока он спрячется. Потом подойди к его укрытию.",
          "На охоту не идёт, прячется под крышу или дерево. Пока ты далеко, не просит. Подошёл к укрытию ближе 6 блоков: просит еду.",
          с -> голодный(с, 4.0, б -> {
-            б.getServer().method_30002().setWeatherParameters(0, 24000, true, false);
+            б.getServer().overworld().setWeatherParameters(0, 24000, true, false);
             ((ServerLevel)б.level()).setRainLevel(1.0F);
             Проверка.погодаТебе(б.getServer(), true);
             корова(б, -8, 0, false);
@@ -279,7 +279,7 @@ public final class ПроверкаГолод {
                }
 
                if (к == 0) {
-                  мир.getServer().method_30002().setWeatherParameters(0, 6000, true, false);
+                  мир.getServer().overworld().setWeatherParameters(0, 6000, true, false);
                }
 
                if (к == 3 && ты != null) {
@@ -385,7 +385,7 @@ public final class ПроверкаГолод {
          "Выходит из-под навеса под дождь и сразу гаснет.",
          с -> огонь(с, null).через(1, б -> {
             навес((ServerLevel)б.level());
-            б.getServer().method_30002().setWeatherParameters(0, 24000, true, false);
+            б.getServer().overworld().setWeatherParameters(0, 24000, true, false);
             ((ServerLevel)б.level()).setRainLevel(1.0F);
             Проверка.погодаТебе(б.getServer(), true);
          }).через(60, ПроверкаГолод::поджечь)
@@ -585,7 +585,7 @@ public final class ПроверкаГолод {
    }
 
    static void тебеВЧат(BoryaEntity б, String что) {
-      for (Player ты : б.level().getServer().method_3760().getPlayers()) {
+      for (Player ты : б.level().getServer().getPlayerList().getPlayers()) {
          ты.displayClientMessage(Component.literal(что).withStyle(ChatFormatting.GOLD), false);
       }
    }
@@ -826,7 +826,7 @@ public final class ПроверкаГолод {
    private static void трескаВРуку(BoryaEntity б) {
       Player ты = б.level().getNearestPlayer(б, 32.0);
       if (ты != null) {
-         ты.getInventory().setItem(ты.getInventory().selected, new ItemStack(Items.COD, 3));
+         ты.getInventory().setItem(ты.getInventory().getSelectedSlot(), new ItemStack(Items.COD, 3));
       }
    }
 

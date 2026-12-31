@@ -101,7 +101,7 @@ final class ПроверкаДерево {
          "Ты в домике у входа, в руке 20 брёвен. Как только Боря скажет, что идёт за деревом, кинь ему все брёвна (Ctrl+Q).",
          "Поднимает, говорит спасибо и в рощу не идёт: делает вещи дома из твоих брёвен. «Сделал …» говорит про ту вещь, что держит в лапе, и держит её, пока не договорит.",
          с -> дома(основа(с, true, 0), 0, true)
-            .через(1, б -> с.ты.getInventory().setItem(с.ты.getInventory().selected, new ItemStack(Items.OAK_LOG, 20)))
+            .через(1, б -> с.ты.getInventory().setItem(с.ты.getInventory().getSelectedSlot(), new ItemStack(Items.OAK_LOG, 20)))
       ),
       new Проверка.Пункт(
          "Добыча: после твоих рубит себе",
@@ -264,7 +264,7 @@ final class ПроверкаДерево {
    }
 
    private static Path файлНавыков(ServerLevel мир) {
-      return мир.getServer().method_27050(LevelResource.ROOT).resolve("дерево-навыки.txt");
+      return мир.getServer().getWorldPath(LevelResource.ROOT).resolve("дерево-навыки.txt");
    }
 
    private static void навыки(ServerLevel мир, boolean добыча) {

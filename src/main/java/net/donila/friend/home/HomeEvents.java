@@ -682,58 +682,58 @@ public final class HomeEvents {
       this.звучит = null;
       this.последнее = -4611686018427387904L;
       if (tag.contains("СобытияДома")) {
-         CompoundTag с = tag.getCompound("СобытияДома");
-         ListTag прежние = с.getList("объявлено", 10);
+         CompoundTag с = tag.getCompoundOrEmpty("СобытияДома");
+         ListTag прежние = с.getListOrEmpty("объявлено");
 
          for (int i = 0; i < прежние.size(); i++) {
-            CompoundTag точка = прежние.getCompound(i);
-            HomeEvents.Место м = new HomeEvents.Место(точка.getDouble("x"), точка.getDouble("z"), Set.of());
+            CompoundTag точка = прежние.getCompoundOrEmpty(i);
+            HomeEvents.Место м = new HomeEvents.Место(точка.getDoubleOr("x", 0.0), точка.getDoubleOr("z", 0.0), Set.of());
             м.положен[HomeEvents.Пункт.НАЧАЛ.ordinal()] = true;
             м.сказан[HomeEvents.Пункт.НАЧАЛ.ordinal()] = сейчас;
             this.места.add(м);
          }
 
-         ListTag список = с.getList("места", 10);
+         ListTag список = с.getListOrEmpty("места");
 
          for (int i = 0; i < список.size(); i++) {
-            CompoundTag точка = список.getCompound(i);
-            ListTag метки = точка.getList("метки", 8);
+            CompoundTag точка = список.getCompoundOrEmpty(i);
+            ListTag метки = точка.getListOrEmpty("метки");
             Set<String> своё = new LinkedHashSet<>();
 
             for (int k = 0; k < метки.size(); k++) {
-               своё.add(метки.getString(k));
+               своё.add(метки.getStringOr(k, ""));
             }
 
-            HomeEvents.Место м = new HomeEvents.Место(точка.getDouble("x"), точка.getDouble("z"), Collections.unmodifiableSet(своё));
+            HomeEvents.Место м = new HomeEvents.Место(точка.getDoubleOr("x", 0.0), точка.getDoubleOr("z", 0.0), Collections.unmodifiableSet(своё));
             if (!точка.contains("положен")) {
-               long когда = точка.getLong("первыйДосказан");
+               long когда = точка.getLongOr("первыйДосказан", 0L);
                м.положен[HomeEvents.Пункт.НАЧАЛ.ordinal()] = true;
                м.сказан[HomeEvents.Пункт.НАЧАЛ.ordinal()] = когда < 0L ? -1L : Math.min(когда, сейчас);
-               if (точка.getBoolean("почти")) {
+               if (точка.getBooleanOr("почти", false)) {
                   м.положен[HomeEvents.Пункт.ПОЧТИ.ordinal()] = true;
                   м.сказан[HomeEvents.Пункт.ПОЧТИ.ordinal()] = сейчас;
                }
             } else {
-               byte[] положен = точка.getByteArray("положен");
-               long[] сказан = точка.getLongArray("сказан");
+               byte[] положен = точка.getByteArray("положен").orElse(new byte[0]);
+               long[] сказан = точка.getLongArray("сказан").orElse(new long[0]);
 
                for (int k = 0; k < м.положен.length; k++) {
                   м.положен[k] = k < положен.length && положен[k] != 0;
                   м.сказан[k] = k < сказан.length && сказан[k] >= 0L ? Math.min(сказан[k], сейчас) : -1L;
                }
 
-               long[] клетки = точка.getLongArray("осмотрено");
-               int[] знаки = точка.getIntArray("знаки");
+               long[] клетки = точка.getLongArray("осмотрено").orElse(new long[0]);
+               int[] знаки = точка.getIntArray("знаки").orElse(new int[0]);
 
                for (int k = 0; k < клетки.length && k < знаки.length; k++) {
                   м.осмотрено.put(клетки[k], знаки[k]);
                }
 
                if (точка.contains("отложено")) {
-                  м.отложено = Math.min(точка.getLong("отложено"), сейчас);
+                  м.отложено = Math.min(точка.getLongOr("отложено", 0L), сейчас);
                }
 
-               int ступень = точка.contains("ступень") ? точка.getByte("ступень") : -1;
+               int ступень = точка.contains("ступень") ? точка.getByteOr("ступень", (byte) 0) : -1;
                if (ступень >= 0 && ступень < HomeGuess.Ступень.values().length) {
                   м.ступень = HomeGuess.Ступень.values()[ступень];
                }
@@ -743,7 +743,7 @@ public final class HomeEvents {
          }
 
          if (с.contains("последнее")) {
-            this.последнее = Math.min(с.getLong("последнее"), сейчас);
+            this.последнее = Math.min(с.getLongOr("последнее", 0L), сейчас);
          }
       }
    }

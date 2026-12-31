@@ -74,7 +74,7 @@ public final class Разлука {
    }
 
    public void load(CompoundTag tag) {
-      this.врозь = tag.getLong("РазлукаВрозь");
+      this.врозь = tag.getLongOr("РазлукаВрозь", 0L);
       this.рядомС = -1L;
    }
 }

@@ -377,7 +377,7 @@ public final class ПроверкаЕда {
       Inventory инв = с.ты.getInventory();
 
       for (int i = 0; i < что.length; i++) {
-         инв.setItem((инв.selected + i) % 9, что[i]);
+         инв.setItem((инв.getSelectedSlot() + i) % 9, что[i]);
       }
    }
 
@@ -388,10 +388,10 @@ public final class ПроверкаЕда {
    private static void дождь(BoryaEntity б, boolean идёт) {
       ServerLevel мир = (ServerLevel)б.level();
       if (идёт) {
-         мир.getServer().method_30002().setWeatherParameters(0, 24000, true, false);
+         мир.getServer().overworld().setWeatherParameters(0, 24000, true, false);
          мир.setRainLevel(1.0F);
       } else {
-         мир.getServer().method_30002().setWeatherParameters(24000, 0, false, false);
+         мир.getServer().overworld().setWeatherParameters(24000, 0, false, false);
          мир.setRainLevel(0.0F);
       }
 

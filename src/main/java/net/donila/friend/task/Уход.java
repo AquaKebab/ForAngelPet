@@ -36,7 +36,7 @@ public final class Уход extends SavedData {
 
    private static Уход load(CompoundTag тег, Provider реестры) {
       Уход у = new Уход();
-      у.ушёл = тег.getBoolean("ушёл");
+      у.ушёл = тег.getBooleanOr("ушёл", false);
       return у;
    }
 
@@ -46,7 +46,7 @@ public final class Уход extends SavedData {
    }
 
    private static Уход of(MinecraftServer сервер) {
-      return (Уход)сервер.method_30002().getDataStorage().computeIfAbsent(FACTORY, "mcfriend_borya_left");
+      return (Уход)сервер.overworld().getDataStorage().computeIfAbsent(FACTORY, "mcfriend_borya_left");
    }
 
    public static boolean ушёл(Level мир) {
@@ -95,13 +95,13 @@ public final class Уход extends SavedData {
             ParticleTypes.PORTAL, где.x, где.y + who.getBbHeight() * 0.5, где.z, 320, 0.6, who.getBbHeight() * 0.5, 0.6, 0.8
          );
          мир.playSound(null, где.x, где.y, где.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.NEUTRAL, 1.0F, 1.0F);
-         LightningBolt молния = (LightningBolt)EntityType.LIGHTNING_BOLT.create(мир);
+         LightningBolt молния = (LightningBolt)EntityType.LIGHTNING_BOLT.create(мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
          if (молния != null) {
             молния.snapTo(где.x, где.y, где.z);
             мир.addFreshEntity(молния);
          }
 
-         for (ServerPlayer игрок : мир.getServer().method_3760().getPlayers()) {
+         for (ServerPlayer игрок : мир.getServer().getPlayerList().getPlayers()) {
             игрок.sendSystemMessage(Component.translatable("mcfriend.walled.left").withStyle(ChatFormatting.RED));
          }
 

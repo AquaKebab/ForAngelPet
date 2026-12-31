@@ -881,7 +881,7 @@ public final class BoryaSmartMineHelper {
             if (!AddonBoryaState.isOrderActive(var0, AddonBoryaState.Order.MINE_TARGET)) {
                clearAutoAssist(var0);
             } else {
-               ServerPlayer var12 = var1.getServer() != null ? var1.getServer().method_3760().getPlayer(var11) : null;
+               ServerPlayer var12 = var1.getServer() != null ? var1.getServer().getPlayerList().getPlayer(var11) : null;
                if (var0.getTarget() != null || var12 == null || !var12.isAlive() || var12.level() != var1 || var12.distanceToSqr(var0) > 784.0) {
                   AddonBoryaState.Data var13 = AddonBoryaState.of(var0);
                   var13.targetedMineQueue.clear();
@@ -1225,7 +1225,7 @@ public final class BoryaSmartMineHelper {
                         ServerPlayer var8 = null;
                         UUID var9 = BoryaMultiplayerHelper.getOwnerUuid(var0);
                         if (var9 != null && var1.getServer() != null) {
-                           ServerPlayer var10 = var1.getServer().method_3760().getPlayer(var9);
+                           ServerPlayer var10 = var1.getServer().getPlayerList().getPlayer(var9);
                            if (var10 != null && var10.isAlive() && var10.level() == var1 && var10.distanceToSqr(var0) <= 576.0) {
                               var8 = var10;
                            }

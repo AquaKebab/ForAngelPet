@@ -24,7 +24,7 @@ public abstract class TargetGoalSwitch {
    private void mcfriend$кБлижнему(CallbackInfoReturnable<Boolean> info) {
       if (this instanceof Enemies.Цель цель
          && цель.mcfriend$наИгрока()
-         && !this.mob.level().isClientSide
+         && !this.mob.level().isClientSide()
          && this.mob.tickCount - this.mcfriend$проверял >= 10) {
          this.mcfriend$проверял = this.mob.tickCount;
          LivingEntity сейчас = this.mob.getTarget();

@@ -1142,7 +1142,7 @@ public final class BoryaFollowHelper {
                } else {
                   ServerPlayer var6 = null;
                   if (var5.callerId != null && var1.getServer() != null) {
-                     ServerPlayer var7 = var1.getServer().method_3760().getPlayer(var5.callerId);
+                     ServerPlayer var7 = var1.getServer().getPlayerList().getPlayer(var5.callerId);
                      if (var7 != null && var7.isAlive() && !var7.isSpectator() && var7.level() == var1) {
                         var6 = var7;
                      }

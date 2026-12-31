@@ -78,7 +78,7 @@ public final class WorldSkills extends SavedData {
          }
       });
       ServerLifecycleEvents.SERVER_STOPPED.register((ServerStopped)сервер -> сейчас = new WorldSkills());
-      ServerTickEvents.END_SERVER_TICK.register((EndTick)сервер -> BoryaProgress.тик(сервер.method_30002()));
+      ServerTickEvents.END_SERVER_TICK.register((EndTick)сервер -> BoryaProgress.тик(сервер.overworld()));
    }
 
    private static void открыт(ServerLevel мир) {
@@ -92,32 +92,32 @@ public final class WorldSkills extends SavedData {
    private static WorldSkills load(CompoundTag тег, Provider реестры) {
       WorldSkills п = new WorldSkills();
       п.открытые = строки(тег, "открытые");
-      п.очкиБоя = тег.getInt("очкиБоя");
-      п.уровеньБоя = тег.getInt("уровеньБоя");
-      п.опытБоя = тег.getInt("опытБоя");
+      п.очкиБоя = тег.getIntOr("очкиБоя", 0);
+      п.уровеньБоя = тег.getIntOr("уровеньБоя", 0);
+      п.опытБоя = тег.getIntOr("опытБоя", 0);
       п.стенкиПоказаны = тег.contains("стенкиПоказаны") ? числа(тег, "стенкиПоказаны") : null;
       п.узлыПоказаны = тег.contains("узлыПоказаны") ? строки(тег, "узлыПоказаны") : null;
-      п.ступеньБояПоказана = тег.contains("ступеньБояПоказана") ? тег.getInt("ступеньБояПоказана") : null;
-      п.замокБояСломан = тег.getBoolean("замокБояСломан");
-      п.прожито = тег.contains("прожито") ? тег.getLong("прожито") : -1L;
-      п.часыБыли = тег.contains("часыБыли") ? тег.getLong("часыБыли") : -1L;
-      п.очкиБориВзято = тег.getInt("очкиБориВзято");
-      п.очкиБориПоказано = тег.getInt("очкиБориПоказано");
-      п.ступеньБориПоказана = тег.contains("ступеньБориПоказана") ? тег.getInt("ступеньБориПоказана") : null;
-      п.очкиШахты = тег.getInt("очкиШахты");
-      п.уровеньШахты = тег.getInt("уровеньШахты");
-      п.опытШахты = тег.getInt("опытШахты");
+      п.ступеньБояПоказана = тег.contains("ступеньБояПоказана") ? тег.getIntOr("ступеньБояПоказана", 0) : null;
+      п.замокБояСломан = тег.getBooleanOr("замокБояСломан", false);
+      п.прожито = тег.contains("прожито") ? тег.getLongOr("прожито", 0L) : -1L;
+      п.часыБыли = тег.contains("часыБыли") ? тег.getLongOr("часыБыли", 0L) : -1L;
+      п.очкиБориВзято = тег.getIntOr("очкиБориВзято", 0);
+      п.очкиБориПоказано = тег.getIntOr("очкиБориПоказано", 0);
+      п.ступеньБориПоказана = тег.contains("ступеньБориПоказана") ? тег.getIntOr("ступеньБориПоказана", 0) : null;
+      п.очкиШахты = тег.getIntOr("очкиШахты", 0);
+      п.уровеньШахты = тег.getIntOr("уровеньШахты", 0);
+      п.опытШахты = тег.getIntOr("опытШахты", 0);
       п.стенкиШахтыПоказаны = тег.contains("стенкиШахтыПоказаны") ? числа(тег, "стенкиШахтыПоказаны") : null;
       п.узлыШахтыПоказаны = тег.contains("узлыШахтыПоказаны") ? строки(тег, "узлыШахтыПоказаны") : null;
-      п.ступеньШахтыПоказана = тег.contains("ступеньШахтыПоказана") ? тег.getInt("ступеньШахтыПоказана") : null;
-      п.киркаШахтыПоказана = тег.getBoolean("киркаШахтыПоказана");
-      п.вместеВШахте = тег.getLong("вместеВШахте");
+      п.ступеньШахтыПоказана = тег.contains("ступеньШахтыПоказана") ? тег.getIntOr("ступеньШахтыПоказана", 0) : null;
+      п.киркаШахтыПоказана = тег.getBooleanOr("киркаШахтыПоказана", false);
+      п.вместеВШахте = тег.getLongOr("вместеВШахте", 0L);
       п.рудыУчёбы = тег.contains("рудыУчёбы") ? строки(тег, "рудыУчёбы") : List.of();
-      п.первыйУголь = тег.getBoolean("первыйУголь");
-      п.первоеЖелезо = тег.getBoolean("первоеЖелезо");
-      п.первыйЛазурит = тег.getBoolean("первыйЛазурит");
+      п.первыйУголь = тег.getBooleanOr("первыйУголь", false);
+      п.первоеЖелезо = тег.getBooleanOr("первоеЖелезо", false);
+      п.первыйЛазурит = тег.getBooleanOr("первыйЛазурит", false);
       п.первыеРуды = тег.contains("первыеРуды") ? строки(тег, "первыеРуды") : List.of();
-      п.первоеКопаниеЖдёт = тег.getBoolean("первоеКопаниеЖдёт");
+      п.первоеКопаниеЖдёт = тег.getBooleanOr("первоеКопаниеЖдёт", false);
       return п;
    }
 
@@ -189,10 +189,10 @@ public final class WorldSkills extends SavedData {
 
    private static List<String> строки(CompoundTag тег, String ключ) {
       List<String> с = new ArrayList<>();
-      ListTag список = тег.getList(ключ, 8);
+      ListTag список = тег.getListOrEmpty(ключ);
 
       for (int i = 0; i < список.size(); i++) {
-         с.add(список.getString(i));
+         с.add(список.getStringOr(i, ""));
       }
 
       return List.copyOf(с);
@@ -200,10 +200,10 @@ public final class WorldSkills extends SavedData {
 
    private static List<Integer> числа(CompoundTag тег, String ключ) {
       List<Integer> с = new ArrayList<>();
-      ListTag список = тег.getList(ключ, 3);
+      ListTag список = тег.getListOrEmpty(ключ);
 
       for (int i = 0; i < список.size(); i++) {
-         с.add(список.getInt(i));
+         с.add(список.getIntOr(i, 0));
       }
 
       return List.copyOf(с);

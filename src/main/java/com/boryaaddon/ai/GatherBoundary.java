@@ -50,7 +50,7 @@ final class GatherBoundary {
 
    static ServerPlayer client(ServerLevel w, UUID id) {
       if (id != null && w.getServer() != null) {
-         ServerPlayer p = w.getServer().method_3760().getPlayer(id);
+         ServerPlayer p = w.getServer().getPlayerList().getPlayer(id);
          return p != null && p.isAlive() && !p.isSpectator() && p.level() == w ? p : null;
       } else {
          return null;

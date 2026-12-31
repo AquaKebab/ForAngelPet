@@ -174,19 +174,19 @@ public final class Book extends SavedData {
 
    public void load(CompoundTag tag) {
       this.notes.clear();
-      ListTag list = tag.getList("Места", 10);
+      ListTag list = tag.getListOrEmpty("Места");
 
       for (int i = 0; i < list.size(); i++) {
-         CompoundTag note = list.getCompound(i);
+         CompoundTag note = list.getCompoundOrEmpty(i);
 
          Book.Whose whose;
          try {
-            whose = Book.Whose.valueOf(note.getString("чьё"));
+            whose = Book.Whose.valueOf(note.getStringOr("чьё", ""));
          } catch (IllegalArgumentException unknown) {
             continue;
          }
 
-         this.at(new BlockPos(note.getInt("х"), note.getInt("у"), note.getInt("з"))).whose = whose;
+         this.at(new BlockPos(note.getIntOr("х", 0), note.getIntOr("у", 0), note.getIntOr("з", 0))).whose = whose;
       }
    }
 

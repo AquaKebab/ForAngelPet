@@ -102,13 +102,13 @@ public final class BoryaCoopSocialHelper {
       if (var1 != null && var1.parcel != null && !var1.parcel.isEmpty() && var0 != null && var0.getServer() != null) {
          ItemStack var2 = var1.parcel.copy();
          var1.parcel = ItemStack.EMPTY;
-         ServerPlayer var3 = var0.getServer().method_3760().getPlayer(var1.senderUuid);
+         ServerPlayer var3 = var0.getServer().getPlayerList().getPlayer(var1.senderUuid);
          if (var3 != null) {
             if (!var3.getInventory().add(var2) && !var2.isEmpty()) {
                var3.drop(var2, false);
             }
          } else {
-            ServerPlayer var4 = var1.targetUuid != null ? var0.getServer().method_3760().getPlayer(var1.targetUuid) : null;
+            ServerPlayer var4 = var1.targetUuid != null ? var0.getServer().getPlayerList().getPlayer(var1.targetUuid) : null;
             if (var4 != null) {
                if (!var4.getInventory().add(var2) && !var2.isEmpty()) {
                   var4.drop(var2, false);
@@ -250,7 +250,7 @@ public final class BoryaCoopSocialHelper {
          AddonSkillsData var1 = AddonSkillsData.get(var0);
          if (var1 != null && !var1.state(AddonBranch.COOP).discovered) {
             BoryaMultiplayerData var2 = BoryaMultiplayerData.get(var0);
-            boolean var3 = var0.method_3860() || var0.method_3816() || var0.method_3760().getPlayerCount() >= 2 || var2 != null && var2.profileCount() >= 2;
+            boolean var3 = var0.isPublished() || var0.isDedicatedServer() || var0.getPlayerList().getPlayerCount() >= 2 || var2 != null && var2.profileCount() >= 2;
             if (var3) {
                var1.discoverBranch(var0, AddonBranch.COOP);
             }
@@ -578,7 +578,7 @@ public final class BoryaCoopSocialHelper {
             Entity var5 = var4.level.getEntity(var4.boryaUuid);
             if (var5 instanceof BoryaEntity var6 && var6.isAlive() && !var6.погиб() && !var6.вОбмороке()) {
                if (!var4.returning) {
-                  ServerPlayer var12 = var0.method_3760().getPlayer(var4.targetUuid);
+                  ServerPlayer var12 = var0.getPlayerList().getPlayer(var4.targetUuid);
                   if (var12 != null && var12.isAlive() && var12.level() == var4.level && var1 <= var4.expireTick) {
                      double var8 = var6.distanceToSqr(var12);
                      if (var8 <= 6.76) {
@@ -607,7 +607,7 @@ public final class BoryaCoopSocialHelper {
                      var3.remove();
                   }
                } else {
-                  ServerPlayer var11 = var0.method_3760().getPlayer(var4.senderUuid);
+                  ServerPlayer var11 = var0.getPlayerList().getPlayer(var4.senderUuid);
                   if (var11 == null || !var11.isAlive() || var11.level() != var4.level || var1 > var4.expireTick) {
                      var3.remove();
                   } else if (var6.distanceToSqr(var11) <= 9.0) {
@@ -637,7 +637,7 @@ public final class BoryaCoopSocialHelper {
       if (var2.parcel != null && !var2.parcel.isEmpty()) {
          ItemStack var3 = var2.parcel.copy();
          var2.parcel = ItemStack.EMPTY;
-         ServerPlayer var4 = var0.getServer().method_3760().getPlayer(var2.senderUuid);
+         ServerPlayer var4 = var0.getServer().getPlayerList().getPlayer(var2.senderUuid);
          if (var4 == null || !var4.isAlive() || var4.level() != var0 || !var4.getInventory().add(var3) && !var3.isEmpty()) {
             Container var5 = var1.bag();
             if (var5 == null || !insertIntoContainer(var5, var3)) {
@@ -861,7 +861,7 @@ public final class BoryaCoopSocialHelper {
    }
 
    private static void scanForGiftOrPlay(MinecraftServer var0, long var1) {
-      for (ServerLevel var4 : var0.method_3738()) {
+      for (ServerLevel var4 : var0.getAllLevels()) {
          List var5 = CoreBugFixHooks.getLiveBoryasInLevel(var4);
          if (var5.size() >= 2) {
             ArrayList var6 = new ArrayList(var5.size());
@@ -938,7 +938,7 @@ public final class BoryaCoopSocialHelper {
       boolean var3 = AddonSkillsData.has(AddonSkill.COOP_LOOT_ASSIST);
       boolean var4 = AddonSkillsData.has(AddonSkill.COOP_TEAM_AURA);
       boolean var5 = AddonSkillsData.isDiscovered(AddonBranch.COOP);
-      Iterator var6 = var0.method_3738().iterator();
+      Iterator var6 = var0.getAllLevels().iterator();
 
       while (true) {
          ServerLevel var7;

@@ -128,7 +128,7 @@ public final class BoryaUpdate28Entry implements ModInitializer {
       }
 
       MinecraftServer var1 = var0.getServer();
-      return var1 != null && !var1.method_3816() ? true : var0.hasPermission(2);
+      return var1 != null && !var1.isDedicatedServer() ? true : var0.hasPermission(2);
    }
 
    private static LiteralArgumentBuilder<CommandSourceStack> buildMpCommand(String var0) {
@@ -225,7 +225,7 @@ public final class BoryaUpdate28Entry implements ModInitializer {
 
    private static int dismissNamed(CommandSourceStack var0, String var1) {
       MinecraftServer var2 = var0.getServer();
-      ServerPlayer var3 = var2.method_3760().getPlayerByName(var1);
+      ServerPlayer var3 = var2.getPlayerList().getPlayerByName(var1);
       if (var3 == null) {
          var0.sendFailure(Component.literal("§cИгрок «" + var1 + "» сейчас не в сети."));
          return 0;

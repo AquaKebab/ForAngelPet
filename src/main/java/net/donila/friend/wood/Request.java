@@ -81,7 +81,7 @@ public final class Request {
 
    public CompoundTag save() {
       CompoundTag t = new CompoundTag();
-      t.putUUID("who", this.чей);
+      t.store("who", net.minecraft.core.UUIDUtil.CODEC, this.чей);
       t.putLong("from", this.откуда.asLong());
       t.putInt("want", this.сколько);
       t.putInt("have", this.нарублено);
@@ -135,75 +135,75 @@ public final class Request {
    }
 
    public static Request load(CompoundTag t) {
-      Request р = new Request(t.getUUID("who"), BlockPos.of(t.getLong("from")));
-      р.сколько = t.getInt("want");
-      р.нарублено = t.getInt("have");
+      Request р = new Request(t.read("who", net.minecraft.core.UUIDUtil.CODEC).orElse(null), BlockPos.of(t.getLongOr("from", 0L)));
+      р.сколько = t.getIntOr("want", 0);
+      р.нарублено = t.getIntOr("have", 0);
 
       try {
-         р.шаг = Request.Шаг.valueOf(t.getString("step"));
+         р.шаг = Request.Шаг.valueOf(t.getStringOr("step", ""));
       } catch (IllegalArgumentException беда) {
          р.шаг = Request.Шаг.ИСКАТЬ;
       }
 
-      р.дерево = t.contains("tree", 4) ? BlockPos.of(t.getLong("tree")) : null;
-      р.можноТвоё = t.getBoolean("yours");
-      р.руками = t.getBoolean("hands");
-      р.просилТопор = t.getBoolean("asked");
-      р.ждётДо = t.getLong("until");
-      р.заМной = t.getBoolean("follow");
-      р.далеко = t.getBoolean("far");
-      р.бросил = t.getString("quit");
+      р.дерево = t.contains("tree") ? BlockPos.of(t.getLongOr("tree", 0L)) : null;
+      р.можноТвоё = t.getBooleanOr("yours", false);
+      р.руками = t.getBooleanOr("hands", false);
+      р.просилТопор = t.getBooleanOr("asked", false);
+      р.ждётДо = t.getLongOr("until", 0L);
+      р.заМной = t.getBooleanOr("follow", false);
+      р.далеко = t.getBooleanOr("far", false);
+      р.бросил = t.getStringOr("quit", "");
 
-      for (long к : t.getLongArray("no")) {
+      for (long к : t.getLongArray("no").orElse(new long[0])) {
          р.нельзя.add(к);
       }
 
-      for (long к : t.getLongArray("bridge")) {
+      for (long к : t.getLongArray("bridge").orElse(new long[0])) {
          р.мост.add(BlockPos.of(к));
       }
 
-      for (long к : t.getLongArray("pillar")) {
+      for (long к : t.getLongArray("pillar").orElse(new long[0])) {
          р.столб.add(BlockPos.of(к));
       }
 
-      for (long к : t.getLongArray("holes")) {
+      for (long к : t.getLongArray("holes").orElse(new long[0])) {
          р.ямки.add(BlockPos.of(к));
       }
 
-      if (t.contains("chest", 4)) {
-         р.сундук = BlockPos.of(t.getLong("chest"));
-         р.вСундуке = t.getInt("inChest");
+      if (t.contains("chest")) {
+         р.сундук = BlockPos.of(t.getLongOr("chest", 0L));
+         р.вСундуке = t.getIntOr("inChest", 0);
       }
 
-      р.ужеГоворил = t.getBoolean("already");
-      р.выбрано = t.getInt("chosen");
-      р.вопрос = t.getString("question");
-      р.ответ = t.getString("answer");
-      р.спал = t.getBoolean("slept");
-      р.помощь = t.getBoolean("help");
+      р.ужеГоворил = t.getBooleanOr("already", false);
+      р.выбрано = t.getIntOr("chosen", 0);
+      р.вопрос = t.getStringOr("question", "");
+      р.ответ = t.getStringOr("answer", "");
+      р.спал = t.getBooleanOr("slept", false);
+      р.помощь = t.getBooleanOr("help", false);
 
-      for (long к : t.getLongArray("treeLogs")) {
+      for (long к : t.getLongArray("treeLogs").orElse(new long[0])) {
          р.брёвнаДерева.add(к);
       }
 
-      р.деревоГигант = t.getBoolean("treeGiant");
-      р.деревоТвоё = t.getBoolean("treeYours");
-      р.взялсяРядом = t.getBoolean("helpStarted");
-      р.далекоСказал = t.getBoolean("helpFarSaid");
-      р.ушёл = t.getBoolean("helpYouLeft");
-      р.убежал = t.getBoolean("helpYouRan");
-      р.ждуСпускаДо = t.contains("waitDown") ? t.getLong("waitDown") : -1L;
-      р.ждалСпуска = t.getBoolean("waitedDown");
-      р.неРаньше = t.contains("notBefore") ? t.getLong("notBefore") : -1L;
-      р.столбКТебе = t.getBoolean("pillarToYou");
-      р.мимоТебя = t.getBoolean("pastYou");
-      р.себе = t.getBoolean("self");
-      р.кубик = t.getInt("die");
-      р.делаетТопор = t.getBoolean("makeAxe");
-      р.тебе = t.contains("yourShare") ? t.getInt("yourShare") : -1;
-      р.себеНадо = t.getInt("selfNeed");
-      р.своих = t.getInt("ownLogs");
-      р.своихПалок = t.getInt("ownSticks");
+      р.деревоГигант = t.getBooleanOr("treeGiant", false);
+      р.деревоТвоё = t.getBooleanOr("treeYours", false);
+      р.взялсяРядом = t.getBooleanOr("helpStarted", false);
+      р.далекоСказал = t.getBooleanOr("helpFarSaid", false);
+      р.ушёл = t.getBooleanOr("helpYouLeft", false);
+      р.убежал = t.getBooleanOr("helpYouRan", false);
+      р.ждуСпускаДо = t.contains("waitDown") ? t.getLongOr("waitDown", 0L) : -1L;
+      р.ждалСпуска = t.getBooleanOr("waitedDown", false);
+      р.неРаньше = t.contains("notBefore") ? t.getLongOr("notBefore", 0L) : -1L;
+      р.столбКТебе = t.getBooleanOr("pillarToYou", false);
+      р.мимоТебя = t.getBooleanOr("pastYou", false);
+      р.себе = t.getBooleanOr("self", false);
+      р.кубик = t.getIntOr("die", 0);
+      р.делаетТопор = t.getBooleanOr("makeAxe", false);
+      р.тебе = t.contains("yourShare") ? t.getIntOr("yourShare", 0) : -1;
+      р.себеНадо = t.getIntOr("selfNeed", 0);
+      р.своих = t.getIntOr("ownLogs", 0);
+      р.своихПалок = t.getIntOr("ownSticks", 0);
       return р;
    }
 

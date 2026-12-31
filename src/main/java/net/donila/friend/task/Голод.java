@@ -97,7 +97,7 @@ public final class Голод {
             this.сообщил = true;
             McFriend.LOGGER.info("Боря: голоден, сытость {}, еды не достать — в чат", String.format(Locale.ROOT, "%.1f", сыт));
 
-            for (ServerPlayer ты : мир.getServer().method_3760().getPlayers()) {
+            for (ServerPlayer ты : мир.getServer().getPlayerList().getPlayers()) {
                ты.displayClientMessage(Component.translatable("mcfriend.hungry").withStyle(ChatFormatting.RED), false);
             }
          }
@@ -304,9 +304,9 @@ public final class Голод {
    }
 
    public void load(CompoundTag tag, long сейчас) {
-      this.просилВ = tag.contains("ГолодПросилВ") ? Math.min(tag.getLong("ГолодПросилВ"), сейчас) : -1L;
-      this.сообщил = tag.getBoolean("ГолодСообщил");
-      this.безТебяС = tag.contains("ГолодБезТебяС") && tag.getLong("ГолодБезТебяС") >= 0L ? Math.min(tag.getLong("ГолодБезТебяС"), сейчас) : -1L;
-      this.ждалТебя = tag.getBoolean("ГолодЖдалТебя");
+      this.просилВ = tag.contains("ГолодПросилВ") ? Math.min(tag.getLongOr("ГолодПросилВ", 0L), сейчас) : -1L;
+      this.сообщил = tag.getBooleanOr("ГолодСообщил", false);
+      this.безТебяС = tag.contains("ГолодБезТебяС") && tag.getLongOr("ГолодБезТебяС", 0L) >= 0L ? Math.min(tag.getLongOr("ГолодБезТебяС", 0L), сейчас) : -1L;
+      this.ждалТебя = tag.getBooleanOr("ГолодЖдалТебя", false);
    }
 }

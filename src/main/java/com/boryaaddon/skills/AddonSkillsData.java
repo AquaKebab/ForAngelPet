@@ -97,7 +97,7 @@ public final class AddonSkillsData extends SavedData {
    }
 
    public static void loadForServer(MinecraftServer var0) {
-      ServerLevel var1 = var0.method_30002();
+      ServerLevel var1 = var0.overworld();
       active = (AddonSkillsData)var1.getDataStorage().computeIfAbsent(factory(), "borya_addon_skills");
    }
 
@@ -268,7 +268,7 @@ public final class AddonSkillsData extends SavedData {
       var3.xp = 0;
       this.setDirty();
       if (var1 != null) {
-         for (ServerPlayer var5 : var1.method_3760().getPlayers()) {
+         for (ServerPlayer var5 : var1.getPlayerList().getPlayers()) {
             var5.displayClientMessage(Component.literal("§6[Боря] §aОткрыта ветка " + var2.ruTitle + "! §7Нажми K, чтобы выбрать первый навык."), false);
             var5.level().playSound((Player)null, var5.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.75F, 1.15F);
          }
@@ -331,7 +331,7 @@ public final class AddonSkillsData extends SavedData {
                   boolean var13 = var4.unlocked.size() < AddonSkill.forBranch(var2).size();
                   String var9 = var13 ? " §7Нажми K, чтобы открыть навыки." : " §eБесконечная прокачка!";
 
-                  for (ServerPlayer var11 : var1.method_3760().getPlayers()) {
+                  for (ServerPlayer var11 : var1.getPlayerList().getPlayers()) {
                      var11.displayClientMessage(Component.literal("§6[Боря] §aНовый уровень в ветке " + var2.ruTitle + " (ур. " + var4.level + ")!" + var9), false);
                      var11.level().playSound((Player)null, var11.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.65F, 1.25F);
                   }
@@ -466,14 +466,14 @@ public final class AddonSkillsData extends SavedData {
       AddonSkillsData var2 = new AddonSkillsData();
 
       for (AddonBranch var6 : AddonBranch.values()) {
-         if (var0.contains(var6.id, 10)) {
-            CompoundTag var7 = var0.getCompound(var6.id);
+         if (var0.contains(var6.id)) {
+            CompoundTag var7 = var0.getCompoundOrEmpty(var6.id);
             AddonSkillsData.BranchState var8 = var2.state(var6);
             var8.unlocked.clear();
-            ListTag var9 = var7.getList("unlocked", 8);
+            ListTag var9 = var7.getListOrEmpty("unlocked");
 
             for (int var10 = 0; var10 < var9.size(); var10++) {
-               String var11 = var9.getString(var10);
+               String var11 = var9.getStringOr(var10, "");
                if (AddonSkill.byId(var11) != null) {
                   var8.unlocked.add(var11);
                }
@@ -481,33 +481,33 @@ public final class AddonSkillsData extends SavedData {
 
             boolean var16 = var7.contains("discovered");
             if (var16) {
-               var8.discovered = var7.getBoolean("discovered");
+               var8.discovered = var7.getBooleanOr("discovered", false);
             } else {
-               var8.discovered = !var8.unlocked.isEmpty() || var7.getInt("xp") > 0 || var7.getInt("level") > 1;
+               var8.discovered = !var8.unlocked.isEmpty() || var7.getIntOr("xp", 0) > 0 || var7.getIntOr("level", 0) > 1;
             }
 
-            var8.observations = Mth.clamp(var7.getInt("observations"), 0, 14);
-            var8.sawSpecialEvent = var7.getBoolean("sawSpecial");
-            var8.level = var8.discovered ? Math.max(1, var7.getInt("level")) : 0;
-            var8.xp = var8.discovered ? Math.max(0, var7.getInt("xp")) : 0;
-            var8.shownTier = Mth.clamp(Math.max(var7.getInt("shownTier"), var8.computedTier(var6)), 1, 5);
+            var8.observations = Mth.clamp(var7.getIntOr("observations", 0), 0, 14);
+            var8.sawSpecialEvent = var7.getBooleanOr("sawSpecial", false);
+            var8.level = var8.discovered ? Math.max(1, var7.getIntOr("level", 0)) : 0;
+            var8.xp = var8.discovered ? Math.max(0, var7.getIntOr("xp", 0)) : 0;
+            var8.shownTier = Mth.clamp(Math.max(var7.getIntOr("shownTier", 0), var8.computedTier(var6)), 1, 5);
          }
       }
 
-      var2.plantedCount = Math.max(0, var0.getInt("plantedCount"));
-      var2.creeperPenalties = Math.max(0, var0.getInt("creeperPenalties"));
-      var2.autoGardenEnabled = var0.getBoolean("autoGardenEnabled");
-      var2.autoHerdEnabled = var0.getBoolean("autoHerdEnabled");
-      ListTag var12 = var0.getList("learnedSeeds", 8);
+      var2.plantedCount = Math.max(0, var0.getIntOr("plantedCount", 0));
+      var2.creeperPenalties = Math.max(0, var0.getIntOr("creeperPenalties", 0));
+      var2.autoGardenEnabled = var0.getBooleanOr("autoGardenEnabled", false);
+      var2.autoHerdEnabled = var0.getBooleanOr("autoHerdEnabled", false);
+      ListTag var12 = var0.getListOrEmpty("learnedSeeds");
 
       for (int var13 = 0; var13 < var12.size(); var13++) {
-         var2.learnedSeeds.add(var12.getString(var13));
+         var2.learnedSeeds.add(var12.getStringOr(var13, ""));
       }
 
-      ListTag var14 = var0.getList("failedPlantItems", 8);
+      ListTag var14 = var0.getListOrEmpty("failedPlantItems");
 
       for (int var15 = 0; var15 < var14.size(); var15++) {
-         var2.failedPlantItems.add(var14.getString(var15));
+         var2.failedPlantItems.add(var14.getStringOr(var15, ""));
       }
 
       return var2;

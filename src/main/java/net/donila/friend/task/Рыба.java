@@ -98,7 +98,7 @@ public final class Рыба {
    }
 
    public void load(CompoundTag tag) {
-      this.ждётДо = tag.contains("РыбаДо") ? tag.getLong("РыбаДо") : -1L;
+      this.ждётДо = tag.contains("РыбаДо") ? tag.getLongOr("РыбаДо", 0L) : -1L;
       this.подарок = null;
    }
 

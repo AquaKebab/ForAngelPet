@@ -62,13 +62,13 @@ public final class ChiselTest {
    }
 
    public static void began(Player player, Level level, BlockPos pos) {
-      if (measuring && !level.isClientSide) {
+      if (measuring && !level.isClientSide()) {
          STARTED.put(key(player, pos), level.getGameTime());
       }
    }
 
    public static void broke(Player player, Level level, BlockPos pos, BlockState state) {
-      if (measuring && !level.isClientSide) {
+      if (measuring && !level.isClientSide()) {
          Long began = STARTED.remove(key(player, pos));
          ItemStack tool = player.getMainHandItem();
          double hardness = state.getDestroySpeed(level, pos);

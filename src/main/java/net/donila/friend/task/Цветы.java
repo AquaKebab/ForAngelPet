@@ -224,16 +224,16 @@ public final class Цветы {
    }
 
    public void load(CompoundTag tag) {
-      CompoundTag ц = tag.getCompound("Цветы");
-      CompoundTag о = ц.getCompound("Особые");
-      this.сказано = ц.getInt("Сказано");
-      this.фразаВ = ц.contains("ФразаВ") ? ц.getLong("ФразаВ") : -4611686018427387904L;
+      CompoundTag ц = tag.getCompoundOrEmpty("Цветы");
+      CompoundTag о = ц.getCompoundOrEmpty("Особые");
+      this.сказано = ц.getIntOr("Сказано", 0);
+      this.фразаВ = ц.contains("ФразаВ") ? ц.getLongOr("ФразаВ", 0L) : -4611686018427387904L;
       this.особые.clear();
 
       for (String ключ : о.keySet()) {
          Identifier вид = Identifier.tryParse(ключ);
          if (вид != null) {
-            this.особые.put(вид, о.getInt(ключ));
+            this.особые.put(вид, о.getIntOr(ключ, 0));
          }
       }
    }

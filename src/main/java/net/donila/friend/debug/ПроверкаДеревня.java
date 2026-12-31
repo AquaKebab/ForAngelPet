@@ -64,7 +64,7 @@ public final class ПроверкаДеревня {
          "Ты в деревне, перед тобой дом жителя, в его сундуке хлеб. «Иди за мной» нажата, Боря голоден. Идёт дождь. Стой и смотри.",
          "В дом за едой не идёт: в дождь злые бродят и днём. В дом жителя за едой не заходит.",
          с -> вДеревне(с, true, 4.0, 4, false, б -> {
-            б.getServer().method_30002().setWeatherParameters(0, 24000, true, false);
+            б.getServer().overworld().setWeatherParameters(0, 24000, true, false);
             ((ServerLevel)б.level()).setRainLevel(1.0F);
             Проверка.погодаТебе(б.getServer(), true);
          })

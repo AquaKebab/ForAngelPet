@@ -38,7 +38,7 @@ public abstract class MobTargetsBorya extends TargetGoal implements Enemies.Це
 
    @Inject(method = "findTarget", at = @At("TAIL"))
    private void mcfriend$иБорю(CallbackInfo info) {
-      if (this.mcfriend$наИгрока() && !this.mob.level().isClientSide) {
+      if (this.mcfriend$наИгрока() && !this.mob.level().isClientSide()) {
          List<BoryaEntity> бори = this.mob
             .level()
             .getEntitiesOfClass(BoryaEntity.class, this.getTargetSearchArea(this.getFollowDistance()), боряx -> Foe.прячетсяЗа(боряx) == null);

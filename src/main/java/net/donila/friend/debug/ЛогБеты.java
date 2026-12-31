@@ -38,13 +38,13 @@ public final class ЛогБеты {
    private static void вошёл(MinecraftServer сервер) {
       String версия = FabricLoader.getInstance().getModContainer("mcfriend").map(м -> м.getMetadata().getVersion().getFriendlyString()).orElse("?");
       McFriend.LOGGER.info("ВЕРСИЯ | мод {}; сборка для ребят: {}", версия, сборка());
-      ServerLevel верх = сервер.method_30002();
+      ServerLevel верх = сервер.overworld();
       long играли = верх.getGameTime();
       McFriend.LOGGER
          .info(
             "МИР | «{}», зерно {}; в нём уже играли {} мин (день {}); {}",
             new Object[]{
-               сервер.method_27728().getLevelName(),
+               сервер.getWorldData().getLevelName(),
                верх.getSeed(),
                играли / 1200L,
                верх.getDayTime() / 24000L + 1L,
@@ -54,8 +54,8 @@ public final class ЛогБеты {
    }
 
    private static void тик(MinecraftServer сервер) {
-      if (сервер.method_3780() % 6000 == 0) {
-         for (ServerLevel мир : сервер.method_3738()) {
+      if (сервер.getTickCount() % 6000 == 0) {
+         for (ServerLevel мир : сервер.getAllLevels()) {
             for (BoryaEntity боря : мир.getEntities(ModEntities.BORYA, кто -> true)) {
                McFriend.LOGGER.info("СОСТОЯНИЕ | {}", строка(мир, боря));
             }

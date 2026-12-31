@@ -79,7 +79,7 @@ public final class ПроверкаПодарокМусор {
       Inventory инв = с.ты.getInventory();
 
       for (int i = 0; i < что.length; i++) {
-         инв.setItem((инв.selected + i) % 9, что[i]);
+         инв.setItem((инв.getSelectedSlot() + i) % 9, что[i]);
       }
    }
 }

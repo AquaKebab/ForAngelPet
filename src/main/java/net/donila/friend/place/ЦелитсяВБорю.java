@@ -18,7 +18,7 @@ public final class ЦелитсяВБорю {
       UseBlockCallback.EVENT
          .register(
             (UseBlockCallback)(игрок, мир, рука, куда) -> {
-               if (!мир.isClientSide && мир instanceof ServerLevel сервер && игрок.getItemInHand(рука).getItem() instanceof BlockItem) {
+               if (!мир.isClientSide() && мир instanceof ServerLevel сервер && игрок.getItemInHand(рука).getItem() instanceof BlockItem) {
                   BlockPos клетка = сервер.getBlockState(куда.getBlockPos()).canBeReplaced()
                      ? куда.getBlockPos()
                      : куда.getBlockPos().relative(куда.getDirection());

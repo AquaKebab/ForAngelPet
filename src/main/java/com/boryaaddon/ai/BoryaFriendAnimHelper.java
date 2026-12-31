@@ -385,7 +385,7 @@ public final class BoryaFriendAnimHelper {
          BoryaFriendAnimHelper.Session var2 = SESSIONS.get(var0.getUUID());
          if (var2 != null) {
             if (var0.isAlive() && !var0.погиб() && !var0.вОбмороке() && !var0.isSleeping() && !var0.isPassenger() && var0.getTarget() == null) {
-               ServerPlayer var3 = var1.getServer() != null ? var1.getServer().method_3760().getPlayer(var2.playerUuid) : null;
+               ServerPlayer var3 = var1.getServer() != null ? var1.getServer().getPlayerList().getPlayer(var2.playerUuid) : null;
                if (var3 != null && var3.isAlive() && var3.level() == var1 && !var3.isPassenger() && !(var0.distanceToSqr(var3) > 324.0)) {
                   long var4 = var1.getGameTime();
                   int var6 = (int)(var4 - var2.phaseStartTick);

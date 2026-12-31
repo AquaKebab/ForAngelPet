@@ -405,7 +405,7 @@ public final class ПроверкаБета {
       ServerLevel мир = (ServerLevel)б.level();
       int x = б.getBlockX() + dx;
       int z = б.getBlockZ() + dz;
-      Husk кадавр = (Husk)EntityType.HUSK.create(мир);
+      Husk кадавр = (Husk)EntityType.HUSK.create(мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
       if (кадавр == null) {
          return null;
       }
@@ -437,7 +437,7 @@ public final class ПроверкаБета {
       Inventory инв = с.ты.getInventory();
 
       for (int i = 0; i < что.length; i++) {
-         инв.setItem((инв.selected + i) % 9, что[i]);
+         инв.setItem((инв.getSelectedSlot() + i) % 9, что[i]);
       }
    }
 
@@ -497,7 +497,7 @@ public final class ПроверкаБета {
          BlockPos ты = с.ты.blockPosition();
          int x = ты.getX() - 6;
          int z = ты.getZ() + 3;
-         IronGolem голем = (IronGolem)EntityType.IRON_GOLEM.create(мир);
+         IronGolem голем = (IronGolem)EntityType.IRON_GOLEM.create(мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
          if (голем != null) {
             голем.snapTo(x + 0.5, мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5, 0.0F, 0.0F);
             голем.setPersistenceRequired();

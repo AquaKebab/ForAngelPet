@@ -230,11 +230,11 @@ public final class Diary {
    public void load(CompoundTag tag) {
       this.entries.clear();
       if (tag.contains("Журнал")) {
-         ListTag list = tag.getList("Журнал", 10);
+         ListTag list = tag.getListOrEmpty("Журнал");
 
          for (int i = 0; i < list.size(); i++) {
-            CompoundTag one = list.getCompound(i);
-            long id = one.getLong("номер");
+            CompoundTag one = list.getCompoundOrEmpty(i);
+            long id = one.getLongOr("номер", 0L);
             this.entries
                .addLast(
                   new Diary.Entry(
@@ -243,7 +243,7 @@ public final class Diary {
                      one.getString("что"),
                      one.getString("с"),
                      one.getString("вещь"),
-                     Math.max(1, one.getInt("сколько")),
+                     Math.max(1, one.getIntOr("сколько", 0)),
                      one.getString("дело"),
                      one.getString("почему"),
                      one.getString("кому"),

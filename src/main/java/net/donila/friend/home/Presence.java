@@ -32,8 +32,8 @@ public final class Presence extends SavedData {
    }
 
    public static void тик(MinecraftServer server) {
-      if (server.method_3780() % 20 == 0) {
-         for (ServerPlayer игрок : server.method_3760().getPlayers()) {
+      if (server.getTickCount() % 20 == 0) {
+         for (ServerPlayer игрок : server.getPlayerList().getPlayers()) {
             if (!игрок.isSpectator()) {
                ServerLevel level = игрок.level();
                BlockPos где = игрок.blockPosition();
@@ -43,8 +43,8 @@ public final class Presence extends SavedData {
             }
          }
 
-         if (server.method_3780() % 1200 == 0) {
-            for (ServerLevel level : server.method_3738()) {
+         if (server.getTickCount() % 1200 == 0) {
+            for (ServerLevel level : server.getAllLevels()) {
                of(level).подмести(level.getGameTime());
             }
          }
@@ -145,7 +145,7 @@ public final class Presence extends SavedData {
          }
 
          CompoundTag один = new CompoundTag();
-         один.putUUID("player", игрок.getKey());
+         один.store("player", net.minecraft.core.UUIDUtil.CODEC, игрок.getKey());
          один.put("cells", new LongArrayTag(ключи));
          один.put("seconds", new IntArrayTag(секунды));
          один.put("ticks", new LongArrayTag(тики));
@@ -158,13 +158,13 @@ public final class Presence extends SavedData {
 
    public static Presence load(CompoundTag tag, Provider registries) {
       Presence p = new Presence();
-      ListTag список = tag.getList("players", 10);
+      ListTag список = tag.getListOrEmpty("players");
 
       for (int i = 0; i < список.size(); i++) {
-         CompoundTag один = список.getCompound(i);
-         long[] ключи = один.getLongArray("cells");
-         int[] секунды = один.getIntArray("seconds");
-         long[] тики = один.getLongArray("ticks");
+         CompoundTag один = список.getCompoundOrEmpty(i);
+         long[] ключи = один.getLongArray("cells").orElse(new long[0]);
+         int[] секунды = один.getIntArray("seconds").orElse(new int[0]);
+         long[] тики = один.getLongArray("ticks").orElse(new long[0]);
          Long2ObjectOpenHashMap<Presence.Копилка> клетки = new Long2ObjectOpenHashMap();
 
          for (int j = 0; j < Math.min(ключи.length, Math.min(секунды.length, тики.length)); j++) {
@@ -175,7 +175,7 @@ public final class Presence extends SavedData {
          }
 
          if (!клетки.isEmpty()) {
-            p.игроки.put(один.getUUID("player"), клетки);
+            p.игроки.put(один.read("player", net.minecraft.core.UUIDUtil.CODEC).orElse(null), клетки);
          }
       }
 

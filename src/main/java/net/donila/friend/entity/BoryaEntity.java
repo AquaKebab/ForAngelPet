@@ -607,11 +607,11 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
    public void tick() {
       super.tick();
       if (!this.неВСвоёмМире()) {
-         if (!this.level().isClientSide && this.tickCount > this.осматриваетсяДо && (Boolean)this.entityData.get(LOOKS)) {
+         if (!this.level().isClientSide() && this.tickCount > this.осматриваетсяДо && (Boolean)this.entityData.get(LOOKS)) {
             this.entityData.set(LOOKS, false);
          }
 
-         if (!this.level().isClientSide
+         if (!this.level().isClientSide()
             && this.tickCount % 5 == 0
             && Теснота.узко(this.level(), this.blockPosition())
             && Теснота.подЗемлёй(this.level(), this.blockPosition())
@@ -620,17 +620,17 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             this.теснотаДо = this.tickCount + 40;
          }
 
-         if (!this.level().isClientSide && this.tickCount < this.теснотаДо != (Boolean)this.entityData.get(TIGHT)) {
+         if (!this.level().isClientSide() && this.tickCount < this.теснотаДо != (Boolean)this.entityData.get(TIGHT)) {
             this.entityData.set(TIGHT, this.tickCount < this.теснотаДо);
          }
 
          this.eyes.tick();
          this.bubble.tick();
-         if (!this.level().isClientSide && this.злится() && this.tickCount % 100 == 0 && !this.bubble.говорит() && !this.isSleeping()) {
+         if (!this.level().isClientSide() && this.злится() && this.tickCount % 100 == 0 && !this.bubble.говорит() && !this.isSleeping()) {
             this.вена(1.2F);
          }
 
-         if (!this.level().isClientSide) {
+         if (!this.level().isClientSide()) {
             long сейчас = this.level().getGameTime();
             boolean злится = сейчас < this.обиделсяДо && this.isAlive() && !this.isSleeping() && !this.вОбмороке();
             Task дело = this.tasks.current();
@@ -638,22 +638,22 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             this.eyes.злиться(злится ? (float)(this.обиделсяДо - сейчас) / 20.0F : 0.0F, важное);
          }
 
-         if (!this.level().isClientSide && this.isAlive()) {
+         if (!this.level().isClientSide() && this.isAlive()) {
             OwnLoading.держать(this);
          }
 
-         if (!this.level().isClientSide && this.isLeashed()) {
+         if (!this.level().isClientSide() && this.isLeashed()) {
             this.dropLeash(true, true);
          }
 
-         if (!this.level().isClientSide && this.hasPose(Pose.SLEEPING)) {
+         if (!this.level().isClientSide() && this.hasPose(Pose.SLEEPING)) {
             this.setYHeadRot(this.yBodyRot);
             this.yHeadRotO = this.yHeadRot;
             this.setXRot(0.0F);
             this.xRotO = 0.0F;
          }
 
-         if (!this.level().isClientSide) {
+         if (!this.level().isClientSide()) {
             boolean горит = this.isOnFire() && this.isAlive();
             if (горит && !this.горел) {
                this.загорелся();
@@ -662,7 +662,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             this.горел = горит;
          }
 
-         if (!this.level().isClientSide) {
+         if (!this.level().isClientSide()) {
             ActionLog.тик(this);
          } else {
             ActionLog.тикКлиента(this);
@@ -723,20 +723,20 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
    }
 
    public void startUsingItem(InteractionHand рука) {
-      if (this.level().isClientSide || this.level().getGameTime() != this.отпустилВ) {
+      if (this.level().isClientSide() || this.level().getGameTime() != this.отпустилВ) {
          super.startUsingItem(рука);
-         if (!this.level().isClientSide && this.щитПоднят()) {
+         if (!this.level().isClientSide() && this.щитПоднят()) {
             this.щитГде = Откуда.где(BoryaEntity.class);
          }
       }
    }
 
    public void stopUsingItem() {
-      if (!this.level().isClientSide && this.isUsingItem()) {
+      if (!this.level().isClientSide() && this.isUsingItem()) {
          this.отпустилВ = this.level().getGameTime();
       }
 
-      if (!this.level().isClientSide && this.щитПоднят()) {
+      if (!this.level().isClientSide() && this.щитПоднят()) {
          this.щитГде = Откуда.где(BoryaEntity.class);
       }
 
@@ -819,7 +819,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
          сколько /= 2.5F;
       }
 
-      if (!this.level().isClientSide && откуда.getDirectEntity() instanceof AbstractArrow стрела) {
+      if (!this.level().isClientSide() && откуда.getDirectEntity() instanceof AbstractArrow стрела) {
          this.стрелыВНего.addLast(стрела.getUUID());
 
          while (this.стрелыВНего.size() > 8) {
@@ -830,7 +830,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
       boolean щит = this.щитПоднят();
       int щитТиков = щит ? this.getTicksUsingItem() : -1;
       boolean держит = this.isBlocking();
-      boolean вЩит = !this.level().isClientSide && this.isDamageSourceBlocked(откуда);
+      boolean вЩит = !this.level().isClientSide() && this.isDamageSourceBlocked(откуда);
       float было = this.getHealth();
       Vec3 ходДо = this.getDeltaMovement();
       this.вЩитСейчас = вЩит && сколько > 0.0F;
@@ -842,7 +842,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
          this.вЩитСейчас = false;
       }
 
-      if (!this.level().isClientSide && откуда.getEntity() instanceof Player игрок && !игрок.isSpectator()) {
+      if (!this.level().isClientSide() && откуда.getEntity() instanceof Player игрок && !игрок.isSpectator()) {
          this.толкнули(игрок);
       }
 
@@ -850,7 +850,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
          this.playSound(SoundEvents.SHIELD_BLOCK, 1.0F, 0.8F + this.level().random.nextFloat() * 0.4F);
       }
 
-      if (больно && !this.level().isClientSide && откуда.is(DamageTypeTags.IS_EXPLOSION)) {
+      if (больно && !this.level().isClientSide() && откуда.is(DamageTypeTags.IS_EXPLOSION)) {
          this.взрывомВ = this.level().getGameTime();
       }
 
@@ -858,11 +858,11 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
          Remark.сказать(this, Lines.БОЙ_В_ЩИТ, this.tasks.current());
       }
 
-      if (!this.level().isClientSide && (больно || вЩит) && (откуда.getEntity() != null || откуда.getDirectEntity() != null)) {
+      if (!this.level().isClientSide() && (больно || вЩит) && (откуда.getEntity() != null || откуда.getDirectEntity() != null)) {
          ActionLog.поНему(this, откуда, было, щит, щитТиков, держит, вЩит, this.getDeltaMovement().subtract(ходДо).horizontalDistance());
       }
 
-      if (больно && !this.level().isClientSide) {
+      if (больно && !this.level().isClientSide()) {
          this.eyes.ударили(откуда);
          this.больноВ = this.level().getGameTime();
          this.присел = false;
@@ -875,7 +875,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
       }
 
       if (больно
-         && !this.level().isClientSide
+         && !this.level().isClientSide()
          && откуда.is(DamageTypeTags.IS_EXPLOSION)
          && откуда.getEntity() instanceof Creeper крипер
          && Fight.ждалВзрыва(крипер, this.level().getGameTime())) {
@@ -1096,7 +1096,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
    }
 
    public void push(Entity кто) {
-      if (!this.level().isClientSide && кто instanceof Player игрок && !игрок.isSpectator()) {
+      if (!this.level().isClientSide() && кто instanceof Player игрок && !игрок.isSpectator()) {
          this.толкнули(игрок);
       }
 
@@ -1482,7 +1482,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
    }
 
    public void вена(float секунд) {
-      if (!this.level().isClientSide) {
+      if (!this.level().isClientSide()) {
          this.entityData.set(VEIN_HOLD, Math.max(1.2F, секунд));
          this.entityData.set(VEIN, (Integer)this.entityData.get(VEIN) + 1);
       }
@@ -1539,7 +1539,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
    public void setPose(Pose поза) {
       super.setPose(поза);
-      if (!this.level().isClientSide) {
+      if (!this.level().isClientSide()) {
          if (поза != Pose.SLEEPING) {
             this.entityData.set(LIE, -1);
          } else if (!this.вКровать && this.getSleepingPos().isEmpty() && (Integer)this.entityData.get(LIE) < 0) {
@@ -1781,7 +1781,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
          this.discard();
          return true;
       } else {
-         ServerLevel верх = мир.getServer().method_30002();
+         ServerLevel верх = мир.getServer().overworld();
          HomeMemory.Дом дом = this.дом().дом();
          BlockPos куда = дом != null ? BlockPos.containing(дом.x(), дом.низ(), дом.z()) : верх.getSharedSpawnPos();
          верх.getChunk(куда);
@@ -1832,13 +1832,13 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
    public void onEquippedItemBroken(Item что, EquipmentSlot место) {
       super.onEquippedItemBroken(что, место);
-      if (!this.level().isClientSide && место.getType() == Type.HUMANOID_ARMOR) {
+      if (!this.level().isClientSide() && место.getType() == Type.HUMANOID_ARMOR) {
          McFriend.LOGGER.info("Боря: сломалась броня — {}", что);
          Remark.сказать(this, Lines.БОЙ_СЛОМАЛОСЬ, null, Set.of("броня"));
          Снаряжение.надеть(this);
       }
 
-      if (!this.level().isClientSide && место == EquipmentSlot.MAINHAND) {
+      if (!this.level().isClientSide() && место == EquipmentSlot.MAINHAND) {
          this.кирка.сломалась(this, что);
       }
    }
@@ -1941,7 +1941,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
    }
 
    public void die(DamageSource откуда) {
-      if (!this.level().isClientSide && !откуда.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+      if (!this.level().isClientSide() && !откуда.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
          this.setHealth(1.0F);
          if (!this.погиб) {
             this.погибнуть();
@@ -1961,7 +1961,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
       this.diary.write(this.level().getGameTime(), "без сознания", "упал без сознания", "", 1, "без сознания", причина.getString());
       if (this.level() instanceof ServerLevel мир) {
          мир.getServer()
-            .method_3760()
+            .getPlayerList()
             .broadcastSystemMessage(Component.translatable("mcfriend.fell", new Object[]{причина, где.getX(), где.getY(), где.getZ()}), false);
       }
 
@@ -2432,7 +2432,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
    public void пешкомКТебе() {
       this.пешкомПослеСмерти = true;
       this.былРядом = false;
-      if (!this.level().isClientSide) {
+      if (!this.level().isClientSide()) {
          OwnLoading.держать(this);
       }
    }
@@ -3284,7 +3284,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
    }
 
    public void remove(RemovalReason reason) {
-      if (!this.level().isClientSide) {
+      if (!this.level().isClientSide()) {
          OwnLoading.отпустить(this, reason);
          if (reason.shouldDestroy()) {
             this.другойМир.отпустить(this);
@@ -3298,9 +3298,9 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
    @Override
    public void readAdditionalSaveData(CompoundTag tag) {
       super.readAdditionalSaveData(tag);
-      this.найдиЕды = tag.hasUUID("НайдиЕды") ? tag.getUUID("НайдиЕды") : null;
-      this.найдиЕдыС = tag.getLong("НайдиЕдыС");
-      this.найдиЕдыЗаМной = tag.getBoolean("НайдиЕдыЗаМной");
+      this.найдиЕды = tag.contains("НайдиЕды") ? tag.read("НайдиЕды", net.minecraft.core.UUIDUtil.CODEC).orElse(null) : null;
+      this.найдиЕдыС = tag.getLongOr("НайдиЕдыС", 0L);
+      this.найдиЕдыЗаМной = tag.getBooleanOr("НайдиЕдыЗаМной", false);
       Цветок.убратьИзРуки(this);
       ДержитРыбу.убратьИзРуки(this);
       Получил.убратьИзРуки(this);
@@ -3308,39 +3308,39 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
       this.рыба.load(tag);
       this.meters.load(tag);
       this.усталость.load(tag);
-      this.обморокСохранён = tag.getBoolean("Обморок");
-      this.погиб = tag.getBoolean("Погиб");
-      int проводы = tag.getInt("Проводы");
+      this.обморокСохранён = tag.getBooleanOr("Обморок", false);
+      this.погиб = tag.getBooleanOr("Погиб", false);
+      int проводы = tag.getIntOr("Проводы", 0);
       this.проводить = проводы >= 0 && проводы < BoryaEntity.Проводить.values().length ? BoryaEntity.Проводить.values()[проводы] : BoryaEntity.Проводить.НЕТ;
-      this.отказалиПроводить = tag.getBoolean("ПроводыОтказ");
-      this.бросили = tag.getBoolean("ПроводыБросили");
-      this.замуровал = tag.contains("Замуровал") ? BlockPos.of(tag.getLong("Замуровал")) : null;
-      this.замуровалКто = tag.hasUUID("ЗамуровалКто") ? tag.getUUID("ЗамуровалКто") : null;
+      this.отказалиПроводить = tag.getBooleanOr("ПроводыОтказ", false);
+      this.бросили = tag.getBooleanOr("ПроводыБросили", false);
+      this.замуровал = tag.contains("Замуровал") ? BlockPos.of(tag.getLongOr("Замуровал", 0L)) : null;
+      this.замуровалКто = tag.contains("ЗамуровалКто") ? tag.read("ЗамуровалКто", net.minecraft.core.UUIDUtil.CODEC).orElse(null) : null;
       this.снаряжение.прочитать(tag);
       this.запасБлоков.прочитать(tag);
       this.запасДерева.прочитать(tag, this.level().getGameTime());
       this.запасЖелеза.прочитать(tag);
       this.роща.прочитать(tag, this.level().getGameTime());
-      this.заМнойМесто = tag.contains("ЗаМнойМесто") ? BlockPos.of(tag.getLong("ЗаМнойМесто")) : null;
-      this.заМнойС = tag.getLong("ЗаМнойС");
-      this.разбудилиВ = tag.contains("РазбудилиВ") ? Math.min(tag.getLong("РазбудилиВ"), this.level().getGameTime()) : -1L;
-      this.разбудилиДоУтра = tag.getBoolean("РазбудилиДоУтра");
-      this.разбудилиБезСил = tag.getBoolean("РазбудилиБезСил");
-      this.обиделсяДо = tag.contains("ОбиделсяДо") ? Math.min(tag.getLong("ОбиделсяДо"), this.level().getGameTime() + 1200L) : -1L;
-      this.обидаЗаСтенуДо = tag.getBoolean("ОбидаЗаСтену") ? this.обиделсяДо : -1L;
-      this.ударовВоСне = tag.getInt("УдаровВоСне");
-      this.ударыВоСнеС = tag.contains("УдарыВоСнеС") ? Math.min(tag.getLong("УдарыВоСнеС"), this.level().getGameTime()) : -1L;
+      this.заМнойМесто = tag.contains("ЗаМнойМесто") ? BlockPos.of(tag.getLongOr("ЗаМнойМесто", 0L)) : null;
+      this.заМнойС = tag.getLongOr("ЗаМнойС", 0L);
+      this.разбудилиВ = tag.contains("РазбудилиВ") ? Math.min(tag.getLongOr("РазбудилиВ", 0L), this.level().getGameTime()) : -1L;
+      this.разбудилиДоУтра = tag.getBooleanOr("РазбудилиДоУтра", false);
+      this.разбудилиБезСил = tag.getBooleanOr("РазбудилиБезСил", false);
+      this.обиделсяДо = tag.contains("ОбиделсяДо") ? Math.min(tag.getLongOr("ОбиделсяДо", 0L), this.level().getGameTime() + 1200L) : -1L;
+      this.обидаЗаСтенуДо = tag.getBooleanOr("ОбидаЗаСтену", false) ? this.обиделсяДо : -1L;
+      this.ударовВоСне = tag.getIntOr("УдаровВоСне", 0);
+      this.ударыВоСнеС = tag.contains("УдарыВоСнеС") ? Math.min(tag.getLongOr("УдарыВоСнеС", 0L), this.level().getGameTime()) : -1L;
       List<BlockPos> нора = new ArrayList<>();
 
-      for (long где : tag.getLongArray("НораОткрыть")) {
+      for (long где : tag.getLongArray("НораОткрыть").orElse(new long[0])) {
          нора.add(BlockPos.of(где));
       }
 
       this.нораОткрыть = List.copyOf(нора);
-      this.нораСтоя = tag.getBoolean("НораСтоя") && !нора.isEmpty();
+      this.нораСтоя = tag.getBooleanOr("НораСтоя", false) && !нора.isEmpty();
       List<BlockPos> вход = new ArrayList<>();
 
-      for (long где : tag.getLongArray("НораВход")) {
+      for (long где : tag.getLongArray("НораВход").orElse(new long[0])) {
          вход.add(BlockPos.of(где));
       }
 
@@ -3352,16 +3352,16 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
       this.событияДома.load(tag, this.level().getGameTime());
       this.met.load(tag);
       this.said.load(tag, this.level().getGameTime());
-      this.дрова = tag.contains("Дрова") ? Request.load(tag.getCompound("Дрова")) : null;
-      this.инвентарь.load(tag.getCompound("Инвентарь"));
-      this.уДома = tag.getBoolean("УДома");
-      this.домойПоКнопке = tag.getBoolean("ДомойПоКнопке");
-      this.домойРазошлись = tag.getBoolean("ДомойРазошлись");
-      this.поздороваться = tag.getBoolean("Поздороваться");
-      this.былРядом = tag.getBoolean("БылРядом");
-      this.заМнойДалеко = tag.getBoolean("ЗаМнойДалеко");
-      this.пешкомПослеСмерти = tag.getBoolean("ПешкомПослеСмерти");
-      this.твоихСмертей = tag.contains("ТвоихСмертей") ? tag.getInt("ТвоихСмертей") : -1;
+      this.дрова = tag.contains("Дрова") ? Request.load(tag.getCompoundOrEmpty("Дрова")) : null;
+      this.инвентарь.load(tag.getCompoundOrEmpty("Инвентарь"));
+      this.уДома = tag.getBooleanOr("УДома", false);
+      this.домойПоКнопке = tag.getBooleanOr("ДомойПоКнопке", false);
+      this.домойРазошлись = tag.getBooleanOr("ДомойРазошлись", false);
+      this.поздороваться = tag.getBooleanOr("Поздороваться", false);
+      this.былРядом = tag.getBooleanOr("БылРядом", false);
+      this.заМнойДалеко = tag.getBooleanOr("ЗаМнойДалеко", false);
+      this.пешкомПослеСмерти = tag.getBooleanOr("ПешкомПослеСмерти", false);
+      this.твоихСмертей = tag.contains("ТвоихСмертей") ? tag.getIntOr("ТвоихСмертей", 0) : -1;
       this.шахта.load(tag);
       this.свояШахта.load(tag, this.level().getGameTime());
       this.разлука.load(tag);
@@ -3373,15 +3373,15 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
       this.изЗаписи = true;
       this.голод.load(tag, this.level().getGameTime());
       this.постройка.load(tag);
-      this.дуетсяНа = tag.hasUUID("ДуетсяНа") ? tag.getUUID("ДуетсяНа") : null;
-      this.дуетсяДо = tag.contains("ДуетсяДо") ? Math.min(tag.getLong("ДуетсяДо"), this.level().getGameTime() + 1200L) : -1L;
-      this.дроваОтказ = tag.getString("ДроваОтказ");
+      this.дуетсяНа = tag.contains("ДуетсяНа") ? tag.read("ДуетсяНа", net.minecraft.core.UUIDUtil.CODEC).orElse(null) : null;
+      this.дуетсяДо = tag.contains("ДуетсяДо") ? Math.min(tag.getLongOr("ДуетсяДо", 0L), this.level().getGameTime() + 1200L) : -1L;
+      this.дроваОтказ = tag.getStringOr("ДроваОтказ", "");
       if (tag.contains("Выключатели")) {
-         CompoundTag mine = tag.getCompound("Выключатели");
+         CompoundTag mine = tag.getCompoundOrEmpty("Выключатели");
 
          for (String name : this.switches.keySet()) {
             if (mine.contains(name)) {
-               this.switches.put(name, mine.getBoolean(name));
+               this.switches.put(name, mine.getBooleanOr(name, false));
             }
          }
       }
@@ -3397,7 +3397,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
       tag.putBoolean("Обморок", this.вОбмороке() || this.обморокСохранён);
       tag.putBoolean("Погиб", this.погиб);
       if (this.найдиЕды != null) {
-         tag.putUUID("НайдиЕды", this.найдиЕды);
+         tag.store("НайдиЕды", net.minecraft.core.UUIDUtil.CODEC, this.найдиЕды);
          tag.putLong("НайдиЕдыС", this.найдиЕдыС);
          tag.putBoolean("НайдиЕдыЗаМной", this.найдиЕдыЗаМной);
       }
@@ -3410,7 +3410,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
       }
 
       if (this.замуровалКто != null) {
-         tag.putUUID("ЗамуровалКто", this.замуровалКто);
+         tag.store("ЗамуровалКто", net.minecraft.core.UUIDUtil.CODEC, this.замуровалКто);
       }
 
       this.снаряжение.сохранить(tag);
@@ -3464,7 +3464,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
       this.голод.save(tag);
       this.постройка.save(tag);
       if (this.дуетсяНа != null) {
-         tag.putUUID("ДуетсяНа", this.дуетсяНа);
+         tag.store("ДуетсяНа", net.minecraft.core.UUIDUtil.CODEC, this.дуетсяНа);
          tag.putLong("ДуетсяДо", this.дуетсяДо);
       }
 

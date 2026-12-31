@@ -121,8 +121,8 @@ public final class Tiredness {
    }
 
    public void load(CompoundTag tag) {
-      this.отнялГолод = Math.max(0.0, tag.getDouble("отнялГолод"));
-      this.отдыхает = tag.getBoolean("отдыхает");
-      this.отказалЗаМной = tag.getBoolean("отказалЗаМной");
+      this.отнялГолод = Math.max(0.0, tag.getDoubleOr("отнялГолод", 0.0));
+      this.отдыхает = tag.getBooleanOr("отдыхает", false);
+      this.отказалЗаМной = tag.getBooleanOr("отказалЗаМной", false);
    }
 }

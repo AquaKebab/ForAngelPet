@@ -88,8 +88,8 @@ final class ПроверкаПодарки {
                навык(5);
                мешок(б);
                Inventory инв = с.ты.getInventory();
-               инв.setItem(инв.selected, ItemStack.EMPTY);
-               инв.setItem((инв.selected + 1) % 9, new ItemStack(Items.IRON_PICKAXE));
+               инв.setItem(инв.getSelectedSlot(), ItemStack.EMPTY);
+               инв.setItem((инв.getSelectedSlot() + 1) % 9, new ItemStack(Items.IRON_PICKAXE));
             })
          )
       );
@@ -298,7 +298,7 @@ final class ПроверкаПодарки {
          Inventory инв = с.ты.getInventory();
 
          for (int i = 0; i < тебе.length; i++) {
-            инв.setItem((инв.selected + i) % 9, тебе[i]);
+            инв.setItem((инв.getSelectedSlot() + i) % 9, тебе[i]);
          }
       });
    }
@@ -364,7 +364,7 @@ final class ПроверкаПодарки {
       ServerLevel мир = (ServerLevel)б.level();
       int x = б.getBlockX() + 7;
       int z = б.getBlockZ() - 7;
-      Husk кадавр = (Husk)EntityType.HUSK.create(мир);
+      Husk кадавр = (Husk)EntityType.HUSK.create(мир, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
       if (кадавр != null) {
          кадавр.snapTo(x + 0.5, мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5, 135.0F, 0.0F);
          кадавр.setNoAi(true);

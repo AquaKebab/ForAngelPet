@@ -93,7 +93,7 @@ public final class AddonBoryaState {
             }
 
             if (var2.rescueOwnerUuid != null) {
-               var4.putUUID("owner", var2.rescueOwnerUuid);
+               var4.store("owner", net.minecraft.core.UUIDUtil.CODEC, var2.rescueOwnerUuid);
             }
 
             var4.putLong("until", var2.rescueUntilTick);
@@ -112,31 +112,31 @@ public final class AddonBoryaState {
    }
 
    public static void loadRescuedFromNbt(BoryaEntity var0, CompoundTag var1) {
-      if (var0 != null && var1 != null && var1.contains("BoryaAddonRescue", 10)) {
-         CompoundTag var2 = var1.getCompound("BoryaAddonRescue");
+      if (var0 != null && var1 != null && var1.contains("BoryaAddonRescue")) {
+         CompoundTag var2 = var1.getCompoundOrEmpty("BoryaAddonRescue");
          AddonBoryaState.Data var3 = of(var0);
          if (var2.contains("dx")) {
-            var3.rescueDeathPos = new BlockPos(var2.getInt("dx"), var2.getInt("dy"), var2.getInt("dz"));
+            var3.rescueDeathPos = new BlockPos(var2.getIntOr("dx", 0), var2.getIntOr("dy", 0), var2.getIntOr("dz", 0));
          }
 
          if (var2.contains("dim")) {
-            Identifier var4 = Identifier.tryParse(var2.getString("dim"));
+            Identifier var4 = Identifier.tryParse(var2.getStringOr("dim", ""));
             if (var4 != null) {
                var3.rescueDeathDim = ResourceKey.create(Registries.DIMENSION, var4);
             }
          }
 
-         if (var2.hasUUID("owner")) {
-            var3.rescueOwnerUuid = var2.getUUID("owner");
+         if (var2.contains("owner")) {
+            var3.rescueOwnerUuid = var2.read("owner", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
          }
 
-         var3.rescueUntilTick = var2.getLong("until");
+         var3.rescueUntilTick = var2.getLongOr("until", 0L);
          var3.rescuedItems.clear();
          RegistryAccess var7 = var0.level().registryAccess();
-         ListTag var5 = var2.getList("items", 10);
+         ListTag var5 = var2.getListOrEmpty("items");
 
          for (int var6 = 0; var6 < var5.size(); var6++) {
-            ItemStack.parse(var7, var5.getCompound(var6)).ifPresent(var3.rescuedItems::add);
+            ItemStack.parse(var7, var5.getCompoundOrEmpty(var6)).ifPresent(var3.rescuedItems::add);
          }
       }
    }
