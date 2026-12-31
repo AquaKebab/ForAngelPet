@@ -1,0 +1,41 @@
+name: build
+on:
+  workflow_dispatch:
+  push:
+    paths: ['src/**', 'build.gradle', 'gradle.properties', 'settings.gradle']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '9.2.1' }
+      - name: build
+        id: b
+        continue-on-error: true
+        run: gradle build --no-daemon --console=plain 2>&1 | tee build.log
+      - name: errors summary
+        run: |
+          grep -c 'error:' build.log > err.count || echo 0 > err.count
+          grep -A2 'error:' build.log | head -c 900000 > errors.txt || true
+          echo "errors: $(cat err.count)"
+      - name: publish log to build-log branch
+        run: |
+          git config user.name 'github-actions'
+          git config user.email 'actions@users.noreply.github.com'
+          mkdir -p /tmp/logs && cp build.log errors.txt err.count /tmp/logs/
+          git checkout --orphan build-log
+          git rm -rf -q . || true
+          mkdir logs && cp /tmp/logs/* logs/
+          git add logs
+          git commit -m "build log $GITHUB_SHA"
+          git push -f origin build-log
+      - uses: actions/upload-artifact@v4
+        if: steps.b.outcome == 'success'
+        with:
+          name: ForAngelPet-Borya-1.21.11
+          path: build/libs/*.jar
