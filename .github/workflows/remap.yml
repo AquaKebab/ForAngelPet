@@ -1,0 +1,22 @@
+name: remap-sources
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+jobs:
+  remap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/remap.py
+      - name: commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions'
+          git config user.email 'actions@users.noreply.github.com'
+          git add -A src scripts
+          git commit -m 'Remap intermediary -> Mojang names (1.21.11, fallback 1.21.1)' || echo nothing
+          git push
+          gh workflow run build.yml
