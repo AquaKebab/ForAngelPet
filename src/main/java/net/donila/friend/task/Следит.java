@@ -4,9 +4,9 @@ import it.unimi.dsi.fastutil.longs.LongArrayList;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.perception.Ears;
-import net.minecraft.class_1657;
-import net.minecraft.class_243;
-import net.minecraft.class_5712;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.gameevent.GameEvent;
 
 final class Следит {
    static final double БЛИЖЕ = 10.0;
@@ -24,9 +24,9 @@ final class Следит {
    private int верх;
    private boolean надоело;
    private long былТик = -1L;
-   private class_243 тыБыл;
+   private Vec3 тыБыл;
    private long двигалсяВ = -4611686018427387904L;
-   private class_243 блок;
+   private Vec3 блок;
    private long блокВ = -4611686018427387904L;
    private long перевёлВ = -4611686018427387904L;
    private final LongArrayList блоки = new LongArrayList();
@@ -49,8 +49,8 @@ final class Следит {
       return был;
    }
 
-   void tick(BoryaEntity who, class_1657 ты, boolean можно, boolean глазаМои) {
-      long сейчас = who.method_37908().method_8510();
+   void tick(BoryaEntity who, Player ты, boolean можно, boolean глазаМои) {
+      long сейчас = who.level().getGameTime();
       if (this.былТик >= 0L && сейчас - this.былТик > 1L) {
          this.убыло((int)Math.min(сейчас - this.былТик - 1L, 2147483647L));
       }
@@ -72,18 +72,18 @@ final class Следит {
       }
 
       if (ты != null) {
-         if (this.тыБыл != null && ты.method_19538().method_1025(this.тыБыл) > 9.0E-4) {
+         if (this.тыБыл != null && ты.position().distanceToSqr(this.тыБыл) > 9.0E-4) {
             this.двигалсяВ = сейчас;
          }
 
-         this.тыБыл = ты.method_19538();
+         this.тыБыл = ты.position();
       }
 
-      boolean рядом = ты != null && !ты.method_7325() && ты.method_5739(who) <= 10.0;
+      boolean рядом = ты != null && !ты.isSpectator() && ты.distanceTo(who) <= 10.0;
       if (!рядом) {
          this.видно = false;
-      } else if (who.field_6012 % 10 == 0) {
-         this.видно = who.method_6057(ты);
+      } else if (who.tickCount % 10 == 0) {
+         this.видно = who.hasLineOfSight(ты);
       }
 
       boolean наБлок = сейчас - this.блокВ < 30L;
@@ -91,7 +91,7 @@ final class Следит {
       boolean наТебя = рядом && this.видно && сейчас - this.двигалсяВ < 40L;
       if (можно && !this.надоело && (наБлок || работаешь || наТебя)) {
          if (this.верх == 0) {
-            this.верх = 160 + who.method_59922().method_43048(141);
+            this.верх = 160 + who.getRandom().nextInt(141);
          }
 
          if (++this.копилка >= this.верх) {
@@ -151,8 +151,8 @@ final class Следит {
    }
 
    private static boolean твойБлок(BoryaEntity who, Ears.Звук з) {
-      return з.кто() instanceof class_1657
-         && (з.это(class_5712.field_28164) || з.это(class_5712.field_28165))
-         && з.где().method_1022(who.method_33571()) <= 10.0;
+      return з.кто() instanceof Player
+         && (з.это(GameEvent.BLOCK_PLACE) || з.это(GameEvent.BLOCK_DESTROY))
+         && з.где().distanceTo(who.getEyePosition()) <= 10.0;
    }
 }

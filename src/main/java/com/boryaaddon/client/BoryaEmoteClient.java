@@ -14,22 +14,22 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.WalkerEntity;
 import net.donila.friend.talk.Bubble;
-import net.minecraft.class_1263;
-import net.minecraft.class_1297;
-import net.minecraft.class_156;
-import net.minecraft.class_1792;
-import net.minecraft.class_2281;
-import net.minecraft.class_2338;
-import net.minecraft.class_2680;
-import net.minecraft.class_2745;
-import net.minecraft.class_2960;
-import net.minecraft.class_310;
-import net.minecraft.class_3532;
-import net.minecraft.class_5272;
-import net.minecraft.class_591;
-import net.minecraft.class_638;
-import net.minecraft.class_6395;
-import net.minecraft.class_7923;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.util.Util;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.ChestType;
+import net.minecraft.resources.Identifier;
+import net.minecraft.client.Minecraft;
+import net.minecraft.util.Mth;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.item.ClampedItemPropertyFunction;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public final class BoryaEmoteClient {
    private static final Map<Integer, BoryaEmoteClient.EmoteState> ACTIVE = new ConcurrentHashMap<>();
@@ -42,13 +42,13 @@ public final class BoryaEmoteClient {
    private static final int[] SPEECH_TEXT_COLORS = new int[]{-657931, -19866, -1, -2827036, -1526642, -8597249};
    private static final int[] SPEECH_ACCENT_COLORS = new int[]{-10166, -30694, -3348225, -6772550, -3703994, -12736769};
    private static final int[] SPEECH_BG_COLORS = new int[]{-1777332204, -1775365116, -1775948746, -1776541400, -1775561207, -1777853133};
-   private static final class_2960[] FUR_TEXTURES = new class_2960[]{
+   private static final Identifier[] FUR_TEXTURES = new Identifier[]{
       null,
-      class_2960.method_60655("boryaaddon", "textures/entity/borya_color_1.png"),
-      class_2960.method_60655("boryaaddon", "textures/entity/borya_color_2.png"),
-      class_2960.method_60655("boryaaddon", "textures/entity/borya_color_3.png"),
-      class_2960.method_60655("boryaaddon", "textures/entity/borya_color_4.png"),
-      class_2960.method_60655("boryaaddon", "textures/entity/borya_color_5.png")
+      Identifier.fromNamespaceAndPath("boryaaddon", "textures/entity/borya_color_1.png"),
+      Identifier.fromNamespaceAndPath("boryaaddon", "textures/entity/borya_color_2.png"),
+      Identifier.fromNamespaceAndPath("boryaaddon", "textures/entity/borya_color_3.png"),
+      Identifier.fromNamespaceAndPath("boryaaddon", "textures/entity/borya_color_4.png"),
+      Identifier.fromNamespaceAndPath("boryaaddon", "textures/entity/borya_color_5.png")
    };
    private static Object lastLevel;
    private static List<BoryaEntity> cachedBoryas = List.of();
@@ -197,23 +197,23 @@ public final class BoryaEmoteClient {
       }
    }
 
-   public static boolean isChestLockedClient(class_638 var0, class_2338 var1) {
+   public static boolean isChestLockedClient(ClientLevel var0, BlockPos var1) {
       if (var0 != null && var1 != null && !LOCKED_CHESTS.isEmpty()) {
-         String var2 = var0.method_27983().method_29177().toString();
+         String var2 = var0.dimension().identifier().toString();
          if (!var2.equals(lockedChestsDim)) {
             return false;
          }
 
-         if (LOCKED_CHESTS.contains(var1.method_10063())) {
+         if (LOCKED_CHESTS.contains(var1.asLong())) {
             return true;
          }
 
-         class_2680 var3 = var0.method_8320(var1);
-         if (var3.method_26204() instanceof class_2281 && var3.method_28498(class_2281.field_10770)) {
-            class_2745 var4 = (class_2745)var3.method_11654(class_2281.field_10770);
-            if (var4 != class_2745.field_12569) {
-               class_2338 var5 = var1.method_10093(class_2281.method_9758(var3));
-               if (LOCKED_CHESTS.contains(var5.method_10063())) {
+         BlockState var3 = var0.getBlockState(var1);
+         if (var3.getBlock() instanceof ChestBlock && var3.hasProperty(ChestBlock.TYPE)) {
+            ChestType var4 = (ChestType)var3.getValue(ChestBlock.TYPE);
+            if (var4 != ChestType.SINGLE) {
+               BlockPos var5 = var1.relative(ChestBlock.getConnectedDirection(var3));
+               if (LOCKED_CHESTS.contains(var5.asLong())) {
                   return true;
                }
             }
@@ -225,39 +225,39 @@ public final class BoryaEmoteClient {
       }
    }
 
-   private static boolean isStoragePingBlock(class_310 var0, class_2338 var1, class_2680 var2) {
-      if (var0 == null || var0.field_1687 == null || var1 == null || var2 == null) {
+   private static boolean isStoragePingBlock(Minecraft var0, BlockPos var1, BlockState var2) {
+      if (var0 == null || var0.level == null || var1 == null || var2 == null) {
          return false;
-      } else if (var0.field_1687.method_8321(var1) instanceof class_1263) {
-         String var4 = class_7923.field_41175.method_10221(var2.method_26204()).method_12832().toLowerCase(Locale.ROOT);
+      } else if (var0.level.getBlockEntity(var1) instanceof Container) {
+         String var4 = BuiltInRegistries.BLOCK.getKey(var2.getBlock()).getPath().toLowerCase(Locale.ROOT);
          return !var4.equals("furnace") && !var4.equals("blast_furnace") && !var4.equals("smoker");
       } else {
-         String var3 = class_7923.field_41175.method_10221(var2.method_26204()).method_12832().toLowerCase(Locale.ROOT);
+         String var3 = BuiltInRegistries.BLOCK.getKey(var2.getBlock()).getPath().toLowerCase(Locale.ROOT);
          return var3.contains("chest") || var3.equals("barrel") || var3.contains("shulker_box");
       }
    }
 
    public static List<PingWheelScreen.PingOption> augmentBlockPingOptions(
-      List<PingWheelScreen.PingOption> var0, class_310 var1, class_2338 var2, class_2680 var3
+      List<PingWheelScreen.PingOption> var0, Minecraft var1, BlockPos var2, BlockState var3
    ) {
       if (var0 != null && isStoragePingBlock(var1, var2, var3)) {
-         boolean var4 = isChestLockedClient(var1.field_1687, var2);
+         boolean var4 = isChestLockedClient(var1.level, var2);
          var0.add(new PingWheelScreen.PingOption("toggle_chest_lock", var4 ? "Разрешить сундук" : "Не трогай сундук", var4 ? -10688886 : -1548963));
       }
 
       return var0;
    }
 
-   public static String formatBlockPingTitle(String var0, class_310 var1, class_2338 var2, class_2680 var3) {
-      return var0 != null && isStoragePingBlock(var1, var2, var3) && isChestLockedClient(var1.field_1687, var2) ? var0 + " (запрещён)" : var0;
+   public static String formatBlockPingTitle(String var0, Minecraft var1, BlockPos var2, BlockState var3) {
+      return var0 != null && isStoragePingBlock(var1, var2, var3) && isChestLockedClient(var1.level, var2) ? var0 + " (запрещён)" : var0;
    }
 
-   public static int getFurColor(class_1297 var0) {
+   public static int getFurColor(Entity var0) {
       if (!(var0 instanceof BoryaEntity)) {
          return 0;
       }
 
-      Integer var1 = FUR_COLORS.get(var0.method_5628());
+      Integer var1 = FUR_COLORS.get(var0.getId());
       return var1 != null && var1 >= 0 && var1 < SPEECH_TEXT_COLORS.length ? var1 : 0;
    }
 
@@ -281,8 +281,8 @@ public final class BoryaEmoteClient {
          return "Боря";
       }
 
-      if (var0.method_16914() && var0.method_5797() != null) {
-         String var1 = var0.method_5797().getString();
+      if (var0.hasCustomName() && var0.getCustomName() != null) {
+         String var1 = var0.getCustomName().getString();
          if (var1 != null && !var1.isBlank()) {
             return var1.trim();
          }
@@ -292,7 +292,7 @@ public final class BoryaEmoteClient {
       return COLOR_SPEAKER_LABELS[var2 >= 0 && var2 < COLOR_SPEAKER_LABELS.length ? var2 : 0];
    }
 
-   public static List<BoryaEntity> getCachedBoryas(class_638 var0) {
+   public static List<BoryaEntity> getCachedBoryas(ClientLevel var0) {
       if (var0 == null) {
          return List.of();
       }
@@ -304,7 +304,7 @@ public final class BoryaEmoteClient {
       return cachedBoryas;
    }
 
-   private static void refreshBoryaCache(class_638 var0) {
+   private static void refreshBoryaCache(ClientLevel var0) {
       if (var0 == null) {
          cachedBoryas = List.of();
          boryaCacheInitialized = false;
@@ -313,10 +313,10 @@ public final class BoryaEmoteClient {
          ArrayList var1 = new ArrayList(2);
          boolean var2 = false;
 
-         for (class_1297 var4 : var0.method_18112()) {
-            if (var4 instanceof BoryaEntity var5 && var5.method_5805()) {
+         for (Entity var4 : var0.entitiesForRendering()) {
+            if (var4 instanceof BoryaEntity var5 && var5.isAlive()) {
                var1.add(var5);
-               if (!var2 && !var5.method_5767()) {
+               if (!var2 && !var5.isInvisible()) {
                   Bubble var6 = var5.bubble();
                   if (var6 != null) {
                      String var7 = var6.текст();
@@ -334,7 +334,7 @@ public final class BoryaEmoteClient {
       }
    }
 
-   public static boolean hasMultipleBoryas(class_638 var0) {
+   public static boolean hasMultipleBoryas(ClientLevel var0) {
       return getCachedBoryas(var0).size() >= 2;
    }
 
@@ -344,9 +344,9 @@ public final class BoryaEmoteClient {
 
    public static long trackBubbleRecency(BoryaEntity var0, String var1) {
       if (var0 != null && var1 != null && !var1.isEmpty()) {
-         int var2 = var0.method_5628();
+         int var2 = var0.getId();
          String var3 = LAST_BUBBLE_TEXT.get(var2);
-         long var4 = class_156.method_658();
+         long var4 = Util.getMillis();
          if (!var1.equals(var3)) {
             LAST_BUBBLE_TEXT.put(var2, var1);
             LAST_BUBBLE_CHANGE_MS.put(var2, var4);
@@ -359,9 +359,9 @@ public final class BoryaEmoteClient {
       }
    }
 
-   private static void syncLevel(class_310 var0) {
-      if (var0 != null && var0.field_1687 != null) {
-         if (lastLevel != var0.field_1687) {
+   private static void syncLevel(Minecraft var0) {
+      if (var0 != null && var0.level != null) {
+         if (lastLevel != var0.level) {
             ACTIVE.clear();
             FUR_COLORS.clear();
             LAST_BUBBLE_TEXT.clear();
@@ -369,14 +369,14 @@ public final class BoryaEmoteClient {
             cachedBoryas = List.of();
             boryaCacheInitialized = false;
             cachedHasVisibleBubble = false;
-            lastLevel = var0.field_1687;
+            lastLevel = var0.level;
          }
       }
    }
 
    public static void onFurColorPacket(BoryaPetNetwork.FurColorPayload var0) {
       if (var0 != null) {
-         syncLevel(class_310.method_1551());
+         syncLevel(Minecraft.getInstance());
          int var1 = var0.furColor();
          if (var1 > 0 && var1 < FUR_TEXTURES.length) {
             FUR_COLORS.put(var0.boryaId(), var1);
@@ -386,26 +386,26 @@ public final class BoryaEmoteClient {
       }
    }
 
-   public static class_2960 getBoryaTextureOrNull(WalkerEntity var0) {
+   public static Identifier getBoryaTextureOrNull(WalkerEntity var0) {
       if (!(var0 instanceof BoryaEntity)) {
          return null;
       }
 
-      Integer var1 = FUR_COLORS.get(var0.method_5628());
+      Integer var1 = FUR_COLORS.get(var0.getId());
       return var1 != null && var1 > 0 && var1 < FUR_TEXTURES.length ? FUR_TEXTURES[var1] : null;
    }
 
    public static void onEmotePacket(BoryaPetNetwork.EmotePayload var0) {
       if (var0 != null) {
-         syncLevel(class_310.method_1551());
-         long var1 = class_156.method_658();
+         syncLevel(Minecraft.getInstance());
+         long var1 = Util.getMillis();
          if (var0.emoteId() != 0 && var0.durationTicks() > 0) {
             BoryaEmoteClient.EmoteState var7 = ACTIVE.get(var0.boryaId());
             int var4 = var0.emoteId();
             boolean var5 = var4 == 1 || var4 == 13 || var4 == 14 || var4 == 5;
             if (var7 == null || !BoryaEmoteId.isFullBodyAnim(var7.emoteId) || var7.cancelStartMs >= 0L || BoryaEmoteId.isFullBodyAnim(var4) || var5) {
                if (var7 == null || !BoryaEmoteId.isMoodPose(var4) || BoryaEmoteId.isMoodPose(var7.emoteId) || var1 >= var7.endMs) {
-                  float var6 = class_3532.method_15363(var0.durationTicks() * 50.0F, 700.0F, 12000.0F);
+                  float var6 = Mth.clamp(var0.durationTicks() * 50.0F, 700.0F, 12000.0F);
                   if (var7 != null && var7.emoteId == var4 && var7.cancelStartMs < 0L && !BoryaEmoteId.isFullBodyAnim(var4) && var1 < var7.endMs) {
                      var7.endMs = Math.max(var7.endMs, var1 + (long)var6);
                   } else {
@@ -429,7 +429,7 @@ public final class BoryaEmoteClient {
    public static int getActiveEmoteId(int var0) {
       BoryaEmoteClient.EmoteState var1 = ACTIVE.get(var0);
       if (var1 != null && var1.cancelStartMs < 0L) {
-         return class_156.method_658() >= var1.endMs ? 0 : var1.emoteId;
+         return Util.getMillis() >= var1.endMs ? 0 : var1.emoteId;
       } else {
          return 0;
       }
@@ -438,24 +438,24 @@ public final class BoryaEmoteClient {
    public static float getActiveEmoteProgress(int var0, int var1) {
       BoryaEmoteClient.EmoteState var2 = ACTIVE.get(var0);
       if (var2 != null && var2.emoteId == var1 && var2.cancelStartMs < 0L) {
-         long var3 = class_156.method_658();
+         long var3 = Util.getMillis();
          return var3 < var2.endMs && var2.endMs > var2.startMs
-            ? class_3532.method_15363((float)(var3 - var2.startMs) / (float)(var2.endMs - var2.startMs), 0.0F, 1.0F)
+            ? Mth.clamp((float)(var3 - var2.startMs) / (float)(var2.endMs - var2.startMs), 0.0F, 1.0F)
             : -1.0F;
       } else {
          return -1.0F;
       }
    }
 
-   public static void tickClient(class_310 var0) {
-      if (var0 != null && var0.field_1687 != null) {
+   public static void tickClient(Minecraft var0) {
+      if (var0 != null && var0.level != null) {
          BoryaCoopBranchClient.tick(var0);
          syncLevel(var0);
          if (boryaCacheInitialized && ++clientTickCounter % 10 != 0) {
             boolean var1 = false;
 
             for (BoryaEntity var3 : cachedBoryas) {
-               if (var3 != null && var3.method_5805() && !var3.method_31481() && !var3.method_5767()) {
+               if (var3 != null && var3.isAlive() && !var3.isRemoved() && !var3.isInvisible()) {
                   Bubble var4 = var3.bubble();
                   if (var4 != null) {
                      String var5 = var4.текст();
@@ -469,10 +469,10 @@ public final class BoryaEmoteClient {
 
             cachedHasVisibleBubble = var1;
          } else {
-            refreshBoryaCache(var0.field_1687);
+            refreshBoryaCache(var0.level);
          }
 
-         if (var0.method_1493()) {
+         if (var0.isPaused()) {
             for (BoryaEmoteClient.EmoteState var8 : ACTIVE.values()) {
                var8.startMs += 50L;
                var8.endMs += 50L;
@@ -481,7 +481,7 @@ public final class BoryaEmoteClient {
                }
             }
          } else {
-            long var6 = class_156.method_658();
+            long var6 = Util.getMillis();
             Iterator var9 = ACTIVE.entrySet().iterator();
 
             while (var9.hasNext()) {
@@ -504,7 +504,7 @@ public final class BoryaEmoteClient {
    }
 
    private static float smoothstep(float var0) {
-      var0 = class_3532.method_15363(var0, 0.0F, 1.0F);
+      var0 = Mth.clamp(var0, 0.0F, 1.0F);
       return var0 * var0 * (3.0F - 2.0F * var0);
    }
 
@@ -529,46 +529,46 @@ public final class BoryaEmoteClient {
          if (var0 >= var5 && var0 <= var6) {
             float var7 = var6 - var5;
             float var8 = var7 > 1.0E-4F ? smoothstep((var0 - var5) / var7) : 1.0F;
-            return class_3532.method_16439(var8, var1[var4 * 2 + 1], var1[(var4 + 1) * 2 + 1]);
+            return Mth.lerp(var8, var1[var4 * 2 + 1], var1[(var4 + 1) * 2 + 1]);
          }
       }
 
       return var1[var3 + 1];
    }
 
-   private static void syncAllOuterLayers(class_591<?> var0) {
-      var0.field_3394.method_17138(var0.field_3398);
-      var0.field_3483.method_17138(var0.field_3391);
-      var0.field_3484.method_17138(var0.field_27433);
-      var0.field_3486.method_17138(var0.field_3401);
-      var0.field_3482.method_17138(var0.field_3397);
-      var0.field_3479.method_17138(var0.field_3392);
+   private static void syncAllOuterLayers(PlayerModel<?> var0) {
+      var0.hat.copyFrom(var0.head);
+      var0.jacket.copyFrom(var0.body);
+      var0.leftSleeve.copyFrom(var0.leftArm);
+      var0.rightSleeve.copyFrom(var0.rightArm);
+      var0.leftPants.copyFrom(var0.leftLeg);
+      var0.rightPants.copyFrom(var0.rightLeg);
    }
 
-   private static void attachShouldersToBodyYaw(class_591<?> var0, float var1) {
-      float var2 = class_3532.method_15362(var1);
-      float var3 = class_3532.method_15374(var1);
-      var0.field_3401.field_3657 = -5.0F * var2;
-      var0.field_3401.field_3655 = 5.0F * var3;
-      var0.field_27433.field_3657 = 5.0F * var2;
-      var0.field_27433.field_3655 = -5.0F * var3;
+   private static void attachShouldersToBodyYaw(PlayerModel<?> var0, float var1) {
+      float var2 = Mth.cos(var1);
+      float var3 = Mth.sin(var1);
+      var0.rightArm.x = -5.0F * var2;
+      var0.rightArm.z = 5.0F * var3;
+      var0.leftArm.x = 5.0F * var2;
+      var0.leftArm.z = -5.0F * var3;
    }
 
-   public static void applyEarsToModel(class_591<?> var0, WalkerEntity var1, float var2, float var3, float var4, float var5, float var6) {
+   public static void applyEarsToModel(PlayerModel<?> var0, WalkerEntity var1, float var2, float var3, float var4, float var5, float var6) {
       if (var0 != null && var1 != null) {
-         var0.field_3394.field_3665 = true;
-         if (!(var5 > 0.01F) && !var1.method_6113()) {
+         var0.hat.visible = true;
+         if (!(var5 > 0.01F) && !var1.isSleeping()) {
             float var7 = 0.0F;
-            BoryaEmoteClient.EmoteState var8 = ACTIVE.get(var1.method_5628());
+            BoryaEmoteClient.EmoteState var8 = ACTIVE.get(var1.getId());
             int var9 = 0;
             float var10 = 0.0F;
             float var11 = var4 * 0.05F;
             if (var8 != null) {
-               long var12 = class_156.method_658();
+               long var12 = Util.getMillis();
                float var14 = (float)(var12 - var8.startMs);
                float var15 = (float)(var8.endMs - var12);
                if (BoryaEmoteId.isAfkAnim(var8.emoteId)
-                  && (var3 > 0.09F || var1.method_5765() || var1.method_6115() || var1.field_6252)
+                  && (var3 > 0.09F || var1.isPassenger() || var1.isUsingItem() || var1.swinging)
                   && var8.cancelStartMs < 0L) {
                   var8.cancelStartMs = var12;
                }
@@ -587,20 +587,20 @@ public final class BoryaEmoteClient {
                }
             }
 
-            if (var9 == 0 && var1.method_5805()) {
-               if (var1.method_5771() || var1.method_5809()) {
+            if (var9 == 0 && var1.isAlive()) {
+               if (var1.isInLava() || var1.isOnFire()) {
                   var9 = 1;
                   var10 = 1.0F;
-               } else if (!var1.method_5765() && !var1.method_24828() && !var1.method_5799() && var1.method_18798().field_1351 < -0.55) {
+               } else if (!var1.isPassenger() && !var1.onGround() && !var1.isInWater() && var1.getDeltaMovement().y < -0.55) {
                   var9 = 13;
                   var10 = 0.9F;
-               } else if (var1.method_40071()) {
+               } else if (var1.isFreezing()) {
                   var9 = 2;
                   var10 = 0.85F;
                }
             }
 
-            if (BoryaEmoteId.isFullBodyAnim(var9) && var10 > 0.004F && !var1.method_5765()) {
+            if (BoryaEmoteId.isFullBodyAnim(var9) && var10 > 0.004F && !var1.isPassenger()) {
                switch (var9) {
                   case 17:
                      float var27 = sampleTrack(var11, SWORD_BODY_YROT);
@@ -614,29 +614,29 @@ public final class BoryaEmoteClient {
                      float var20 = sampleTrack(var11, SWORD_LARM_Z);
                      float var21 = sampleTrack(var11, SWORD_HEAD_Y);
                      float var22 = sampleTrack(var11, SWORD_HEAD_X);
-                     var0.field_3398.field_3656 += var34;
-                     var0.field_3391.field_3656 += var34;
-                     var0.field_27433.field_3656 += var34;
-                     var0.field_3401.field_3656 += var34;
-                     var0.field_3397.field_3656 += var34 * 0.72F;
-                     var0.field_3392.field_3656 += var34 * 0.72F;
-                     var0.field_3391.field_3675 = class_3532.method_16439(var10, var0.field_3391.field_3675, var27);
-                     var0.field_3391.field_3654 = class_3532.method_16439(var10, var0.field_3391.field_3654, var30);
-                     attachShouldersToBodyYaw(var0, var0.field_3391.field_3675);
-                     var0.field_3401.field_3654 = class_3532.method_16439(var10, var0.field_3401.field_3654, var37);
-                     var0.field_3401.field_3675 = class_3532.method_16439(var10, var0.field_3401.field_3675, var39 + var0.field_3391.field_3675);
-                     var0.field_3401.field_3674 = class_3532.method_16439(var10, var0.field_3401.field_3674, var40);
-                     var0.field_27433.field_3654 = class_3532.method_16439(var10, var0.field_27433.field_3654, var41);
-                     var0.field_27433.field_3675 = class_3532.method_16439(var10, var0.field_27433.field_3675, var19 + var0.field_3391.field_3675);
-                     var0.field_27433.field_3674 = class_3532.method_16439(var10, var0.field_27433.field_3674, var20);
-                     float var23 = class_3532.method_15363(var34 * 0.24F, 0.0F, 0.3F);
-                     var0.field_3397.field_3654 = class_3532.method_16439(var10, var0.field_3397.field_3654, -var23);
-                     var0.field_3392.field_3654 = class_3532.method_16439(var10, var0.field_3392.field_3654, var23 * 0.85F);
-                     var0.field_3397.field_3674 = class_3532.method_16439(var10, var0.field_3397.field_3674, -0.05F);
-                     var0.field_3392.field_3674 = class_3532.method_16439(var10, var0.field_3392.field_3674, 0.05F);
-                     var0.field_3398.field_3675 = class_3532.method_16439(var10, var0.field_3398.field_3675, var21);
-                     var0.field_3398.field_3654 = class_3532.method_16439(var10, var0.field_3398.field_3654, var22);
-                     var0.field_3398.field_3674 = class_3532.method_16439(var10, var0.field_3398.field_3674, -var27 * 0.14F);
+                     var0.head.y += var34;
+                     var0.body.y += var34;
+                     var0.leftArm.y += var34;
+                     var0.rightArm.y += var34;
+                     var0.leftLeg.y += var34 * 0.72F;
+                     var0.rightLeg.y += var34 * 0.72F;
+                     var0.body.yRot = Mth.lerp(var10, var0.body.yRot, var27);
+                     var0.body.xRot = Mth.lerp(var10, var0.body.xRot, var30);
+                     attachShouldersToBodyYaw(var0, var0.body.yRot);
+                     var0.rightArm.xRot = Mth.lerp(var10, var0.rightArm.xRot, var37);
+                     var0.rightArm.yRot = Mth.lerp(var10, var0.rightArm.yRot, var39 + var0.body.yRot);
+                     var0.rightArm.zRot = Mth.lerp(var10, var0.rightArm.zRot, var40);
+                     var0.leftArm.xRot = Mth.lerp(var10, var0.leftArm.xRot, var41);
+                     var0.leftArm.yRot = Mth.lerp(var10, var0.leftArm.yRot, var19 + var0.body.yRot);
+                     var0.leftArm.zRot = Mth.lerp(var10, var0.leftArm.zRot, var20);
+                     float var23 = Mth.clamp(var34 * 0.24F, 0.0F, 0.3F);
+                     var0.leftLeg.xRot = Mth.lerp(var10, var0.leftLeg.xRot, -var23);
+                     var0.rightLeg.xRot = Mth.lerp(var10, var0.rightLeg.xRot, var23 * 0.85F);
+                     var0.leftLeg.zRot = Mth.lerp(var10, var0.leftLeg.zRot, -0.05F);
+                     var0.rightLeg.zRot = Mth.lerp(var10, var0.rightLeg.zRot, 0.05F);
+                     var0.head.yRot = Mth.lerp(var10, var0.head.yRot, var21);
+                     var0.head.xRot = Mth.lerp(var10, var0.head.xRot, var22);
+                     var0.head.zRot = Mth.lerp(var10, var0.head.zRot, -var27 * 0.14F);
                      syncAllOuterLayers(var0);
                      return;
                   case 18:
@@ -644,18 +644,18 @@ public final class BoryaEmoteClient {
                      float var29 = sampleTrack(var11, STRETCH_ARM_Z);
                      float var33 = sampleTrack(var11, STRETCH_BODY_X);
                      float var36 = sampleTrack(var11, STRETCH_HEAD_X);
-                     float var38 = class_3532.method_15363(-var33 * 2.4F, 0.0F, 0.45F) * var10;
-                     var0.field_3398.field_3656 -= var38;
-                     var0.field_3391.field_3656 -= var38 * 0.7F;
-                     var0.field_27433.field_3656 -= var38;
-                     var0.field_3401.field_3656 -= var38;
-                     var0.field_3391.field_3654 = class_3532.method_16439(var10, var0.field_3391.field_3654, var33);
-                     var0.field_3398.field_3654 = class_3532.method_16439(var10, var0.field_3398.field_3654, var36);
-                     var0.field_3398.field_3674 = class_3532.method_16439(var10, var0.field_3398.field_3674, class_3532.method_15374(var11 * 2.2F) * 0.04F);
-                     var0.field_3401.field_3654 = class_3532.method_16439(var10, var0.field_3401.field_3654, var26);
-                     var0.field_27433.field_3654 = class_3532.method_16439(var10, var0.field_27433.field_3654, var26);
-                     var0.field_3401.field_3674 = class_3532.method_16439(var10, var0.field_3401.field_3674, var29);
-                     var0.field_27433.field_3674 = class_3532.method_16439(var10, var0.field_27433.field_3674, -var29);
+                     float var38 = Mth.clamp(-var33 * 2.4F, 0.0F, 0.45F) * var10;
+                     var0.head.y -= var38;
+                     var0.body.y -= var38 * 0.7F;
+                     var0.leftArm.y -= var38;
+                     var0.rightArm.y -= var38;
+                     var0.body.xRot = Mth.lerp(var10, var0.body.xRot, var33);
+                     var0.head.xRot = Mth.lerp(var10, var0.head.xRot, var36);
+                     var0.head.zRot = Mth.lerp(var10, var0.head.zRot, Mth.sin(var11 * 2.2F) * 0.04F);
+                     var0.rightArm.xRot = Mth.lerp(var10, var0.rightArm.xRot, var26);
+                     var0.leftArm.xRot = Mth.lerp(var10, var0.leftArm.xRot, var26);
+                     var0.rightArm.zRot = Mth.lerp(var10, var0.rightArm.zRot, var29);
+                     var0.leftArm.zRot = Mth.lerp(var10, var0.leftArm.zRot, -var29);
                      syncAllOuterLayers(var0);
                      return;
                   case 19:
@@ -663,28 +663,28 @@ public final class BoryaEmoteClient {
                      float var28 = sampleTrack(var11, GROOM_RARM_Y);
                      float var32 = sampleTrack(var11, GROOM_HEAD_Z);
                      float var35 = sampleTrack(var11, GROOM_HEAD_X);
-                     var0.field_3401.field_3654 = class_3532.method_16439(var10, var0.field_3401.field_3654, var25);
-                     var0.field_3401.field_3675 = class_3532.method_16439(var10, var0.field_3401.field_3675, var28);
-                     var0.field_3401.field_3674 = class_3532.method_16439(var10, var0.field_3401.field_3674, -0.22F);
-                     var0.field_27433.field_3654 = class_3532.method_16439(var10, var0.field_27433.field_3654, -0.14F);
-                     var0.field_27433.field_3674 = class_3532.method_16439(var10, var0.field_27433.field_3674, -0.06F);
-                     var0.field_3398.field_3654 = class_3532.method_16439(var10, var0.field_3398.field_3654, var35);
-                     var0.field_3398.field_3675 = class_3532.method_16439(var10, var0.field_3398.field_3675, -0.12F);
-                     var0.field_3398.field_3674 = class_3532.method_16439(var10, var0.field_3398.field_3674, var32);
+                     var0.rightArm.xRot = Mth.lerp(var10, var0.rightArm.xRot, var25);
+                     var0.rightArm.yRot = Mth.lerp(var10, var0.rightArm.yRot, var28);
+                     var0.rightArm.zRot = Mth.lerp(var10, var0.rightArm.zRot, -0.22F);
+                     var0.leftArm.xRot = Mth.lerp(var10, var0.leftArm.xRot, -0.14F);
+                     var0.leftArm.zRot = Mth.lerp(var10, var0.leftArm.zRot, -0.06F);
+                     var0.head.xRot = Mth.lerp(var10, var0.head.xRot, var35);
+                     var0.head.yRot = Mth.lerp(var10, var0.head.yRot, -0.12F);
+                     var0.head.zRot = Mth.lerp(var10, var0.head.zRot, var32);
                      syncAllOuterLayers(var0);
                      return;
                   case 20:
                      float var24 = sampleTrack(var11, LOOK_HEAD_Y);
                      float var13 = sampleTrack(var11, LOOK_HEAD_Z);
                      float var31 = sampleTrack(var11, LOOK_BODY_Y);
-                     var0.field_3391.field_3675 = class_3532.method_16439(var10, var0.field_3391.field_3675, var31);
-                     attachShouldersToBodyYaw(var0, var0.field_3391.field_3675);
-                     var0.field_3398.field_3675 = class_3532.method_16439(var10, var0.field_3398.field_3675, var24);
-                     var0.field_3398.field_3674 = class_3532.method_16439(var10, var0.field_3398.field_3674, var13);
-                     var0.field_3398.field_3654 = class_3532.method_16439(var10, var0.field_3398.field_3654, -0.04F);
-                     var0.field_27433.field_3654 = class_3532.method_16439(var10, var0.field_27433.field_3654, -0.34F);
-                     var0.field_27433.field_3674 = class_3532.method_16439(var10, var0.field_27433.field_3674, -0.22F);
-                     var0.field_3401.field_3674 = class_3532.method_16439(var10, var0.field_3401.field_3674, 0.08F);
+                     var0.body.yRot = Mth.lerp(var10, var0.body.yRot, var31);
+                     attachShouldersToBodyYaw(var0, var0.body.yRot);
+                     var0.head.yRot = Mth.lerp(var10, var0.head.yRot, var24);
+                     var0.head.zRot = Mth.lerp(var10, var0.head.zRot, var13);
+                     var0.head.xRot = Mth.lerp(var10, var0.head.xRot, -0.04F);
+                     var0.leftArm.xRot = Mth.lerp(var10, var0.leftArm.xRot, -0.34F);
+                     var0.leftArm.zRot = Mth.lerp(var10, var0.leftArm.zRot, -0.22F);
+                     var0.rightArm.zRot = Mth.lerp(var10, var0.rightArm.zRot, 0.08F);
                      syncAllOuterLayers(var0);
                      return;
                }
@@ -695,13 +695,13 @@ public final class BoryaEmoteClient {
                   case 1:
                   case 5:
                   case 13:
-                     var7 = class_3532.method_15374(var11 * 10.0F) * 0.05F * var10;
+                     var7 = Mth.sin(var11 * 10.0F) * 0.05F * var10;
                      break;
                   case 2:
-                     var7 = class_3532.method_15374(var11 * 12.0F) * 0.04F * var10;
+                     var7 = Mth.sin(var11 * 12.0F) * 0.04F * var10;
                      break;
                   case 3:
-                     var7 = class_3532.method_15374(var11 * 11.0F) * 0.09F * var10;
+                     var7 = Mth.sin(var11 * 11.0F) * 0.09F * var10;
                   case 4:
                   case 6:
                   case 9:
@@ -722,45 +722,45 @@ public final class BoryaEmoteClient {
                      var7 = 0.11F * var10;
                      break;
                   case 12:
-                     var7 = class_3532.method_15374(var11 * 6.5F) * 0.08F * var10;
+                     var7 = Mth.sin(var11 * 6.5F) * 0.08F * var10;
                      break;
                   case 14:
                      var7 = 0.08F * var10;
                      break;
                   case 23:
-                     var7 = class_3532.method_15374(var11 * 1.4F) * 0.085F * var10;
+                     var7 = Mth.sin(var11 * 1.4F) * 0.085F * var10;
                      break;
                   case 24:
-                     var0.field_3398.field_3654 = class_3532.method_15363(var0.field_3398.field_3654 + 0.22F * var10, -1.2F, 1.0F);
-                     var0.field_3391.field_3654 += 0.06F * var10;
-                     if (!var1.field_6252 && !var1.method_6115()) {
-                        var0.field_27433.field_3654 += 0.08F * var10;
-                        var0.field_3401.field_3654 += 0.08F * var10;
-                        var0.field_27433.field_3674 += 0.04F * var10;
-                        var0.field_3401.field_3674 -= 0.04F * var10;
+                     var0.head.xRot = Mth.clamp(var0.head.xRot + 0.22F * var10, -1.2F, 1.0F);
+                     var0.body.xRot += 0.06F * var10;
+                     if (!var1.swinging && !var1.isUsingItem()) {
+                        var0.leftArm.xRot += 0.08F * var10;
+                        var0.rightArm.xRot += 0.08F * var10;
+                        var0.leftArm.zRot += 0.04F * var10;
+                        var0.rightArm.zRot -= 0.04F * var10;
                      }
 
                      syncAllOuterLayers(var0);
                      break;
                   case 25:
-                     var0.field_3398.field_3654 = class_3532.method_15363(var0.field_3398.field_3654 + 0.1F * var10, -1.2F, 1.0F);
+                     var0.head.xRot = Mth.clamp(var0.head.xRot + 0.1F * var10, -1.2F, 1.0F);
                      var7 = 0.055F * var10;
-                     if (!var1.field_6252 && !var1.method_6115() && var3 < 0.35F) {
-                        var0.field_3401.field_3674 += 0.1F * var10;
-                        var0.field_27433.field_3674 -= 0.1F * var10;
-                        var0.field_3401.field_3654 -= 0.12F * var10;
-                        var0.field_27433.field_3654 -= 0.12F * var10;
+                     if (!var1.swinging && !var1.isUsingItem() && var3 < 0.35F) {
+                        var0.rightArm.zRot += 0.1F * var10;
+                        var0.leftArm.zRot -= 0.1F * var10;
+                        var0.rightArm.xRot -= 0.12F * var10;
+                        var0.leftArm.xRot -= 0.12F * var10;
                      }
 
                      syncAllOuterLayers(var0);
                      break;
                   case 26:
-                     if (!var1.field_6252 && !var1.method_6115()) {
-                        var0.field_3401.field_3654 = class_3532.method_16439(var10, var0.field_3401.field_3654, -2.05F);
-                        var0.field_3401.field_3674 = class_3532.method_16439(
-                           var10, var0.field_3401.field_3674, 0.22F + class_3532.method_15374(var11 * 11.5F) * 0.26F
+                     if (!var1.swinging && !var1.isUsingItem()) {
+                        var0.rightArm.xRot = Mth.lerp(var10, var0.rightArm.xRot, -2.05F);
+                        var0.rightArm.zRot = Mth.lerp(
+                           var10, var0.rightArm.zRot, 0.22F + Mth.sin(var11 * 11.5F) * 0.26F
                         );
-                        var0.field_3486.method_17138(var0.field_3401);
+                        var0.rightSleeve.copyFrom(var0.rightArm);
                      }
 
                      var7 = 0.09F * var10;
@@ -768,23 +768,23 @@ public final class BoryaEmoteClient {
             }
 
             if (Math.abs(var7) > 0.001F) {
-               var0.field_3398.field_3674 = var7;
+               var0.head.zRot = var7;
             }
 
-            var0.field_3394.method_17138(var0.field_3398);
+            var0.hat.copyFrom(var0.head);
          } else {
-            var0.field_3394.method_17138(var0.field_3398);
+            var0.hat.copyFrom(var0.head);
          }
       }
    }
 
-   public static void safeRegisterItemProperty(class_1792 var0, class_2960 var1, class_6395 var2) {
+   public static void safeRegisterItemProperty(Item var0, Identifier var1, ClampedItemPropertyFunction var2) {
       if (var0 != null && var1 != null && var2 != null) {
          try {
-            for (Method var6 : class_5272.class.getDeclaredMethods()) {
+            for (Method var6 : ItemProperties.class.getDeclaredMethods()) {
                if (var6.getParameterCount() == 3) {
                   Class[] var7 = var6.getParameterTypes();
-                  if (var7[0] == class_1792.class && var7[1] == class_2960.class && var7[2] == class_6395.class) {
+                  if (var7[0] == Item.class && var7[1] == Identifier.class && var7[2] == ClampedItemPropertyFunction.class) {
                      var6.setAccessible(true);
                      var6.invoke(null, var0, var1, var2);
                      return;

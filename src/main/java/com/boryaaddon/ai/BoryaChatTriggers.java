@@ -12,39 +12,39 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_1263;
-import net.minecraft.class_1304;
-import net.minecraft.class_1308;
-import net.minecraft.class_1545;
-import net.minecraft.class_1548;
-import net.minecraft.class_1551;
-import net.minecraft.class_1560;
-import net.minecraft.class_1569;
-import net.minecraft.class_1593;
-import net.minecraft.class_1604;
-import net.minecraft.class_1613;
-import net.minecraft.class_1621;
-import net.minecraft.class_1628;
-import net.minecraft.class_1640;
-import net.minecraft.class_1642;
-import net.minecraft.class_1657;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_1810;
-import net.minecraft.class_1937;
-import net.minecraft.class_2338;
-import net.minecraft.class_239;
-import net.minecraft.class_2398;
-import net.minecraft.class_243;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3417;
-import net.minecraft.class_3419;
-import net.minecraft.class_3489;
-import net.minecraft.class_3532;
-import net.minecraft.class_3965;
-import net.minecraft.class_9334;
-import net.minecraft.class_239.class_240;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Blaze;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.zombie.Drowned;
+import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.Phantom;
+import net.minecraft.world.entity.monster.illager.Pillager;
+import net.minecraft.world.entity.monster.skeleton.Skeleton;
+import net.minecraft.world.entity.monster.Slime;
+import net.minecraft.world.entity.monster.spider.Spider;
+import net.minecraft.world.entity.monster.Witch;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.PickaxeItem;
+import net.minecraft.world.level.Level;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.phys.HitResult.Type;
 
 public final class BoryaChatTriggers {
    private static final Map<UUID, Map<String, List<Integer>>> BAGS = new ConcurrentHashMap<>();
@@ -799,9 +799,9 @@ public final class BoryaChatTriggers {
       RPS_ACTIVE_UNTIL.clear();
    }
 
-   public static void onPlayerChat(class_3222 var0, String var1) {
+   public static void onPlayerChat(ServerPlayer var0, String var1) {
       if (var0 != null && var1 != null && !var1.isBlank()) {
-         class_3218 var2 = var0.method_51469();
+         ServerLevel var2 = var0.level();
          String var3 = normalize(var1);
          if (!var3.isEmpty()) {
             String[] var4 = var3.split(" ");
@@ -811,7 +811,7 @@ public final class BoryaChatTriggers {
             BoryaEntity var8 = findNearestAwakeBorya(var2, var0, 56.0);
             if (var8 != null) {
                AddonBoryaState.Data var9 = AddonBoryaState.of(var8);
-               if (var9 != null && var9.nextChatTriggerTick > var2.method_8510() + 40L) {
+               if (var9 != null && var9.nextChatTriggerTick > var2.getGameTime() + 40L) {
                   return;
                }
             }
@@ -874,14 +874,14 @@ public final class BoryaChatTriggers {
                   },
                   (String[])null
                )) {
-                  class_239 var10 = var0.method_5745(16.0, 0.0F, false);
-                  if (var10 instanceof class_3965 var11 && var10.method_17783() == class_240.field_1332) {
-                     class_2338 var12 = var11.method_17777();
+                  HitResult var10 = var0.pick(16.0, 0.0F, false);
+                  if (var10 instanceof BlockHitResult var11 && var10.getType() == Type.BLOCK) {
+                     BlockPos var12 = var11.getBlockPos();
                      if (var12 != null
-                        && var2.method_8477(var12)
-                        && BoryaCaveEscapeHelper.isAnyClimbable(var2.method_8320(var12))
-                        && var12.method_10262(var0.method_24515()) > 2.25) {
-                        CoreBugFixHooks.handleComeHerePingDispatch(var23, var2, var0, 0, var12.method_10062());
+                        && var2.isLoaded(var12)
+                        && BoryaCaveEscapeHelper.isAnyClimbable(var2.getBlockState(var12))
+                        && var12.distSqr(var0.blockPosition()) > 2.25) {
+                        CoreBugFixHooks.handleComeHerePingDispatch(var23, var2, var0, 0, var12.immutable());
                         return;
                      }
                   }
@@ -892,7 +892,7 @@ public final class BoryaChatTriggers {
                }
 
                if (var23 != null) {
-                  long var24 = var2.method_8510();
+                  long var24 = var2.getGameTime();
                   AddonBoryaState.Data var25 = AddonBoryaState.of(var23);
                   if (BoryaChatCommands.tryExecute(var23, var2, var0, var3, var4)) {
                      var25.nextChatTriggerTick = var24 + 8L;
@@ -931,14 +931,14 @@ public final class BoryaChatTriggers {
                      )) {
                         var25.nextChatTriggerTick = var24 + 15L;
                         boolean var13 = RNG.nextBoolean();
-                        var2.method_8396((class_1657)null, var23.method_24515(), class_3417.field_14627, class_3419.field_15254, 0.7F, var13 ? 1.4F : 1.0F);
+                        var2.playSound((Player)null, var23.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.NEUTRAL, 0.7F, var13 ? 1.4F : 1.0F);
                         AddonSpeech.speakExact(
                            var23,
                            var13 ? "подбросил монетку лапкой, выпал ОРЁЛ!" : "подбросил монетку лапкой, выпала РЕШКА!",
                            "радость",
                            6,
                            "CELEBRATE_HOP",
-                           var0.method_33571()
+                           var0.getEyePosition()
                         );
                      } else if (matchesAny(
                         var5,
@@ -951,16 +951,16 @@ public final class BoryaChatTriggers {
                         var25.nextChatTriggerTick = var24 + 15L;
                         int var26 = var5.contains("до 10") && !var5.contains("до 100") ? 10 : 100;
                         int var14 = 1 + RNG.nextInt(var26);
-                        AddonSpeech.speakExact(var23, "хммм, пусть будет число " + var14 + "! хорошее число!", "радость", 4, (String)null, var0.method_33571());
+                        AddonSpeech.speakExact(var23, "хммм, пусть будет число " + var14 + "! хорошее число!", "радость", 4, (String)null, var0.getEyePosition());
                      } else {
-                        long var27 = RPS_ACTIVE_UNTIL.getOrDefault(var0.method_5667(), 0L);
+                        long var27 = RPS_ACTIVE_UNTIL.getOrDefault(var0.getUUID(), 0L);
                         if (matchesAny(
                            var5, var6, new String[]{"камень ножницы бумага", "сыграем в кнб", "давай в кнб", "играем в камень ножницы"}, (String[])null
                         )) {
                            var25.nextChatTriggerTick = var24 + 15L;
-                           RPS_ACTIVE_UNTIL.put(var0.method_5667(), var24 + 400L);
+                           RPS_ACTIVE_UNTIL.put(var0.getUUID(), var24 + 400L);
                            AddonSpeech.speakExact(
-                              var23, "о, обожаю! пиши в чат: камень, ножницы или бумага, погнали!", "радость", 9, "CELEBRATE_HOP", var0.method_33571()
+                              var23, "о, обожаю! пиши в чат: камень, ножницы или бумага, погнали!", "радость", 9, "CELEBRATE_HOP", var0.getEyePosition()
                            );
                         } else if (var24 > var27 || !var5.equals("камень") && !var5.equals("ножницы") && !var5.equals("бумага")) {
                            if (matchesAny(
@@ -1240,12 +1240,12 @@ public final class BoryaChatTriggers {
                                  new String[]{"попрыг", "прыгн", "прыгай", "танц", "сальт", "покрут"}
                               )) {
                                  var25.nextChatTriggerTick = var24 + 18L;
-                                 var23.method_18800(var23.method_18798().field_1352, 0.45, var23.method_18798().field_1350);
-                                 var23.field_6037 = true;
-                                 var2.method_14199(
-                                    class_2398.field_11224, var23.method_23317(), var23.method_23318() + 1.6, var23.method_23321(), 5, 0.35, 0.25, 0.35, 0.05
+                                 var23.setDeltaMovement(var23.getDeltaMovement().x, 0.45, var23.getDeltaMovement().z);
+                                 var23.hurtMarked = true;
+                                 var2.sendParticles(
+                                    ParticleTypes.NOTE, var23.getX(), var23.getY() + 1.6, var23.getZ(), 5, 0.35, 0.25, 0.35, 0.05
                                  );
-                                 var2.method_8396((class_1657)null, var23.method_24515(), class_3417.field_15051, class_3419.field_15254, 0.7F, 1.35F);
+                                 var2.playSound((Player)null, var23.blockPosition(), SoundEvents.CAT_AMBIENT, SoundSource.NEUTRAL, 0.7F, 1.35F);
                                  speakFrom(
                                     var23,
                                     "act_jump",
@@ -1256,7 +1256,7 @@ public final class BoryaChatTriggers {
                                        new BoryaChatTriggers.Reply("уиии! смотри какой прыжок!", "радость", 9, "CELEBRATE_HOP"),
                                        new BoryaChatTriggers.Reply("раз, два, прыжок! а ты так сможешь?", "радость", 4, "CELEBRATE_HOP")
                                     },
-                                    var0.method_33571()
+                                    var0.getEyePosition()
                                  );
                               } else if (matchesAny(
                                  var5,
@@ -1276,7 +1276,7 @@ public final class BoryaChatTriggers {
                                        new BoryaChatTriggers.Reply("понял, пригибаюсь! режим скрытности включён", "спокойно", 3, (String)null),
                                        new BoryaChatTriggers.Reply("шшш, я в засаде! никто не заметит", "спокойно", 4, (String)null)
                                     },
-                                    var0.method_33571()
+                                    var0.getEyePosition()
                                  );
                               } else {
                                  int var15 = 0;
@@ -1306,11 +1306,11 @@ public final class BoryaChatTriggers {
                                  if (var16 != null) {
                                     var25.nextChatTriggerTick = var24 + 12L;
                                     if (var16.heartFx) {
-                                       var2.method_14199(
-                                          class_2398.field_11201,
-                                          var23.method_23317(),
-                                          var23.method_23318() + 1.4,
-                                          var23.method_23321(),
+                                       var2.sendParticles(
+                                          ParticleTypes.HEART,
+                                          var23.getX(),
+                                          var23.getY() + 1.4,
+                                          var23.getZ(),
                                           5,
                                           0.35,
                                           0.3,
@@ -1320,18 +1320,18 @@ public final class BoryaChatTriggers {
                                     }
 
                                     if (var16.purrFx) {
-                                       var2.method_8396((class_1657)null, var23.method_24515(), class_3417.field_14741, class_3419.field_15254, 0.85F, 1.05F);
+                                       var2.playSound((Player)null, var23.blockPosition(), SoundEvents.CAT_PURR, SoundSource.NEUTRAL, 0.85F, 1.05F);
                                     }
 
-                                    speakFrom(var23, var16.id, var16.replies, var0.method_33571());
+                                    speakFrom(var23, var16.id, var16.replies, var0.getEyePosition());
                                  } else if (var17 != null) {
                                     var25.nextChatTriggerTick = var24 + 12L;
                                     if (var17.heartFx()) {
-                                       var2.method_14199(
-                                          class_2398.field_11201,
-                                          var23.method_23317(),
-                                          var23.method_23318() + 1.4,
-                                          var23.method_23321(),
+                                       var2.sendParticles(
+                                          ParticleTypes.HEART,
+                                          var23.getX(),
+                                          var23.getY() + 1.4,
+                                          var23.getZ(),
                                           5,
                                           0.35,
                                           0.3,
@@ -1341,7 +1341,7 @@ public final class BoryaChatTriggers {
                                     }
 
                                     if (var17.purrFx()) {
-                                       var2.method_8396((class_1657)null, var23.method_24515(), class_3417.field_14741, class_3419.field_15254, 0.85F, 1.05F);
+                                       var2.playSound((Player)null, var23.blockPosition(), SoundEvents.CAT_PURR, SoundSource.NEUTRAL, 0.85F, 1.05F);
                                     }
 
                                     BoryaChatTriggers.Reply[] var29 = new BoryaChatTriggers.Reply[var17.replies().length];
@@ -1351,7 +1351,7 @@ public final class BoryaChatTriggers {
                                        var29[var32] = new BoryaChatTriggers.Reply(var17.replies()[var32][0], var17.replies()[var32][1], var35, (String)null);
                                     }
 
-                                    speakFrom(var23, var17.id(), var29, var0.method_33571());
+                                    speakFrom(var23, var17.id(), var29, var0.getEyePosition());
                                  } else {
                                     boolean var30 = matchesAny(
                                        var5,
@@ -1359,9 +1359,9 @@ public final class BoryaChatTriggers {
                                        new String[]{"эй боря", "слушай боря", "боря слушай", "боря ты", "боря а", "ты тут", "ты здесь", "слышишь меня"},
                                        new String[]{"боря", "борь", "борис", "барсик", "котяр", "котейк"}
                                     );
-                                    boolean var33 = var23.method_5858(var0) <= 400.0;
-                                    boolean var36 = var23.method_5858(var0) <= 100.0;
-                                    boolean var38 = var2.method_18456().size() <= 1;
+                                    boolean var33 = var23.distanceToSqr(var0) <= 400.0;
+                                    boolean var36 = var23.distanceToSqr(var0) <= 100.0;
+                                    boolean var38 = var2.players().size() <= 1;
                                     boolean var40 = var7 || looksLikeQuestion(var6);
                                     if (var30 || var40 || var38 && var33 || var36) {
                                        var25.nextChatTriggerTick = var24 + 12L;
@@ -1375,7 +1375,7 @@ public final class BoryaChatTriggers {
                            }
                         } else {
                            var25.nextChatTriggerTick = var24 + 15L;
-                           RPS_ACTIVE_UNTIL.put(var0.method_5667(), var24 + 400L);
+                           RPS_ACTIVE_UNTIL.put(var0.getUUID(), var24 + 400L);
                            handleRpsMove(var23, var0, var5);
                         }
                      }
@@ -1386,14 +1386,14 @@ public final class BoryaChatTriggers {
       }
    }
 
-   private static void handleTimeQuestion(BoryaEntity var0, class_3218 var1, class_3222 var2) {
-      if (var1.method_27983() == class_1937.field_25179 && !BoryaBugfixes281Helper.canSeeOutsideSky(var1, var0.method_24515())) {
+   private static void handleTimeQuestion(BoryaEntity var0, ServerLevel var1, ServerPlayer var2) {
+      if (var1.dimension() == Level.OVERWORLD && !BoryaBugfixes281Helper.canSeeOutsideSky(var1, var0.blockPosition())) {
          AddonSpeech.speakExact(
-            var0, "отсюда неба вообще не видно, даже не скажу светло сейчас на улице или темно!", "вопрос", 8, (String)null, var2.method_33571()
+            var0, "отсюда неба вообще не видно, даже не скажу светло сейчас на улице или темно!", "вопрос", 8, (String)null, var2.getEyePosition()
          );
       } else {
-         long var3 = var1.method_8532() % 24000L;
-         long var5 = var1.method_8532() / 24000L + 1L;
+         long var3 = var1.getDayTime() % 24000L;
+         long var5 = var1.getDayTime() / 24000L + 1L;
          int var7 = (int)((var3 + 6000L) % 24000L * 1440L / 24000L);
          int var8 = var7 / 60 % 24;
          int var9 = var7 % 60;
@@ -1411,116 +1411,116 @@ public final class BoryaChatTriggers {
             var11 = "уже светает (" + var10 + ")! скоро солнышко встанет!";
          }
 
-         AddonSpeech.speakExact(var0, var11, "спокойно", 9, (String)null, var2.method_33571());
+         AddonSpeech.speakExact(var0, var11, "спокойно", 9, (String)null, var2.getEyePosition());
       }
    }
 
-   private static void handleWhereAmIQuestion(BoryaEntity var0, class_3218 var1, class_3222 var2) {
-      int var3 = var0.method_24515().method_10263();
-      int var4 = var0.method_24515().method_10264();
-      int var5 = var0.method_24515().method_10260();
-      String var6 = var1.method_27983() == class_1937.field_25180 ? "в Незере" : (var1.method_27983() == class_1937.field_25181 ? "в Энде" : "в обычном мире");
-      String var7 = var1.method_27983() == class_1937.field_25179
+   private static void handleWhereAmIQuestion(BoryaEntity var0, ServerLevel var1, ServerPlayer var2) {
+      int var3 = var0.blockPosition().getX();
+      int var4 = var0.blockPosition().getY();
+      int var5 = var0.blockPosition().getZ();
+      String var6 = var1.dimension() == Level.NETHER ? "в Незере" : (var1.dimension() == Level.END ? "в Энде" : "в обычном мире");
+      String var7 = var1.dimension() == Level.OVERWORLD
          ? (
-            var1.method_8311(var0.method_24515().method_10084())
+            var1.canSeeSky(var0.blockPosition().above())
                ? "под открытым небом"
                : (var4 < 0 ? "глубоко в пещерах (глубинный сланец)" : "под крышей или в пещере")
          )
          : "на опасной территории";
       AddonSpeech.speakExact(
-         var0, "мы " + var6 + ", " + var7 + "! высота Y=" + var4 + " (X=" + var3 + ", Z=" + var5 + ")", "спокойно", 9, (String)null, var2.method_33571()
+         var0, "мы " + var6 + ", " + var7 + "! высота Y=" + var4 + " (X=" + var3 + ", Z=" + var5 + ")", "спокойно", 9, (String)null, var2.getEyePosition()
       );
    }
 
-   private static void handleBagQuestion(BoryaEntity var0, class_3222 var1, String var2, String[] var3) {
-      class_1263 var4 = var0.bag();
+   private static void handleBagQuestion(BoryaEntity var0, ServerPlayer var1, String var2, String[] var3) {
+      Container var4 = var0.bag();
       if (hasWordStem(var3, "угля", "углём", "углем", "угол")) {
-         replyCount(var0, var1, countInBag(var4, var0x -> var0x.method_31574(class_1802.field_8713) || var0x.method_31574(class_1802.field_8665)), "угля");
+         replyCount(var0, var1, countInBag(var4, var0x -> var0x.is(Items.COAL) || var0x.is(Items.CHARCOAL)), "угля");
       } else if (hasWordStem(var3, "желез")) {
-         replyCount(var0, var1, countInBag(var4, var0x -> var0x.method_31574(class_1802.field_33400) || var0x.method_31574(class_1802.field_8620)), "железа");
+         replyCount(var0, var1, countInBag(var4, var0x -> var0x.is(Items.RAW_IRON) || var0x.is(Items.IRON_INGOT)), "железа");
       } else if (hasWordStem(var3, "алмаз")) {
-         replyCount(var0, var1, countInBag(var4, var0x -> var0x.method_31574(class_1802.field_8477)), "алмазов");
+         replyCount(var0, var1, countInBag(var4, var0x -> var0x.is(Items.DIAMOND)), "алмазов");
       } else if (hasWordStem(var3, "золот")) {
-         replyCount(var0, var1, countInBag(var4, var0x -> var0x.method_31574(class_1802.field_33402) || var0x.method_31574(class_1802.field_8695)), "золота");
+         replyCount(var0, var1, countInBag(var4, var0x -> var0x.is(Items.RAW_GOLD) || var0x.is(Items.GOLD_INGOT)), "золота");
       } else if (hasWordStem(var3, "рыба", "рыбу", "рыбы", "рыбк", "лосос", "треск")) {
          replyCount(
             var0,
             var1,
             countInBag(
                var4,
-               var0x -> var0x.method_31574(class_1802.field_8429)
-                  || var0x.method_31574(class_1802.field_8373)
-                  || var0x.method_31574(class_1802.field_8209)
-                  || var0x.method_31574(class_1802.field_8509)
-                  || var0x.method_31574(class_1802.field_8846)
+               var0x -> var0x.is(Items.COD)
+                  || var0x.is(Items.COOKED_COD)
+                  || var0x.is(Items.SALMON)
+                  || var0x.is(Items.COOKED_SALMON)
+                  || var0x.is(Items.TROPICAL_FISH)
             ),
             "рыбы"
          );
       } else if (hasWordStem(var3, "факел")) {
-         replyCount(var0, var1, countInBag(var4, var0x -> var0x.method_31574(class_1802.field_8810)), "факелов");
+         replyCount(var0, var1, countInBag(var4, var0x -> var0x.is(Items.TORCH)), "факелов");
       } else if (hasWordStem(var3, "стрел")) {
-         replyCount(var0, var1, countInBag(var4, var0x -> var0x.method_31573(class_3489.field_18317)), "стрел");
+         replyCount(var0, var1, countInBag(var4, var0x -> var0x.is(ItemTags.ARROWS)), "стрел");
       } else if (hasWordStem(var3, "еда", "еду", "еды", "едой", "поест")) {
-         replyCount(var0, var1, countInBag(var4, var0x -> var0x.method_57826(class_9334.field_50075) && !var0x.method_31574(class_1802.field_8511)), "еды");
+         replyCount(var0, var1, countInBag(var4, var0x -> var0x.has(DataComponents.FOOD) && !var0x.is(Items.ROTTEN_FLESH)), "еды");
       } else if (hasWordStem(var3, "удочк")) {
-         int var5 = countInBag(var4, var0x -> var0x.method_31574(class_1802.field_8378)) + (var0.method_6047().method_31574(class_1802.field_8378) ? 1 : 0);
+         int var5 = countInBag(var4, var0x -> var0x.is(Items.FISHING_ROD)) + (var0.getMainHandItem().is(Items.FISHING_ROD) ? 1 : 0);
          replyCount(var0, var1, var5, "удочек");
       } else if (hasWordStem(var3, "кирк")) {
-         int var9 = countInBag(var4, var0x -> var0x.method_7909() instanceof class_1810) + (var0.method_6047().method_7909() instanceof class_1810 ? 1 : 0);
+         int var9 = countInBag(var4, var0x -> var0x.getItem() instanceof PickaxeItem) + (var0.getMainHandItem().getItem() instanceof PickaxeItem ? 1 : 0);
          replyCount(var0, var1, var9, "кирок");
       } else {
          int var10 = AddonBoryaState.countOccupiedSlots(var4);
          int var6 = AddonBoryaState.mainBagLimit(var4);
-         int var7 = countInBag(var4, var0x -> var0x.method_57826(class_9334.field_50075) && !var0x.method_31574(class_1802.field_8511));
-         int var8 = countInBag(var4, var0x -> var0x.method_31574(class_1802.field_8810));
+         int var7 = countInBag(var4, var0x -> var0x.has(DataComponents.FOOD) && !var0x.is(Items.ROTTEN_FLESH));
+         int var8 = countInBag(var4, var0x -> var0x.is(Items.TORCH));
          AddonSpeech.speakExact(
             var0,
             "в мешке занято " + var10 + " из " + var6 + " слотов (еды: " + var7 + ", факелов: " + var8 + "). нажми Shift+ПКМ чтобы глянуть!",
             "спокойно",
             9,
             (String)null,
-            var1.method_33571()
+            var1.getEyePosition()
          );
       }
    }
 
-   private static void replyCount(BoryaEntity var0, class_3222 var1, int var2, String var3) {
+   private static void replyCount(BoryaEntity var0, ServerPlayer var1, int var2, String var3) {
       if (var2 > 0) {
          AddonSpeech.speakExact(
-            var0, "у меня с собой " + var2 + " " + var3 + "! если надо, просто скажи «дай»!", "радость", 9, (String)null, var1.method_33571()
+            var0, "у меня с собой " + var2 + " " + var3 + "! если надо, просто скажи «дай»!", "радость", 9, (String)null, var1.getEyePosition()
          );
       } else {
-         AddonSpeech.speakExact(var0, "у меня сейчас вообще нет " + var3 + "!", "вопрос", 8, (String)null, var1.method_33571());
+         AddonSpeech.speakExact(var0, "у меня сейчас вообще нет " + var3 + "!", "вопрос", 8, (String)null, var1.getEyePosition());
       }
    }
 
-   private static void handleGearQuestion(BoryaEntity var0, class_3222 var1) {
+   private static void handleGearQuestion(BoryaEntity var0, ServerPlayer var1) {
       int var2 = 0;
 
-      for (class_1304 var6 : new class_1304[]{class_1304.field_6169, class_1304.field_6174, class_1304.field_6172, class_1304.field_6166}) {
-         if (!var0.method_6118(var6).method_7960()) {
+      for (EquipmentSlot var6 : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+         if (!var0.getItemBySlot(var6).isEmpty()) {
             var2++;
          }
       }
 
-      class_1799 var7 = var0.method_6047();
-      String var8 = var7.method_7960() ? "в лапах пусто" : "в лапах держу " + var7.method_7964().getString();
+      ItemStack var7 = var0.getMainHandItem();
+      String var8 = var7.isEmpty() ? "в лапах пусто" : "в лапах держу " + var7.getHoverName().getString();
       String var9 = var2 == 4 ? "фулл-броня на мне" : (var2 == 0 ? "брони на мне нет" : "брони надето " + var2 + "/4");
-      AddonSpeech.speakExact(var0, var9 + ", а " + var8 + "!", "спокойно", 9, (String)null, var1.method_33571());
+      AddonSpeech.speakExact(var0, var9 + ", а " + var8 + "!", "спокойно", 9, (String)null, var1.getEyePosition());
    }
 
-   private static void handleDangerScanQuestion(BoryaEntity var0, class_3218 var1, class_3222 var2) {
-      List var3 = var1.method_8390(
-         class_1308.class, var0.method_5829().method_1009(22.0, 8.0, 22.0), var0x -> var0x.method_5805() && var0x instanceof class_1569
+   private static void handleDangerScanQuestion(BoryaEntity var0, ServerLevel var1, ServerPlayer var2) {
+      List var3 = var1.getEntitiesOfClass(
+         Mob.class, var0.getBoundingBox().inflate(22.0, 8.0, 22.0), var0x -> var0x.isAlive() && var0x instanceof Enemy
       );
       if (var3.isEmpty()) {
-         AddonSpeech.speakExact(var0, "проверил округу: чисто! ни одного врага в радиусе 22 блоков!", "радость", 9, (String)null, var2.method_33571());
+         AddonSpeech.speakExact(var0, "проверил округу: чисто! ни одного врага в радиусе 22 блоков!", "радость", 9, (String)null, var2.getEyePosition());
       } else {
-         class_1308 var4 = (class_1308)var3.get(0);
-         double var5 = var0.method_5858(var4);
+         Mob var4 = (Mob)var3.get(0);
+         double var5 = var0.distanceToSqr(var4);
 
-         for (class_1308 var8 : var3) {
-            double var9 = var0.method_5858(var8);
+         for (Mob var8 : var3) {
+            double var9 = var0.distanceToSqr(var8);
             if (var9 < var5) {
                var5 = var9;
                var4 = var8;
@@ -1529,22 +1529,22 @@ public final class BoryaChatTriggers {
 
          int var11 = (int)Math.round(Math.sqrt(var5));
          String var12 = monsterRuName(var4);
-         var0.eyes().смотреть(var4.method_33571(), false);
+         var0.eyes().смотреть(var4.getEyePosition(), false);
          AddonSpeech.speakExact(
             var0,
             "осторожно! рядом врагов: " + var3.size() + ", ближе всего " + var12 + " в " + var11 + " блоках!",
             "испуг",
             15,
             (String)null,
-            var4.method_33571()
+            var4.getEyePosition()
          );
       }
    }
 
-   private static void handleTodayStoryQuestion(BoryaEntity var0, class_3218 var1, class_3222 var2) {
-      long var3 = var1.method_8532() / 24000L + 1L;
+   private static void handleTodayStoryQuestion(BoryaEntity var0, ServerLevel var1, ServerPlayer var2) {
+      long var3 = var1.getDayTime() / 24000L + 1L;
       int var5 = AddonBoryaState.countOccupiedSlots(var0.bag());
-      boolean var6 = var0.дом().дом() != null && TargetedMineLogic.isNearHome(var0, var0.method_24515());
+      boolean var6 = var0.дом().дом() != null && TargetedMineLogic.isNearHome(var0, var0.blockPosition());
       String var7 = var6 ? "присматривал за домом и грелся у печки" : "бродил по округе и смотрел чтобы криперы не лезли";
       speakFrom(
          var0,
@@ -1556,11 +1556,11 @@ public final class BoryaChatTriggers {
             new BoryaChatTriggers.Reply("да ничего особенного. приглядывал за хозяйством, гонял скуку. куда пойдём?", "спокойно", 9, (String)null),
             new BoryaChatTriggers.Reply("выспался, размял лапы, " + var7 + ". в общем, жил лучшую кошачью жизнь", "радость", 4, (String)null)
          },
-         var2.method_33571()
+         var2.getEyePosition()
       );
    }
 
-   private static void handleWhatDoYouWantQuestion(BoryaEntity var0, class_3218 var1, class_3222 var2) {
+   private static void handleWhatDoYouWantQuestion(BoryaEntity var0, ServerLevel var1, ServerPlayer var2) {
       double var3 = var0.meters().value("сытость");
       double var5 = var0.meters().value("энергия");
       if (var3 < 5.5) {
@@ -1572,7 +1572,7 @@ public final class BoryaChatTriggers {
                new BoryaChatTriggers.Reply("поесть бы чего нибудь вкусного. например карася или лосося", "вопрос", 4, (String)null),
                new BoryaChatTriggers.Reply("рыбки хочу. прямо сейчас. ну или хоть морковки", "ворчит", 3, (String)null)
             },
-            var2.method_33571()
+            var2.getEyePosition()
          );
       } else if (var5 < 4.5) {
          speakFrom(
@@ -1582,9 +1582,9 @@ public final class BoryaChatTriggers {
                new BoryaChatTriggers.Reply("поспать бы часиков двенадцать. лапы уже гудят", "спокойно", 3, (String)null),
                new BoryaChatTriggers.Reply("кровать хочу. и чтобы никто не будил до утра", "спокойно", 4, (String)null)
             },
-            var2.method_33571()
+            var2.getEyePosition()
          );
-      } else if (var1.method_8419()) {
+      } else if (var1.isRaining()) {
          speakFrom(
             var0,
             "want_dry",
@@ -1592,7 +1592,7 @@ public final class BoryaChatTriggers {
                new BoryaChatTriggers.Reply("чтобы дождь кончился. и рыбки. желательно в сухом доме у печки", "ворчит", 14, (String)null),
                new BoryaChatTriggers.Reply("зонтик хочу. ну или просто сидеть под крышей пока эта вода не закончится", "ворчит", 3, (String)null)
             },
-            var2.method_33571()
+            var2.getEyePosition()
          );
       } else {
          speakFrom(
@@ -1605,12 +1605,12 @@ public final class BoryaChatTriggers {
                new BoryaChatTriggers.Reply("хочу чтобы криперы пропали и кто нибудь угостил меня карасём", "спокойно", 4, (String)null),
                new BoryaChatTriggers.Reply("да просто побродить вдвоём. ну и если есть рыба, я не откажусь", "спокойно", 9, (String)null)
             },
-            var2.method_33571()
+            var2.getEyePosition()
          );
       }
    }
 
-   private static void handleDreamsQuestion(BoryaEntity var0, class_3222 var1) {
+   private static void handleDreamsQuestion(BoryaEntity var0, ServerPlayer var1) {
       speakFrom(
          var0,
          "dreams_only",
@@ -1622,15 +1622,15 @@ public final class BoryaChatTriggers {
             new BoryaChatTriggers.Reply("что-то про рыбу. мне вообще почти всегда рыба снится, если честно", "радость", 4, (String)null),
             new BoryaChatTriggers.Reply("не помню точно, но что-то тёплое и вкусное. вроде я спал прямо на печке", "спокойно", 4, (String)null)
          },
-         var1.method_33571()
+         var1.getEyePosition()
       );
    }
 
-   private static void handleLiveWeatherQuestion(BoryaEntity var0, class_3218 var1, class_3222 var2, String var3, String[] var4) {
+   private static void handleLiveWeatherQuestion(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, String var3, String[] var4) {
       boolean var5 = hasWordStem(var4, "дожд", "ливн", "гроз", "гром", "молн");
       boolean var6 = hasWordStem(var4, "снег", "снеж", "мороз", "холод");
       boolean var7 = hasWordStem(var4, "солнц", "солныш");
-      long var8 = var1.method_8532() % 24000L;
+      long var8 = var1.getDayTime() % 24000L;
       boolean var10 = var8 >= 13000L && var8 < 23000L;
       if (var6) {
          speakFrom(
@@ -1641,9 +1641,9 @@ public final class BoryaChatTriggers {
                new BoryaChatTriggers.Reply("холодрыга. хорошо хоть шубка пушистая, но у печки всё равно лучше", "ворчит", 12, (String)null),
                new BoryaChatTriggers.Reply("снег красивый, пока не налипнет на хвост", "спокойно", 4, (String)null)
             },
-            var2.method_33571()
+            var2.getEyePosition()
          );
-      } else if (!var5 && !var1.method_8419()) {
+      } else if (!var5 && !var1.isRaining()) {
          if (var7) {
             if (var10) {
                speakFrom(
@@ -1653,7 +1653,7 @@ public final class BoryaChatTriggers {
                      new BoryaChatTriggers.Reply("какое солнце, ночь на дворе. там луна вообще-то", "вопрос", 3, (String)null),
                      new BoryaChatTriggers.Reply("солнце давно село. сейчас луна светит, да и мобы уже вылезли", "спокойно", 15, (String)null)
                   },
-                  var2.method_33571()
+                  var2.getEyePosition()
                );
             } else {
                speakFrom(
@@ -1665,15 +1665,15 @@ public final class BoryaChatTriggers {
                      new BoryaChatTriggers.Reply("солнышко кайф. вот бы всегда так, без этого дождя", "радость", 4, (String)null),
                      new BoryaChatTriggers.Reply("красивое, да. самое то побродить куда нибудь", "радость", 9, (String)null)
                   },
-                  var2.method_33571()
+                  var2.getEyePosition()
                );
             }
          } else if (var10) {
-            AddonSpeech.speakExact(var0, "на улице ночь, звёзды и тихо. ну, пока крипер не зашипит", "спокойно", 4, (String)null, var2.method_33571());
+            AddonSpeech.speakExact(var0, "на улице ночь, звёзды и тихо. ну, пока крипер не зашипит", "спокойно", 4, (String)null, var2.getEyePosition());
          } else {
-            AddonSpeech.speakExact(var0, "погода норм, сухо и солнышко. мне подходит", "радость", 9, (String)null, var2.method_33571());
+            AddonSpeech.speakExact(var0, "погода норм, сухо и солнышко. мне подходит", "радость", 9, (String)null, var2.getEyePosition());
          }
-      } else if (var1.method_8419()) {
+      } else if (var1.isRaining()) {
          if (var7) {
             speakFrom(
                var0,
@@ -1682,7 +1682,7 @@ public final class BoryaChatTriggers {
                   new BoryaChatTriggers.Reply("какое солнце, там дождь льёт. ты издеваешься?", "ворчит", 3, (String)null),
                   new BoryaChatTriggers.Reply("да какое солнце, одни тучи и вода сверху. не смешно", "ворчит", 14, (String)null)
                },
-               var2.method_33571()
+               var2.getEyePosition()
             );
             return;
          }
@@ -1697,7 +1697,7 @@ public final class BoryaChatTriggers {
                new BoryaChatTriggers.Reply("мокрое безобразие. сижу тут и на улицу ни лапой", "злой", 14, (String)null),
                new BoryaChatTriggers.Reply("да блин, только шерсть высохла. ненавижу дождь", "ворчит", 12, (String)null)
             },
-            var2.method_33571()
+            var2.getEyePosition()
          );
       } else {
          speakFrom(
@@ -1707,19 +1707,19 @@ public final class BoryaChatTriggers {
                new BoryaChatTriggers.Reply("тьфу-тьфу, пока сухо вроде. не накаркай!", "испуг", 15, (String)null),
                new BoryaChatTriggers.Reply("где дождь? не пугай меня так, я только высох", "вопрос", 3, (String)null)
             },
-            var2.method_33571()
+            var2.getEyePosition()
          );
       }
    }
 
-   private static void handleFishTalk(BoryaEntity var0, class_3218 var1, class_3222 var2) {
-      class_1799 var3 = var2.method_6047();
-      boolean var4 = var3.method_31574(class_1802.field_8429)
-         || var3.method_31574(class_1802.field_8373)
-         || var3.method_31574(class_1802.field_8209)
-         || var3.method_31574(class_1802.field_8509)
-         || var3.method_31574(class_1802.field_8846);
-      var1.method_8396((class_1657)null, var0.method_24515(), class_3417.field_14741, class_3419.field_15254, 0.7F, 1.15F);
+   private static void handleFishTalk(BoryaEntity var0, ServerLevel var1, ServerPlayer var2) {
+      ItemStack var3 = var2.getMainHandItem();
+      boolean var4 = var3.is(Items.COD)
+         || var3.is(Items.COOKED_COD)
+         || var3.is(Items.SALMON)
+         || var3.is(Items.COOKED_SALMON)
+         || var3.is(Items.TROPICAL_FISH);
+      var1.playSound((Player)null, var0.blockPosition(), SoundEvents.CAT_PURR, SoundSource.NEUTRAL, 0.7F, 1.15F);
       if (var4) {
          speakFrom(
             var0,
@@ -1729,7 +1729,7 @@ public final class BoryaChatTriggers {
                new BoryaChatTriggers.Reply("я вижу рыбу! ну дай, не дразни кота!", "радость", 4, "CELEBRATE_HOP"),
                new BoryaChatTriggers.Reply("рыбка!! всё, я официально самый послушный кот на свете, давай!", "радость", 9, "CELEBRATE_HOP")
             },
-            var2.method_33571()
+            var2.getEyePosition()
          );
       } else {
          speakFrom(
@@ -1743,12 +1743,12 @@ public final class BoryaChatTriggers {
                new BoryaChatTriggers.Reply("карася бы сейчас жареного, эх, мечты", "радость", 4, (String)null),
                new BoryaChatTriggers.Reply("рыба это святое. если есть лишняя, я тут прямо перед тобой", "радость", 4, (String)null)
             },
-            var2.method_33571()
+            var2.getEyePosition()
          );
       }
    }
 
-   private static void handleNudgeGo(BoryaEntity var0, class_3222 var1) {
+   private static void handleNudgeGo(BoryaEntity var0, ServerPlayer var1) {
       if (!AddonBoryaState.hasAnyOrder(var0) && !var0.switched("ходить за мной")) {
          speakFrom(
             var0,
@@ -1758,7 +1758,7 @@ public final class BoryaChatTriggers {
                new BoryaChatTriggers.Reply("так скажи куда именно, я ж мысли не читаю", "вопрос", 3, (String)null),
                new BoryaChatTriggers.Reply("а куда? если за тобой, просто скажи «пошли за мной»", "вопрос", 4, (String)null)
             },
-            var1.method_33571()
+            var1.getEyePosition()
          );
       } else {
          speakFrom(
@@ -1768,12 +1768,12 @@ public final class BoryaChatTriggers {
                new BoryaChatTriggers.Reply("да иду я, иду! не торопи кота", "ворчит", 3, (String)null),
                new BoryaChatTriggers.Reply("уже двигаюсь, чего подгоняешь", "спокойно", 4, (String)null)
             },
-            var1.method_33571()
+            var1.getEyePosition()
          );
       }
    }
 
-   private static void handleShortOkReply(BoryaEntity var0, class_3222 var1, boolean var2) {
+   private static void handleShortOkReply(BoryaEntity var0, ServerPlayer var1, boolean var2) {
       if (var2) {
          speakFrom(
             var0,
@@ -1784,7 +1784,7 @@ public final class BoryaChatTriggers {
                new BoryaChatTriggers.Reply("да ладно тебе, всё норм. о чём дальше?", "спокойно", 9, (String)null),
                new BoryaChatTriggers.Reply("ну да, как-то так. не спорь с котом", "радость", 4, (String)null)
             },
-            var1.method_33571()
+            var1.getEyePosition()
          );
       } else {
          speakFrom(
@@ -1796,12 +1796,12 @@ public final class BoryaChatTriggers {
                new BoryaChatTriggers.Reply("добро. если чё надо, зови", "спокойно", 9, (String)null),
                new BoryaChatTriggers.Reply("пойдёт", "спокойно", 4, (String)null)
             },
-            var1.method_33571()
+            var1.getEyePosition()
          );
       }
    }
 
-   private static void handleWhatDoingQuestion(BoryaEntity var0, class_3218 var1, class_3222 var2) {
+   private static void handleWhatDoingQuestion(BoryaEntity var0, ServerLevel var1, ServerPlayer var2) {
       AddonBoryaState.Data var3 = AddonBoryaState.of(var0);
       String var4;
       if (AddonBoryaState.isOrderActive(var0, AddonBoryaState.Order.SORT_CHESTS)) {
@@ -1814,9 +1814,9 @@ public final class BoryaChatTriggers {
          var4 = "работаю на огороде!";
       } else if (AddonBoryaState.isOrderActive(var0, AddonBoryaState.Order.HERD)) {
          var4 = "ухаживаю за животными!";
-      } else if (var0.method_5968() != null) {
-         class_1308 var6;
-         if (var0.method_5968() instanceof class_1308 var7) {
+      } else if (var0.getTarget() != null) {
+         Mob var6;
+         if (var0.getTarget() instanceof Mob var7) {
             var6 = var7;
          } else {
             var6 = null;
@@ -1829,10 +1829,10 @@ public final class BoryaChatTriggers {
          var4 = "просто отдыхаю и осматриваюсь! если есть дело, скажи!";
       }
 
-      AddonSpeech.speakExact(var0, "сейчас " + var4, "спокойно", 9, (String)null, var2.method_33571());
+      AddonSpeech.speakExact(var0, "сейчас " + var4, "спокойно", 9, (String)null, var2.getEyePosition());
    }
 
-   private static void handleRpsMove(BoryaEntity var0, class_3222 var1, String var2) {
+   private static void handleRpsMove(BoryaEntity var0, ServerPlayer var1, String var2) {
       String[] var3 = new String[]{"камень", "ножницы", "бумага"};
       String var4 = var3[RNG.nextInt(3)];
       String var5;
@@ -1850,34 +1850,34 @@ public final class BoryaChatTriggers {
          var6 = 4;
       }
 
-      AddonSpeech.speakExact(var0, "у меня " + var4.toUpperCase(Locale.ROOT) + "! " + var5, "радость", var6, "CELEBRATE_HOP", var1.method_33571());
+      AddonSpeech.speakExact(var0, "у меня " + var4.toUpperCase(Locale.ROOT) + "! " + var5, "радость", var6, "CELEBRATE_HOP", var1.getEyePosition());
    }
 
-   private static void handleSmartQuestionFallback(BoryaEntity var0, class_3222 var1, String var2, String[] var3, boolean var4, boolean var5) {
+   private static void handleSmartQuestionFallback(BoryaEntity var0, ServerPlayer var1, String var2, String[] var3, boolean var4, boolean var5) {
       ChatLogicHelper.handleFallback(var0, var1, var2, var3, var4, var5);
    }
 
-   private static void handleLookBehindPrankOrSave(BoryaEntity var0, class_3218 var1, class_3222 var2) {
-      float var3 = var0.method_5791();
-      float var4 = class_3532.method_15393(var3 + 180.0F);
+   private static void handleLookBehindPrankOrSave(BoryaEntity var0, ServerLevel var1, ServerPlayer var2) {
+      float var3 = var0.getYHeadRot();
+      float var4 = Mth.wrapDegrees(var3 + 180.0F);
       double var5 = Math.toRadians(var4);
-      class_243 var7 = new class_243(-Math.sin(var5), 0.0, Math.cos(var5));
-      class_243 var8 = var0.method_33571().method_1019(var7.method_1021(5.5));
-      var0.method_36456(var4);
-      var0.method_5636(var4);
-      var0.method_5847(var4);
-      var0.method_5988().method_6230(var8.field_1352, var8.field_1351, var8.field_1350, 180.0F, 40.0F);
+      Vec3 var7 = new Vec3(-Math.sin(var5), 0.0, Math.cos(var5));
+      Vec3 var8 = var0.getEyePosition().add(var7.scale(5.5));
+      var0.setYRot(var4);
+      var0.setYBodyRot(var4);
+      var0.setYHeadRot(var4);
+      var0.getLookControl().setLookAt(var8.x, var8.y, var8.z, 180.0F, 40.0F);
       var0.eyes().вздрогнуть(var8, 45);
-      List var9 = var1.method_8390(
-         class_1308.class,
-         var0.method_5829().method_1009(14.0, 5.0, 14.0),
-         var1x -> var1x.method_5805() && var1x instanceof class_1569 && var0.method_6057(var1x)
+      List var9 = var1.getEntitiesOfClass(
+         Mob.class,
+         var0.getBoundingBox().inflate(14.0, 5.0, 14.0),
+         var1x -> var1x.isAlive() && var1x instanceof Enemy && var0.hasLineOfSight(var1x)
       );
-      class_1308 var10 = null;
+      Mob var10 = null;
       double var11 = Double.MAX_VALUE;
 
-      for (class_1308 var14 : var9) {
-         double var15 = var14.method_5858(var0);
+      for (Mob var14 : var9) {
+         double var15 = var14.distanceToSqr(var0);
          if (var15 < var11) {
             var11 = var15;
             var10 = var14;
@@ -1887,11 +1887,11 @@ public final class BoryaChatTriggers {
       if (var10 != null) {
          String var17 = monsterRuName(var10);
          if (CoreBugFixHooks.canBoryaFight()) {
-            var0.method_5980(var10);
+            var0.setTarget(var10);
          }
 
-         var0.eyes().вздрогнуть(var10.method_33571(), 55);
-         var1.method_8396((class_1657)null, var0.method_24515(), class_3417.field_14938, class_3419.field_15254, 0.85F, 1.1F);
+         var0.eyes().вздрогнуть(var10.getEyePosition(), 55);
+         var1.playSound((Player)null, var0.blockPosition(), SoundEvents.CAT_HISS, SoundSource.NEUTRAL, 0.85F, 1.1F);
          BoryaChatTriggers.Reply[] var19 = new BoryaChatTriggers.Reply[]{
             new BoryaChatTriggers.Reply("ОЙ!! реально " + var17 + " прямо сзади! спасибо что предупредил, друг!", "испуг", 6, (String)null),
             new BoryaChatTriggers.Reply("ВОТ ЭТО ДА, там правда " + var17 + "! спасибо огромное, спас мне хвост!", "радость", 6, (String)null),
@@ -1900,10 +1900,10 @@ public final class BoryaChatTriggers {
             new BoryaChatTriggers.Reply("ТОЧНО, " + var17 + "! ну ты глазастый, спасибо тебе!", "радость", 9, (String)null),
             new BoryaChatTriggers.Reply("офигеть, прямо за спиной " + var17 + "! спасибо напарник!", "радость", 6, (String)null)
          };
-         speakFrom(var0, "behind_real", var19, var10.method_33571());
+         speakFrom(var0, "behind_real", var19, var10.getEyePosition());
       } else {
-         var1.method_14199(class_2398.field_11231, var0.method_23317(), var0.method_23318() + 1.5, var0.method_23321(), 4, 0.3, 0.25, 0.3, 0.02);
-         var1.method_8396((class_1657)null, var0.method_24515(), class_3417.field_15051, class_3419.field_15254, 0.8F, 0.72F);
+         var1.sendParticles(ParticleTypes.ANGRY_VILLAGER, var0.getX(), var0.getY() + 1.5, var0.getZ(), 4, 0.3, 0.25, 0.3, 0.02);
+         var1.playSound((Player)null, var0.blockPosition(), SoundEvents.CAT_AMBIENT, SoundSource.NEUTRAL, 0.8F, 0.72F);
          BoryaChatTriggers.Reply[] var18 = new BoryaChatTriggers.Reply[]{
             new BoryaChatTriggers.Reply("эй, там же никого нет! почему ты меня обманываешь?!", "ворчит", 13, "SHOCK_BACK"),
             new BoryaChatTriggers.Reply("я аж подпрыгнул! зачем ты меня пугаешь, там пусто!", "злой", 14, "SHOCK_BACK"),
@@ -1914,16 +1914,16 @@ public final class BoryaChatTriggers {
             new BoryaChatTriggers.Reply("эй! я обернулся, а там ни души! не смей больше так пугать!", "злой", 14, (String)null),
             new BoryaChatTriggers.Reply("ну вот, опять повёлся! зачем ты меня обманываешь, хитрюга?!", "ворчит", 13, (String)null)
          };
-         speakFrom(var0, "behind_prank", var18, var2.method_33571());
+         speakFrom(var0, "behind_prank", var18, var2.getEyePosition());
       }
    }
 
-   private static void handleScenicView(BoryaEntity var0, class_3218 var1, class_3222 var2) {
-      class_243 var3 = var2.method_33571().method_1019(var2.method_5720().method_1021(16.0));
-      var0.method_5988().method_6230(var3.field_1352, var3.field_1351, var3.field_1350, 35.0F, 35.0F);
+   private static void handleScenicView(BoryaEntity var0, ServerLevel var1, ServerPlayer var2) {
+      Vec3 var3 = var2.getEyePosition().add(var2.getLookAngle().scale(16.0));
+      var0.getLookControl().setLookAt(var3.x, var3.y, var3.z, 35.0F, 35.0F);
       var0.eyes().разглядывать(var3, 75);
-      long var4 = var1.method_8532() % 24000L;
-      if (var1.method_8419()) {
+      long var4 = var1.getDayTime() % 24000L;
+      if (var1.isRaining()) {
          speakFrom(
             var0,
             "view_rain",
@@ -1973,34 +1973,34 @@ public final class BoryaChatTriggers {
       }
    }
 
-   private static void handleStatusCheck(BoryaEntity var0, class_3218 var1, class_3222 var2, String var3) {
-      int var4 = Math.round(var0.method_6032());
-      int var5 = Math.round(var0.method_6063());
+   private static void handleStatusCheck(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, String var3) {
+      int var4 = Math.round(var0.getHealth());
+      int var5 = Math.round(var0.getMaxHealth());
       double var6 = var0.meters().value("сытость");
       double var8 = var0.meters().value("энергия");
-      AddonSkillsData var10 = AddonSkillsData.get(var1.method_8503());
+      AddonSkillsData var10 = AddonSkillsData.get(var1.getServer());
       int var11 = var10 != null ? var10.creeperPenalties : 0;
       if (var3.contains("голод") || var3.contains("есть")) {
          long var16 = Math.round(Math.max(0.0, Math.min(10.0, var6)) * 10.0);
          String var17 = var6 < 4.5
             ? "честно, живот уже урчит (сытость " + var16 + "%)! от рыбки не откажусь!"
             : "я сыт и доволен (сытость " + var16 + "%)! спасибо что спросил!";
-         AddonSpeech.speakExact(var0, var17, "радость", 4, (String)null, var2.method_33571());
+         AddonSpeech.speakExact(var0, var17, "радость", 4, (String)null, var2.getEyePosition());
       } else if (var3.contains("устал") || var3.contains("спат")) {
          long var15 = Math.round(Math.max(0.0, Math.min(10.0, var8)) * 10.0);
          String var14 = var8 < 4.5
             ? "немного выдохся (энергия " + var15 + "%), скоро бы вздремнуть!"
             : "неа, бодрячком (энергия " + var15 + "%)! готов бежать дальше!";
-         AddonSpeech.speakExact(var0, var14, "спокойно", 9, (String)null, var2.method_33571());
+         AddonSpeech.speakExact(var0, var14, "спокойно", 9, (String)null, var2.getEyePosition());
       } else if (!var3.contains("злиш") && !var3.contains("обидел")) {
          if (var4 < var5 * 0.55F) {
             AddonSpeech.speakExact(
-               var0, "честно? немного потрёпан (" + var4 + "/" + var5 + " хп), но держусь бодрячком!", "ворчит", 12, (String)null, var2.method_33571()
+               var0, "честно? немного потрёпан (" + var4 + "/" + var5 + " хп), но держусь бодрячком!", "ворчит", 12, (String)null, var2.getEyePosition()
             );
          } else if (var6 < 3.8) {
-            AddonSpeech.speakExact(var0, "всё супер, только живот урчит! не откажусь от рыбки или вкусняшки", "вопрос", 4, (String)null, var2.method_33571());
+            AddonSpeech.speakExact(var0, "всё супер, только живот урчит! не откажусь от рыбки или вкусняшки", "вопрос", 4, (String)null, var2.getEyePosition());
          } else if (var8 < 3.5) {
-            AddonSpeech.speakExact(var0, "дела нормально, но глаза уже слипаются, скоро бы поспать", "спокойно", 3, (String)null, var2.method_33571());
+            AddonSpeech.speakExact(var0, "дела нормально, но глаза уже слипаются, скоро бы поспать", "спокойно", 3, (String)null, var2.getEyePosition());
          } else if (var11 > 0 && RNG.nextFloat() < 0.3F) {
             AddonSpeech.speakExact(
                var0,
@@ -2008,7 +2008,7 @@ public final class BoryaChatTriggers {
                "спокойно",
                3,
                (String)null,
-               var2.method_33571()
+               var2.getEyePosition()
             );
          } else {
             speakFrom(
@@ -2023,17 +2023,17 @@ public final class BoryaChatTriggers {
                   new BoryaChatTriggers.Reply("лучше всех! приключения и отличный друг рядом", "радость", 9, (String)null),
                   new BoryaChatTriggers.Reply("всё шикарно! а у тебя самого как дела?", "вопрос", 9, (String)null)
                },
-               var2.method_33571()
+               var2.getEyePosition()
             );
          }
       } else {
          String var12 = var0.злится() ? "немного ворчу, но на тебя долго злиться не могу!" : "неа, у меня отличное настроение! я вообще не в обиде!";
-         AddonSpeech.speakExact(var0, var12, "спокойно", 4, (String)null, var2.method_33571());
+         AddonSpeech.speakExact(var0, var12, "спокойно", 4, (String)null, var2.getEyePosition());
       }
    }
 
-   private static void handlePenaltyQuestion(BoryaEntity var0, class_3218 var1, class_3222 var2) {
-      AddonSkillsData var3 = AddonSkillsData.get(var1.method_8503());
+   private static void handlePenaltyQuestion(BoryaEntity var0, ServerLevel var1, ServerPlayer var2) {
+      AddonSkillsData var3 = AddonSkillsData.get(var1.getServer());
       int var4 = var3 != null ? var3.creeperPenalties : 0;
       if (var4 == 0) {
          speakFrom(
@@ -2044,7 +2044,7 @@ public final class BoryaChatTriggers {
                new BoryaChatTriggers.Reply("чистая репутация, ноль штрафов! криперы меня за километр обходят!", "радость", 4, (String)null),
                new BoryaChatTriggers.Reply("пока ни одного штрафа! надеюсь так и останется", "спокойно", 9, (String)null)
             },
-            var2.method_33571()
+            var2.getEyePosition()
          );
       } else {
          AddonSpeech.speakExact(
@@ -2053,55 +2053,55 @@ public final class BoryaChatTriggers {
             "ворчит",
             13,
             (String)null,
-            var2.method_33571()
+            var2.getEyePosition()
          );
       }
    }
 
-   private static int countInBag(class_1263 var0, Predicate<class_1799> var1) {
+   private static int countInBag(Container var0, Predicate<ItemStack> var1) {
       int var2 = 0;
 
-      for (int var3 = 0; var3 < var0.method_5439(); var3++) {
-         class_1799 var4 = var0.method_5438(var3);
-         if (!var4.method_7960() && var1.test(var4)) {
-            var2 += var4.method_7947();
+      for (int var3 = 0; var3 < var0.getContainerSize(); var3++) {
+         ItemStack var4 = var0.getItem(var3);
+         if (!var4.isEmpty() && var1.test(var4)) {
+            var2 += var4.getCount();
          }
       }
 
       return var2;
    }
 
-   private static String monsterRuName(class_1308 var0) {
+   private static String monsterRuName(Mob var0) {
       if (var0 == null) {
          return "монстром";
-      } else if (var0 instanceof class_1548) {
+      } else if (var0 instanceof Creeper) {
          return "крипер";
-      } else if (var0 instanceof class_1551) {
+      } else if (var0 instanceof Drowned) {
          return "утопленник";
-      } else if (var0 instanceof class_1642) {
+      } else if (var0 instanceof Zombie) {
          return "зомби";
-      } else if (var0 instanceof class_1613) {
+      } else if (var0 instanceof Skeleton) {
          return "скелет";
-      } else if (var0 instanceof class_1628) {
+      } else if (var0 instanceof Spider) {
          return "паук";
-      } else if (var0 instanceof class_1560) {
+      } else if (var0 instanceof EnderMan) {
          return "эндермен";
-      } else if (var0 instanceof class_1640) {
+      } else if (var0 instanceof Witch) {
          return "ведьма";
-      } else if (var0 instanceof class_1593) {
+      } else if (var0 instanceof Phantom) {
          return "фантом";
-      } else if (var0 instanceof class_1604) {
+      } else if (var0 instanceof Pillager) {
          return "разбойник";
-      } else if (var0 instanceof class_1545) {
+      } else if (var0 instanceof Blaze) {
          return "ифрит";
       } else {
-         return var0 instanceof class_1621 ? "слизень" : "монстр";
+         return var0 instanceof Slime ? "слизень" : "монстр";
       }
    }
 
-   private static void speakFrom(BoryaEntity var0, String var1, BoryaChatTriggers.Reply[] var2, class_243 var3) {
+   private static void speakFrom(BoryaEntity var0, String var1, BoryaChatTriggers.Reply[] var2, Vec3 var3) {
       if (var2 != null && var2.length != 0) {
-         Map var4 = BAGS.computeIfAbsent(var0.method_5667(), var0x -> new HashMap<>());
+         Map var4 = BAGS.computeIfAbsent(var0.getUUID(), var0x -> new HashMap<>());
          List var5 = var4.computeIfAbsent(var1, var0x -> new ArrayList());
          if (var5.isEmpty()) {
             for (int var6 = 0; var6 < var2.length; var6++) {
@@ -2116,9 +2116,9 @@ public final class BoryaChatTriggers {
       }
    }
 
-   private static BoryaEntity findNearestAwakeBorya(class_3218 var0, class_3222 var1, double var2) {
+   private static BoryaEntity findNearestAwakeBorya(ServerLevel var0, ServerPlayer var1, double var2) {
       BoryaEntity var4 = BoryaMultiplayerHelper.findOwnedBorya(var0, var1, var2);
-      return var4 != null && var4.method_5805() && !var4.вОбмороке() && !var4.method_6113() ? var4 : null;
+      return var4 != null && var4.isAlive() && !var4.вОбмороке() && !var4.isSleeping() ? var4 : null;
    }
 
    private static String normalize(String var0) {

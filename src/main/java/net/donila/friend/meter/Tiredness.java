@@ -2,7 +2,7 @@ package net.donila.friend.meter;
 
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.task.Faint;
-import net.minecraft.class_2487;
+import net.minecraft.nbt.CompoundTag;
 
 public final class Tiredness {
    public static final double КОПАТЬ = 2.0;
@@ -24,7 +24,7 @@ public final class Tiredness {
    public void tick(BoryaEntity who) {
       Meter энергия = who.meters().get("энергия");
       if (энергия != null) {
-         long день = who.method_37908().method_8532();
+         long день = who.level().getDayTime();
          long прошло = this.былДень < 0L ? 1L : день - this.былДень;
          this.былДень = день;
          if (энергия.value() <= 1.0) {
@@ -42,12 +42,12 @@ public final class Tiredness {
             }
          } else if (who.вОбмороке()) {
             энергия.speed(0.0);
-         } else if (who.method_6113()) {
+         } else if (who.isSleeping()) {
             long спал = Math.max(1L, прошло);
             энергия.speed(0.0);
             энергия.add(9.159186664224216E-4 * спал);
-            if (who.method_6032() < who.method_6063()) {
-               who.method_6025((float)(who.method_6063() * (float)спал / 10918.0));
+            if (who.getHealth() < who.getMaxHealth()) {
+               who.heal((float)(who.getMaxHealth() * (float)спал / 10918.0));
             }
          } else {
             double работа = 1.0;
@@ -59,11 +59,11 @@ public final class Tiredness {
                работа = Math.max(работа, 1.5);
             }
 
-            if (who.method_5799() && who.method_18798().method_37268() > 1.0E-4) {
+            if (who.isInWater() && who.getDeltaMovement().horizontalDistanceSqr() > 1.0E-4) {
                работа = Math.max(работа, 1.5);
             }
 
-            if (who.method_5624()) {
+            if (who.isSprinting()) {
                работа = Math.max(работа, 1.1);
             }
 
@@ -114,15 +114,15 @@ public final class Tiredness {
       this.отказалЗаМной = отказал;
    }
 
-   public void save(class_2487 tag) {
-      tag.method_10549("отнялГолод", this.отнялГолод);
-      tag.method_10556("отдыхает", this.отдыхает);
-      tag.method_10556("отказалЗаМной", this.отказалЗаМной);
+   public void save(CompoundTag tag) {
+      tag.putDouble("отнялГолод", this.отнялГолод);
+      tag.putBoolean("отдыхает", this.отдыхает);
+      tag.putBoolean("отказалЗаМной", this.отказалЗаМной);
    }
 
-   public void load(class_2487 tag) {
-      this.отнялГолод = Math.max(0.0, tag.method_10574("отнялГолод"));
-      this.отдыхает = tag.method_10577("отдыхает");
-      this.отказалЗаМной = tag.method_10577("отказалЗаМной");
+   public void load(CompoundTag tag) {
+      this.отнялГолод = Math.max(0.0, tag.getDouble("отнялГолод"));
+      this.отдыхает = tag.getBoolean("отдыхает");
+      this.отказалЗаМной = tag.getBoolean("отказалЗаМной");
    }
 }

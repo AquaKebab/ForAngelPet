@@ -2,23 +2,23 @@ package com.boryaaddon.mixin.client;
 
 import com.boryaaddon.ai.FieldOrders;
 import net.donila.friend.client.BubbleHud;
-import net.minecraft.class_310;
-import net.minecraft.class_329;
-import net.minecraft.class_332;
-import net.minecraft.class_408;
-import net.minecraft.class_9779;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.DeltaTracker;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(value = class_329.class, remap = false)
+@Mixin(value = Gui.class, remap = false)
 public final class GuiBubbleOnTopMixin {
-   @Inject(method = "method_1753(Lnet/minecraft/class_332;Lnet/minecraft/class_9779;)V", at = @At("TAIL"), remap = false)
-   private void boryaaddon$drawBubbleAfterChat(class_332 var1, class_9779 var2, CallbackInfo var3) {
+   @Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V", at = @At("TAIL"), remap = false)
+   private void boryaaddon$drawBubbleAfterChat(GuiGraphics var1, DeltaTracker var2, CallbackInfo var3) {
       if (var1 != null) {
-         class_310 var4 = class_310.method_1551();
-         if (var4 != null && !(var4.field_1755 instanceof class_408)) {
+         Minecraft var4 = Minecraft.getInstance();
+         if (var4 != null && !(var4.screen instanceof ChatScreen)) {
             FieldOrders.inChatBubbleRender = true;
 
             try {

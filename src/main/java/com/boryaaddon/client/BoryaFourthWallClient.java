@@ -9,7 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.class_310;
+import net.minecraft.client.Minecraft;
 
 public final class BoryaFourthWallClient {
    private static final ExecutorService SCAN_EXEC = Executors.newSingleThreadExecutor(var0 -> {
@@ -41,7 +41,7 @@ public final class BoryaFourthWallClient {
       unfocusedSinceMs = 0L;
    }
 
-   public static void tick(class_310 var0) {
+   public static void tick(Minecraft var0) {
    }
 
    private static void runAllowlistedProcessScan() {

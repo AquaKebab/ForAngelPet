@@ -9,15 +9,15 @@ import net.donila.friend.entity.BoryaEntity;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents.AllowChatMessage;
-import net.minecraft.class_2561;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_7471;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.server.MinecraftServer;
 
 public final class BoryaAiChatManager {
-   private static final class_2960 AI_PHASE = class_2960.method_60655("boryaaichat", "ai_first");
+   private static final Identifier AI_PHASE = Identifier.fromNamespaceAndPath("boryaaichat", "ai_first");
    private static final Map<UUID, Long> LAST_REQUEST_MS = new ConcurrentHashMap<>();
    private static final Set<UUID> IN_FLIGHT = ConcurrentHashMap.newKeySet();
    private static final Map<UUID, String> PENDING_FOLLOWUP = new ConcurrentHashMap<>();
@@ -55,11 +55,11 @@ public final class BoryaAiChatManager {
       return var0 == null ? 0L : LAST_REQUEST_MS.getOrDefault(var0, 0L);
    }
 
-   private static String extractText(class_7471 var0) {
-      String var1 = var0.method_44862();
+   private static String extractText(PlayerChatMessage var0) {
+      String var1 = var0.signedContent();
       if (var1 == null || var1.isBlank()) {
          try {
-            var1 = var0.method_46291().getString();
+            var1 = var0.decoratedContent().getString();
          } catch (Throwable var3) {
          }
       }
@@ -67,16 +67,16 @@ public final class BoryaAiChatManager {
       return var1;
    }
 
-   public static boolean handleChat(class_3222 var0, String var1, boolean var2) {
+   public static boolean handleChat(ServerPlayer var0, String var1, boolean var2) {
       BoryaAiConfig var3 = BoryaAiConfig.get();
       if (!var3.enabled) {
          if (var2) {
-            var0.method_43496(class_2561.method_43470("§e[Боря ИИ] §7ИИ-чат сейчас выключен. Включить: §f/boryaai on"));
+            var0.sendSystemMessage(Component.literal("§e[Боря ИИ] §7ИИ-чат сейчас выключен. Включить: §f/boryaai on"));
          }
 
          return false;
       } else if (var0 != null && var1 != null && !var1.isBlank()) {
-         class_3218 var4 = var0.method_51469();
+         ServerLevel var4 = var0.level();
          if (var4 == null) {
             return false;
          }
@@ -92,30 +92,30 @@ public final class BoryaAiChatManager {
             BoryaEntity var9 = BoryaActionBridge.findBoryaForPlayer(var4, var0, var6, var2 || var8);
             if (var9 == null) {
                if (var2) {
-                  var0.method_43496(class_2561.method_43470("§e[Боря ИИ] §7Боря слишком далеко (дальше " + Math.round(var6) + " блоков)."));
+                  var0.sendSystemMessage(Component.literal("§e[Боря ИИ] §7Боря слишком далеко (дальше " + Math.round(var6) + " блоков)."));
                }
 
                return false;
             } else {
-               if (var9.method_6113()) {
+               if (var9.isSleeping()) {
                   if (!var8) {
                      if (var2) {
-                        var0.method_43496(class_2561.method_43470("§6✦ §eБоря §8» §7тихо сопит во сне... (напиши «вставай», чтобы разбудить)"));
+                        var0.sendSystemMessage(Component.literal("§6✦ §eБоря §8» §7тихо сопит во сне... (напиши «вставай», чтобы разбудить)"));
                         return true;
                      }
 
                      return false;
                   }
 
-                  var9.method_18400();
+                  var9.stopSleeping();
                }
 
-               long var10 = var4.method_8510();
+               long var10 = var4.getGameTime();
                if (!var2 && var3.requireNameInMultiplayer) {
-                  MinecraftServer var12 = var4.method_8503();
-                  if (var12 != null && var12.method_3788() > 1) {
+                  MinecraftServer var12 = var4.getServer();
+                  if (var12 != null && var12.getPlayerCount() > 1) {
                      boolean var13 = isAddressedToBorya(var5, var9);
-                     boolean var14 = var9.method_5858(var0) <= 64.0;
+                     boolean var14 = var9.distanceToSqr(var0) <= 64.0;
                      if (!var13 && !var14) {
                         return false;
                      }
@@ -123,7 +123,7 @@ public final class BoryaAiChatManager {
                }
 
                long var17 = System.currentTimeMillis();
-               UUID var18 = var0.method_5667();
+               UUID var18 = var0.getUUID();
                if (IN_FLIGHT.add(var18)) {
                   long var15 = LAST_REQUEST_MS.getOrDefault(var18, 0L);
                   if (!var2 && var17 - var15 < var3.cooldownMs) {
@@ -159,23 +159,23 @@ public final class BoryaAiChatManager {
       }
    }
 
-   private static void dispatchChatTurn(class_3222 var0, class_3218 var1, BoryaEntity var2, String var3, boolean var4, BoryaAiConfig var5) {
-      UUID var6 = var0.method_5667();
-      UUID var7 = var2.method_5667();
-      long var8 = var1.method_8510();
+   private static void dispatchChatTurn(ServerPlayer var0, ServerLevel var1, BoryaEntity var2, String var3, boolean var4, BoryaAiConfig var5) {
+      UUID var6 = var0.getUUID();
+      UUID var7 = var2.getUUID();
+      long var8 = var1.getGameTime();
       LAST_REQUEST_MS.put(var6, System.currentTimeMillis());
       BoryaActionBridge.AimSnapshot var10 = BoryaActionBridge.capturePlayerAim(var1, var0);
       String var11 = var5.allowActions ? tryPreExecuteDirectOrder(var2, var1, var0, var3, var10) : null;
       BoryaActionBridge.suppressAddonTriggers(var2, var8, 260L);
 
       try {
-         var2.method_5988().method_6230(var0.method_23317(), var0.method_23320(), var0.method_23321(), 45.0F, 45.0F);
+         var2.getLookControl().setLookAt(var0.getX(), var0.getEyeY(), var0.getZ(), 45.0F, 45.0F);
       } catch (Throwable var15) {
       }
 
       String var12 = BoryaAiMemory.key(var6, var7);
       String var13 = BoryaAiClient.buildWorldContext(var2, var1, var0, var12, var10);
-      MinecraftServer var14 = var1.method_8503();
+      MinecraftServer var14 = var1.getServer();
       BoryaAiClient.askAsync(var6, var7, var13, var3)
          .whenComplete(
             (var10x, var11x) -> {
@@ -186,12 +186,12 @@ public final class BoryaAiChatManager {
                   var14.execute(
                      () -> {
                         try {
-                           if (var0.method_14239() || !var0.method_5805() || var0.method_51469() != var1) {
+                           if (var0.hasDisconnected() || !var0.isAlive() || var0.level() != var1) {
                               PENDING_FOLLOWUP.remove(var6);
                               return;
                            }
 
-                           BoryaEntity var11xx = var1.method_14190(var7) instanceof BoryaEntity var12x && var12x.method_5805()
+                           BoryaEntity var11xx = var1.getEntity(var7) instanceof BoryaEntity var12x && var12x.isAlive()
                               ? var12x
                               : BoryaActionBridge.findBoryaForPlayer(var1, var0, var5.hearRadius + 8.0);
                            if (var11xx == null) {
@@ -204,7 +204,7 @@ public final class BoryaAiChatManager {
                               String var30 = var10x != null && var10x.errorCode() != null ? var10x.errorCode() : "network";
                               BoryaAiConfig.LOGGER.warn("[BoryaAI] Fallback to local chat (code={}, err={})", var30, var29);
                               if ("no_key".equals(var30) || "auth".equals(var30)) {
-                                 var0.method_43496(class_2561.method_43470("§c[Боря ИИ] §7" + var29));
+                                 var0.sendSystemMessage(Component.literal("§c[Боря ИИ] §7" + var29));
                               }
 
                               PENDING_FOLLOWUP.remove(var6);
@@ -213,7 +213,7 @@ public final class BoryaAiChatManager {
                            }
 
                            if (var10x.savedFact() != null) {
-                              BoryaAiConfig.LOGGER.info("[BoryaAI] Memorized fact for {}: {}", var0.method_5477().getString(), var10x.savedFact());
+                              BoryaAiConfig.LOGGER.info("[BoryaAI] Memorized fact for {}: {}", var0.getName().getString(), var10x.savedFact());
                            }
 
                            if (var5.allowActions && var10x.action() != null && !var10x.action().isBlank()) {
@@ -229,7 +229,7 @@ public final class BoryaAiChatManager {
                                  BoryaAiConfig.LOGGER
                                     .info(
                                        "[BoryaAI] Execute action={} param='{}' for player={}",
-                                       new Object[]{var10x.action(), var10x.actionParam(), var0.method_5477().getString()}
+                                       new Object[]{var10x.action(), var10x.actionParam(), var0.getName().getString()}
                                     );
                                  BoryaActionBridge.clearAddonSuppression(var11xx);
                                  BoryaActionBridge.executeAction(var11xx, var1, var0, var10x.action(), var10x.actionParam(), var10);
@@ -242,32 +242,32 @@ public final class BoryaAiChatManager {
                                  BoryaAiConfig.LOGGER
                                     .info(
                                        "[BoryaAI] Execute chained secondAction={} param='{}' for player={}",
-                                       new Object[]{var10x.secondAction(), var10x.secondActionParam(), var0.method_5477().getString()}
+                                       new Object[]{var10x.secondAction(), var10x.secondActionParam(), var0.getName().getString()}
                                     );
                                  BoryaActionBridge.executeAction(var11xx, var1, var0, var10x.secondAction(), var10x.secondActionParam(), var10);
                               }
                            }
 
-                           BoryaActionBridge.setAddonSuppression(var11xx, var1.method_8510(), 20L);
+                           BoryaActionBridge.setAddonSuppression(var11xx, var1.getGameTime(), 20L);
                            BoryaActionBridge.speak(var11xx, var0, var10x.text(), var10x.mood());
                            BoryaActionBridge.playMoodEmote(var11xx, var1, var10x.mood(), var10x.action(), var3);
                            if ((var10x.action() == null || var10x.action().isBlank() || "none".equals(var10x.action()))
                               && !BoryaActionBridge.isBusyWithSceneOrExclusive(var11xx)
-                              && !var11xx.method_5765()
-                              && !var11xx.method_6113()
-                              && var11xx.method_5968() == null) {
-                              double var28 = var11xx.method_5858(var0);
+                              && !var11xx.isPassenger()
+                              && !var11xx.isSleeping()
+                              && var11xx.getTarget() == null) {
+                              double var28 = var11xx.distanceToSqr(var0);
                               if (var28 > 30.0 && var28 < 256.0) {
                                  try {
-                                    var11xx.sendTo(var0.method_24515());
+                                    var11xx.sendTo(var0.blockPosition());
                                  } catch (Throwable var25) {
                                  }
                               }
                            }
                         } finally {
                            String var19 = PENDING_FOLLOWUP.remove(var6);
-                           if (var19 != null && !var19.isBlank() && !var0.method_14239() && var0.method_5805() && var0.method_51469() == var1) {
-                              BoryaEntity var20 = var1.method_14190(var7) instanceof BoryaEntity var21 && var21.method_5805()
+                           if (var19 != null && !var19.isBlank() && !var0.hasDisconnected() && var0.isAlive() && var0.level() == var1) {
+                              BoryaEntity var20 = var1.getEntity(var7) instanceof BoryaEntity var21 && var21.isAlive()
                                  ? var21
                                  : BoryaActionBridge.findBoryaForPlayer(var1, var0, var5.hearRadius);
                               if (var20 != null) {
@@ -285,8 +285,8 @@ public final class BoryaAiChatManager {
          );
    }
 
-   public static void sendProactiveAsync(MinecraftServer var0, class_3218 var1, class_3222 var2, UUID var3, String var4, String var5) {
-      UUID var6 = var2.method_5667();
+   public static void sendProactiveAsync(MinecraftServer var0, ServerLevel var1, ServerPlayer var2, UUID var3, String var4, String var5) {
+      UUID var6 = var2.getUUID();
       if (IN_FLIGHT.add(var6)) {
          BoryaAiClient.askProactiveAsync(var6, var3, var4, var5).whenComplete((var5x, var6x) -> {
             if (var0 == null) {
@@ -298,17 +298,17 @@ public final class BoryaAiChatManager {
                         return;
                      }
 
-                     if (var2.method_14239() || !var2.method_5805() || var2.method_51469() != var1) {
+                     if (var2.hasDisconnected() || !var2.isAlive() || var2.level() != var1) {
                         return;
                      }
 
-                     BoryaEntity var6xx = var1.method_14190(var3) instanceof BoryaEntity var7 && var7.method_5805() ? var7 : null;
-                     if (var6xx == null || var6xx.method_6113() || var6xx.вОбмороке() || var6xx.погиб()) {
+                     BoryaEntity var6xx = var1.getEntity(var3) instanceof BoryaEntity var7 && var7.isAlive() ? var7 : null;
+                     if (var6xx == null || var6xx.isSleeping() || var6xx.вОбмороке() || var6xx.погиб()) {
                         return;
                      }
 
                      if (!BoryaActionBridge.isBusyWithSceneOrExclusive(var6xx)) {
-                        BoryaActionBridge.setAddonSuppression(var6xx, var1.method_8510(), 25L);
+                        BoryaActionBridge.setAddonSuppression(var6xx, var1.getGameTime(), 25L);
                         BoryaActionBridge.speak(var6xx, var2, var5x.text(), var5x.mood());
                         BoryaActionBridge.playMoodEmote(var6xx, var1, var5x.mood(), null, null);
                         return;
@@ -322,7 +322,7 @@ public final class BoryaAiChatManager {
       }
    }
 
-   private static String tryPreExecuteDirectOrder(BoryaEntity var0, class_3218 var1, class_3222 var2, String var3, BoryaActionBridge.AimSnapshot var4) {
+   private static String tryPreExecuteDirectOrder(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, String var3, BoryaActionBridge.AimSnapshot var4) {
       if (var0 != null && var1 != null && var2 != null && var3 != null && !var3.contains("?")) {
          String var5 = var3.toLowerCase(Locale.ROOT).replace('ё', 'е').replaceAll("[!?,.;:«»\"'()]", " ").replaceAll("\\s+", " ").trim();
          if (!var5.isEmpty() && var5.length() <= 72) {
@@ -449,8 +449,8 @@ public final class BoryaAiChatManager {
          && !var0.contains("кис")
          && !var0.contains("напарник")
          && !var0.startsWith("эй ")) {
-         if (var1 != null && var1.method_16914() && var1.method_5797() != null) {
-            String var2 = var1.method_5797().getString().toLowerCase(Locale.ROOT).replace('ё', 'е');
+         if (var1 != null && var1.hasCustomName() && var1.getCustomName() != null) {
+            String var2 = var1.getCustomName().getString().toLowerCase(Locale.ROOT).replace('ё', 'е');
             if (!var2.isBlank() && var0.contains(var2)) {
                return true;
             }

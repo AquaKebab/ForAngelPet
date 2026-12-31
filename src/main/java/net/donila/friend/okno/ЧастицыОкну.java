@@ -1,12 +1,12 @@
 package net.donila.friend.okno;
 
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_2338;
-import net.minecraft.class_2394;
-import net.minecraft.class_2673;
-import net.minecraft.class_2675;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.network.protocol.game.ClientboundLevelEventPacket;
+import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 
 public final class ЧастицыОкну {
    static final double У_БОРИ = 30.0;
@@ -16,27 +16,27 @@ public final class ЧастицыОкну {
    private ЧастицыОкну() {
    }
 
-   public static <T extends class_2394> void частицы(
-      class_3218 мир, T что, double x, double y, double z, int сколько, double dx, double dy, double dz, double скорость
+   public static <T extends ParticleOptions> void частицы(
+      ServerLevel мир, T что, double x, double y, double z, int сколько, double dx, double dy, double dz, double скорость
    ) {
-      for (class_3222 игрок : мир.method_18456()) {
+      for (ServerPlayer игрок : мир.players()) {
          if (смотрит(игрок, мир, x, y, z, 32.0)) {
-            игрок.field_13987.method_14364(new class_2675(что, true, x, y, z, (float)dx, (float)dy, (float)dz, (float)скорость, сколько));
+            игрок.connection.send(new ClientboundLevelParticlesPacket(что, true, x, y, z, (float)dx, (float)dy, (float)dz, (float)скорость, сколько));
          }
       }
    }
 
-   public static void событие(class_3218 мир, int вид, class_2338 где, int данные) {
-      for (class_3222 игрок : мир.method_18456()) {
-         if (смотрит(игрок, мир, где.method_10263() + 0.5, где.method_10264() + 0.5, где.method_10260() + 0.5, 64.0)) {
-            игрок.field_13987.method_14364(new class_2673(вид, где, данные, false));
+   public static void событие(ServerLevel мир, int вид, BlockPos где, int данные) {
+      for (ServerPlayer игрок : мир.players()) {
+         if (смотрит(игрок, мир, где.getX() + 0.5, где.getY() + 0.5, где.getZ() + 0.5, 64.0)) {
+            игрок.connection.send(new ClientboundLevelEventPacket(вид, где, данные, false));
          }
       }
    }
 
-   private static boolean смотрит(class_3222 игрок, class_3218 мир, double x, double y, double z, double играШлёт) {
-      return игрок.field_7512 instanceof ОкноБори окно && окно.чей() instanceof BoryaEntity боря && боря.method_37908() == мир
-         ? боря.method_5649(x, y, z) <= 900.0 && игрок.method_5649(x, y, z) > играШлёт * играШлёт && МирВокругБори.видноБоре(боря, x, y, z)
+   private static boolean смотрит(ServerPlayer игрок, ServerLevel мир, double x, double y, double z, double играШлёт) {
+      return игрок.containerMenu instanceof ОкноБори окно && окно.чей() instanceof BoryaEntity боря && боря.level() == мир
+         ? боря.distanceToSqr(x, y, z) <= 900.0 && игрок.distanceToSqr(x, y, z) > играШлёт * играШлёт && МирВокругБори.видноБоре(боря, x, y, z)
          : false;
    }
 }

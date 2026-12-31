@@ -6,7 +6,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Bubble;
 import net.donila.friend.talk.Lines;
-import net.minecraft.class_1308;
+import net.minecraft.world.entity.Mob;
 
 public final class BoryaSpeechGate {
    private static final ThreadLocal<Bubble> PENDING = new ThreadLocal<>();
@@ -64,7 +64,7 @@ public final class BoryaSpeechGate {
       }
    }
 
-   public static boolean block(class_1308 who, Bubble b, Lines.Фраза line, String place) {
+   public static boolean block(Mob who, Bubble b, Lines.Фраза line, String place) {
       if (CoreBugFixHooks.shouldBlockBubbleLine(who, b, line, place)) {
          return true;
       }

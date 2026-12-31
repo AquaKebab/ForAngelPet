@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.class_310;
+import net.minecraft.client.Minecraft;
 
 public final class BoryaDiaryClient {
    private static boolean pendingBetaPrompt = false;
@@ -66,22 +66,22 @@ public final class BoryaDiaryClient {
          likedItems = new ArrayList<>(var0.likedItems());
          dislikedItems = new ArrayList<>(var0.dislikedItems());
          if (var0.openScreen()) {
-            class_310 var6 = class_310.method_1551();
-            if (var6 != null && var6.field_1724 != null) {
-               var6.method_1507(new BoryaDiaryScreen());
+            Minecraft var6 = Minecraft.getInstance();
+            if (var6 != null && var6.player != null) {
+               var6.setScreen(new BoryaDiaryScreen());
             }
          }
       }
    }
 
-   public static void tickClient(class_310 var0) {
-      if (pendingBetaPrompt && var0 != null && var0.field_1724 != null && var0.field_1687 != null) {
-         if (var0.field_1755 == null) {
+   public static void tickClient(Minecraft var0) {
+      if (pendingBetaPrompt && var0 != null && var0.player != null && var0.level != null) {
+         if (var0.screen == null) {
             if (betaPromptDelayTicks > 0) {
                betaPromptDelayTicks--;
             } else {
                pendingBetaPrompt = false;
-               var0.method_1507(new BoryaBetaChoiceScreen());
+               var0.setScreen(new BoryaBetaChoiceScreen());
             }
          }
       }

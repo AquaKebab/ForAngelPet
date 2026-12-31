@@ -3,7 +3,7 @@ package com.boryaaddon.mixin;
 import com.boryaaddon.ai.AddonBoryaState;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.okno.ДелоСтрокой;
-import net.minecraft.class_1799;
+import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Desc;
@@ -19,7 +19,7 @@ public final class TaskStatusMixin {
          if (now != null && now.startsWith("addon_")) {
             AddonBoryaState.Data d = AddonBoryaState.of(borya);
             if (d.statusText != null && !d.statusText.isEmpty()) {
-               cir.setReturnValue(new ДелоСтрокой.Дело(d.statusText, new class_1799(d.statusIcon), 0));
+               cir.setReturnValue(new ДелоСтрокой.Дело(d.statusText, new ItemStack(d.statusIcon), 0));
             }
          }
       }

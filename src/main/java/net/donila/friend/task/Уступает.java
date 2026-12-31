@@ -8,10 +8,10 @@ import net.donila.friend.home.Placed;
 import net.donila.friend.move.Escape;
 import net.donila.friend.move.Route;
 import net.donila.friend.move.Стройка;
-import net.minecraft.class_1657;
-import net.minecraft.class_2338;
-import net.minecraft.class_243;
-import net.minecraft.class_3218;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.server.level.ServerLevel;
 
 public final class Уступает implements Task {
    static final int RANK = 11;
@@ -32,10 +32,10 @@ public final class Уступает implements Task {
    private Уступает.Шаг шаг = Уступает.Шаг.ГЛЯДИТ;
    private boolean кончил;
    private int тиков;
-   private class_243 точка;
-   private class_2338 новый;
+   private Vec3 точка;
+   private BlockPos новый;
    private boolean целился;
-   private class_2338 клетка;
+   private BlockPos клетка;
    private long смотрелВ;
    private int раз;
    private long разВ;
@@ -63,8 +63,8 @@ public final class Уступает implements Task {
          return !this.кончил;
       }
 
-      if (who.method_37908() instanceof class_3218 мир && !who.method_6113() && !who.вОбмороке() && !who.ordered() && who.tasks().безДела()) {
-         long сейчас = мир.method_8510();
+      if (who.level() instanceof ServerLevel мир && !who.isSleeping() && !who.вОбмороке() && !who.ordered() && who.tasks().безДела()) {
+         long сейчас = мир.getGameTime();
          if (this.смотрелВ == 0L) {
             this.смотрелВ = сейчас;
             return false;
@@ -90,7 +90,7 @@ public final class Уступает implements Task {
             return true;
          }
 
-         List<class_2338> новые = new ArrayList<>(Placed.of(мир).свежие(who.method_24515(), 2, сЧего));
+         List<BlockPos> новые = new ArrayList<>(Placed.of(мир).свежие(who.blockPosition(), 2, сЧего));
          новые.removeIf(блок -> !наЕгоВысоте(who, блок));
          if (новые.isEmpty()) {
             return false;
@@ -105,26 +105,26 @@ public final class Уступает implements Task {
       }
    }
 
-   static boolean наЕгоВысоте(BoryaEntity who, class_2338 блок) {
-      int выше = блок.method_10264() - who.method_31478();
+   static boolean наЕгоВысоте(BoryaEntity who, BlockPos блок) {
+      int выше = блок.getY() - who.getBlockY();
       return выше >= -2 && выше <= 1;
    }
 
    @Override
    public void begin(BoryaEntity who) {
-      long сейчас = who.method_37908().method_8510();
+      long сейчас = who.level().getGameTime();
       this.кончил = false;
       this.шаг = Уступает.Шаг.ГЛЯДИТ;
       this.тиков = 0;
       this.поход = -1;
       who.stop();
       who.крадётся(true);
-      class_1657 ты = this.целился ? who.method_37908().method_18460(who, 8.0) : null;
-      this.точка = ты != null ? ты.method_33571() : class_243.method_24953(this.новый);
+      Player ты = this.целился ? who.level().getNearestPlayer(who, 8.0) : null;
+      this.точка = ты != null ? ты.getEyePosition() : Vec3.atCenterOf(this.новый);
       who.eyes().смотреть(this.точка, false);
       if (this.нужноРаз == 0 || сейчас - this.разВ > 1200L) {
          this.раз = 0;
-         this.нужноРаз = 3 + who.method_59922().method_43048(3);
+         this.нужноРаз = 3 + who.getRandom().nextInt(3);
       }
 
       this.раз++;
@@ -134,7 +134,7 @@ public final class Уступает implements Task {
             "Боря: мешаю строить — {} {}, пятюсь, {}-й раз из {}",
             new Object[]{
                this.целился ? "ты целишься в мою клетку" : (this.клетка != null ? "ты сломал блок" : "твой блок"),
-               this.новый.method_23854(),
+               this.новый.toShortString(),
                this.раз,
                this.нужноРаз
             }
@@ -143,7 +143,7 @@ public final class Уступает implements Task {
 
    @Override
    public void tick(BoryaEntity who) {
-      if (!(who.method_37908() instanceof class_3218 мир)) {
+      if (!(who.level() instanceof ServerLevel мир)) {
          this.кончил = true;
       } else {
          this.тиков++;
@@ -157,7 +157,7 @@ public final class Уступает implements Task {
                break;
             case ПЯТИТСЯ:
                Стройка стройка = this.стройка(мир, who);
-               if (стройка.body(who.method_24515()) >= 3) {
+               if (стройка.body(who.blockPosition()) >= 3) {
                   this.отошёл(who, мир, стройка);
                } else if ((this.тиков > 80 || !Fear.шагНазад(who, this.точка)) && !this.пойти(who, мир, стройка, 3, Уступает.Шаг.ОБХОДИТ)) {
                   this.кончил = true;
@@ -176,7 +176,7 @@ public final class Уступает implements Task {
       }
    }
 
-   private void отошёл(BoryaEntity who, class_3218 мир, Стройка стройка) {
+   private void отошёл(BoryaEntity who, ServerLevel мир, Стройка стройка) {
       if (this.раз >= this.нужноРаз && !who.switched("ходить за мной") && !who.тесно() && this.пойти(who, мир, стройка, 8, Уступает.Шаг.ПОДАЛЬШЕ)) {
          McFriend.LOGGER.info("Боря: мешаю строить — пятился {} раз, ухожу подальше", this.раз);
          this.раз = 0;
@@ -186,12 +186,12 @@ public final class Уступает implements Task {
       }
    }
 
-   private boolean пойти(BoryaEntity who, class_3218 мир, Стройка стройка, int докуда, Уступает.Шаг какой) {
-      Route куда = Escape.find(мир, who.method_24515(), who.body(), стройка, докуда);
+   private boolean пойти(BoryaEntity who, ServerLevel мир, Стройка стройка, int докуда, Уступает.Шаг какой) {
+      Route куда = Escape.find(мир, who.blockPosition(), who.body(), стройка, докуда);
       if (куда.moves().isEmpty()) {
          return false;
       } else {
-         class_2338 конец = куда.moves().get(куда.moves().size() - 1).to();
+         BlockPos конец = куда.moves().get(куда.moves().size() - 1).to();
          if (стройка.body(конец) >= докуда && who.sendTo(конец)) {
             who.крадётся(false);
             who.eyes().отпустить();
@@ -205,8 +205,8 @@ public final class Уступает implements Task {
       }
    }
 
-   private Стройка стройка(class_3218 мир, BoryaEntity who) {
-      List<class_2338> блоки = new ArrayList<>(Placed.of(мир).свежие(who.method_24515(), 16, мир.method_8510() - 200L));
+   private Стройка стройка(ServerLevel мир, BoryaEntity who) {
+      List<BlockPos> блоки = new ArrayList<>(Placed.of(мир).свежие(who.blockPosition(), 16, мир.getGameTime() - 200L));
       блоки.removeIf(блок -> !наЕгоВысоте(who, блок));
       if (this.клетка != null) {
          блоки.add(this.клетка);

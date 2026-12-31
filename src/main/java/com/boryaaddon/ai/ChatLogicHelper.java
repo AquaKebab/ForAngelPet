@@ -9,8 +9,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_243;
-import net.minecraft.class_3222;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.server.level.ServerPlayer;
 
 public final class ChatLogicHelper {
    private static final String[] NAME_CALL_REPLIES = new String[]{"а? что случилось?", "да, я тут! чего надо?", "слушаю тебя!", "мяу? звал?"};
@@ -88,14 +88,14 @@ public final class ChatLogicHelper {
       }
    }
 
-   public static void handleFallback(BoryaEntity var0, class_3222 var1, String var2, String[] var3, boolean var4, boolean var5) {
+   public static void handleFallback(BoryaEntity var0, ServerPlayer var1, String var2, String[] var3, boolean var4, boolean var5) {
       if (var0 != null && var1 != null) {
-         class_243 var6 = var1.method_33571();
+         Vec3 var6 = var1.getEyePosition();
          if (var5 && isPureNameCall(var3)) {
             String var9 = NAME_CALL_REPLIES[RNG.nextInt(NAME_CALL_REPLIES.length)];
             AddonSpeech.speakExact(var0, var9, "вопрос", 6, null, var6);
          } else {
-            int var7 = nextConfusedIndex(var0.method_5667());
+            int var7 = nextConfusedIndex(var0.getUUID());
             String var8 = DONT_UNDERSTAND_REPLIES[var7];
             AddonSpeech.speakExact(var0, var8, "вопрос", 4, null, var6);
          }

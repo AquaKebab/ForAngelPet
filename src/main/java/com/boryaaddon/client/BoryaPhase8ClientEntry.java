@@ -15,11 +15,11 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.Disconnect;
-import net.minecraft.class_304;
-import net.minecraft.class_3675.class_307;
+import net.minecraft.client.KeyMapping;
+import com.mojang.blaze3d.platform.InputConstants.Type;
 
 public final class BoryaPhase8ClientEntry implements ClientModInitializer {
-   private static class_304 noTeleportToggleKey;
+   private static KeyMapping noTeleportToggleKey;
    private static boolean branchPrereqReflectInit;
    private static Field branchPrereqFVetka;
    private static Method branchPrereqMNodes;
@@ -32,7 +32,7 @@ public final class BoryaPhase8ClientEntry implements ClientModInitializer {
 
    public void onInitializeClient() {
       CoreBugFixHooks.disableRandomSlitPupilWeight();
-      noTeleportToggleKey = KeyBindingHelper.registerKeyBinding(new class_304("Запретить телепорт Бори (вкл/выкл)", class_307.field_1668, 78, "Боря: Навыки"));
+      noTeleportToggleKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("Запретить телепорт Бори (вкл/выкл)", Type.KEYSYM, 78, "Боря: Навыки"));
       ClientPlayNetworking.registerGlobalReceiver(
          BoryaPetNetwork.PetScenePayload.TYPE, (var0, var1) -> var1.client().execute(() -> BoryaPetClient.onScenePacket(var0))
       );
@@ -68,11 +68,11 @@ public final class BoryaPhase8ClientEntry implements ClientModInitializer {
                BoryaEmoteClient.tickClient(var0);
                BoryaDiaryClient.tickClient(var0);
                if (noTeleportToggleKey != null) {
-                  while (noTeleportToggleKey.method_1436()) {
+                  while (noTeleportToggleKey.consumeClick()) {
                      if (var0 != null
-                        && var0.field_1724 != null
-                        && var0.field_1687 != null
-                        && var0.field_1755 == null
+                        && var0.player != null
+                        && var0.level != null
+                        && var0.screen == null
                         && ClientPlayNetworking.canSend(BoryaPetNetwork.ToggleNoTeleportPayload.TYPE)) {
                         ClientPlayNetworking.send(new BoryaPetNetwork.ToggleNoTeleportPayload());
                      }

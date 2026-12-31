@@ -4,8 +4,8 @@ import com.boryaaddon.ai.ElytraFlightHelper;
 import com.boryaaddon.ai.RainWaterHelper;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.task.Hide;
-import net.minecraft.class_2338;
-import net.minecraft.class_3218;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -17,10 +17,10 @@ public final class HideRainCallMixin {
    private void boryaaddon$allowReluctantRainExit(BoryaEntity var1, CallbackInfoReturnable<Boolean> var2) {
       if (var1 != null) {
          if (!ElytraFlightHelper.isFlying(var1) && !RainWaterHelper.shouldOverrideRainHide(var1)) {
-            if (var1.method_37908() instanceof class_3218 var3) {
-               class_2338 var6 = var1.method_24515();
-               class_2338 var5 = var6.method_10084();
-               if (!var3.method_8311(var5) && !var3.method_8520(var5) && !var3.method_8520(var6)) {
+            if (var1.level() instanceof ServerLevel var3) {
+               BlockPos var6 = var1.blockPosition();
+               BlockPos var5 = var6.above();
+               if (!var3.canSeeSky(var5) && !var3.isRainingAt(var5) && !var3.isRainingAt(var6)) {
                   var2.setReturnValue(false);
                }
             }

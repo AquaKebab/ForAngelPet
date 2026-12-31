@@ -14,49 +14,49 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.task.Кирка;
 import net.donila.friend.task.Снаряжение;
-import net.minecraft.class_1263;
-import net.minecraft.class_1268;
-import net.minecraft.class_1304;
-import net.minecraft.class_1657;
-import net.minecraft.class_1738;
-import net.minecraft.class_1743;
-import net.minecraft.class_1787;
-import net.minecraft.class_1792;
-import net.minecraft.class_1794;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_1810;
-import net.minecraft.class_1819;
-import net.minecraft.class_1820;
-import net.minecraft.class_1821;
-import net.minecraft.class_1829;
-import net.minecraft.class_1831;
-import net.minecraft.class_1832;
-import net.minecraft.class_1834;
-import net.minecraft.class_2246;
-import net.minecraft.class_2338;
-import net.minecraft.class_2398;
-import net.minecraft.class_243;
-import net.minecraft.class_2561;
-import net.minecraft.class_2586;
-import net.minecraft.class_2609;
-import net.minecraft.class_2680;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3417;
-import net.minecraft.class_3419;
-import net.minecraft.class_3489;
-import net.minecraft.class_9334;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.FishingRodItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.HoeItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.PickaxeItem;
+import net.minecraft.world.item.ShieldItem;
+import net.minecraft.world.item.ShearsItem;
+import net.minecraft.world.item.ShovelItem;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.TieredItem;
+import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.Tiers;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.core.component.DataComponents;
 
 public final class CraftWorkLogic {
    private CraftWorkLogic.Phase phase = CraftWorkLogic.Phase.DONE;
    private UUID askPlayerId = null;
-   private class_2338 readyChestPos = null;
-   private class_2338 furnacePos = null;
-   private class_2338 tablePos = null;
+   private BlockPos readyChestPos = null;
+   private BlockPos furnacePos = null;
+   private BlockPos tablePos = null;
    private final List<CraftWorkLogic.ReadyPickup> readyQueue = new ArrayList<>();
    private final List<CraftWorkLogic.CraftRecipe> craftQueue = new ArrayList<>();
-   private final Set<class_2338> visitedReadyChests = new HashSet<>();
+   private final Set<BlockPos> visitedReadyChests = new HashSet<>();
    private int chestTakeTrips = 0;
    private static final Map<UUID, CraftWorkLogic.AskMemory> ASK_MEMORY = new ConcurrentHashMap<>();
    private final List<String> takenNames = new ArrayList<>();
@@ -76,12 +76,12 @@ public final class CraftWorkLogic {
    public boolean canRun(BoryaEntity var1) {
       if (!OpenSkills.добыча() && OpenSkills.инструменты() <= 0 && unlockedPickTier() <= 0) {
          return false;
-      } else if (!(var1.method_37908() instanceof class_3218 var3)) {
+      } else if (!(var1.level() instanceof ServerLevel var3)) {
          return false;
       } else {
          if (var1.погиб()
             || var1.вОбмороке()
-            || var1.method_6113()
+            || var1.isSleeping()
             || var1.неДоРазговоров()
             || ElytraFlightHelper.isFlying(var1)
             || BoryaFollowHelper.isStayMode(var1)
@@ -96,12 +96,12 @@ public final class CraftWorkLogic {
             return false;
          }
 
-         if (var1.method_5968() != null) {
+         if (var1.getTarget() != null) {
             return false;
          }
 
          AddonBoryaState.Data var4 = AddonBoryaState.of(var1);
-         long var5 = var3.method_8510();
+         long var5 = var3.getGameTime();
          long var7 = System.currentTimeMillis();
          if (Boolean.TRUE.equals(var4.craftAskReply)) {
             return true;
@@ -147,10 +147,10 @@ public final class CraftWorkLogic {
                }
             }
 
-            class_2338 var27 = var17 ? findNearestCraftingTable(var3, var1.method_24515(), 16) : null;
+            BlockPos var27 = var17 ? findNearestCraftingTable(var3, var1.blockPosition(), 16) : null;
 
             for (CraftWorkLogic.CraftRecipe var20 : var10) {
-               boolean var21 = !var20.result.method_31574(class_1802.field_8810) && !var20.result.method_31574(class_1802.field_8868);
+               boolean var21 = !var20.result.is(Items.TORCH) && !var20.result.is(Items.SHEARS);
                if ((!var21 || var27 != null) && canAfford(var22, var20)) {
                   var11 = true;
                   var14.add("c:" + var20.slotKey + ":" + var20.ruName);
@@ -161,7 +161,7 @@ public final class CraftWorkLogic {
             }
 
             if (!var11 && var10.stream().anyMatch(var0 -> var0.iron > 0)) {
-               class_2338 var29 = findNearestFurnace(var3, var1.method_24515(), 14);
+               BlockPos var29 = findNearestFurnace(var3, var1.blockPosition(), 14);
                var13 = var29 != null && furnaceHasWork(var1, var3, var29);
                if (var13) {
                   var14.add("smelt");
@@ -174,12 +174,12 @@ public final class CraftWorkLogic {
          }
 
          String var23 = String.join(",", var14);
-         CraftWorkLogic.AskMemory var25 = ASK_MEMORY.get(var1.method_5667());
+         CraftWorkLogic.AskMemory var25 = ASK_MEMORY.get(var1.getUUID());
          if (var25 != null && var23.equals(var25.lastSignature) && var7 - var25.lastAskedMs < 1500000L) {
             return false;
          }
 
-         class_3222 var26 = findNearestPlayer(var3, var1, 24.0);
+         ServerPlayer var26 = findNearestPlayer(var3, var1, 24.0);
          return var26 != null ? true : var12;
       }
    }
@@ -202,24 +202,24 @@ public final class CraftWorkLogic {
       this.phaseTimer = 0;
       this.approachTicks = 0;
       this.repathCooldown = 0;
-      if (var1.method_37908() instanceof class_3218 var3) {
+      if (var1.level() instanceof ServerLevel var3) {
          this.inspectSummary(var1, var3);
-         class_3222 var4 = findNearestPlayer(var3, var1, 24.0);
+         ServerPlayer var4 = findNearestPlayer(var3, var1, 24.0);
          AddonBoryaState.Data var5 = AddonBoryaState.of(var1);
          if (Boolean.TRUE.equals(var5.craftAskReply)) {
             var5.craftAskReply = null;
             var5.craftAskUntilTick = 0L;
-            this.askPlayerId = var4 != null ? var4.method_5667() : this.askPlayerId;
-            AddonSpeech.speakExact(var1, "ура, спасибо! щас всё себе сделаю!", "радость", 9, "CELEBRATE_HOP", var4 != null ? var4.method_33571() : null);
+            this.askPlayerId = var4 != null ? var4.getUUID() : this.askPlayerId;
+            AddonSpeech.speakExact(var1, "ура, спасибо! щас всё себе сделаю!", "радость", 9, "CELEBRATE_HOP", var4 != null ? var4.getEyePosition() : null);
             this.phase = CraftWorkLogic.Phase.PLAN;
-            AddonBoryaState.setStatus(var1, "Мастерит снаряжение", class_1802.field_8465);
+            AddonBoryaState.setStatus(var1, "Мастерит снаряжение", Items.CRAFTING_TABLE);
          } else if (var4 != null) {
-            this.askPlayerId = var4.method_5667();
+            this.askPlayerId = var4.getUUID();
             this.phase = CraftWorkLogic.Phase.WALK_TO_ASK;
-            AddonBoryaState.setStatus(var1, "Идёт спросить про снаряжение", class_1802.field_8465);
+            AddonBoryaState.setStatus(var1, "Идёт спросить про снаряжение", Items.CRAFTING_TABLE);
          } else {
             this.phase = CraftWorkLogic.Phase.PLAN;
-            AddonBoryaState.setStatus(var1, "Мастерит из своих запасов", class_1802.field_8465);
+            AddonBoryaState.setStatus(var1, "Мастерит из своих запасов", Items.CRAFTING_TABLE);
          }
       } else {
          this.phase = CraftWorkLogic.Phase.DONE;
@@ -228,13 +228,13 @@ public final class CraftWorkLogic {
 
    public void end(BoryaEntity var1) {
       var1.stop();
-      var1.method_5942().method_6340();
+      var1.getNavigation().stop();
       AddonBoryaState.Data var2 = AddonBoryaState.of(var1);
-      long var3 = var1.method_37908() != null ? var1.method_37908().method_8510() : 0L;
+      long var3 = var1.level() != null ? var1.level().getGameTime() : 0L;
       boolean var5 = this.phase == CraftWorkLogic.Phase.WAIT_ANSWER
          && var2.craftAskReply == null
          && var2.craftAskUntilTick > var3
-         && var1.method_5805()
+         && var1.isAlive()
          && !var1.погиб()
          && !var1.вОбмороке()
          && !AddonBoryaState.hasAnyOrder(var1);
@@ -264,25 +264,25 @@ public final class CraftWorkLogic {
       } else if (this.phase == CraftWorkLogic.Phase.WAIT_ANSWER) {
          return var1.погиб()
             || var1.вОбмороке()
-            || var1.method_6113()
+            || var1.isSleeping()
             || ElytraFlightHelper.isFlying(var1)
             || PortalAndDimensionHelper.hasActivePlayerCommand(var1)
             || AddonBoryaState.hasAnyOrder(var1)
-            || var1.method_5968() != null;
+            || var1.getTarget() != null;
       } else {
          return !var1.погиб()
                && !var1.вОбмороке()
-               && !var1.method_6113()
+               && !var1.isSleeping()
                && !var1.неДоРазговоров()
                && !ElytraFlightHelper.isFlying(var1)
                && !PortalAndDimensionHelper.hasActivePlayerCommand(var1)
-            ? AddonBoryaState.hasAnyOrder(var1) || var1.switched("ходить за мной") || var1.method_5968() != null
+            ? AddonBoryaState.hasAnyOrder(var1) || var1.switched("ходить за мной") || var1.getTarget() != null
             : true;
       }
    }
 
    public void tick(BoryaEntity var1) {
-      if (var1.method_37908() instanceof class_3218 var3) {
+      if (var1.level() instanceof ServerLevel var3) {
          if (this.repathCooldown > 0) {
             this.repathCooldown--;
          }
@@ -319,7 +319,7 @@ public final class CraftWorkLogic {
       }
    }
 
-   private void inspectSummary(BoryaEntity var1, class_3218 var2) {
+   private void inspectSummary(BoryaEntity var1, ServerLevel var2) {
       List var3 = findReadyChestPickups(var1, var2, 16);
       this.hasReadyWork = !var3.isEmpty();
 
@@ -332,10 +332,10 @@ public final class CraftWorkLogic {
       }
 
       List var9 = collectSources(var1, var2, 16);
-      class_2338 var10 = findNearestCraftingTable(var2, var1.method_24515(), 20);
+      BlockPos var10 = findNearestCraftingTable(var2, var1.blockPosition(), 20);
 
       for (CraftWorkLogic.CraftRecipe var7 : buildDesiredRecipes(var1)) {
-         boolean var8 = !var7.result.method_31574(class_1802.field_8810) && !var7.result.method_31574(class_1802.field_8868);
+         boolean var8 = !var7.result.is(Items.TORCH) && !var7.result.is(Items.SHEARS);
          if ((!var8 || var10 != null) && canAfford(var9, var7)) {
             if (var7.isArmor) {
                this.hasArmorWork = true;
@@ -346,29 +346,29 @@ public final class CraftWorkLogic {
       }
    }
 
-   private void tickWalkToAsk(BoryaEntity var1, class_3218 var2) {
-      class_3222 var3 = this.findAskPlayer(var2, var1);
-      if (var3 == null || var1.method_5858(var3) > 784.0) {
+   private void tickWalkToAsk(BoryaEntity var1, ServerLevel var2) {
+      ServerPlayer var3 = this.findAskPlayer(var2, var1);
+      if (var3 == null || var1.distanceToSqr(var3) > 784.0) {
          AddonBoryaState.of(var1).nextAutoCraftMs = System.currentTimeMillis() + 60000L;
          this.phase = CraftWorkLogic.Phase.DONE;
-      } else if (!(var1.method_5858(var3) <= 17.64)) {
+      } else if (!(var1.distanceToSqr(var3) <= 17.64)) {
          if (++this.approachTicks > 140) {
             var1.stop();
             AddonBoryaState.of(var1).nextAutoCraftMs = System.currentTimeMillis() + 60000L;
             this.phase = CraftWorkLogic.Phase.DONE;
          } else if (this.repathCooldown <= 0) {
-            var1.sendTo(var3.method_24515());
+            var1.sendTo(var3.blockPosition());
             this.repathCooldown = 12;
          }
       } else {
          var1.stop();
-         var1.method_5988().method_6226(var3, 20.0F, 20.0F);
-         var1.eyes().смотреть(var3.method_33571(), true);
-         long var4 = var2.method_8510();
+         var1.getLookControl().setLookAt(var3, 20.0F, 20.0F);
+         var1.eyes().смотреть(var3.getEyePosition(), true);
+         long var4 = var2.getGameTime();
          long var6 = System.currentTimeMillis();
          AddonBoryaState.Data var8 = AddonBoryaState.of(var1);
          var8.nextAutoCraftMs = Math.max(var8.nextAutoCraftMs, var6 + 600000L);
-         CraftWorkLogic.AskMemory var9 = ASK_MEMORY.computeIfAbsent(var1.method_5667(), var0 -> new CraftWorkLogic.AskMemory());
+         CraftWorkLogic.AskMemory var9 = ASK_MEMORY.computeIfAbsent(var1.getUUID(), var0 -> new CraftWorkLogic.AskMemory());
          var9.lastAskedMs = var6;
          var9.lastSignature = buildCurrentWantedSignature(var1, var2);
          var8.craftAskUntilTick = var4 + 1200L;
@@ -383,50 +383,50 @@ public final class CraftWorkLogic {
             var11 = "слушай, а можно мне скрафтить " + var10 + "? ресурсы тут рядом есть";
          }
 
-         AddonSpeech.speakExact(var1, var11, "вопрос", 8, (String)null, var3.method_33571());
-         var2.method_8396((class_1657)null, var1.method_24515(), class_3417.field_15051, class_3419.field_15254, 0.7F, 1.15F);
-         var3.method_43496(class_2561.method_43470("§6[Боря] §eСпрашивает, можно ли ему сделать §f" + var10 + "§e. Нажми §aR §eи ответь!"));
-         AddonBoryaState.setStatus(var1, "Ждёт разрешения (R)", class_1802.field_8465);
+         AddonSpeech.speakExact(var1, var11, "вопрос", 8, (String)null, var3.getEyePosition());
+         var2.playSound((Player)null, var1.blockPosition(), SoundEvents.CAT_AMBIENT, SoundSource.NEUTRAL, 0.7F, 1.15F);
+         var3.sendSystemMessage(Component.literal("§6[Боря] §eСпрашивает, можно ли ему сделать §f" + var10 + "§e. Нажми §aR §eи ответь!"));
+         AddonBoryaState.setStatus(var1, "Ждёт разрешения (R)", Items.CRAFTING_TABLE);
          this.phase = CraftWorkLogic.Phase.WAIT_ANSWER;
       }
    }
 
-   private void tickWaitAnswer(BoryaEntity var1, class_3218 var2) {
-      long var3 = var2.method_8510();
+   private void tickWaitAnswer(BoryaEntity var1, ServerLevel var2) {
+      long var3 = var2.getGameTime();
       AddonBoryaState.Data var5 = AddonBoryaState.of(var1);
-      class_3222 var6 = this.findAskPlayer(var2, var1);
+      ServerPlayer var6 = this.findAskPlayer(var2, var1);
       if (var6 != null) {
-         var1.method_5988().method_6226(var6, 20.0F, 20.0F);
-         var1.eyes().смотреть(var6.method_33571(), false);
+         var1.getLookControl().setLookAt(var6, 20.0F, 20.0F);
+         var1.eyes().смотреть(var6.getEyePosition(), false);
       }
 
       if (Boolean.TRUE.equals(var5.craftAskReply)) {
          var5.craftAskUntilTick = 0L;
          var5.craftAskReply = null;
-         AddonSpeech.speakExact(var1, "ура, спасибо! щас всё себе сделаю!", "радость", 9, "CELEBRATE_HOP", var6 != null ? var6.method_33571() : null);
+         AddonSpeech.speakExact(var1, "ура, спасибо! щас всё себе сделаю!", "радость", 9, "CELEBRATE_HOP", var6 != null ? var6.getEyePosition() : null);
          this.phase = CraftWorkLogic.Phase.PLAN;
       } else if (Boolean.FALSE.equals(var5.craftAskReply)) {
          var5.craftAskUntilTick = 0L;
          var5.craftAskReply = null;
          var5.nextCraftAskDeniedMs = System.currentTimeMillis() + 1800000L;
-         AddonSpeech.speakExact(var1, "ладно, понял, ничего брать и крафтить не буду", "спокойно", 12, (String)null, var6 != null ? var6.method_33571() : null);
+         AddonSpeech.speakExact(var1, "ладно, понял, ничего брать и крафтить не буду", "спокойно", 12, (String)null, var6 != null ? var6.getEyePosition() : null);
          this.phase = CraftWorkLogic.Phase.DONE;
-      } else if (var3 >= var5.craftAskUntilTick || var6 == null || var1.method_5858(var6) > 484.0) {
+      } else if (var3 >= var5.craftAskUntilTick || var6 == null || var1.distanceToSqr(var6) > 484.0) {
          var5.craftAskUntilTick = 0L;
          var5.craftAskReply = null;
          var5.nextAutoCraftMs = System.currentTimeMillis() + 900000L;
-         AddonSpeech.speakExact(var1, "ладно, спрошу потом как-нибудь", "спокойно", 3, (String)null, (class_243)null);
+         AddonSpeech.speakExact(var1, "ладно, спрошу потом как-нибудь", "спокойно", 3, (String)null, (Vec3)null);
          this.phase = CraftWorkLogic.Phase.DONE;
       }
    }
 
-   private void tickPlan(BoryaEntity var1, class_3218 var2) {
+   private void tickPlan(BoryaEntity var1, ServerLevel var2) {
       boolean var3 = this.askPlayerId != null;
       if (var3 && this.readyQueue.isEmpty() && this.chestTakeTrips < 3) {
          List var4 = findReadyChestPickups(var1, var2, 16);
          var4.removeIf(var1x -> var1x == null || var1x.chestPos == null || this.visitedReadyChests.contains(var1x.chestPos));
          if (!var4.isEmpty()) {
-            class_2338 var12 = ((CraftWorkLogic.ReadyPickup)var4.get(0)).chestPos;
+            BlockPos var12 = ((CraftWorkLogic.ReadyPickup)var4.get(0)).chestPos;
 
             for (CraftWorkLogic.ReadyPickup var15 : var4) {
                if (var15.chestPos.equals(var12)) {
@@ -438,7 +438,7 @@ public final class CraftWorkLogic {
             this.approachTicks = 0;
             this.repathCooldown = 0;
             this.phase = CraftWorkLogic.Phase.WALK_CHEST;
-            AddonBoryaState.setStatus(var1, "Берёт снаряжение из сундука", class_1802.field_8106);
+            AddonBoryaState.setStatus(var1, "Берёт снаряжение из сундука", Items.CHEST);
             return;
          }
       }
@@ -450,24 +450,24 @@ public final class CraftWorkLogic {
       } else {
          boolean var5 = var11.stream().anyMatch(var0 -> var0.iron > 0);
          if (var3 && var5 && !this.smeltedAny) {
-            class_2338 var6 = findNearestFurnace(var2, var1.method_24515(), 18);
+            BlockPos var6 = findNearestFurnace(var2, var1.blockPosition(), 18);
             if (var6 != null && furnaceHasWork(var1, var2, var6)) {
                this.furnacePos = var6;
                this.approachTicks = 0;
                this.repathCooldown = 0;
                this.phase = CraftWorkLogic.Phase.WALK_FURNACE;
-               AddonBoryaState.setStatus(var1, "Идёт к печке", class_1802.field_8732);
+               AddonBoryaState.setStatus(var1, "Идёт к печке", Items.FURNACE);
                return;
             }
          }
 
          List var13 = var3 ? collectSources(var1, var2, 16) : List.of(var1.bag());
-         this.tablePos = findNearestCraftingTable(var2, var1.method_24515(), 20);
+         this.tablePos = findNearestCraftingTable(var2, var1.blockPosition(), 20);
          this.craftQueue.clear();
          HashSet var7 = new HashSet();
 
          for (CraftWorkLogic.CraftRecipe var9 : var11) {
-            boolean var10 = !var9.result.method_31574(class_1802.field_8810) && !var9.result.method_31574(class_1802.field_8868);
+            boolean var10 = !var9.result.is(Items.TORCH) && !var9.result.is(Items.SHEARS);
             if ((!var10 || this.tablePos != null) && !var7.contains(var9.slotKey) && canAfford(var13, var9)) {
                var7.add(var9.slotKey);
                this.craftQueue.add(var9);
@@ -487,19 +487,19 @@ public final class CraftWorkLogic {
             this.approachTicks = 0;
             this.repathCooldown = 0;
             this.phase = CraftWorkLogic.Phase.WALK_TABLE;
-            AddonBoryaState.setStatus(var1, "Идёт к верстаку", class_1802.field_8465);
+            AddonBoryaState.setStatus(var1, "Идёт к верстаку", Items.CRAFTING_TABLE);
          }
       }
    }
 
-   private void tickWalkStation(BoryaEntity var1, class_3218 var2, class_2338 var3, CraftWorkLogic.Phase var4, int var5) {
+   private void tickWalkStation(BoryaEntity var1, ServerLevel var2, BlockPos var3, CraftWorkLogic.Phase var4, int var5) {
       if (var3 == null) {
          this.finishAndAnnounce(var1);
          this.phase = CraftWorkLogic.Phase.DONE;
       } else if (CoreBugFixHooks.hasDirectBlockReach(var1, var2, var3, 2.05, 1.55)) {
          var1.stop();
-         class_243 var6 = class_243.method_24953(var3);
-         var1.method_5988().method_6230(var6.field_1352, var6.field_1351, var6.field_1350, 20.0F, 20.0F);
+         Vec3 var6 = Vec3.atCenterOf(var3);
+         var1.getLookControl().setLookAt(var6.x, var6.y, var6.z, 20.0F, 20.0F);
          var1.eyes().смотреть(var6, false);
          this.phaseTimer = var5;
          this.phase = var4;
@@ -507,39 +507,39 @@ public final class CraftWorkLogic {
          var1.stop();
          this.finishAndAnnounce(var1);
          this.phase = CraftWorkLogic.Phase.DONE;
-      } else if (this.repathCooldown <= 0 || var1.method_5799()) {
+      } else if (this.repathCooldown <= 0 || var1.isInWater()) {
          CoreBugFixHooks.navigateToWorkTarget(var1, var2, var3, 1.12);
          this.repathCooldown = 10;
       }
    }
 
-   private void tickTakeReady(BoryaEntity var1, class_3218 var2) {
+   private void tickTakeReady(BoryaEntity var1, ServerLevel var2) {
       if (--this.phaseTimer <= 0) {
          if (this.readyChestPos != null) {
-            class_1263 var3 = AddonBoryaState.resolveStorageContainer(var2, this.readyChestPos);
+            Container var3 = AddonBoryaState.resolveStorageContainer(var2, this.readyChestPos);
             if (var3 != null) {
-               var2.method_8396((class_1657)null, this.readyChestPos, class_3417.field_14982, class_3419.field_15245, 0.55F, 1.05F);
-               var1.method_6104(class_1268.field_5808);
+               var2.playSound((Player)null, this.readyChestPos, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.55F, 1.05F);
+               var1.swing(InteractionHand.MAIN_HAND);
 
                for (CraftWorkLogic.ReadyPickup var5 : this.readyQueue) {
-                  if (var5.containerSlot >= 0 && var5.containerSlot < var3.method_5439()) {
-                     class_1799 var6 = var3.method_5438(var5.containerSlot);
-                     if (!var6.method_7960()
-                        && var6.method_31574(var5.expectedItem)
+                  if (var5.containerSlot >= 0 && var5.containerSlot < var3.getContainerSize()) {
+                     ItemStack var6 = var3.getItem(var5.containerSlot);
+                     if (!var6.isEmpty()
+                        && var6.is(var5.expectedItem)
                         && !isNearlyBroken(var6)
-                        && (var5.equipSlot == null || var6.method_7909() instanceof class_1738)
-                        && (var5.equipSlot != class_1304.field_6174 || !var1.method_6118(class_1304.field_6174).method_31574(class_1802.field_8833))) {
-                        class_1799 var7 = var6.method_7971(1);
-                        if (var6.method_7960()) {
-                           var3.method_5447(var5.containerSlot, class_1799.field_8037);
+                        && (var5.equipSlot == null || var6.getItem() instanceof ArmorItem)
+                        && (var5.equipSlot != EquipmentSlot.CHEST || !var1.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA))) {
+                        ItemStack var7 = var6.split(1);
+                        if (var6.isEmpty()) {
+                           var3.setItem(var5.containerSlot, ItemStack.EMPTY);
                         }
 
-                        var3.method_5431();
+                        var3.setChanged();
                         if (var5.equipSlot != null) {
-                           class_1799 var8 = var1.method_6118(var5.equipSlot);
-                           var1.method_5673(var5.equipSlot, var7);
-                           if (!var8.method_7960()) {
-                              AddonBoryaState.stowOrDrop(var1, var8.method_7972());
+                           ItemStack var8 = var1.getItemBySlot(var5.equipSlot);
+                           var1.setItemSlot(var5.equipSlot, var7);
+                           if (!var8.isEmpty()) {
+                              AddonBoryaState.stowOrDrop(var1, var8.copy());
                            }
                         } else {
                            AddonBoryaState.stowOrDrop(var1, var7);
@@ -550,10 +550,10 @@ public final class CraftWorkLogic {
                   }
                }
 
-               var2.method_8396((class_1657)null, this.readyChestPos, class_3417.field_14823, class_3419.field_15245, 0.55F, 1.0F);
+               var2.playSound((Player)null, this.readyChestPos, SoundEvents.CHEST_CLOSE, SoundSource.BLOCKS, 0.55F, 1.0F);
             }
 
-            this.visitedReadyChests.add(this.readyChestPos.method_10062());
+            this.visitedReadyChests.add(this.readyChestPos.immutable());
          }
 
          this.chestTakeTrips++;
@@ -563,69 +563,69 @@ public final class CraftWorkLogic {
       }
    }
 
-   private void tickUseFurnace(BoryaEntity var1, class_3218 var2) {
+   private void tickUseFurnace(BoryaEntity var1, ServerLevel var2) {
       if (--this.phaseTimer <= 0) {
-         if (this.furnacePos != null && var2.method_8321(this.furnacePos) instanceof class_2609 var4) {
-            var1.method_6104(class_1268.field_5808);
-            class_1799 var5 = var4.method_5438(2);
-            if (!var5.method_7960() && var5.method_31574(class_1802.field_8620)) {
-               AddonBoryaState.stowOrDrop(var1, var5.method_7972());
-               var4.method_5447(2, class_1799.field_8037);
-               var4.method_5431();
-               var2.method_8396((class_1657)null, this.furnacePos, class_3417.field_15197, class_3419.field_15245, 0.7F, 1.15F);
+         if (this.furnacePos != null && var2.getBlockEntity(this.furnacePos) instanceof AbstractFurnaceBlockEntity var4) {
+            var1.swing(InteractionHand.MAIN_HAND);
+            ItemStack var5 = var4.getItem(2);
+            if (!var5.isEmpty() && var5.is(Items.IRON_INGOT)) {
+               AddonBoryaState.stowOrDrop(var1, var5.copy());
+               var4.setItem(2, ItemStack.EMPTY);
+               var4.setChanged();
+               var2.playSound((Player)null, this.furnacePos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.7F, 1.15F);
             }
 
             List var6 = collectSources(var1, var2, 16);
-            class_1799 var7 = var4.method_5438(0);
-            int var8 = countMatching(var6, var0 -> var0.method_31574(class_1802.field_33400));
-            if (var8 > 0 && (var7.method_7960() || var7.method_31574(class_1802.field_33400) && var7.method_7947() < 16)) {
-               int var9 = Math.min(var8, 16 - var7.method_7947());
-               class_1799 var10 = var4.method_5438(1);
-               boolean var11 = !var10.method_7960() && !var10.method_31574(class_1802.field_8550) && class_2609.method_11195(var10);
-               boolean var12 = !var10.method_7960() && !var11;
-               int var13 = var11 ? var10.method_7947() : 0;
+            ItemStack var7 = var4.getItem(0);
+            int var8 = countMatching(var6, var0 -> var0.is(Items.RAW_IRON));
+            if (var8 > 0 && (var7.isEmpty() || var7.is(Items.RAW_IRON) && var7.getCount() < 16)) {
+               int var9 = Math.min(var8, 16 - var7.getCount());
+               ItemStack var10 = var4.getItem(1);
+               boolean var11 = !var10.isEmpty() && !var10.is(Items.BUCKET) && AbstractFurnaceBlockEntity.isFuel(var10);
+               boolean var12 = !var10.isEmpty() && !var11;
+               int var13 = var11 ? var10.getCount() : 0;
                boolean var14 = !var12 && (var13 > 0 || countMatching(var6, CraftWorkLogic::isGoodFuel) > 0);
                if (var9 > 0 && var14) {
-                  int var15 = consumeMatching(var6, var0 -> var0.method_31574(class_1802.field_33400), var9);
+                  int var15 = consumeMatching(var6, var0 -> var0.is(Items.RAW_IRON), var9);
                   if (var15 > 0) {
-                     if (var7.method_7960()) {
-                        var4.method_5447(0, new class_1799(class_1802.field_33400, var15));
+                     if (var7.isEmpty()) {
+                        var4.setItem(0, new ItemStack(Items.RAW_IRON, var15));
                      } else {
-                        var7.method_7933(var15);
+                        var7.grow(var15);
                      }
 
-                     if (var13 < 2 && (var10.method_7960() || var10.method_7947() < var10.method_7914())) {
-                        Predicate var16 = var10.method_7960() ? CraftWorkLogic::isGoodFuel : var1x -> var1x.method_31574(var10.method_7909());
+                     if (var13 < 2 && (var10.isEmpty() || var10.getCount() < var10.getMaxStackSize())) {
+                        Predicate var16 = var10.isEmpty() ? CraftWorkLogic::isGoodFuel : var1x -> var1x.is(var10.getItem());
                         int var17 = countMatching(var6, var16);
                         if (var17 > 0) {
                            int var18 = Math.min(var17, Math.max(1, (var15 + 7) / 8));
-                           if (!var10.method_7960()) {
-                              var18 = Math.min(var18, var10.method_7914() - var10.method_7947());
+                           if (!var10.isEmpty()) {
+                              var18 = Math.min(var18, var10.getMaxStackSize() - var10.getCount());
                            }
 
-                           class_1792 var19 = var10.method_7960() ? findFirstItem(var6, var16) : var10.method_7909();
+                           Item var19 = var10.isEmpty() ? findFirstItem(var6, var16) : var10.getItem();
                            if (var19 != null && var18 > 0) {
-                              var18 = Math.min(var18, var19.method_7882());
-                              int var20 = consumeMatching(var6, var1x -> var1x.method_31574(var19), var18);
+                              var18 = Math.min(var18, var19.getDefaultMaxStackSize());
+                              int var20 = consumeMatching(var6, var1x -> var1x.is(var19), var18);
                               if (var20 > 0) {
-                                 if (var10.method_7960()) {
-                                    var4.method_5447(1, new class_1799(var19, var20));
-                                 } else if (var10.method_31574(var19)) {
-                                    var10.method_7933(var20);
+                                 if (var10.isEmpty()) {
+                                    var4.setItem(1, new ItemStack(var19, var20));
+                                 } else if (var10.is(var19)) {
+                                    var10.grow(var20);
                                  }
                               }
                            }
                         }
                      }
 
-                     var4.method_5431();
+                     var4.setChanged();
                      this.smeltedAny = true;
-                     var2.method_8396((class_1657)null, this.furnacePos, class_3417.field_15006, class_3419.field_15245, 0.8F, 1.0F);
-                     var2.method_14199(
-                        class_2398.field_11240,
-                        this.furnacePos.method_10263() + 0.5,
-                        this.furnacePos.method_10264() + 0.6,
-                        this.furnacePos.method_10260() + 0.5,
+                     var2.playSound((Player)null, this.furnacePos, SoundEvents.FURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 0.8F, 1.0F);
+                     var2.sendParticles(
+                        ParticleTypes.FLAME,
+                        this.furnacePos.getX() + 0.5,
+                        this.furnacePos.getY() + 0.6,
+                        this.furnacePos.getZ() + 0.5,
                         6,
                         0.25,
                         0.2,
@@ -641,7 +641,7 @@ public final class CraftWorkLogic {
       }
    }
 
-   private void tickCraftWork(BoryaEntity var1, class_3218 var2) {
+   private void tickCraftWork(BoryaEntity var1, ServerLevel var2) {
       if (--this.phaseTimer <= 0) {
          if (this.craftQueue.isEmpty()) {
             this.finishAndAnnounce(var1);
@@ -651,31 +651,31 @@ public final class CraftWorkLogic {
             boolean var4 = this.askPlayerId != null;
             List var5 = var4 ? collectSources(var1, var2, 16) : List.of(var1.bag());
             if (canAfford(var5, var3) && consumeForRecipe(var1, var5, var3)) {
-               var1.method_6104(class_1268.field_5808);
-               class_1799 var6 = var3.result.method_7972();
+               var1.swing(InteractionHand.MAIN_HAND);
+               ItemStack var6 = var3.result.copy();
                if (var3.equipSlot != null
-                  && (var3.equipSlot != class_1304.field_6174 || !var1.method_6118(class_1304.field_6174).method_31574(class_1802.field_8833))) {
-                  class_1799 var7 = var1.method_6118(var3.equipSlot);
-                  var1.method_5673(var3.equipSlot, var6);
-                  if (!var7.method_7960()) {
-                     AddonBoryaState.stowOrDrop(var1, var7.method_7972());
+                  && (var3.equipSlot != EquipmentSlot.CHEST || !var1.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA))) {
+                  ItemStack var7 = var1.getItemBySlot(var3.equipSlot);
+                  var1.setItemSlot(var3.equipSlot, var6);
+                  if (!var7.isEmpty()) {
+                     AddonBoryaState.stowOrDrop(var1, var7.copy());
                   }
                } else {
                   AddonBoryaState.stowOrDrop(var1, var6);
                }
 
                this.craftedNames.add(var3.ruName);
-               class_2338 var8 = this.tablePos != null ? this.tablePos : var1.method_24515();
-               var2.method_8396(
-                  (class_1657)null,
+               BlockPos var8 = this.tablePos != null ? this.tablePos : var1.blockPosition();
+               var2.playSound(
+                  (Player)null,
                   var8,
-                  var3.diamonds <= 0 && var3.iron <= 0 ? class_3417.field_14808 : class_3417.field_14559,
-                  class_3419.field_15245,
+                  var3.diamonds <= 0 && var3.iron <= 0 ? SoundEvents.WOOD_HIT : SoundEvents.ANVIL_USE,
+                  SoundSource.BLOCKS,
                   0.55F,
                   1.2F
                );
-               var2.method_14199(
-                  class_2398.field_11211, var8.method_10263() + 0.5, var8.method_10264() + 1.05, var8.method_10260() + 0.5, 8, 0.3, 0.2, 0.3, 0.04
+               var2.sendParticles(
+                  ParticleTypes.HAPPY_VILLAGER, var8.getX() + 0.5, var8.getY() + 1.05, var8.getZ() + 0.5, 8, 0.3, 0.2, 0.3, 0.04
                );
             }
 
@@ -698,84 +698,84 @@ public final class CraftWorkLogic {
             "радость",
             9,
             "CELEBRATE_HOP",
-            var1.method_19538()
+            var1.position()
          );
       } else if (!this.craftedNames.isEmpty()) {
          AddonSpeech.speakExact(
-            var1, "готово! скрафтил себе: " + String.join(", ", this.craftedNames) + "!", "радость", 9, "CELEBRATE_HOP", var1.method_19538()
+            var1, "готово! скрафтил себе: " + String.join(", ", this.craftedNames) + "!", "радость", 9, "CELEBRATE_HOP", var1.position()
          );
       } else if (!this.takenNames.isEmpty()) {
          AddonSpeech.speakExact(
-            var1, "спасибо! взял из сундука: " + String.join(", ", this.takenNames) + "!", "радость", 9, "CELEBRATE_HOP", var1.method_19538()
+            var1, "спасибо! взял из сундука: " + String.join(", ", this.takenNames) + "!", "радость", 9, "CELEBRATE_HOP", var1.position()
          );
       } else if (this.smeltedAny) {
-         AddonSpeech.speakExact(var1, "закинул руду в печку, как переплавится сразу сделаю вещи!", "спокойно", 9, (String)null, (class_243)null);
+         AddonSpeech.speakExact(var1, "закинул руду в печку, как переплавится сразу сделаю вещи!", "спокойно", 9, (String)null, (Vec3)null);
       }
    }
 
-   private static List<CraftWorkLogic.ReadyPickup> findReadyChestPickups(BoryaEntity var0, class_3218 var1, int var2) {
+   private static List<CraftWorkLogic.ReadyPickup> findReadyChestPickups(BoryaEntity var0, ServerLevel var1, int var2) {
       ArrayList var3 = new ArrayList();
       HashSet var4 = new HashSet();
       HashSet var5 = new HashSet();
       int var6 = OpenSkills.инструменты();
       int var7 = unlockedArmorTier();
       int var8 = unlockedPickTier();
-      class_2338 var9 = var0.method_24515();
+      BlockPos var9 = var0.blockPosition();
 
-      for (class_2338 var11 : class_2338.method_10097(var9.method_10069(-var2, -4, -var2), var9.method_10069(var2, 4, var2))) {
-         if (var1.method_8477(var11)) {
-            class_2586 var12 = var1.method_8321(var11);
+      for (BlockPos var11 : BlockPos.betweenClosed(var9.offset(-var2, -4, -var2), var9.offset(var2, 4, var2))) {
+         if (var1.isLoaded(var11)) {
+            BlockEntity var12 = var1.getBlockEntity(var11);
             if (AddonBoryaState.isStorageContainer(var12)) {
-               class_2338 var13 = ChestSortLogic.canonicalChestPos(var1, var11.method_10062());
+               BlockPos var13 = ChestSortLogic.canonicalChestPos(var1, var11.immutable());
                if (var5.add(var13) && !BoryaSmartChestHelper.isChestProtected(var1, var13)) {
-                  class_1263 var14 = AddonBoryaState.resolveStorageContainer(var1, var13);
+                  Container var14 = AddonBoryaState.resolveStorageContainer(var1, var13);
                   if (var14 != null) {
-                     for (int var15 = 0; var15 < var14.method_5439(); var15++) {
-                        class_1799 var16 = var14.method_5438(var15);
-                        if (!var16.method_7960() && !isNearlyBroken(var16)) {
-                           if (var7 >= 1 && var16.method_7909() instanceof class_1738 var18) {
-                              class_1304 var19 = var18.method_7685();
-                              if (var19 == class_1304.field_6174 && var0.method_6118(class_1304.field_6174).method_31574(class_1802.field_8833)) {
+                     for (int var15 = 0; var15 < var14.getContainerSize(); var15++) {
+                        ItemStack var16 = var14.getItem(var15);
+                        if (!var16.isEmpty() && !isNearlyBroken(var16)) {
+                           if (var7 >= 1 && var16.getItem() instanceof ArmorItem var18) {
+                              EquipmentSlot var19 = var18.getEquipmentSlot();
+                              if (var19 == EquipmentSlot.CHEST && var0.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA)) {
                                  continue;
                               }
 
-                              String var20 = "armor_" + var19.method_5923();
+                              String var20 = "armor_" + var19.getName();
                               if (!var4.contains(var20)) {
                                  int var21 = armorRank(var16);
                                  if (var21 > 0 && var21 <= var7 && var21 > bestArmorRank(var0, var19)) {
                                     var4.add(var20);
-                                    var3.add(new CraftWorkLogic.ReadyPickup(var20, "броню", var13, var15, var19, var16.method_7909()));
+                                    var3.add(new CraftWorkLogic.ReadyPickup(var20, "броню", var13, var15, var19, var16.getItem()));
                                     continue;
                                  }
                               }
                            }
 
-                           if (var8 >= 1 && !var4.contains("pick") && var16.method_7909() instanceof class_1810) {
+                           if (var8 >= 1 && !var4.contains("pick") && var16.getItem() instanceof PickaxeItem) {
                               int var22 = itemTierRank(var16);
-                              if (var22 <= var8 && var22 > bestTierOf(var0, var0x -> var0x.method_7909() instanceof class_1810)) {
+                              if (var22 <= var8 && var22 > bestTierOf(var0, var0x -> var0x.getItem() instanceof PickaxeItem)) {
                                  var4.add("pick");
-                                 var3.add(new CraftWorkLogic.ReadyPickup("pick", "кирку", var13, var15, (class_1304)null, var16.method_7909()));
+                                 var3.add(new CraftWorkLogic.ReadyPickup("pick", "кирку", var13, var15, (EquipmentSlot)null, var16.getItem()));
                                  continue;
                               }
                            }
 
                            if (CoreBugFixHooks.canBoryaFight()
                               && !var4.contains("sword")
-                              && var16.method_7909() instanceof class_1829
+                              && var16.getItem() instanceof SwordItem
                               && CoreBugFixHooks.canBoryaUseSword(var16)) {
                               int var23 = itemTierRank(var16);
-                              if (var23 > bestTierOf(var0, var0x -> var0x.method_7909() instanceof class_1829)) {
+                              if (var23 > bestTierOf(var0, var0x -> var0x.getItem() instanceof SwordItem)) {
                                  var4.add("sword");
-                                 var3.add(new CraftWorkLogic.ReadyPickup("sword", "меч", var13, var15, (class_1304)null, var16.method_7909()));
+                                 var3.add(new CraftWorkLogic.ReadyPickup("sword", "меч", var13, var15, (EquipmentSlot)null, var16.getItem()));
                                  continue;
                               }
                            }
 
-                           if (var6 >= 1 && !var4.contains("axe") && var16.method_7909() instanceof class_1743) {
+                           if (var6 >= 1 && !var4.contains("axe") && var16.getItem() instanceof AxeItem) {
                               int var24 = itemTierRank(var16);
-                              if (var24 <= var6 && var24 > bestTierOf(var0, var0x -> var0x.method_7909() instanceof class_1743)) {
+                              if (var24 <= var6 && var24 > bestTierOf(var0, var0x -> var0x.getItem() instanceof AxeItem)) {
                                  var4.add("axe");
-                                 var3.add(new CraftWorkLogic.ReadyPickup("axe", "топор", var13, var15, (class_1304)null, var16.method_7909()));
+                                 var3.add(new CraftWorkLogic.ReadyPickup("axe", "топор", var13, var15, (EquipmentSlot)null, var16.getItem()));
                                  continue;
                               }
                            }
@@ -783,29 +783,29 @@ public final class CraftWorkLogic {
                            if ((AddonSkillsData.has(AddonSkill.GARDEN_TILL) || AddonSkillsData.has(AddonSkill.GARDEN_HARVEST))
                               && var6 >= 1
                               && !var4.contains("hoe")
-                              && var16.method_7909() instanceof class_1794
-                              && !hasGoodItem(var0, var0x -> var0x.method_7909() instanceof class_1794)
+                              && var16.getItem() instanceof HoeItem
+                              && !hasGoodItem(var0, var0x -> var0x.getItem() instanceof HoeItem)
                               && itemTierRank(var16) <= var6) {
                               var4.add("hoe");
-                              var3.add(new CraftWorkLogic.ReadyPickup("hoe", "мотыгу", var13, var15, (class_1304)null, var16.method_7909()));
+                              var3.add(new CraftWorkLogic.ReadyPickup("hoe", "мотыгу", var13, var15, (EquipmentSlot)null, var16.getItem()));
                            } else if (AddonSkillsData.has(AddonSkill.HERD_SHEAR)
                               && !var4.contains("shears")
-                              && var16.method_7909() instanceof class_1820
-                              && !hasGoodItem(var0, var0x -> var0x.method_7909() instanceof class_1820)) {
+                              && var16.getItem() instanceof ShearsItem
+                              && !hasGoodItem(var0, var0x -> var0x.getItem() instanceof ShearsItem)) {
                               var4.add("shears");
-                              var3.add(new CraftWorkLogic.ReadyPickup("shears", "ножницы", var13, var15, (class_1304)null, var16.method_7909()));
+                              var3.add(new CraftWorkLogic.ReadyPickup("shears", "ножницы", var13, var15, (EquipmentSlot)null, var16.getItem()));
                            } else if (AddonSkillsData.has(AddonSkill.FISH_CAST)
                               && !var4.contains("rod")
-                              && var16.method_7909() instanceof class_1787
-                              && !hasGoodItem(var0, var0x -> var0x.method_7909() instanceof class_1787)) {
+                              && var16.getItem() instanceof FishingRodItem
+                              && !hasGoodItem(var0, var0x -> var0x.getItem() instanceof FishingRodItem)) {
                               var4.add("rod");
-                              var3.add(new CraftWorkLogic.ReadyPickup("rod", "удочку", var13, var15, (class_1304)null, var16.method_7909()));
+                              var3.add(new CraftWorkLogic.ReadyPickup("rod", "удочку", var13, var15, (EquipmentSlot)null, var16.getItem()));
                            } else if (CoreBugFixHooks.canBoryaUseShield()
                               && !var4.contains("shield")
-                              && var16.method_7909() instanceof class_1819
-                              && !hasGoodItem(var0, var0x -> var0x.method_7909() instanceof class_1819)) {
+                              && var16.getItem() instanceof ShieldItem
+                              && !hasGoodItem(var0, var0x -> var0x.getItem() instanceof ShieldItem)) {
                               var4.add("shield");
-                              var3.add(new CraftWorkLogic.ReadyPickup("shield", "щит", var13, var15, (class_1304)null, var16.method_7909()));
+                              var3.add(new CraftWorkLogic.ReadyPickup("shield", "щит", var13, var15, (EquipmentSlot)null, var16.getItem()));
                            }
                         }
                      }
@@ -825,87 +825,87 @@ public final class CraftWorkLogic {
       if (var3 >= 3) {
          int var4 = var3 >= 4 ? 4 : 3;
          addArmorUpgradeIfNeeded(
-            var1, var0, "chest", class_1304.field_6174, var4, class_1802.field_8058, "алмазный нагрудник", class_1802.field_8523, "железный нагрудник", 8
+            var1, var0, "chest", EquipmentSlot.CHEST, var4, Items.DIAMOND_CHESTPLATE, "алмазный нагрудник", Items.IRON_CHESTPLATE, "железный нагрудник", 8
          );
          addArmorUpgradeIfNeeded(
-            var1, var0, "legs", class_1304.field_6172, var4, class_1802.field_8348, "алмазные поножи", class_1802.field_8396, "железные поножи", 7
+            var1, var0, "legs", EquipmentSlot.LEGS, var4, Items.DIAMOND_LEGGINGS, "алмазные поножи", Items.IRON_LEGGINGS, "железные поножи", 7
          );
          addArmorUpgradeIfNeeded(
-            var1, var0, "head", class_1304.field_6169, var4, class_1802.field_8805, "алмазный шлем", class_1802.field_8743, "железный шлем", 5
+            var1, var0, "head", EquipmentSlot.HEAD, var4, Items.DIAMOND_HELMET, "алмазный шлем", Items.IRON_HELMET, "железный шлем", 5
          );
          addArmorUpgradeIfNeeded(
-            var1, var0, "feet", class_1304.field_6166, var4, class_1802.field_8285, "алмазные ботинки", class_1802.field_8660, "железные ботинки", 4
+            var1, var0, "feet", EquipmentSlot.FEET, var4, Items.DIAMOND_BOOTS, "алмазные ботинки", Items.IRON_BOOTS, "железные ботинки", 4
          );
       }
 
-      if (CoreBugFixHooks.canBoryaUseShield() && !hasGoodItem(var0, var0x -> var0x.method_7909() instanceof class_1819)) {
-         var1.add(new CraftWorkLogic.CraftRecipe("shield", "щит", true, new class_1799(class_1802.field_8255), (class_1304)null, 0, 1, 0, 6, 0, 0, 0));
+      if (CoreBugFixHooks.canBoryaUseShield() && !hasGoodItem(var0, var0x -> var0x.getItem() instanceof ShieldItem)) {
+         var1.add(new CraftWorkLogic.CraftRecipe("shield", "щит", true, new ItemStack(Items.SHIELD), (EquipmentSlot)null, 0, 1, 0, 6, 0, 0, 0));
       }
 
       int var10 = unlockedPickTier();
-      int var5 = bestTierOf(var0, var0x -> var0x.method_7909() instanceof class_1810);
+      int var5 = bestTierOf(var0, var0x -> var0x.getItem() instanceof PickaxeItem);
       if (var10 >= 1 && var5 < var10) {
          addTieredTool(
-            var1, "pick", var10, var5, true, "кирку", class_1802.field_8377, class_1802.field_8403, class_1802.field_8387, class_1802.field_8647, 3, 2
+            var1, "pick", var10, var5, true, "кирку", Items.DIAMOND_PICKAXE, Items.IRON_PICKAXE, Items.STONE_PICKAXE, Items.WOODEN_PICKAXE, 3, 2
          );
       }
 
       int var6 = unlockedSwordTier();
       if (var6 >= 1) {
-         int var7 = bestTierOf(var0, var0x -> var0x.method_7909() instanceof class_1829);
+         int var7 = bestTierOf(var0, var0x -> var0x.getItem() instanceof SwordItem);
          if (var7 < var6) {
             addTieredTool(
-               var1, "sword", var6, var7, false, "меч", class_1802.field_8802, class_1802.field_8371, class_1802.field_8528, class_1802.field_8091, 2, 1
+               var1, "sword", var6, var7, false, "меч", Items.DIAMOND_SWORD, Items.IRON_SWORD, Items.STONE_SWORD, Items.WOODEN_SWORD, 2, 1
             );
          }
       }
 
       if (var2 >= 1) {
          int var11 = Math.min(4, var2);
-         int var8 = bestTierOf(var0, var0x -> var0x.method_7909() instanceof class_1743);
+         int var8 = bestTierOf(var0, var0x -> var0x.getItem() instanceof AxeItem);
          if (var8 < var11) {
             addTieredTool(
-               var1, "axe", var11, var8, false, "топор", class_1802.field_8556, class_1802.field_8475, class_1802.field_8062, class_1802.field_8406, 3, 2
+               var1, "axe", var11, var8, false, "топор", Items.DIAMOND_AXE, Items.IRON_AXE, Items.STONE_AXE, Items.WOODEN_AXE, 3, 2
             );
          }
 
-         int var9 = bestTierOf(var0, var0x -> var0x.method_7909() instanceof class_1821);
+         int var9 = bestTierOf(var0, var0x -> var0x.getItem() instanceof ShovelItem);
          if (var9 < var11) {
             addTieredTool(
-               var1, "shovel", var11, var9, true, "лопату", class_1802.field_8250, class_1802.field_8699, class_1802.field_8776, class_1802.field_8876, 1, 2
+               var1, "shovel", var11, var9, true, "лопату", Items.DIAMOND_SHOVEL, Items.IRON_SHOVEL, Items.STONE_SHOVEL, Items.WOODEN_SHOVEL, 1, 2
             );
          }
       }
 
-      if (countInBag(var0, var0x -> var0x.method_57826(class_9334.field_50075) && !var0x.method_31574(class_1802.field_8511)) < 8) {
-         var1.add(new CraftWorkLogic.CraftRecipe("bread", "хлеб", false, new class_1799(class_1802.field_8229, 1), (class_1304)null, 0, 0, 0, 0, 0, 0, 0, 3));
+      if (countInBag(var0, var0x -> var0x.has(DataComponents.FOOD) && !var0x.is(Items.ROTTEN_FLESH)) < 8) {
+         var1.add(new CraftWorkLogic.CraftRecipe("bread", "хлеб", false, new ItemStack(Items.BREAD, 1), (EquipmentSlot)null, 0, 0, 0, 0, 0, 0, 0, 3));
       }
 
       if ((AddonSkillsData.has(AddonSkill.GARDEN_TILL) || AddonSkillsData.has(AddonSkill.GARDEN_HARVEST)) && var2 >= 1) {
          int var12 = Math.min(4, var2);
-         if (!hasGoodItem(var0, var0x -> var0x.method_7909() instanceof class_1794)) {
+         if (!hasGoodItem(var0, var0x -> var0x.getItem() instanceof HoeItem)) {
             addTieredTool(
-               var1, "hoe", var12, 0, true, "мотыгу", class_1802.field_8527, class_1802.field_8609, class_1802.field_8431, class_1802.field_8167, 2, 2
+               var1, "hoe", var12, 0, true, "мотыгу", Items.DIAMOND_HOE, Items.IRON_HOE, Items.STONE_HOE, Items.WOODEN_HOE, 2, 2
             );
          }
       }
 
-      if (AddonSkillsData.has(AddonSkill.HERD_SHEAR) && !hasGoodItem(var0, var0x -> var0x.method_7909() instanceof class_1820)) {
-         var1.add(new CraftWorkLogic.CraftRecipe("shears", "ножницы", false, new class_1799(class_1802.field_8868), (class_1304)null, 0, 2, 0, 0, 0, 0, 0));
+      if (AddonSkillsData.has(AddonSkill.HERD_SHEAR) && !hasGoodItem(var0, var0x -> var0x.getItem() instanceof ShearsItem)) {
+         var1.add(new CraftWorkLogic.CraftRecipe("shears", "ножницы", false, new ItemStack(Items.SHEARS), (EquipmentSlot)null, 0, 2, 0, 0, 0, 0, 0));
       }
 
-      if (AddonSkillsData.has(AddonSkill.FISH_CAST) && !hasGoodItem(var0, var0x -> var0x.method_7909() instanceof class_1787)) {
-         var1.add(new CraftWorkLogic.CraftRecipe("rod", "удочку", false, new class_1799(class_1802.field_8378), (class_1304)null, 0, 0, 0, 0, 3, 2, 0));
+      if (AddonSkillsData.has(AddonSkill.FISH_CAST) && !hasGoodItem(var0, var0x -> var0x.getItem() instanceof FishingRodItem)) {
+         var1.add(new CraftWorkLogic.CraftRecipe("rod", "удочку", false, new ItemStack(Items.FISHING_ROD), (EquipmentSlot)null, 0, 0, 0, 0, 3, 2, 0));
       }
 
-      if (!var1.isEmpty() && OpenSkills.шахта() && countInBag(var0, var0x -> var0x.method_31574(class_1802.field_8810)) < 8) {
-         var1.add(new CraftWorkLogic.CraftRecipe("torch", "факелы", false, new class_1799(class_1802.field_8810, 12), (class_1304)null, 0, 0, 0, 0, 3, 0, 3));
+      if (!var1.isEmpty() && OpenSkills.шахта() && countInBag(var0, var0x -> var0x.is(Items.TORCH)) < 8) {
+         var1.add(new CraftWorkLogic.CraftRecipe("torch", "факелы", false, new ItemStack(Items.TORCH, 12), (EquipmentSlot)null, 0, 0, 0, 0, 3, 0, 3));
       }
 
       return var1;
    }
 
-   private static String buildCurrentWantedSignature(BoryaEntity var0, class_3218 var1) {
+   private static String buildCurrentWantedSignature(BoryaEntity var0, ServerLevel var1) {
       ArrayList var2 = new ArrayList();
 
       for (CraftWorkLogic.ReadyPickup var4 : findReadyChestPickups(var0, var1, 14)) {
@@ -915,10 +915,10 @@ public final class CraftWorkLogic {
       List var9 = buildDesiredRecipes(var0);
       if (!var9.isEmpty()) {
          List var10 = collectSources(var0, var1, 14);
-         class_2338 var5 = findNearestCraftingTable(var1, var0.method_24515(), 16);
+         BlockPos var5 = findNearestCraftingTable(var1, var0.blockPosition(), 16);
 
          for (CraftWorkLogic.CraftRecipe var7 : var9) {
-            boolean var8 = !var7.result.method_31574(class_1802.field_8810) && !var7.result.method_31574(class_1802.field_8868);
+            boolean var8 = !var7.result.is(Items.TORCH) && !var7.result.is(Items.SHEARS);
             if ((!var8 || var5 != null) && canAfford(var10, var7)) {
                var2.add("c:" + var7.slotKey + ":" + var7.ruName);
             }
@@ -928,7 +928,7 @@ public final class CraftWorkLogic {
       return String.join(",", var2);
    }
 
-   private static String describeSpecificNeed(BoryaEntity var0, class_3218 var1, boolean var2, boolean var3) {
+   private static String describeSpecificNeed(BoryaEntity var0, ServerLevel var1, boolean var2, boolean var3) {
       if (var2 && var3) {
          return "броню и инструменты";
       }
@@ -948,10 +948,10 @@ public final class CraftWorkLogic {
       List var11 = buildDesiredRecipes(var0);
       if (!var11.isEmpty()) {
          List var12 = collectSources(var0, var1, 14);
-         class_2338 var7 = findNearestCraftingTable(var1, var0.method_24515(), 16);
+         BlockPos var7 = findNearestCraftingTable(var1, var0.blockPosition(), 16);
 
          for (CraftWorkLogic.CraftRecipe var9 : var11) {
-            boolean var10 = !var9.result.method_31574(class_1802.field_8810) && !var9.result.method_31574(class_1802.field_8868);
+            boolean var10 = !var9.result.is(Items.TORCH) && !var9.result.is(Items.SHEARS);
             if (!var9.isArmor && (!var10 || var7 != null) && canAfford(var12, var9) && !var4.contains(var9.ruName)) {
                var4.add(var9.ruName);
             }
@@ -969,23 +969,23 @@ public final class CraftWorkLogic {
       List<CraftWorkLogic.CraftRecipe> var0,
       BoryaEntity var1,
       String var2,
-      class_1304 var3,
+      EquipmentSlot var3,
       int var4,
-      class_1792 var5,
+      Item var5,
       String var6,
-      class_1792 var7,
+      Item var7,
       String var8,
       int var9
    ) {
-      if (var3 != class_1304.field_6174 || !var1.method_6118(class_1304.field_6174).method_31574(class_1802.field_8833)) {
+      if (var3 != EquipmentSlot.CHEST || !var1.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA)) {
          int var10 = bestArmorRank(var1, var3);
          if (var10 < var4) {
             if (var4 >= 4) {
-               var0.add(new CraftWorkLogic.CraftRecipe(var2, var6, true, new class_1799(var5), var3, var9, 0, 0, 0, 0, 0, 0));
+               var0.add(new CraftWorkLogic.CraftRecipe(var2, var6, true, new ItemStack(var5), var3, var9, 0, 0, 0, 0, 0, 0));
             }
 
             if (var10 < 3) {
-               var0.add(new CraftWorkLogic.CraftRecipe(var2, var8, true, new class_1799(var7), var3, 0, var9, 0, 0, 0, 0, 0));
+               var0.add(new CraftWorkLogic.CraftRecipe(var2, var8, true, new ItemStack(var7), var3, 0, var9, 0, 0, 0, 0, 0));
             }
          }
       }
@@ -998,10 +998,10 @@ public final class CraftWorkLogic {
       int var3,
       boolean var4,
       String var5,
-      class_1792 var6,
-      class_1792 var7,
-      class_1792 var8,
-      class_1792 var9,
+      Item var6,
+      Item var7,
+      Item var8,
+      Item var9,
       int var10,
       int var11
    ) {
@@ -1010,19 +1010,19 @@ public final class CraftWorkLogic {
       String var14 = var4 ? "каменную " : "каменный ";
       String var15 = var4 ? "деревянную " : "деревянный ";
       if (var2 >= 4 && var3 < 4) {
-         var0.add(new CraftWorkLogic.CraftRecipe(var1, var12 + var5, false, new class_1799(var6), (class_1304)null, var10, 0, 0, 0, var11, 0, 0));
+         var0.add(new CraftWorkLogic.CraftRecipe(var1, var12 + var5, false, new ItemStack(var6), (EquipmentSlot)null, var10, 0, 0, 0, var11, 0, 0));
       }
 
       if (var2 >= 3 && var3 < 3) {
-         var0.add(new CraftWorkLogic.CraftRecipe(var1, var13 + var5, false, new class_1799(var7), (class_1304)null, 0, var10, 0, 0, var11, 0, 0));
+         var0.add(new CraftWorkLogic.CraftRecipe(var1, var13 + var5, false, new ItemStack(var7), (EquipmentSlot)null, 0, var10, 0, 0, var11, 0, 0));
       }
 
       if (var2 >= 2 && var3 < 2) {
-         var0.add(new CraftWorkLogic.CraftRecipe(var1, var14 + var5, false, new class_1799(var8), (class_1304)null, 0, 0, var10, 0, var11, 0, 0));
+         var0.add(new CraftWorkLogic.CraftRecipe(var1, var14 + var5, false, new ItemStack(var8), (EquipmentSlot)null, 0, 0, var10, 0, var11, 0, 0));
       }
 
       if (var3 < 1) {
-         var0.add(new CraftWorkLogic.CraftRecipe(var1, var15 + var5, false, new class_1799(var9), (class_1304)null, 0, 0, 0, var10, var11, 0, 0));
+         var0.add(new CraftWorkLogic.CraftRecipe(var1, var15 + var5, false, new ItemStack(var9), (EquipmentSlot)null, 0, 0, 0, var10, var11, 0, 0));
       }
    }
 
@@ -1044,13 +1044,13 @@ public final class CraftWorkLogic {
       return 0;
    }
 
-   private static int bestArmorRank(BoryaEntity var0, class_1304 var1) {
-      int var2 = armorRank(var0.method_6118(var1));
-      class_1263 var3 = var0.bag();
+   private static int bestArmorRank(BoryaEntity var0, EquipmentSlot var1) {
+      int var2 = armorRank(var0.getItemBySlot(var1));
+      Container var3 = var0.bag();
       if (var3 != null) {
-         for (int var4 = 0; var4 < var3.method_5439(); var4++) {
-            class_1799 var5 = var3.method_5438(var4);
-            if (!var5.method_7960() && !isNearlyBroken(var5) && var5.method_7909() instanceof class_1738 var6 && var6.method_7685() == var1) {
+         for (int var4 = 0; var4 < var3.getContainerSize(); var4++) {
+            ItemStack var5 = var3.getItem(var4);
+            if (!var5.isEmpty() && !isNearlyBroken(var5) && var5.getItem() instanceof ArmorItem var6 && var6.getEquipmentSlot() == var1) {
                int var8 = armorRank(var5);
                if (var8 > var2) {
                   var2 = var8;
@@ -1076,43 +1076,43 @@ public final class CraftWorkLogic {
       return 0;
    }
 
-   private static int armorRank(class_1799 var0) {
-      if (!(!var0.method_7960() && var0.method_7909() instanceof class_1738 var1)) {
+   private static int armorRank(ItemStack var0) {
+      if (!(!var0.isEmpty() && var0.getItem() instanceof ArmorItem var1)) {
          return 0;
       }
 
-      if (var0.method_31574(class_1802.field_22027)
-         || var0.method_31574(class_1802.field_22028)
-         || var0.method_31574(class_1802.field_22029)
-         || var0.method_31574(class_1802.field_22030)) {
+      if (var0.is(Items.NETHERITE_HELMET)
+         || var0.is(Items.NETHERITE_CHESTPLATE)
+         || var0.is(Items.NETHERITE_LEGGINGS)
+         || var0.is(Items.NETHERITE_BOOTS)) {
          return 5;
       }
 
-      if (var0.method_31574(class_1802.field_8805)
-         || var0.method_31574(class_1802.field_8058)
-         || var0.method_31574(class_1802.field_8348)
-         || var0.method_31574(class_1802.field_8285)) {
+      if (var0.is(Items.DIAMOND_HELMET)
+         || var0.is(Items.DIAMOND_CHESTPLATE)
+         || var0.is(Items.DIAMOND_LEGGINGS)
+         || var0.is(Items.DIAMOND_BOOTS)) {
          return 4;
       }
 
-      if (var0.method_31574(class_1802.field_8743)
-         || var0.method_31574(class_1802.field_8523)
-         || var0.method_31574(class_1802.field_8396)
-         || var0.method_31574(class_1802.field_8660)) {
+      if (var0.is(Items.IRON_HELMET)
+         || var0.is(Items.IRON_CHESTPLATE)
+         || var0.is(Items.IRON_LEGGINGS)
+         || var0.is(Items.IRON_BOOTS)) {
          return 3;
       }
 
-      if (!var0.method_31574(class_1802.field_8862)
-         && !var0.method_31574(class_1802.field_8678)
-         && !var0.method_31574(class_1802.field_8416)
-         && !var0.method_31574(class_1802.field_8753)
-         && !var0.method_31574(class_1802.field_8283)
-         && !var0.method_31574(class_1802.field_8873)
-         && !var0.method_31574(class_1802.field_8218)
-         && !var0.method_31574(class_1802.field_8313)) {
+      if (!var0.is(Items.GOLDEN_HELMET)
+         && !var0.is(Items.GOLDEN_CHESTPLATE)
+         && !var0.is(Items.GOLDEN_LEGGINGS)
+         && !var0.is(Items.GOLDEN_BOOTS)
+         && !var0.is(Items.CHAINMAIL_HELMET)
+         && !var0.is(Items.CHAINMAIL_CHESTPLATE)
+         && !var0.is(Items.CHAINMAIL_LEGGINGS)
+         && !var0.is(Items.CHAINMAIL_BOOTS)) {
          try {
-            float var5 = var1.method_26353();
-            int var3 = var1.method_7687();
+            float var5 = var1.getToughness();
+            int var3 = var1.getDefense();
             if (var5 >= 3.0F || var3 >= 9) {
                return 5;
             }
@@ -1137,18 +1137,18 @@ public final class CraftWorkLogic {
       }
    }
 
-   private static int itemTierRank(class_1799 var0) {
-      if (!var0.method_7960() && !isNearlyBroken(var0)) {
-         if (var0.method_7909() instanceof class_1831 var2) {
-            class_1832 var3 = var2.method_8022();
-            if (var3 == class_1834.field_22033) {
+   private static int itemTierRank(ItemStack var0) {
+      if (!var0.isEmpty() && !isNearlyBroken(var0)) {
+         if (var0.getItem() instanceof TieredItem var2) {
+            Tier var3 = var2.getTier();
+            if (var3 == Tiers.NETHERITE) {
                return 5;
-            } else if (var3 == class_1834.field_8930) {
+            } else if (var3 == Tiers.DIAMOND) {
                return 4;
-            } else if (var3 == class_1834.field_8923) {
+            } else if (var3 == Tiers.IRON) {
                return 3;
             } else {
-               return var3 != class_1834.field_8927 && var3 != class_1834.field_8929 ? 1 : 2;
+               return var3 != Tiers.STONE && var3 != Tiers.GOLD ? 1 : 2;
             }
          } else {
             return 1;
@@ -1158,25 +1158,25 @@ public final class CraftWorkLogic {
       }
    }
 
-   private static boolean isNearlyBroken(class_1799 var0) {
-      return var0.method_7963() && var0.method_7936() - var0.method_7919() <= Math.max(4, var0.method_7936() / 7);
+   private static boolean isNearlyBroken(ItemStack var0) {
+      return var0.isDamageableItem() && var0.getMaxDamage() - var0.getDamageValue() <= Math.max(4, var0.getMaxDamage() / 7);
    }
 
-   private static int bestTierOf(BoryaEntity var0, Predicate<class_1799> var1) {
+   private static int bestTierOf(BoryaEntity var0, Predicate<ItemStack> var1) {
       int var2 = 0;
-      if (var1.test(var0.method_6047())) {
-         var2 = Math.max(var2, itemTierRank(var0.method_6047()));
+      if (var1.test(var0.getMainHandItem())) {
+         var2 = Math.max(var2, itemTierRank(var0.getMainHandItem()));
       }
 
-      if (var1.test(var0.method_6079())) {
-         var2 = Math.max(var2, itemTierRank(var0.method_6079()));
+      if (var1.test(var0.getOffhandItem())) {
+         var2 = Math.max(var2, itemTierRank(var0.getOffhandItem()));
       }
 
-      class_1263 var3 = var0.bag();
+      Container var3 = var0.bag();
 
-      for (int var4 = 0; var4 < var3.method_5439(); var4++) {
-         class_1799 var5 = var3.method_5438(var4);
-         if (!var5.method_7960() && var1.test(var5)) {
+      for (int var4 = 0; var4 < var3.getContainerSize(); var4++) {
+         ItemStack var5 = var3.getItem(var4);
+         if (!var5.isEmpty() && var1.test(var5)) {
             var2 = Math.max(var2, itemTierRank(var5));
          }
       }
@@ -1184,20 +1184,20 @@ public final class CraftWorkLogic {
       return var2;
    }
 
-   private static boolean hasGoodItem(BoryaEntity var0, Predicate<class_1799> var1) {
-      if (var1.test(var0.method_6047()) && !isNearlyBroken(var0.method_6047())) {
+   private static boolean hasGoodItem(BoryaEntity var0, Predicate<ItemStack> var1) {
+      if (var1.test(var0.getMainHandItem()) && !isNearlyBroken(var0.getMainHandItem())) {
          return true;
       }
 
-      if (var1.test(var0.method_6079()) && !isNearlyBroken(var0.method_6079())) {
+      if (var1.test(var0.getOffhandItem()) && !isNearlyBroken(var0.getOffhandItem())) {
          return true;
       }
 
-      class_1263 var2 = var0.bag();
+      Container var2 = var0.bag();
 
-      for (int var3 = 0; var3 < var2.method_5439(); var3++) {
-         class_1799 var4 = var2.method_5438(var3);
-         if (!var4.method_7960() && var1.test(var4) && !isNearlyBroken(var4)) {
+      for (int var3 = 0; var3 < var2.getContainerSize(); var3++) {
+         ItemStack var4 = var2.getItem(var3);
+         if (!var4.isEmpty() && var1.test(var4) && !isNearlyBroken(var4)) {
             return true;
          }
       }
@@ -1205,24 +1205,24 @@ public final class CraftWorkLogic {
       return false;
    }
 
-   private static int countInBag(BoryaEntity var0, Predicate<class_1799> var1) {
+   private static int countInBag(BoryaEntity var0, Predicate<ItemStack> var1) {
       int var2 = 0;
-      class_1263 var3 = var0.bag();
+      Container var3 = var0.bag();
 
-      for (int var4 = 0; var4 < var3.method_5439(); var4++) {
-         class_1799 var5 = var3.method_5438(var4);
-         if (!var5.method_7960() && var1.test(var5)) {
-            var2 += var5.method_7947();
+      for (int var4 = 0; var4 < var3.getContainerSize(); var4++) {
+         ItemStack var5 = var3.getItem(var4);
+         if (!var5.isEmpty() && var1.test(var5)) {
+            var2 += var5.getCount();
          }
       }
 
       return var2;
    }
 
-   private class_3222 findAskPlayer(class_3218 var1, BoryaEntity var2) {
+   private ServerPlayer findAskPlayer(ServerLevel var1, BoryaEntity var2) {
       if (this.askPlayerId != null) {
-         for (class_3222 var4 : var1.method_18456()) {
-            if (var4.method_5667().equals(this.askPlayerId) && !var4.method_7325()) {
+         for (ServerPlayer var4 : var1.players()) {
+            if (var4.getUUID().equals(this.askPlayerId) && !var4.isSpectator()) {
                return var4;
             }
          }
@@ -1231,13 +1231,13 @@ public final class CraftWorkLogic {
       return findNearestPlayer(var1, var2, 24.0);
    }
 
-   private static class_3222 findNearestPlayer(class_3218 var0, BoryaEntity var1, double var2) {
-      class_3222 var4 = null;
+   private static ServerPlayer findNearestPlayer(ServerLevel var0, BoryaEntity var1, double var2) {
+      ServerPlayer var4 = null;
       double var5 = var2 * var2;
 
-      for (class_3222 var8 : var0.method_18456()) {
-         if (!var8.method_7325() && BoryaMultiplayerHelper.isOwnedByOrUnowned(var1, var8)) {
-            double var9 = var8.method_5858(var1);
+      for (ServerPlayer var8 : var0.players()) {
+         if (!var8.isSpectator() && BoryaMultiplayerHelper.isOwnedByOrUnowned(var1, var8)) {
+            double var9 = var8.distanceToSqr(var1);
             if (var9 < var5) {
                var5 = var9;
                var4 = var8;
@@ -1248,19 +1248,19 @@ public final class CraftWorkLogic {
       return var4;
    }
 
-   private static List<class_1263> collectSources(BoryaEntity var0, class_3218 var1, int var2) {
+   private static List<Container> collectSources(BoryaEntity var0, ServerLevel var1, int var2) {
       ArrayList var3 = new ArrayList();
       var3.add(var0.bag());
       HashSet var4 = new HashSet();
-      class_2338 var5 = var0.method_24515();
+      BlockPos var5 = var0.blockPosition();
 
-      for (class_2338 var7 : class_2338.method_10097(var5.method_10069(-var2, -4, -var2), var5.method_10069(var2, 4, var2))) {
-         if (var1.method_8477(var7)) {
-            class_2586 var8 = var1.method_8321(var7);
+      for (BlockPos var7 : BlockPos.betweenClosed(var5.offset(-var2, -4, -var2), var5.offset(var2, 4, var2))) {
+         if (var1.isLoaded(var7)) {
+            BlockEntity var8 = var1.getBlockEntity(var7);
             if (AddonBoryaState.isStorageContainer(var8)) {
-               class_2338 var9 = ChestSortLogic.canonicalChestPos(var1, var7.method_10062());
+               BlockPos var9 = ChestSortLogic.canonicalChestPos(var1, var7.immutable());
                if (var4.add(var9) && !BoryaSmartChestHelper.isChestProtected(var1, var9)) {
-                  class_1263 var10 = AddonBoryaState.resolveStorageContainer(var1, var9);
+                  Container var10 = AddonBoryaState.resolveStorageContainer(var1, var9);
                   if (var10 != null) {
                      var3.add(var10);
                   }
@@ -1272,7 +1272,7 @@ public final class CraftWorkLogic {
       return var3;
    }
 
-   public static boolean tryHandleChatCraft(BoryaEntity var0, class_3218 var1, class_3222 var2, String var3, String[] var4) {
+   public static boolean tryHandleChatCraft(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, String var3, String[] var4) {
       if (var0 != null && var1 != null && var3 != null && !var3.isEmpty()) {
          boolean var5 = var3.contains("скрафт")
             || var3.contains("крафт")
@@ -1312,8 +1312,8 @@ public final class CraftWorkLogic {
                || var3.contains("снаряж")
                || var3.contains("себе")
                || !var6 && !var7 && !var8 && !var9 && !var10 && !var11 && !var12 && !var13 && !var14 && !var15 && !var16;
-            class_243 var18 = var2 != null ? var2.method_33571() : var0.method_19538();
-            class_2338 var19 = findNearestCraftingTable(var1, var0.method_24515(), 18);
+            Vec3 var18 = var2 != null ? var2.getEyePosition() : var0.position();
+            BlockPos var19 = findNearestCraftingTable(var1, var0.blockPosition(), 18);
             boolean var20 = (var15 || var14) && !var6 && !var7 && !var8 && !var9 && !var10 && !var11 && !var12 && !var13 && !var16 && !var17;
             if (!var20 && var19 == null) {
                AddonSpeech.speakExact(var0, "рядом нет верстака — поставь верстак поближе и я сразу скрафчу!", "вопрос", 8, (String)null, var18);
@@ -1324,7 +1324,7 @@ public final class CraftWorkLogic {
             int var22 = Math.max(2, Math.max(Math.max(OpenSkills.инструменты(), unlockedPickTier()), Math.max(unlockedSwordTier(), unlockedArmorTier())));
             ArrayList var23 = new ArrayList();
             if (var6) {
-               int var24 = Math.min(8, countMatching(var21, var0x -> var0x.method_31574(class_1802.field_8861)) / 3);
+               int var24 = Math.min(8, countMatching(var21, var0x -> var0x.is(Items.WHEAT)) / 3);
                if (var24 <= 0) {
                   AddonSpeech.speakExact(
                      var0, "для хлеба нужна пшеница (3 штуки на буханку), а у меня и в сундуках рядом её нет!", "вопрос", 8, (String)null, var18
@@ -1335,14 +1335,14 @@ public final class CraftWorkLogic {
                for (int var25 = 0; var25 < var24; var25++) {
                   var23.add(
                      new CraftWorkLogic.CraftRecipe(
-                        "bread_" + var25, "хлеб", false, new class_1799(class_1802.field_8229, 1), (class_1304)null, 0, 0, 0, 0, 0, 0, 0, 3
+                        "bread_" + var25, "хлеб", false, new ItemStack(Items.BREAD, 1), (EquipmentSlot)null, 0, 0, 0, 0, 0, 0, 0, 3
                      )
                   );
                }
             }
 
             if (var7 || var17) {
-               int var30 = var7 ? 0 : bestTierOf(var0, var0x -> var0x.method_7909() instanceof class_1810);
+               int var30 = var7 ? 0 : bestTierOf(var0, var0x -> var0x.getItem() instanceof PickaxeItem);
                addFirstAffordableTieredTool(
                   var23,
                   var21,
@@ -1351,17 +1351,17 @@ public final class CraftWorkLogic {
                   var30,
                   true,
                   "кирку",
-                  class_1802.field_8377,
-                  class_1802.field_8403,
-                  class_1802.field_8387,
-                  class_1802.field_8647,
+                  Items.DIAMOND_PICKAXE,
+                  Items.IRON_PICKAXE,
+                  Items.STONE_PICKAXE,
+                  Items.WOODEN_PICKAXE,
                   3,
                   2
                );
             }
 
             if (var8 || var17) {
-               int var31 = var8 ? 0 : bestTierOf(var0, var0x -> var0x.method_7909() instanceof class_1743);
+               int var31 = var8 ? 0 : bestTierOf(var0, var0x -> var0x.getItem() instanceof AxeItem);
                addFirstAffordableTieredTool(
                   var23,
                   var21,
@@ -1370,17 +1370,17 @@ public final class CraftWorkLogic {
                   var31,
                   false,
                   "топор",
-                  class_1802.field_8556,
-                  class_1802.field_8475,
-                  class_1802.field_8062,
-                  class_1802.field_8406,
+                  Items.DIAMOND_AXE,
+                  Items.IRON_AXE,
+                  Items.STONE_AXE,
+                  Items.WOODEN_AXE,
                   3,
                   2
                );
             }
 
             if (var9 || var17) {
-               int var32 = var9 ? 0 : bestTierOf(var0, var0x -> var0x.method_7909() instanceof class_1829);
+               int var32 = var9 ? 0 : bestTierOf(var0, var0x -> var0x.getItem() instanceof SwordItem);
                addFirstAffordableTieredTool(
                   var23,
                   var21,
@@ -1389,17 +1389,17 @@ public final class CraftWorkLogic {
                   var32,
                   false,
                   "меч",
-                  class_1802.field_8802,
-                  class_1802.field_8371,
-                  class_1802.field_8528,
-                  class_1802.field_8091,
+                  Items.DIAMOND_SWORD,
+                  Items.IRON_SWORD,
+                  Items.STONE_SWORD,
+                  Items.WOODEN_SWORD,
                   2,
                   1
                );
             }
 
             if (var10 || var17) {
-               int var33 = var10 ? 0 : bestTierOf(var0, var0x -> var0x.method_7909() instanceof class_1821);
+               int var33 = var10 ? 0 : bestTierOf(var0, var0x -> var0x.getItem() instanceof ShovelItem);
                addFirstAffordableTieredTool(
                   var23,
                   var21,
@@ -1408,10 +1408,10 @@ public final class CraftWorkLogic {
                   var33,
                   true,
                   "лопату",
-                  class_1802.field_8250,
-                  class_1802.field_8699,
-                  class_1802.field_8776,
-                  class_1802.field_8876,
+                  Items.DIAMOND_SHOVEL,
+                  Items.IRON_SHOVEL,
+                  Items.STONE_SHOVEL,
+                  Items.WOODEN_SHOVEL,
                   1,
                   2
                );
@@ -1426,10 +1426,10 @@ public final class CraftWorkLogic {
                   0,
                   true,
                   "мотыгу",
-                  class_1802.field_8527,
-                  class_1802.field_8609,
-                  class_1802.field_8431,
-                  class_1802.field_8167,
+                  Items.DIAMOND_HOE,
+                  Items.IRON_HOE,
+                  Items.STONE_HOE,
+                  Items.WOODEN_HOE,
                   2,
                   2
                );
@@ -1437,7 +1437,7 @@ public final class CraftWorkLogic {
 
             if (var12) {
                CraftWorkLogic.CraftRecipe var34 = new CraftWorkLogic.CraftRecipe(
-                  "shield", "щит", true, new class_1799(class_1802.field_8255), (class_1304)null, 0, 1, 0, 6, 0, 0, 0
+                  "shield", "щит", true, new ItemStack(Items.SHIELD), (EquipmentSlot)null, 0, 1, 0, 6, 0, 0, 0
                );
                if (canAfford(var21, var34)) {
                   var23.add(var34);
@@ -1446,7 +1446,7 @@ public final class CraftWorkLogic {
 
             if (var13) {
                CraftWorkLogic.CraftRecipe var35 = new CraftWorkLogic.CraftRecipe(
-                  "rod", "удочку", false, new class_1799(class_1802.field_8378), (class_1304)null, 0, 0, 0, 0, 3, 2, 0
+                  "rod", "удочку", false, new ItemStack(Items.FISHING_ROD), (EquipmentSlot)null, 0, 0, 0, 0, 3, 2, 0
                );
                if (canAfford(var21, var35)) {
                   var23.add(var35);
@@ -1455,7 +1455,7 @@ public final class CraftWorkLogic {
 
             if (var14) {
                CraftWorkLogic.CraftRecipe var36 = new CraftWorkLogic.CraftRecipe(
-                  "shears", "ножницы", false, new class_1799(class_1802.field_8868), (class_1304)null, 0, 2, 0, 0, 0, 0, 0
+                  "shears", "ножницы", false, new ItemStack(Items.SHEARS), (EquipmentSlot)null, 0, 2, 0, 0, 0, 0, 0
                );
                if (canAfford(var21, var36)) {
                   var23.add(var36);
@@ -1464,7 +1464,7 @@ public final class CraftWorkLogic {
 
             if (var15) {
                CraftWorkLogic.CraftRecipe var37 = new CraftWorkLogic.CraftRecipe(
-                  "torch", "факелы", false, new class_1799(class_1802.field_8810, 12), (class_1304)null, 0, 0, 0, 0, 3, 0, 3
+                  "torch", "факелы", false, new ItemStack(Items.TORCH, 12), (EquipmentSlot)null, 0, 0, 0, 0, 3, 0, 3
                );
                if (canAfford(var21, var37)) {
                   var23.add(var37);
@@ -1478,22 +1478,22 @@ public final class CraftWorkLogic {
                   var38,
                   var0,
                   "chest",
-                  class_1304.field_6174,
+                  EquipmentSlot.CHEST,
                   var41,
-                  class_1802.field_8058,
+                  Items.DIAMOND_CHESTPLATE,
                   "алмазный нагрудник",
-                  class_1802.field_8523,
+                  Items.IRON_CHESTPLATE,
                   "железный нагрудник",
                   8
                );
                addArmorUpgradeIfNeeded(
-                  var38, var0, "legs", class_1304.field_6172, var41, class_1802.field_8348, "алмазные поножи", class_1802.field_8396, "железные поножи", 7
+                  var38, var0, "legs", EquipmentSlot.LEGS, var41, Items.DIAMOND_LEGGINGS, "алмазные поножи", Items.IRON_LEGGINGS, "железные поножи", 7
                );
                addArmorUpgradeIfNeeded(
-                  var38, var0, "head", class_1304.field_6169, var41, class_1802.field_8805, "алмазный шлем", class_1802.field_8743, "железный шлем", 5
+                  var38, var0, "head", EquipmentSlot.HEAD, var41, Items.DIAMOND_HELMET, "алмазный шлем", Items.IRON_HELMET, "железный шлем", 5
                );
                addArmorUpgradeIfNeeded(
-                  var38, var0, "feet", class_1304.field_6166, var41, class_1802.field_8285, "алмазные ботинки", class_1802.field_8660, "железные ботинки", 4
+                  var38, var0, "feet", EquipmentSlot.FEET, var41, Items.DIAMOND_BOOTS, "алмазные ботинки", Items.IRON_BOOTS, "железные ботинки", 4
                );
                HashSet var26 = new HashSet();
 
@@ -1505,13 +1505,13 @@ public final class CraftWorkLogic {
                }
             }
 
-            if (var17 && !var6 && countInBag(var0, var0x -> var0x.method_57826(class_9334.field_50075) && !var0x.method_31574(class_1802.field_8511)) < 6) {
-               int var39 = Math.min(3, countMatching(var21, var0x -> var0x.method_31574(class_1802.field_8861)) / 3);
+            if (var17 && !var6 && countInBag(var0, var0x -> var0x.has(DataComponents.FOOD) && !var0x.is(Items.ROTTEN_FLESH)) < 6) {
+               int var39 = Math.min(3, countMatching(var21, var0x -> var0x.is(Items.WHEAT)) / 3);
 
                for (int var42 = 0; var42 < var39; var42++) {
                   var23.add(
                      new CraftWorkLogic.CraftRecipe(
-                        "bread_auto_" + var42, "хлеб", false, new class_1799(class_1802.field_8229, 1), (class_1304)null, 0, 0, 0, 0, 0, 0, 0, 3
+                        "bread_auto_" + var42, "хлеб", false, new ItemStack(Items.BREAD, 1), (EquipmentSlot)null, 0, 0, 0, 0, 0, 0, 0, 3
                      )
                   );
                }
@@ -1527,20 +1527,20 @@ public final class CraftWorkLogic {
 
             for (CraftWorkLogic.CraftRecipe var46 : var23) {
                if (canAfford(var21, var46) && consumeForRecipe(var0, var21, var46)) {
-                  class_1799 var47 = var46.result.method_7972();
+                  ItemStack var47 = var46.result.copy();
                   if (var46.equipSlot != null
-                     && (var46.equipSlot != class_1304.field_6174 || !var0.method_6118(class_1304.field_6174).method_31574(class_1802.field_8833))) {
-                     class_1799 var29 = var0.method_6118(var46.equipSlot);
-                     var0.method_5673(var46.equipSlot, var47);
-                     if (!var29.method_7960()) {
-                        AddonBoryaState.stowOrDrop(var0, var29.method_7972());
+                     && (var46.equipSlot != EquipmentSlot.CHEST || !var0.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA))) {
+                     ItemStack var29 = var0.getItemBySlot(var46.equipSlot);
+                     var0.setItemSlot(var46.equipSlot, var47);
+                     if (!var29.isEmpty()) {
+                        AddonBoryaState.stowOrDrop(var0, var29.copy());
                      }
                   } else {
                      AddonBoryaState.stowOrDrop(var0, var47);
                   }
 
-                  if (var47.method_31574(class_1802.field_8229)) {
-                     var40 += var47.method_7947();
+                  if (var47.is(Items.BREAD)) {
+                     var40 += var47.getCount();
                   } else {
                      var43.add(var46.ruName);
                   }
@@ -1557,11 +1557,11 @@ public final class CraftWorkLogic {
                );
                return true;
             } else {
-               var0.method_6104(class_1268.field_5808);
-               class_2338 var45 = var19 != null ? var19 : var0.method_24515();
-               var1.method_8396((class_1657)null, var45, class_3417.field_14559, class_3419.field_15245, 0.55F, 1.2F);
-               var1.method_14199(
-                  class_2398.field_11211, var45.method_10263() + 0.5, var45.method_10264() + 1.05, var45.method_10260() + 0.5, 10, 0.3, 0.2, 0.3, 0.04
+               var0.swing(InteractionHand.MAIN_HAND);
+               BlockPos var45 = var19 != null ? var19 : var0.blockPosition();
+               var1.playSound((Player)null, var45, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.55F, 1.2F);
+               var1.sendParticles(
+                  ParticleTypes.HAPPY_VILLAGER, var45.getX() + 0.5, var45.getY() + 1.05, var45.getZ() + 0.5, 10, 0.3, 0.2, 0.3, 0.04
                );
                AddonSpeech.speakExact(var0, "готово! скрафтил: " + String.join(", ", var43) + "!", "радость", 9, "CELEBRATE_HOP", var18);
                return true;
@@ -1576,16 +1576,16 @@ public final class CraftWorkLogic {
 
    private static void addFirstAffordableTieredTool(
       List<CraftWorkLogic.CraftRecipe> var0,
-      List<class_1263> var1,
+      List<Container> var1,
       String var2,
       int var3,
       int var4,
       boolean var5,
       String var6,
-      class_1792 var7,
-      class_1792 var8,
-      class_1792 var9,
-      class_1792 var10,
+      Item var7,
+      Item var8,
+      Item var9,
+      Item var10,
       int var11,
       int var12
    ) {
@@ -1600,21 +1600,21 @@ public final class CraftWorkLogic {
       }
    }
 
-   private static boolean canAfford(List<class_1263> var0, CraftWorkLogic.CraftRecipe var1) {
-      if (var1.diamonds > 0 && countMatching(var0, var0x -> var0x.method_31574(class_1802.field_8477)) < var1.diamonds) {
+   private static boolean canAfford(List<Container> var0, CraftWorkLogic.CraftRecipe var1) {
+      if (var1.diamonds > 0 && countMatching(var0, var0x -> var0x.is(Items.DIAMOND)) < var1.diamonds) {
          return false;
       }
 
-      if (var1.iron > 0 && countMatching(var0, var0x -> var0x.method_31574(class_1802.field_8620)) < var1.iron) {
+      if (var1.iron > 0 && countMatching(var0, var0x -> var0x.is(Items.IRON_INGOT)) < var1.iron) {
          return false;
       }
 
       if (var1.cobble > 0
-         && countMatching(var0, var0x -> var0x.method_31574(class_1802.field_20412) || var0x.method_31574(class_1802.field_29025)) < var1.cobble) {
+         && countMatching(var0, var0x -> var0x.is(Items.COBBLESTONE) || var0x.is(Items.COBBLED_DEEPSLATE)) < var1.cobble) {
          return false;
       }
 
-      if (var1.string > 0 && countMatching(var0, var0x -> var0x.method_31574(class_1802.field_8276)) < var1.string) {
+      if (var1.string > 0 && countMatching(var0, var0x -> var0x.is(Items.STRING)) < var1.string) {
          return false;
       }
 
@@ -1622,17 +1622,17 @@ public final class CraftWorkLogic {
          return false;
       }
 
-      if (var1.wheat > 0 && countMatching(var0, var0x -> var0x.method_31574(class_1802.field_8861)) < var1.wheat) {
+      if (var1.wheat > 0 && countMatching(var0, var0x -> var0x.is(Items.WHEAT)) < var1.wheat) {
          return false;
       }
 
-      int var2 = countMatching(var0, var0x -> var0x.method_31574(class_1802.field_8600));
+      int var2 = countMatching(var0, var0x -> var0x.is(Items.STICK));
       int var3 = Math.max(0, var1.sticks - var2);
       int var4 = var3 > 0 ? (var3 + 3) / 4 * 2 : 0;
       int var5 = var1.planks + var4;
       if (var5 > 0) {
-         int var6 = countMatching(var0, var0x -> var0x.method_31573(class_3489.field_15537))
-            + countMatching(var0, var0x -> var0x.method_31573(class_3489.field_15539)) * 4;
+         int var6 = countMatching(var0, var0x -> var0x.is(ItemTags.PLANKS))
+            + countMatching(var0, var0x -> var0x.is(ItemTags.LOGS)) * 4;
          if (var6 < var5) {
             return false;
          }
@@ -1641,27 +1641,27 @@ public final class CraftWorkLogic {
       return true;
    }
 
-   private static boolean consumeForRecipe(BoryaEntity var0, List<class_1263> var1, CraftWorkLogic.CraftRecipe var2) {
+   private static boolean consumeForRecipe(BoryaEntity var0, List<Container> var1, CraftWorkLogic.CraftRecipe var2) {
       if (!canAfford(var1, var2)) {
          return false;
       }
 
-      if (var2.diamonds > 0 && consumeMatching(var1, var0x -> var0x.method_31574(class_1802.field_8477), var2.diamonds) < var2.diamonds) {
+      if (var2.diamonds > 0 && consumeMatching(var1, var0x -> var0x.is(Items.DIAMOND), var2.diamonds) < var2.diamonds) {
          return false;
       }
 
-      if (var2.iron > 0 && consumeMatching(var1, var0x -> var0x.method_31574(class_1802.field_8620), var2.iron) < var2.iron) {
+      if (var2.iron > 0 && consumeMatching(var1, var0x -> var0x.is(Items.IRON_INGOT), var2.iron) < var2.iron) {
          return false;
       }
 
       if (var2.cobble > 0
-         && consumeMatching(var1, var0x -> var0x.method_31574(class_1802.field_20412) || var0x.method_31574(class_1802.field_29025), var2.cobble) < var2.cobble
+         && consumeMatching(var1, var0x -> var0x.is(Items.COBBLESTONE) || var0x.is(Items.COBBLED_DEEPSLATE), var2.cobble) < var2.cobble
          )
        {
          return false;
       }
 
-      if (var2.string > 0 && consumeMatching(var1, var0x -> var0x.method_31574(class_1802.field_8276), var2.string) < var2.string) {
+      if (var2.string > 0 && consumeMatching(var1, var0x -> var0x.is(Items.STRING), var2.string) < var2.string) {
          return false;
       }
 
@@ -1669,14 +1669,14 @@ public final class CraftWorkLogic {
          return false;
       }
 
-      if (var2.wheat > 0 && consumeMatching(var1, var0x -> var0x.method_31574(class_1802.field_8861), var2.wheat) < var2.wheat) {
+      if (var2.wheat > 0 && consumeMatching(var1, var0x -> var0x.is(Items.WHEAT), var2.wheat) < var2.wheat) {
          return false;
       }
 
       int var3 = 0;
       int var4 = 0;
       if (var2.sticks > 0) {
-         int var5 = consumeMatching(var1, var0x -> var0x.method_31574(class_1802.field_8600), var2.sticks);
+         int var5 = consumeMatching(var1, var0x -> var0x.is(Items.STICK), var2.sticks);
          int var6 = var2.sticks - var5;
          if (var6 > 0) {
             int var7 = (var6 + 3) / 4;
@@ -1691,45 +1691,45 @@ public final class CraftWorkLogic {
       }
 
       if (var4 > 0) {
-         AddonBoryaState.stowOrDrop(var0, new class_1799(class_1802.field_8600, var4));
+         AddonBoryaState.stowOrDrop(var0, new ItemStack(Items.STICK, var4));
       }
 
       return true;
    }
 
-   private static boolean consumePlanksOrLogs(BoryaEntity var0, List<class_1263> var1, int var2) {
-      int var3 = consumeMatching(var1, var0x -> var0x.method_31573(class_3489.field_15537), var2);
+   private static boolean consumePlanksOrLogs(BoryaEntity var0, List<Container> var1, int var2) {
+      int var3 = consumeMatching(var1, var0x -> var0x.is(ItemTags.PLANKS), var2);
       int var4 = var2 - var3;
       if (var4 > 0) {
          int var5 = (var4 + 3) / 4;
-         int var6 = consumeMatching(var1, var0x -> var0x.method_31573(class_3489.field_15539), var5);
+         int var6 = consumeMatching(var1, var0x -> var0x.is(ItemTags.LOGS), var5);
          if (var6 < var5) {
             return false;
          }
 
          int var7 = var6 * 4 - var4;
          if (var7 > 0) {
-            AddonBoryaState.stowOrDrop(var0, new class_1799(class_1802.field_8118, var7));
+            AddonBoryaState.stowOrDrop(var0, new ItemStack(Items.OAK_PLANKS, var7));
          }
       }
 
       return true;
    }
 
-   private static int sourceSlotLimit(class_1263 var0) {
+   private static int sourceSlotLimit(Container var0) {
       return AddonBoryaState.mainBagLimit(var0);
    }
 
-   private static int countMatching(List<class_1263> var0, Predicate<class_1799> var1) {
+   private static int countMatching(List<Container> var0, Predicate<ItemStack> var1) {
       int var2 = 0;
 
-      for (class_1263 var4 : var0) {
+      for (Container var4 : var0) {
          int var5 = sourceSlotLimit(var4);
 
          for (int var6 = 0; var6 < var5; var6++) {
-            class_1799 var7 = var4.method_5438(var6);
-            if (!var7.method_7960() && var1.test(var7)) {
-               var2 += var7.method_7947();
+            ItemStack var7 = var4.getItem(var6);
+            if (!var7.isEmpty() && var1.test(var7)) {
+               var2 += var7.getCount();
             }
          }
       }
@@ -1737,22 +1737,22 @@ public final class CraftWorkLogic {
       return var2;
    }
 
-   private static int consumeMatching(List<class_1263> var0, Predicate<class_1799> var1, int var2) {
+   private static int consumeMatching(List<Container> var0, Predicate<ItemStack> var1, int var2) {
       int var3 = var2;
 
-      for (class_1263 var5 : var0) {
+      for (Container var5 : var0) {
          int var6 = sourceSlotLimit(var5);
 
          for (int var7 = 0; var7 < var6 && var3 > 0; var7++) {
-            class_1799 var8 = var5.method_5438(var7);
-            if (!var8.method_7960() && var1.test(var8)) {
-               int var9 = Math.min(var3, var8.method_7947());
-               var8.method_7934(var9);
-               if (var8.method_7960()) {
-                  var5.method_5447(var7, class_1799.field_8037);
+            ItemStack var8 = var5.getItem(var7);
+            if (!var8.isEmpty() && var1.test(var8)) {
+               int var9 = Math.min(var3, var8.getCount());
+               var8.shrink(var9);
+               if (var8.isEmpty()) {
+                  var5.setItem(var7, ItemStack.EMPTY);
                }
 
-               var5.method_5431();
+               var5.setChanged();
                var3 -= var9;
             }
          }
@@ -1761,54 +1761,54 @@ public final class CraftWorkLogic {
       return var2 - var3;
    }
 
-   private static class_1792 findFirstItem(List<class_1263> var0, Predicate<class_1799> var1) {
-      for (class_1263 var3 : var0) {
+   private static Item findFirstItem(List<Container> var0, Predicate<ItemStack> var1) {
+      for (Container var3 : var0) {
          int var4 = sourceSlotLimit(var3);
 
          for (int var5 = 0; var5 < var4; var5++) {
-            class_1799 var6 = var3.method_5438(var5);
-            if (!var6.method_7960() && var1.test(var6)) {
-               return var6.method_7909();
+            ItemStack var6 = var3.getItem(var5);
+            if (!var6.isEmpty() && var1.test(var6)) {
+               return var6.getItem();
             }
          }
       }
 
-      return class_1802.field_8713;
+      return Items.COAL;
    }
 
-   private static boolean isGoodFuel(class_1799 var0) {
-      return var0.method_31574(class_1802.field_8713) || var0.method_31574(class_1802.field_8665);
+   private static boolean isGoodFuel(ItemStack var0) {
+      return var0.is(Items.COAL) || var0.is(Items.CHARCOAL);
    }
 
-   private static boolean furnaceHasWork(BoryaEntity var0, class_3218 var1, class_2338 var2) {
-      if (var1.method_8321(var2) instanceof class_2609 var4) {
-         if (!var4.method_5438(2).method_7960() && var4.method_5438(2).method_31574(class_1802.field_8620)) {
+   private static boolean furnaceHasWork(BoryaEntity var0, ServerLevel var1, BlockPos var2) {
+      if (var1.getBlockEntity(var2) instanceof AbstractFurnaceBlockEntity var4) {
+         if (!var4.getItem(2).isEmpty() && var4.getItem(2).is(Items.IRON_INGOT)) {
             return true;
          }
 
          List var5 = collectSources(var0, var1, 16);
-         int var6 = countMatching(var5, var0x -> var0x.method_31574(class_1802.field_33400));
-         class_1799 var7 = var4.method_5438(1);
-         boolean var8 = !var7.method_7960() && !var7.method_31574(class_1802.field_8550) && class_2609.method_11195(var7);
-         boolean var9 = !var7.method_7960() && !var8;
+         int var6 = countMatching(var5, var0x -> var0x.is(Items.RAW_IRON));
+         ItemStack var7 = var4.getItem(1);
+         boolean var8 = !var7.isEmpty() && !var7.is(Items.BUCKET) && AbstractFurnaceBlockEntity.isFuel(var7);
+         boolean var9 = !var7.isEmpty() && !var8;
          boolean var10 = !var9 && (var8 || countMatching(var5, CraftWorkLogic::isGoodFuel) > 0);
-         class_1799 var11 = var4.method_5438(0);
-         return var6 > 0 && var10 && (var11.method_7960() || var11.method_31574(class_1802.field_33400) && var11.method_7947() < 16);
+         ItemStack var11 = var4.getItem(0);
+         return var6 > 0 && var10 && (var11.isEmpty() || var11.is(Items.RAW_IRON) && var11.getCount() < 16);
       } else {
          return false;
       }
    }
 
-   private static class_2338 findNearestCraftingTable(class_3218 var0, class_2338 var1, int var2) {
-      class_2338 var3 = null;
+   private static BlockPos findNearestCraftingTable(ServerLevel var0, BlockPos var1, int var2) {
+      BlockPos var3 = null;
       double var4 = Double.MAX_VALUE;
 
-      for (class_2338 var7 : class_2338.method_10097(var1.method_10069(-var2, -5, -var2), var1.method_10069(var2, 5, var2))) {
-         if (var0.method_8477(var7) && var0.method_8320(var7).method_27852(class_2246.field_9980)) {
-            double var8 = var7.method_10262(var1);
+      for (BlockPos var7 : BlockPos.betweenClosed(var1.offset(-var2, -5, -var2), var1.offset(var2, 5, var2))) {
+         if (var0.isLoaded(var7) && var0.getBlockState(var7).is(Blocks.CRAFTING_TABLE)) {
+            double var8 = var7.distSqr(var1);
             if (var8 < var4) {
                var4 = var8;
-               var3 = var7.method_10062();
+               var3 = var7.immutable();
             }
          }
       }
@@ -1816,18 +1816,18 @@ public final class CraftWorkLogic {
       return var3;
    }
 
-   private static class_2338 findNearestFurnace(class_3218 var0, class_2338 var1, int var2) {
-      class_2338 var3 = null;
+   private static BlockPos findNearestFurnace(ServerLevel var0, BlockPos var1, int var2) {
+      BlockPos var3 = null;
       double var4 = Double.MAX_VALUE;
 
-      for (class_2338 var7 : class_2338.method_10097(var1.method_10069(-var2, -5, -var2), var1.method_10069(var2, 5, var2))) {
-         if (var0.method_8477(var7)) {
-            class_2680 var8 = var0.method_8320(var7);
-            if (var8.method_27852(class_2246.field_10181) || var8.method_27852(class_2246.field_16333)) {
-               double var9 = var7.method_10262(var1);
+      for (BlockPos var7 : BlockPos.betweenClosed(var1.offset(-var2, -5, -var2), var1.offset(var2, 5, var2))) {
+         if (var0.isLoaded(var7)) {
+            BlockState var8 = var0.getBlockState(var7);
+            if (var8.is(Blocks.FURNACE) || var8.is(Blocks.BLAST_FURNACE)) {
+               double var9 = var7.distSqr(var1);
                if (var9 < var4) {
                   var4 = var9;
-                  var3 = var7.method_10062();
+                  var3 = var7.immutable();
                }
             }
          }
@@ -1836,8 +1836,8 @@ public final class CraftWorkLogic {
       return var3;
    }
 
-   private static class_2338 findLenientStandPos(class_3218 var0, BoryaEntity var1, class_2338 var2) {
-      class_2338 var3 = null;
+   private static BlockPos findLenientStandPos(ServerLevel var0, BoryaEntity var1, BlockPos var2) {
+      BlockPos var3 = null;
       double var4 = Double.MAX_VALUE;
 
       for (int var6 = -2; var6 <= 2; var6++) {
@@ -1846,16 +1846,16 @@ public final class CraftWorkLogic {
                int var8 = var6 * var6 + var7 * var7;
                if (var8 <= 5) {
                   for (int var9 = -1; var9 <= 2; var9++) {
-                     class_2338 var10 = var2.method_10069(var6, var9, var7);
-                     if (var0.method_8316(var10).method_15769()
-                        && var0.method_8316(var10.method_10084()).method_15769()
-                        && !var0.method_8320(var10).method_51366()
-                        && !var0.method_8320(var10.method_10084()).method_51366()
-                        && !var0.method_8320(var10.method_10074()).method_26220(var0, var10.method_10074()).method_1110()) {
-                        double var11 = var8 * 5.0 + var10.method_19770(var1.method_19538()) * 0.25 + Math.abs(var9) * 2.0;
+                     BlockPos var10 = var2.offset(var6, var9, var7);
+                     if (var0.getFluidState(var10).isEmpty()
+                        && var0.getFluidState(var10.above()).isEmpty()
+                        && !var0.getBlockState(var10).blocksMotion()
+                        && !var0.getBlockState(var10.above()).blocksMotion()
+                        && !var0.getBlockState(var10.below()).getCollisionShape(var0, var10.below()).isEmpty()) {
+                        double var11 = var8 * 5.0 + var10.distToCenterSqr(var1.position()) * 0.25 + Math.abs(var9) * 2.0;
                         if (var11 < var4) {
                            var4 = var11;
-                           var3 = var10.method_10062();
+                           var3 = var10.immutable();
                         }
                      }
                   }
@@ -1876,8 +1876,8 @@ public final class CraftWorkLogic {
       String slotKey,
       String ruName,
       boolean isArmor,
-      class_1799 result,
-      class_1304 equipSlot,
+      ItemStack result,
+      EquipmentSlot equipSlot,
       int diamonds,
       int iron,
       int cobble,
@@ -1888,7 +1888,7 @@ public final class CraftWorkLogic {
       int wheat
    ) {
       CraftRecipe(
-         String var1, String var2, boolean var3, class_1799 var4, class_1304 var5, int var6, int var7, int var8, int var9, int var10, int var11, int var12
+         String var1, String var2, boolean var3, ItemStack var4, EquipmentSlot var5, int var6, int var7, int var8, int var9, int var10, int var11, int var12
       ) {
          this(var1, var2, var3, var4, var5, var6, var7, var8, var9, var10, var11, var12, 0);
       }
@@ -1907,6 +1907,6 @@ public final class CraftWorkLogic {
       DONE;
    }
 
-   private record ReadyPickup(String slotKey, String ruName, class_2338 chestPos, int containerSlot, class_1304 equipSlot, class_1792 expectedItem) {
+   private record ReadyPickup(String slotKey, String ruName, BlockPos chestPos, int containerSlot, EquipmentSlot equipSlot, Item expectedItem) {
    }
 }

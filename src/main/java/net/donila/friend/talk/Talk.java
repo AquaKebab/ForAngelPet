@@ -19,16 +19,16 @@ import net.donila.friend.diary.Diary;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.meter.Meter;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.class_124;
-import net.minecraft.class_1657;
-import net.minecraft.class_1799;
-import net.minecraft.class_2558;
-import net.minecraft.class_2561;
-import net.minecraft.class_2568;
-import net.minecraft.class_3222;
-import net.minecraft.class_5250;
-import net.minecraft.class_2558.class_2559;
-import net.minecraft.class_2568.class_5247;
+import net.minecraft.ChatFormatting;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.ClickEvent.Action;
+import net.minecraft.network.chat.HoverEvent.Action;
 import net.minecraft.server.MinecraftServer;
 
 public final class Talk {
@@ -44,9 +44,9 @@ public final class Talk {
    }
 
    public static Talk.Line begin(
-      BoryaEntity who, class_3222 to, String name, String task, List<String> answers, boolean wait, int seconds, boolean llm, Object чья
+      BoryaEntity who, ServerPlayer to, String name, String task, List<String> answers, boolean wait, int seconds, boolean llm, Object чья
    ) {
-      MinecraftServer server = to.field_13995;
+      MinecraftServer server = to.server;
       List<String> own = new ArrayList<>();
       boolean wantsGift = false;
 
@@ -61,10 +61,10 @@ public final class Talk {
       }
 
       long until = wait ? server.method_3780() + 20L * Math.max(1, Math.min(600, seconds)) : Long.MAX_VALUE;
-      Talk.Line line = new Talk.Line(nextId++, to.method_5667(), who.method_5667(), own, wait && wantsGift, until);
+      Talk.Line line = new Talk.Line(nextId++, to.getUUID(), who.getUUID(), own, wait && wantsGift, until);
       prompt(who, name, task, own, wait, line.wantsGift, line.id);
       if (llm) {
-         to.method_43496(class_2561.method_43470("[ЛЛМ ещё не подключена — говорю по-тестовому]").method_27692(class_124.field_1063));
+         to.sendSystemMessage(Component.literal("[ЛЛМ ещё не подключена — говорю по-тестовому]").withStyle(ChatFormatting.DARK_GRAY));
       }
 
       who.bubble().сказать(task, "спокойно", чья);
@@ -72,37 +72,37 @@ public final class Talk {
          line.answer = "";
          return line;
       } else {
-         to.method_43496(buttons(line));
+         to.sendSystemMessage(buttons(line));
          open.put(line.id, line);
          return line;
       }
    }
 
-   private static class_2561 buttons(Talk.Line line) {
-      class_5250 row = class_2561.method_43470("  ");
+   private static Component buttons(Talk.Line line) {
+      MutableComponent row = Component.literal("  ");
 
       for (int i = 0; i < line.answers.size(); i++) {
-         row.method_10852(button("[" + line.answers.get(i) + "]", line.id, i, class_124.field_1054));
-         row.method_27693(" ");
+         row.append(button("[" + line.answers.get(i) + "]", line.id, i, ChatFormatting.YELLOW));
+         row.append(" ");
       }
 
-      return row.method_10852(button("[промолчать]", line.id, -1, class_124.field_1080));
+      return row.append(button("[промолчать]", line.id, -1, ChatFormatting.GRAY));
    }
 
-   private static class_2561 button(String text, long id, int index, class_124 colour) {
-      return class_2561.method_43470(text)
-         .method_27694(
-            style -> style.method_10977(colour)
-               .method_10958(new class_2558(class_2559.field_11750, "/mcfriend answer " + id + " " + index))
-               .method_10949(new class_2568(class_5247.field_24342, class_2561.method_43470(index == -1 ? "ответить молчанием" : "ответить так")))
+   private static Component button(String text, long id, int index, ChatFormatting colour) {
+      return Component.literal(text)
+         .withStyle(
+            style -> style.withColor(colour)
+               .withClickEvent(new ClickEvent(Action.RUN_COMMAND, "/mcfriend answer " + id + " " + index))
+               .withHoverEvent(new HoverEvent(Action.SHOW_TEXT, Component.literal(index == -1 ? "ответить молчанием" : "ответить так")))
          );
    }
 
-   static Talk.Reply answer(long id, int index, class_3222 from) {
+   static Talk.Reply answer(long id, int index, ServerPlayer from) {
       Talk.Line line = open.get(id);
       if (line == null) {
          return new Talk.Reply(false, "этот разговор уже кончился");
-      } else if (!line.player.equals(from.method_5667())) {
+      } else if (!line.player.equals(from.getUUID())) {
          return new Talk.Reply(false, "спрашивали не тебя");
       } else if (index == -1 || index >= 0 && index < line.answers.size()) {
          String chosen = index == -1 ? "молчит" : line.answers.get(index);
@@ -113,11 +113,11 @@ public final class Talk {
       }
    }
 
-   public static void gift(BoryaEntity who, class_1657 from, class_1799 what) {
-      if (from != null && what != null && !what.method_7960() && !open.isEmpty()) {
+   public static void gift(BoryaEntity who, Player from, ItemStack what) {
+      if (from != null && what != null && !what.isEmpty() && !open.isEmpty()) {
          for (Talk.Line line : List.copyOf(open.values())) {
-            if (line.wantsGift && line.player.equals(from.method_5667()) && line.asked.equals(who.method_5667())) {
-               line.given = what.method_7972();
+            if (line.wantsGift && line.player.equals(from.getUUID()) && line.asked.equals(who.getUUID())) {
+               line.given = what.copy();
                line.giver = from;
                finish(line, "дал вещь");
                return;
@@ -174,7 +174,7 @@ public final class Talk {
          .append(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")))
          .append("\n\n");
       text.append("=== задача ===\n").append(task).append("\n\n");
-      text.append("=== кто говорит ===\n").append(who.method_5477().getString()).append('\n');
+      text.append("=== кто говорит ===\n").append(who.getName().getString()).append('\n');
 
       for (Meter meter : who.meters().all()) {
          text.append(String.format("%s %.1f из %.0f%n", meter.name(), meter.value(), meter.max()));
@@ -195,7 +195,7 @@ public final class Talk {
          text.append("- ").append("молчит").append("   (не ответил вовремя)\n");
       }
 
-      long now = who.method_37908().method_8510();
+      long now = who.level().getGameTime();
       List<Diary.Entry> recent = who.diary().all(now);
       text.append("\n=== недавнее из журнала ===\n");
       if (recent.isEmpty()) {
@@ -235,8 +235,8 @@ public final class Talk {
       final UUID asked;
       final List<String> answers;
       final boolean wantsGift;
-      class_1799 given = class_1799.field_8037;
-      class_1657 giver;
+      ItemStack given = ItemStack.EMPTY;
+      Player giver;
       long until;
       String answer;
       Consumer<String> then;
@@ -254,11 +254,11 @@ public final class Talk {
          return this.answer;
       }
 
-      public class_1799 given() {
+      public ItemStack given() {
          return this.given;
       }
 
-      public class_1657 giver() {
+      public Player giver() {
          return this.giver;
       }
    }

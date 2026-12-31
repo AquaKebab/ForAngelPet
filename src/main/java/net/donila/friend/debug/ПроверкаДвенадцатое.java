@@ -6,23 +6,23 @@ import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.OwnLoading;
 import net.donila.friend.mind.Settings;
-import net.minecraft.class_1297;
-import net.minecraft.class_1299;
-import net.minecraft.class_1303;
-import net.minecraft.class_1542;
-import net.minecraft.class_1667;
-import net.minecraft.class_1688;
-import net.minecraft.class_1690;
-import net.minecraft.class_1695;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_1923;
-import net.minecraft.class_2246;
-import net.minecraft.class_2338;
-import net.minecraft.class_238;
-import net.minecraft.class_243;
-import net.minecraft.class_3218;
-import net.minecraft.class_2902.class_2903;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.boat.Boat;
+import net.minecraft.world.entity.vehicle.minecart.Minecart;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.levelgen.Heightmap.Types;
 
 public final class ПроверкаДвенадцатое {
    static final int ПОЛЕ_X = 4780;
@@ -35,13 +35,13 @@ public final class ПроверкаДвенадцатое {
    static final int У_МОРЯ_Z = -626;
    static final int ОЗЕРО_X = 4600;
    static final int ОЗЕРО_Z = -3150;
-   static final class_2338 ДЕРЕВО = new class_2338(1803, 70, -835);
+   static final BlockPos ДЕРЕВО = new BlockPos(1803, 70, -835);
    public static final List<Проверка.Пункт> ПУНКТЫ = List.of(
       new Проверка.Пункт(
          "Проверка: еда от тебя, пока ищет зверя",
          "Боря голоден и ищет зверя, зверей вокруг нет. У тебя 4 жареные курицы. Подойди к Боре, пока он ищет, и кинь ему одну (Q), глядя на него, хоть на бегу.",
          "Бросает искать, идёт к курице и сразу берёт её, благодарит и ест. Пока ты не кинул, ходит по округе, ищет зверя.",
-         с -> ПроверкаГолод.голодный(с, 4.0, б -> тебе(с, new class_1799(class_1802.field_8544, 4)))
+         с -> ПроверкаГолод.голодный(с, 4.0, б -> тебе(с, new ItemStack(Items.COOKED_CHICKEN, 4)))
       ),
       new Проверка.Пункт(
          "Проверка: долго шёл к тебе",
@@ -67,7 +67,7 @@ public final class ПроверкаДвенадцатое {
          "Камера окна под водой: всё в синей дымке цвета воды, как в игре, видно ближе, неба нет. Сперва темнее и гуще, через несколько секунд светлее, как у тебя, когда ныряешь. Борю видно. Камера над водой: Борю видно сквозь воду, круглой дыры в воде нет.",
          с -> с.уОзера(4600, -3150).через(10, б -> {
             int y = рельеф(с.мир, 4600, -3150);
-            б.method_5859(4600.5, y - 4, -3155.5);
+            б.teleportTo(4600.5, y - 4, -3155.5);
          })
       ),
       new Проверка.Пункт(
@@ -86,7 +86,7 @@ public final class ПроверкаДвенадцатое {
          "Проверка: окно H, частицы рядом",
          "Боря рядом и ждёт, в двух шагах от него горит костёр. В руке у тебя лопата. Открой окно на H, посмотри на дым, потом закрой окно, вскопай пару блоков земли рядом с Борей и снова открой окно.",
          "В окне виден дым костра. Когда копаешь рядом с Борей, в окне видно, как летят крошки земли (открой окно сразу после удара).",
-         с -> рядом(с, 4).подождиМеня().вРуку(class_1802.field_8699).через(20, ПроверкаДвенадцатое::костёр)
+         с -> рядом(с, 4).подождиМеня().вРуку(Items.IRON_SHOVEL).через(20, ПроверкаДвенадцатое::костёр)
       ),
       new Проверка.Пункт(
          "Проверка: окно H, частицы у Бори издалека",
@@ -106,9 +106,9 @@ public final class ПроверкаДвенадцатое {
    }
 
    static void костёр(BoryaEntity б) {
-      if (б.method_37908() instanceof class_3218 мир) {
-         class_2338 var3 = class_2338.method_49637(б.method_23317() + 2.0, б.method_23318(), б.method_23321());
-         мир.method_8652(var3, class_2246.field_17350.method_9564(), 3);
+      if (б.level() instanceof ServerLevel мир) {
+         BlockPos var3 = BlockPos.containing(б.getX() + 2.0, б.getY(), б.getZ());
+         мир.setBlock(var3, Blocks.CAMPFIRE.defaultBlockState(), 3);
       }
    }
 
@@ -122,108 +122,108 @@ public final class ПроверкаДвенадцатое {
       return с.поле(4604, -2876, даль);
    }
 
-   static void прибрать(class_3218 мир, int x, int z) {
-      мир.method_8497(x >> 4, z >> 4);
-      class_238 вокруг = new class_238(x - 12, мир.method_31607(), z - 12, x + 12, мир.method_31600(), z + 12);
+   static void прибрать(ServerLevel мир, int x, int z) {
+      мир.getChunk(x >> 4, z >> 4);
+      AABB вокруг = new AABB(x - 12, мир.getMinY(), z - 12, x + 12, мир.getMaxY(), z + 12);
 
-      for (class_1297 е : мир.method_8390(
-         class_1297.class,
+      for (Entity е : мир.getEntitiesOfClass(
+         Entity.class,
          вокруг,
-         еx -> еx instanceof class_1542 || еx instanceof class_1667 || еx instanceof class_1690 || еx instanceof class_1688 || еx instanceof class_1303
+         еx -> еx instanceof ItemEntity || еx instanceof Arrow || еx instanceof Boat || еx instanceof AbstractMinecart || еx instanceof ExperienceOrb
       )) {
-         е.method_31472();
+         е.discard();
       }
 
       for (int dx = -10; dx <= 10; dx++) {
          for (int dz = -8; dz <= 8; dz++) {
             int cx = x + dx;
             int cz = z + dz;
-            int было = мир.method_14178().method_12129().method_16397(cx, cz, class_2903.field_13195, мир, мир.method_14178().method_41248());
+            int было = мир.getChunkSource().getGenerator().getBaseHeight(cx, cz, Types.OCEAN_FLOOR_WG, мир, мир.getChunkSource().randomState());
             int стало = рельеф(мир, cx, cz);
 
             for (int y = стало - 1; y <= стало + 1; y++) {
-               class_2338 p = new class_2338(cx, y, cz);
-               if (мир.method_8320(p).method_27852(class_2246.field_17350)) {
-                  мир.method_8652(p, class_2246.field_10124.method_9564(), 3);
+               BlockPos p = new BlockPos(cx, y, cz);
+               if (мир.getBlockState(p).is(Blocks.CAMPFIRE)) {
+                  мир.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
                }
             }
 
             for (int y = рельеф(мир, cx, cz); y < было; y++) {
-               мир.method_8652(new class_2338(cx, y, cz), y == было - 1 ? class_2246.field_10219.method_9564() : class_2246.field_10566.method_9564(), 3);
+               мир.setBlock(new BlockPos(cx, y, cz), y == было - 1 ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.DIRT.defaultBlockState(), 3);
             }
          }
       }
    }
 
-   static void вдаль(class_3218 мир, BoryaEntity б, int x, int z) {
-      мир.method_8497(x >> 4, z >> 4);
-      б.method_5859(x + 0.5, рельеф(мир, x, z), z + 0.5);
-      б.method_18799(class_243.field_1353);
+   static void вдаль(ServerLevel мир, BoryaEntity б, int x, int z) {
+      мир.getChunk(x >> 4, z >> 4);
+      б.teleportTo(x + 0.5, рельеф(мир, x, z), z + 0.5);
+      б.setDeltaMovement(Vec3.ZERO);
       разбудить(мир, б);
    }
 
-   static void разбудить(class_3218 мир, BoryaEntity б) {
-      class_1923 кусок = б.method_31476();
+   static void разбудить(ServerLevel мир, BoryaEntity б) {
+      ChunkPos кусок = б.chunkPosition();
 
       for (int dx = -2; dx <= 2; dx++) {
          for (int dz = -2; dz <= 2; dz++) {
-            мир.method_8497(кусок.field_9181 + dx, кусок.field_9180 + dz);
+            мир.getChunk(кусок.x + dx, кусок.z + dz);
          }
       }
 
-      мир.method_14178().method_17297(OwnLoading.БУДИЛЬНИК, кусок, Settings.get().ownLoading(), кусок);
+      мир.getChunkSource().addRegionTicket(OwnLoading.БУДИЛЬНИК, кусок, Settings.get().ownLoading(), кусок);
    }
 
    private static void подДеревом(Проверка.Сцена с) {
-      class_3218 мир = с.мир;
-      мир.method_8497(ДЕРЕВО.method_10263() >> 4, ДЕРЕВО.method_10260() >> 4);
-      мир.method_8497(111, -40);
-      с.наМесте(new class_2338(1785, рельеф(мир, 1785, -626), -626), 180.0F);
-      мир.method_27910(0, 300, true, false);
+      ServerLevel мир = с.мир;
+      мир.getChunk(ДЕРЕВО.getX() >> 4, ДЕРЕВО.getZ() >> 4);
+      мир.getChunk(111, -40);
+      с.наМесте(new BlockPos(1785, рельеф(мир, 1785, -626), -626), 180.0F);
+      мир.setWeatherParameters(0, 300, true, false);
       с.заТобой().потом(б -> {
-         б.method_5859(ДЕРЕВО.method_10263() + 0.5, ДЕРЕВО.method_10264(), ДЕРЕВО.method_10260() + 0.5);
+         б.teleportTo(ДЕРЕВО.getX() + 0.5, ДЕРЕВО.getY(), ДЕРЕВО.getZ() + 0.5);
          неБылРядом(б);
          разбудить(мир, б);
       });
    }
 
    static void вещиВокруг(BoryaEntity б) {
-      if (б.method_37908() instanceof class_3218 мир) {
-         double var12 = б.method_23317();
-         double z = б.method_23321();
+      if (б.level() instanceof ServerLevel мир) {
+         double var12 = б.getX();
+         double z = б.getZ();
          int y = рельеф(мир, (int)Math.floor(var12), (int)Math.floor(z));
-         class_1799[] вещи = new class_1799[]{
-            new class_1799(class_1802.field_8176, 3),
-            new class_1799(class_1802.field_8620, 2),
-            new class_1799(class_1802.field_8511),
-            new class_1799(class_1802.field_8606, 2)
+         ItemStack[] вещи = new ItemStack[]{
+            new ItemStack(Items.COOKED_BEEF, 3),
+            new ItemStack(Items.IRON_INGOT, 2),
+            new ItemStack(Items.ROTTEN_FLESH),
+            new ItemStack(Items.BONE, 2)
          };
 
          for (int стрела = 0; стрела < вещи.length; стрела++) {
             double угол = стрела * Math.PI / 2.0;
-            class_1542 вещь = new class_1542(мир, var12 + 3.0 * Math.cos(угол), y + 0.5, z + 3.0 * Math.sin(угол), вещи[стрела], 0.0, 0.1, 0.0);
-            вещь.method_6982(12000);
-            мир.method_8649(вещь);
+            ItemEntity вещь = new ItemEntity(мир, var12 + 3.0 * Math.cos(угол), y + 0.5, z + 3.0 * Math.sin(угол), вещи[стрела], 0.0, 0.1, 0.0);
+            вещь.setPickUpDelay(12000);
+            мир.addFreshEntity(вещь);
          }
 
-         class_1667 стрела = new class_1667(class_1299.field_6122, мир);
-         стрела.method_5814(var12 - 4.0, y + 3.0, z + 1.0);
-         стрела.method_18800(0.0, -1.0, 0.0);
-         мир.method_8649(стрела);
-         class_1690 лодка = (class_1690)class_1299.field_6121.method_5883(мир);
+         Arrow стрела = new Arrow(EntityType.ARROW, мир);
+         стрела.setPos(var12 - 4.0, y + 3.0, z + 1.0);
+         стрела.setDeltaMovement(0.0, -1.0, 0.0);
+         мир.addFreshEntity(стрела);
+         Boat лодка = (Boat)EntityType.BOAT.create(мир);
          if (лодка != null) {
-            лодка.method_5808(var12 + 5.0, y, z - 3.0, 30.0F, 0.0F);
-            мир.method_8649(лодка);
+            лодка.snapTo(var12 + 5.0, y, z - 3.0, 30.0F, 0.0F);
+            мир.addFreshEntity(лодка);
          }
 
-         class_1695 вагонетка = (class_1695)class_1299.field_6096.method_5883(мир);
+         Minecart вагонетка = (Minecart)EntityType.MINECART.create(мир);
          if (вагонетка != null) {
-            вагонетка.method_5808(var12 - 5.0, y, z - 3.0, 0.0F, 0.0F);
-            мир.method_8649(вагонетка);
+            вагонетка.snapTo(var12 - 5.0, y, z - 3.0, 0.0F, 0.0F);
+            мир.addFreshEntity(вагонетка);
          }
 
          for (int i = 0; i < 4; i++) {
-            мир.method_8649(new class_1303(мир, var12 + 1.5 - i, y + 0.3, z + 4.0, 3 + i * 5));
+            мир.addFreshEntity(new ExperienceOrb(мир, var12 + 1.5 - i, y + 0.3, z + 4.0, 3 + i * 5));
          }
       }
    }
@@ -238,11 +238,11 @@ public final class ПроверкаДвенадцатое {
       }
    }
 
-   private static void тебе(Проверка.Сцена с, class_1799 что) {
-      с.ты.method_31548().method_7394(что);
+   private static void тебе(Проверка.Сцена с, ItemStack что) {
+      с.ты.getInventory().add(что);
    }
 
-   private static int рельеф(class_3218 мир, int x, int z) {
-      return мир.method_8624(class_2903.field_13203, x, z);
+   private static int рельеф(ServerLevel мир, int x, int z) {
+      return мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z);
    }
 }

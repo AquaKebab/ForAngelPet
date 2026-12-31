@@ -24,10 +24,10 @@ import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.After;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.Disconnect;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.Join;
-import net.minecraft.class_2168;
-import net.minecraft.class_2170;
-import net.minecraft.class_2561;
-import net.minecraft.class_3222;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.MinecraftServer;
 
 public final class BoryaUpdate28Entry implements ModInitializer {
@@ -37,54 +37,54 @@ public final class BoryaUpdate28Entry implements ModInitializer {
       ServerLivingEntityEvents.AFTER_DEATH.register((AfterDeath)(var0, var1) -> BoryaNetherUpgradeHelper.onEntityDeath(var0, var1));
       ServerTickEvents.END_SERVER_TICK.register(BoryaModCompatHelper::tickServer);
       ServerTickEvents.END_SERVER_TICK.register(BoryaBugfixes281Helper::tickServer);
-      ServerPlayConnectionEvents.JOIN.register((Join)(var0, var1, var2) -> BoryaUpdate28Network.sendWardrobeExtraTo(var0.method_32311()));
-      ServerPlayConnectionEvents.DISCONNECT.register((Disconnect)(var0, var1) -> BoryaPetNetwork.onPlayerDisconnect(var0.method_32311()));
+      ServerPlayConnectionEvents.JOIN.register((Join)(var0, var1, var2) -> BoryaUpdate28Network.sendWardrobeExtraTo(var0.getPlayer()));
+      ServerPlayConnectionEvents.DISCONNECT.register((Disconnect)(var0, var1) -> BoryaPetNetwork.onPlayerDisconnect(var0.getPlayer()));
       PlayerBlockBreakEvents.AFTER.register((After)(var0, var1, var2, var3, var4) -> BoryaBugfixes281Helper.onPlayerBrokeBlock(var0, var1, var2, var3));
       UseEntityCallback.EVENT.register((UseEntityCallback)(var0, var1, var2, var3, var4) -> BoryaModCompatHelper.onPlayerUseEntity(var0, var1, var2, var3));
       CommandRegistrationCallback.EVENT
          .register(
             (CommandRegistrationCallback)(var0, var1, var2) -> {
-               var0.register((LiteralArgumentBuilder)class_2170.method_9247("boryacompat").executes(var0x -> {
+               var0.register((LiteralArgumentBuilder)Commands.literal("boryacompat").executes(var0x -> {
                   List var1x = BoryaModCompatHelper.getCompatEntries();
-                  ((class_2168)var0x.getSource()).method_9226(() -> class_2561.method_43470("§e✦ Совместимость Бори 2.8.1:"), false);
+                  ((CommandSourceStack)var0x.getSource()).sendSuccess(() -> Component.literal("§e✦ Совместимость Бори 2.8.1:"), false);
 
                   for (BoryaModCompatHelper.CompatEntry var3 : var1x) {
                      String var4 = (var3.loaded() ? "§a[+]§r " : "§8[-]§7 ") + var3.name() + " §8(" + var3.desc() + ")";
-                     ((class_2168)var0x.getSource()).method_9226(() -> class_2561.method_43470(var4), false);
+                     ((CommandSourceStack)var0x.getSource()).sendSuccess(() -> Component.literal(var4), false);
                   }
 
-                  if (((class_2168)var0x.getSource()).method_9228() instanceof class_3222 var5) {
+                  if (((CommandSourceStack)var0x.getSource()).getEntity() instanceof ServerPlayer var5) {
                      BoryaUpdate28Network.sendControlTo(var5, "settings");
                   }
 
                   return 1;
                }));
                var0.register(
-                  (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)class_2170.method_9247(
+                  (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal(
                                     "borya4thwall"
                                  )
                                  .executes(var0x -> {
-                                    class_3222 var1x = ((class_2168)var0x.getSource()).method_9207();
+                                    ServerPlayer var1x = ((CommandSourceStack)var0x.getSource()).getPlayerOrException();
                                     BoryaUpdate28Network.sendControlTo(var1x, "consent");
                                     return 1;
                                  }))
-                              .then(class_2170.method_9247("consent").executes(var0x -> {
-                                 class_3222 var1x = ((class_2168)var0x.getSource()).method_9207();
+                              .then(Commands.literal("consent").executes(var0x -> {
+                                 ServerPlayer var1x = ((CommandSourceStack)var0x.getSource()).getPlayerOrException();
                                  BoryaUpdate28Network.sendControlTo(var1x, "consent");
                                  return 1;
                               })))
-                           .then(class_2170.method_9247("on").executes(var0x -> {
-                              class_3222 var1x = ((class_2168)var0x.getSource()).method_9207();
+                           .then(Commands.literal("on").executes(var0x -> {
+                              ServerPlayer var1x = ((CommandSourceStack)var0x.getSource()).getPlayerOrException();
                               BoryaUpdate28Network.sendControlTo(var1x, "on");
                               return 1;
                            })))
-                        .then(class_2170.method_9247("off").executes(var0x -> {
-                           class_3222 var1x = ((class_2168)var0x.getSource()).method_9207();
+                        .then(Commands.literal("off").executes(var0x -> {
+                           ServerPlayer var1x = ((CommandSourceStack)var0x.getSource()).getPlayerOrException();
                            BoryaUpdate28Network.sendControlTo(var1x, "off");
                            return 1;
                         })))
-                     .then(class_2170.method_9247("status").executes(var0x -> {
-                        class_3222 var1x = ((class_2168)var0x.getSource()).method_9207();
+                     .then(Commands.literal("status").executes(var0x -> {
+                        ServerPlayer var1x = ((CommandSourceStack)var0x.getSource()).getPlayerOrException();
                         BoryaUpdate28Network.sendControlTo(var1x, "status");
                         return 1;
                      }))
@@ -92,16 +92,16 @@ public final class BoryaUpdate28Entry implements ModInitializer {
                var0.register(buildMpCommand("boryamp"));
                var0.register(buildMpCommand("борямп"));
                var0.register(
-                  (LiteralArgumentBuilder)class_2170.method_9247("боряубрать")
+                  (LiteralArgumentBuilder)Commands.literal("боряубрать")
                      .executes(
                         var0x -> {
-                           class_3222 var1x = ((class_2168)var0x.getSource()).method_9207();
+                           ServerPlayer var1x = ((CommandSourceStack)var0x.getSource()).getPlayerOrException();
                            int var2x = BoryaMultiplayerHelper.dismissPlayerBorya(
-                              ((class_2168)var0x.getSource()).method_9211(), var1x.method_5667(), var1x, true
+                              ((CommandSourceStack)var0x.getSource()).getServer(), var1x.getUUID(), var1x, true
                            );
-                           ((class_2168)var0x.getSource())
-                              .method_9226(
-                                 () -> class_2561.method_43470(
+                           ((CommandSourceStack)var0x.getSource())
+                              .sendSuccess(
+                                 () -> Component.literal(
                                     var2x > 0
                                        ? "§6✦ §eБоря §8» §aТвой Боря убран и отключён, все его вещи возвращены. Вернуть: §e/boryamp on"
                                        : "§6✦ §eБоря §8» §eАвтоспавн твоего Бори отключён (активного Бори не было). Вернуть: §e/boryamp on"
@@ -122,30 +122,30 @@ public final class BoryaUpdate28Entry implements ModInitializer {
       });
    }
 
-   private static boolean canManageServerMp(class_2168 var0) {
+   private static boolean canManageServerMp(CommandSourceStack var0) {
       if (var0 == null) {
          return false;
       }
 
-      MinecraftServer var1 = var0.method_9211();
-      return var1 != null && !var1.method_3816() ? true : var0.method_9259(2);
+      MinecraftServer var1 = var0.getServer();
+      return var1 != null && !var1.method_3816() ? true : var0.hasPermission(2);
    }
 
-   private static LiteralArgumentBuilder<class_2168> buildMpCommand(String var0) {
-      return (LiteralArgumentBuilder<class_2168>)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)class_2170.method_9247(
+   private static LiteralArgumentBuilder<CommandSourceStack> buildMpCommand(String var0) {
+      return (LiteralArgumentBuilder<CommandSourceStack>)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal(
                                     var0
                                  )
-                                 .executes(var0x -> sendMpStatus((class_2168)var0x.getSource())))
-                              .then(class_2170.method_9247("status").executes(var0x -> sendMpStatus((class_2168)var0x.getSource()))))
+                                 .executes(var0x -> sendMpStatus((CommandSourceStack)var0x.getSource())))
+                              .then(Commands.literal("status").executes(var0x -> sendMpStatus((CommandSourceStack)var0x.getSource()))))
                            .then(
-                              ((LiteralArgumentBuilder)class_2170.method_9247("single").requires(BoryaUpdate28Entry::canManageServerMp))
+                              ((LiteralArgumentBuilder)Commands.literal("single").requires(BoryaUpdate28Entry::canManageServerMp))
                                  .executes(
                                     var0x -> {
-                                       class_3222 var1 = ((class_2168)var0x.getSource()).method_9228() instanceof class_3222 var2 ? var2 : null;
-                                       int var4 = BoryaMultiplayerHelper.switchMultiplayerMode(((class_2168)var0x.getSource()).method_9211(), var1, true);
-                                       ((class_2168)var0x.getSource())
-                                          .method_9226(
-                                             () -> class_2561.method_43470(
+                                       ServerPlayer var1 = ((CommandSourceStack)var0x.getSource()).getEntity() instanceof ServerPlayer var2 ? var2 : null;
+                                       int var4 = BoryaMultiplayerHelper.switchMultiplayerMode(((CommandSourceStack)var0x.getSource()).getServer(), var1, true);
+                                       ((CommandSourceStack)var0x.getSource())
+                                          .sendSuccess(
+                                             () -> Component.literal(
                                                 "§6✦ §eМультиплеер Бори §8» §aВключён режим «1 общий Боря на всех»! §7Убрано лишних Борь: §f"
                                                    + var4
                                                    + "§7 (все вещи сохранены)."
@@ -157,38 +157,38 @@ public final class BoryaUpdate28Entry implements ModInitializer {
                                  )
                            ))
                         .then(
-                           ((LiteralArgumentBuilder)class_2170.method_9247("personal").requires(BoryaUpdate28Entry::canManageServerMp))
+                           ((LiteralArgumentBuilder)Commands.literal("personal").requires(BoryaUpdate28Entry::canManageServerMp))
                               .executes(
                                  var0x -> {
-                                    class_3222 var1 = ((class_2168)var0x.getSource()).method_9228() instanceof class_3222 var2 ? var2 : null;
-                                    BoryaMultiplayerHelper.switchMultiplayerMode(((class_2168)var0x.getSource()).method_9211(), var1, false);
-                                    ((class_2168)var0x.getSource())
-                                       .method_9226(
-                                          () -> class_2561.method_43470("§6✦ §eМультиплеер Бори §8» §bВключён режим «Личный Боря у каждого игрока»!"), true
+                                    ServerPlayer var1 = ((CommandSourceStack)var0x.getSource()).getEntity() instanceof ServerPlayer var2 ? var2 : null;
+                                    BoryaMultiplayerHelper.switchMultiplayerMode(((CommandSourceStack)var0x.getSource()).getServer(), var1, false);
+                                    ((CommandSourceStack)var0x.getSource())
+                                       .sendSuccess(
+                                          () -> Component.literal("§6✦ §eМультиплеер Бори §8» §bВключён режим «Личный Боря у каждого игрока»!"), true
                                        );
                                     return 1;
                                  }
                               )
                         ))
                      .then(
-                        ((LiteralArgumentBuilder)class_2170.method_9247("off").executes(var0x -> dismissSelf((class_2168)var0x.getSource())))
+                        ((LiteralArgumentBuilder)Commands.literal("off").executes(var0x -> dismissSelf((CommandSourceStack)var0x.getSource())))
                            .then(
-                              ((RequiredArgumentBuilder)class_2170.method_9244("player", StringArgumentType.word()).requires(var0x -> var0x.method_9259(2)))
-                                 .executes(var0x -> dismissNamed((class_2168)var0x.getSource(), StringArgumentType.getString(var0x, "player")))
+                              ((RequiredArgumentBuilder)Commands.argument("player", StringArgumentType.word()).requires(var0x -> var0x.hasPermission(2)))
+                                 .executes(var0x -> dismissNamed((CommandSourceStack)var0x.getSource(), StringArgumentType.getString(var0x, "player")))
                            )
                      ))
-                  .then(class_2170.method_9247("dismiss").executes(var0x -> dismissSelf((class_2168)var0x.getSource()))))
-               .then(class_2170.method_9247("on").executes(var0x -> enableSelf((class_2168)var0x.getSource()))))
-            .then(class_2170.method_9247("enable").executes(var0x -> enableSelf((class_2168)var0x.getSource()))))
+                  .then(Commands.literal("dismiss").executes(var0x -> dismissSelf((CommandSourceStack)var0x.getSource()))))
+               .then(Commands.literal("on").executes(var0x -> enableSelf((CommandSourceStack)var0x.getSource()))))
+            .then(Commands.literal("enable").executes(var0x -> enableSelf((CommandSourceStack)var0x.getSource()))))
          .then(
-            ((LiteralArgumentBuilder)class_2170.method_9247("clean").requires(BoryaUpdate28Entry::canManageServerMp))
+            ((LiteralArgumentBuilder)Commands.literal("clean").requires(BoryaUpdate28Entry::canManageServerMp))
                .executes(
                   var0x -> {
-                     class_3222 var1 = ((class_2168)var0x.getSource()).method_9228() instanceof class_3222 var2 ? var2 : null;
-                     int var4 = BoryaMultiplayerHelper.cleanExtraUnownedBoryas(((class_2168)var0x.getSource()).method_9211(), var1);
-                     ((class_2168)var0x.getSource())
-                        .method_9226(
-                           () -> class_2561.method_43470("§6✦ §eМультиплеер Бори §8» §aОчистка завершена, убрано лишних/отключённых Борь: §f" + var4), true
+                     ServerPlayer var1 = ((CommandSourceStack)var0x.getSource()).getEntity() instanceof ServerPlayer var2 ? var2 : null;
+                     int var4 = BoryaMultiplayerHelper.cleanExtraUnownedBoryas(((CommandSourceStack)var0x.getSource()).getServer(), var1);
+                     ((CommandSourceStack)var0x.getSource())
+                        .sendSuccess(
+                           () -> Component.literal("§6✦ §eМультиплеер Бори §8» §aОчистка завершена, убрано лишних/отключённых Борь: §f" + var4), true
                         );
                      return 1;
                   }
@@ -196,21 +196,21 @@ public final class BoryaUpdate28Entry implements ModInitializer {
          );
    }
 
-   private static int sendMpStatus(class_2168 var0) {
-      class_3222 var1 = var0.method_9228() instanceof class_3222 var2 ? var2 : null;
+   private static int sendMpStatus(CommandSourceStack var0) {
+      ServerPlayer var1 = var0.getEntity() instanceof ServerPlayer var2 ? var2 : null;
 
-      for (String var5 : BoryaMultiplayerHelper.buildStatusLines(var0.method_9211(), var1)) {
-         var0.method_9226(() -> class_2561.method_43470(var5), false);
+      for (String var5 : BoryaMultiplayerHelper.buildStatusLines(var0.getServer(), var1)) {
+         var0.sendSuccess(() -> Component.literal(var5), false);
       }
 
       return 1;
    }
 
-   private static int dismissSelf(class_2168 var0) {
-      if (var0.method_9228() instanceof class_3222 var1) {
-         int var3 = BoryaMultiplayerHelper.dismissPlayerBorya(var0.method_9211(), var1.method_5667(), var1, true);
-         var0.method_9226(
-            () -> class_2561.method_43470(
+   private static int dismissSelf(CommandSourceStack var0) {
+      if (var0.getEntity() instanceof ServerPlayer var1) {
+         int var3 = BoryaMultiplayerHelper.dismissPlayerBorya(var0.getServer(), var1.getUUID(), var1, true);
+         var0.sendSuccess(
+            () -> Component.literal(
                var3 > 0
                   ? "§6✦ §eБоря §8» §aТвой Боря убран и отключён, вещи возвращены. Вернуть: §e/boryamp on"
                   : "§6✦ §eБоря §8» §eАвтоспавн твоего Бори отключён. Вернуть: §e/boryamp on"
@@ -223,18 +223,18 @@ public final class BoryaUpdate28Entry implements ModInitializer {
       }
    }
 
-   private static int dismissNamed(class_2168 var0, String var1) {
-      MinecraftServer var2 = var0.method_9211();
-      class_3222 var3 = var2.method_3760().method_14566(var1);
+   private static int dismissNamed(CommandSourceStack var0, String var1) {
+      MinecraftServer var2 = var0.getServer();
+      ServerPlayer var3 = var2.method_3760().getPlayerByName(var1);
       if (var3 == null) {
-         var0.method_9213(class_2561.method_43470("§cИгрок «" + var1 + "» сейчас не в сети."));
+         var0.sendFailure(Component.literal("§cИгрок «" + var1 + "» сейчас не в сети."));
          return 0;
       } else {
-         class_3222 var4 = var0.method_9228() instanceof class_3222 var5 ? var5 : var3;
-         int var7 = BoryaMultiplayerHelper.dismissPlayerBorya(var2, var3.method_5667(), var4, true);
-         var0.method_9226(
-            () -> class_2561.method_43470(
-               "§6✦ §eМультиплеер Бори §8» §aБоря игрока §f" + var3.method_5477().getString() + " §aубран и отключён (удалено: " + var7 + ")."
+         ServerPlayer var4 = var0.getEntity() instanceof ServerPlayer var5 ? var5 : var3;
+         int var7 = BoryaMultiplayerHelper.dismissPlayerBorya(var2, var3.getUUID(), var4, true);
+         var0.sendSuccess(
+            () -> Component.literal(
+               "§6✦ §eМультиплеер Бори §8» §aБоря игрока §f" + var3.getName().getString() + " §aубран и отключён (удалено: " + var7 + ")."
             ),
             true
          );
@@ -242,11 +242,11 @@ public final class BoryaUpdate28Entry implements ModInitializer {
       }
    }
 
-   private static int enableSelf(class_2168 var0) {
-      if (var0.method_9228() instanceof class_3222 var1) {
-         BoryaEntity var3 = BoryaMultiplayerHelper.enablePlayerBorya(var0.method_9211(), var1);
-         var0.method_9226(
-            () -> class_2561.method_43470(
+   private static int enableSelf(CommandSourceStack var0) {
+      if (var0.getEntity() instanceof ServerPlayer var1) {
+         BoryaEntity var3 = BoryaMultiplayerHelper.enablePlayerBorya(var0.getServer(), var1);
+         var0.sendSuccess(
+            () -> Component.literal(
                var3 != null ? "§6✦ §eБоря §8» §aТвой Боря снова с тобой!" : "§6✦ §eБоря §8» §eНе удалось призвать Борю — проверь §e/boryareturn§e."
             ),
             false

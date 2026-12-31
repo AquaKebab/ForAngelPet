@@ -2,9 +2,9 @@ package com.boryaaddon.mixin;
 
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.task.ДеревянныеВещи;
-import net.minecraft.class_2338;
-import net.minecraft.class_2680;
-import net.minecraft.class_3218;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.server.level.ServerLevel;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Desc;
@@ -14,13 +14,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ДеревянныеВещи.class)
 public final class CraftStandFixMixin {
    @Inject(
-      target = @Desc(value = "гдеВстать", args = {class_3218.class, BoryaEntity.class, class_2338.class}, ret = class_2338.class),
+      target = @Desc(value = "гдеВстать", args = {ServerLevel.class, BoryaEntity.class, BlockPos.class}, ret = BlockPos.class),
       at = @At("RETURN"),
       cancellable = true
    )
-   private static void boryaaddon$fallbackStandSpot(class_3218 sl, BoryaEntity borya, class_2338 target, CallbackInfoReturnable<class_2338> cir) {
+   private static void boryaaddon$fallbackStandSpot(ServerLevel sl, BoryaEntity borya, BlockPos target, CallbackInfoReturnable<BlockPos> cir) {
       if (cir.getReturnValue() == null && sl != null && borya != null && target != null) {
-         class_2338 best = null;
+         BlockPos best = null;
          double bestScore = Double.MAX_VALUE;
 
          for (int dx = -2; dx <= 2; dx++) {
@@ -29,12 +29,12 @@ public final class CraftStandFixMixin {
                   int distSqTarget = dx * dx + dz * dz;
                   if (distSqTarget <= 5) {
                      for (int dy = -1; dy <= 2; dy++) {
-                        class_2338 cand = target.method_10069(dx, dy, dz);
+                        BlockPos cand = target.offset(dx, dy, dz);
                         if (isLenientStandable(sl, cand)) {
-                           double score = distSqTarget * 6.0 + cand.method_19770(borya.method_19538()) * 0.25 + Math.abs(dy) * 2.0;
+                           double score = distSqTarget * 6.0 + cand.distToCenterSqr(borya.position()) * 0.25 + Math.abs(dy) * 2.0;
                            if (score < bestScore) {
                               bestScore = score;
-                              best = cand.method_10062();
+                              best = cand.immutable();
                            }
                         }
                      }
@@ -49,12 +49,12 @@ public final class CraftStandFixMixin {
       }
    }
 
-   private static boolean isLenientStandable(class_3218 sl, class_2338 pos) {
-      if (sl.method_8316(pos).method_15769() && sl.method_8316(pos.method_10084()).method_15769()) {
-         class_2680 feet = sl.method_8320(pos);
-         class_2680 head = sl.method_8320(pos.method_10084());
-         class_2680 floor = sl.method_8320(pos.method_10074());
-         return !feet.method_51366() && !head.method_51366() ? !floor.method_26220(sl, pos.method_10074()).method_1110() : false;
+   private static boolean isLenientStandable(ServerLevel sl, BlockPos pos) {
+      if (sl.getFluidState(pos).isEmpty() && sl.getFluidState(pos.above()).isEmpty()) {
+         BlockState feet = sl.getBlockState(pos);
+         BlockState head = sl.getBlockState(pos.above());
+         BlockState floor = sl.getBlockState(pos.below());
+         return !feet.blocksMotion() && !head.blocksMotion() ? !floor.getCollisionShape(sl, pos.below()).isEmpty() : false;
       } else {
          return false;
       }

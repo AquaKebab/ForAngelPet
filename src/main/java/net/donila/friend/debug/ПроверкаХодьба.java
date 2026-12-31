@@ -9,29 +9,29 @@ import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.task.Foe;
 import net.donila.friend.task.Цветок;
-import net.minecraft.class_124;
-import net.minecraft.class_1299;
-import net.minecraft.class_1304;
-import net.minecraft.class_1308;
-import net.minecraft.class_1642;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_1935;
-import net.minecraft.class_2246;
-import net.minecraft.class_2248;
-import net.minecraft.class_2338;
-import net.minecraft.class_2561;
-import net.minecraft.class_2680;
-import net.minecraft.class_2960;
-import net.minecraft.class_4050;
-import net.minecraft.class_7923;
-import net.minecraft.class_2902.class_2903;
+import net.minecraft.ChatFormatting;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.levelgen.Heightmap.Types;
 
 public final class ПроверкаХодьба {
-   private static final class_2338 МАЛЕНЬКАЯ = new class_2338(4288, 72, -3230);
-   private static final class_2338 ГЛУБОКАЯ = new class_2338(4373, 58, -3113);
-   private static final class_2338 ДОМИК = new class_2338(4423, 0, -3103);
+   private static final BlockPos МАЛЕНЬКАЯ = new BlockPos(4288, 72, -3230);
+   private static final BlockPos ГЛУБОКАЯ = new BlockPos(4373, 58, -3113);
+   private static final BlockPos ДОМИК = new BlockPos(4423, 0, -3103);
    public static final List<Проверка.Пункт> ШАХТА = List.of(
       new Проверка.Пункт(
          "Маленькая пещера",
@@ -64,11 +64,11 @@ public final class ПроверкаХодьба {
          с -> с.домик(ДОМИК).наМесте(ГЛУБОКАЯ, 90.0F).заТобой()
       )
    );
-   private static final class_2338 ХОД = new class_2338(4200, 30, -3300);
+   private static final BlockPos ХОД = new BlockPos(4200, 30, -3300);
    private static final int ДЛИНА = 30;
-   private static final class_2338 КОМНАТА = new class_2338(4200, 30, -3350);
-   private static final class_2338 ЗА_СТЕКЛОМ = КОМНАТА.method_10069(5, 0, 0);
-   private static final class_2338 ЗАЛ = new class_2338(4200, 30, -3450);
+   private static final BlockPos КОМНАТА = new BlockPos(4200, 30, -3350);
+   private static final BlockPos ЗА_СТЕКЛОМ = КОМНАТА.offset(5, 0, 0);
+   private static final BlockPos ЗАЛ = new BlockPos(4200, 30, -3450);
    private static final String ГДЕ_БОРЯ = "Боря в нише в конце зала, сквозь стекло видно, что он стоит. ";
    public static final List<Проверка.Пункт> НОРА = List.of(
       new Проверка.Пункт(
@@ -81,7 +81,7 @@ public final class ПроверкаХодьба {
          "Нора: зомби за стеной",
          "Боря в нише в конце зала, сквозь стекло видно, что он стоит. За стеной на той же высоте 2 зомби, их слышно. Подойди к нише.",
          "Ты ближе 4 блоков: вылезает сам, одна фраза. Стон из-за стены его не держит.",
-         с -> нора(с, () -> стонать(с, List.of(злой(с, class_1299.field_6051, 5.5, 0, 9.5), злой(с, class_1299.field_6051, 6.5, 0, 9.5))))
+         с -> нора(с, () -> стонать(с, List.of(злой(с, EntityType.ZOMBIE, 5.5, 0, 9.5), злой(с, EntityType.ZOMBIE, 6.5, 0, 9.5))))
       ),
       new Проверка.Пункт(
          "Нора: зомби в яме",
@@ -92,7 +92,7 @@ public final class ПроверкаХодьба {
             () -> стонать(
                с,
                List.of(
-                  злой(с, class_1299.field_6051, 5.5, -9, -3.5), злой(с, class_1299.field_6051, 4.5, -9, -4.5), злой(с, class_1299.field_6051, 5.5, -9, -5.5)
+                  злой(с, EntityType.ZOMBIE, 5.5, -9, -3.5), злой(с, EntityType.ZOMBIE, 4.5, -9, -4.5), злой(с, EntityType.ZOMBIE, 5.5, -9, -5.5)
                )
             )
          )
@@ -103,7 +103,7 @@ public final class ПроверкаХодьба {
          "В 6 блоках кричит про одного: «он». Вплотную не вылезает. Убил: вылезает.",
          с -> нора(с, () -> {
             зомбиПодПолом(с, 1);
-            стонать(с, List.of(злой(с, class_1299.field_6051, -2.5, 0, 0.5)));
+            стонать(с, List.of(злой(с, EntityType.ZOMBIE, -2.5, 0, 0.5)));
          })
       ),
       new Проверка.Пункт(
@@ -112,7 +112,7 @@ public final class ПроверкаХодьба {
          "В 6 блоках кричит про многих: «они». Вплотную не вылезает. Убил обоих: вылезает.",
          с -> нора(с, () -> {
             зомбиПодПолом(с, 1);
-            стонать(с, List.of(злой(с, class_1299.field_6051, -2.5, 0, 0.5), злой(с, class_1299.field_6051, -2.5, 0, -3.5)));
+            стонать(с, List.of(злой(с, EntityType.ZOMBIE, -2.5, 0, 0.5), злой(с, EntityType.ZOMBIE, -2.5, 0, -3.5)));
          })
       ),
       new Проверка.Пункт(
@@ -121,7 +121,7 @@ public final class ПроверкаХодьба {
          "Пока не сломал, сидит. Сломал: сразу выбегает и встаёт тебе за спину.",
          с -> нора(с, () -> {
             зомбиПодПолом(с, 1);
-            стонать(с, List.of(злой(с, class_1299.field_6051, -2.5, 0, 0.5)));
+            стонать(с, List.of(злой(с, EntityType.ZOMBIE, -2.5, 0, 0.5)));
          })
       ),
       new Проверка.Пункт(
@@ -145,13 +145,13 @@ public final class ПроверкаХодьба {
          "В канаве лежит: там иначе не поместиться. Подошёл ближе 4 блоков: ломает крышу, встаёт, одна фраза.",
          с -> {
             зал(с);
-            с.наМесте(ЗАЛ.method_10069(-1, 0, 3), 90.0F).потом(боря -> {
-               боря.method_5780("mcfriend.без_драки");
-               боря.method_5808(ЗАЛ.method_10263() - 7.5, ЗАЛ.method_10264() - 1.0, ЗАЛ.method_10260() + 3.5, -90.0F, 0.0F);
-               боря.method_5636(-90.0F);
-               боря.method_5847(-90.0F);
-               боря.method_18380(class_4050.field_18078);
-               боря.нораОткрыть(List.of(ЗАЛ.method_10069(-8, 0, 3), ЗАЛ.method_10069(-7, 0, 3)));
+            с.наМесте(ЗАЛ.offset(-1, 0, 3), 90.0F).потом(боря -> {
+               боря.addTag("mcfriend.без_драки");
+               боря.snapTo(ЗАЛ.getX() - 7.5, ЗАЛ.getY() - 1.0, ЗАЛ.getZ() + 3.5, -90.0F, 0.0F);
+               боря.setYBodyRot(-90.0F);
+               боря.setYHeadRot(-90.0F);
+               боря.setPose(Pose.SLEEPING);
+               боря.нораОткрыть(List.of(ЗАЛ.offset(-8, 0, 3), ЗАЛ.offset(-7, 0, 3)));
                зомбиПодПолом(с, 1);
             });
          }
@@ -170,13 +170,13 @@ public final class ПроверкаХодьба {
          "Ты за стеклом, Боря в комнате из земли, с ним зомби. Он при тебе роет нишу и закрывается. Как закроется, зомби исчезнет. Разбей стекло и подойди к нише.",
          "Вылезает, одна фраза, и не про то, что ты пришёл: без «Ты меня нашёл!», «Как хорошо, что ты пришёл!», «Я знал, что ты придёшь!», «Наконец-то!».",
          с -> {
-            глухаяКомната(с, class_2246.field_10566);
+            глухаяКомната(с, Blocks.DIRT);
             с.наМесте(ЗА_СТЕКЛОМ, 90.0F).потом(боря -> {
-               боря.method_5780("mcfriend.без_драки");
-               боря.method_5859(КОМНАТА.method_10263() + 2 + 0.5, КОМНАТА.method_10264(), КОМНАТА.method_10260() + 0.5);
-               class_1642 злой = зомби(с, КОМНАТА.method_10069(-3, 0, 3));
-               злой.method_5980(боря);
-               с.когда(Foe::вНоре, кто -> злой.method_31472());
+               боря.addTag("mcfriend.без_драки");
+               боря.teleportTo(КОМНАТА.getX() + 2 + 0.5, КОМНАТА.getY(), КОМНАТА.getZ() + 0.5);
+               Zombie злой = зомби(с, КОМНАТА.offset(-3, 0, 3));
+               злой.setTarget(боря);
+               с.когда(Foe::вНоре, кто -> злой.discard());
             });
          }
       ),
@@ -192,35 +192,35 @@ public final class ПроверкаХодьба {
          "Цветы: просто стоит",
          "В руке одуванчики. Кинь один Боре (Q) и смотри на него. Договорил: сразу кинь ещё один.",
          "Берёт: левая рука вперёд, как у голема, в ней цветок. Полсекунды смотрит на цветок, потом на тебя и говорит фразу про одуванчик, цветок всё время в руке. Договорил: рука опускается. Второй: молча, только улыбка.",
-         с -> цветы(с, new class_1799(class_1802.field_8491, 5))
+         с -> цветы(с, new ItemStack(Items.DANDELION, 5))
       ),
       new Проверка.Пункт(
          "Цветы: разные",
          "В руке одуванчик, в следующей ячейке мак. Кинь одуванчик, быстро переключись и кинь мак, всё за 1,5 секунды.",
          "Одна фраза про много цветов, например «Целый букет!», а не про одуванчик. В руке какой-то из них. Не вышло за 1,5 секунды: нажми клавишу и попробуй ещё.",
-         с -> цветы(с, new class_1799(class_1802.field_8491), new class_1799(class_1802.field_8880))
+         с -> цветы(с, new ItemStack(Items.DANDELION), new ItemStack(Items.POPPY))
       ),
       new Проверка.Пункт(
          "Цветы: 10 фраз уже сказаны",
          "В руке пионы. Кинь один Боре.",
          "Берёт и улыбается. Ни фразы, ни руки вперёд.",
-         с -> цветы(с, new class_1799(class_1802.field_17529, 3)).через(0, б -> б.цветы().сказано(10))
+         с -> цветы(с, new ItemStack(Items.PEONY, 3)).через(0, б -> б.цветы().сказано(10))
       ),
       особый(
          "Цветы: визерская роза",
-         class_1802.field_17515,
+         Items.WITHER_ROSE,
          "«Визерская роза?! Ты что, дрался с Визером?!», «Ещё одна?! Сколько же мобов Визер убил?!», «Третья?! Ты что, Визера дома держишь?!»",
          "лицо страх: глаза распахнуты, зрачок узкий, но не щёлочка"
       ),
       особый(
          "Цветы: факельник",
-         class_1802.field_42695,
+         Items.TORCHFLOWER,
          "«Факельник?! Это же такая редкость!», «Ещё один?! Где ты их берёшь?!», «Третий! Да ты настоящий садовник!»",
          "лицо удивление"
       ),
       особый(
          "Цветы: кувшинница",
-         class_1802.field_43192,
+         Items.PITCHER_PLANT,
          "«Кувшинница! Какой странный цветок!», «Ещё одна! Она мне нравится.», «Третья! Теперь у меня целая коллекция!»",
          "улыбка"
       ),
@@ -228,19 +228,19 @@ public final class ПроверкаХодьба {
          "Цветы: кнопка, ты стоишь",
          "«Иди за мной» уже нажата. Стой на месте и кинь цветок в сторону от него, чтобы лёг в 3–4 блоках.",
          "Сам идёт к цветку, поднимает, говорит фразу с цветком в руке и смотрит на тебя. Потом возвращается к тебе.",
-         с -> цветы(с, new class_1799(class_1802.field_8491, 5)).заТобой()
+         с -> цветы(с, new ItemStack(Items.DANDELION, 5)).заТобой()
       ),
       new Проверка.Пункт(
          "Цветы: кнопка, ты идёшь",
          "«Иди за мной» уже нажата. Иди не останавливаясь и кинь цветок вбок прямо перед ним, чтобы он прошёл по нему.",
          "Поднимает на ходу и улыбается. Не встаёт, руку не поднимает, фразы нет.",
-         с -> цветы(с, new class_1799(class_1802.field_8491, 5)).заТобой()
+         с -> цветы(с, new ItemStack(Items.DANDELION, 5)).заТобой()
       ),
       new Проверка.Пункт(
          "Цветы: рубит дерево",
          "Рядом дерево. Попроси в колесе дерево. Пока он рубит, подойди и кинь цветок ему под ноги.",
          "Цветок молча в карман, улыбка, дальше рубит. Фразы и руки вперёд нет.",
-         с -> цветы(с, new class_1799(class_1802.field_8491, 5)).деревоНаЗемле(4643, -3098)
+         с -> цветы(с, new ItemStack(Items.DANDELION, 5)).деревоНаЗемле(4643, -3098)
       ),
       new Проверка.Пункт(
          "Реплики цветов",
@@ -257,19 +257,19 @@ public final class ПроверкаХодьба {
          "Не дойти: ты на скале",
          "«Иди за мной» уже нажата. Ты на столбе, Боря внизу, перед тобой, в 25 блоках. Отвернись от него, подожди 15 секунд и обернись.",
          "Он рядом с тобой наверху, за твоей спиной. Как он появился, ты не видел.",
-         с -> скала(с, class_2246.field_10340, 90.0F, 4625, 0).заТобой()
+         с -> скала(с, Blocks.STONE, 90.0F, 4625, 0).заТобой()
       ),
       new Проверка.Пункт(
          "Не дойти: смотришь на него",
          "«Иди за мной» уже нажата. Ты на столбе, Боря внизу, перед тобой. Смотри на него 20 секунд, потом отвернись и подожди 3 секунды.",
          "Пока смотришь, он подходит к столбу и стоит внизу. Отвернулся: сразу оказывается у тебя за спиной, наверху.",
-         с -> скала(с, class_2246.field_10340, 90.0F, 4625, 0).заТобой()
+         с -> скала(с, Blocks.STONE, 90.0F, 4625, 0).заТобой()
       ),
       new Проверка.Пункт(
          "Не дойти: ты спрыгнул",
          "«Иди за мной» уже нажата. Вы вместе на столбе из досок. Спрыгни вперёд, отойди ещё блоков на 15 и не оборачивайся. Подожди 15 секунд и обернись.",
          "Сам он спрыгнуть не может: столб высокий. Через 15 секунд он внизу, рядом с тобой. Как он появился, ты не видел.",
-         с -> скала(с, class_2246.field_10161, -90.0F, 4649, 5).заТобой()
+         с -> скала(с, Blocks.OAK_PLANKS, -90.0F, 4649, 5).заТобой()
       ),
       new Проверка.Пункт(
          "Не дойти: глухая комната",
@@ -289,13 +289,13 @@ public final class ПроверкаХодьба {
          "Цветы: подарок на ходу",
          "«Иди за мной» нажата, в руке одуванчики. Иди вперёд, обернись, кинь ему один (Q), глядя на него, пройди ещё пару шагов и встань.",
          "Поднимает на ходу молча, с улыбкой. Ты встал: через секунду-две говорит фразу про цветок. Не встанешь дольше 10 секунд: только улыбка.",
-         с -> цветы(с.заТобой(), new class_1799(class_1802.field_8491, 5))
+         с -> цветы(с.заТобой(), new ItemStack(Items.DANDELION, 5))
       ),
       new Проверка.Пункт(
          "Цветы: мусор на бегу",
          "«Иди за мной» нажата, в руке одуванчики. Иди вперёд и, не оборачиваясь, выкинь один (Q) перед собой.",
          "Цветок он не поднимает и за ним не ходит, ничего не говорит: это мусор.",
-         с -> цветы(с.заТобой(), new class_1799(class_1802.field_8491, 5))
+         с -> цветы(с.заТобой(), new ItemStack(Items.DANDELION, 5))
       )
    );
    static final List<Проверка.Пункт> ПУНКТЫ = Stream.of(НЕ_ДОЙТИ, ЦВЕТЫ_НА_ХОДУ).flatMap(Collection::stream).toList();
@@ -306,15 +306,15 @@ public final class ПроверкаХодьба {
          "Боря бежит к тебе и встаёт за спину. В нору не лезет и прочь не убегает. Если его забили по дороге, нажми клавишу ещё раз: это другая беда.",
          с -> {
             вырезатьХод(с);
-            с.вРуку(class_1802.field_8371).наМесте(ХОД, 90.0F).потом(боря -> {
-               боря.method_5780("mcfriend.без_драки");
-               боря.method_5859(ХОД.method_10263() - 20 + 0.5, ХОД.method_10264(), ХОД.method_10260() + 0.5);
+            с.вРуку(Items.IRON_SWORD).наМесте(ХОД, 90.0F).потом(боря -> {
+               боря.addTag("mcfriend.без_драки");
+               боря.teleportTo(ХОД.getX() - 20 + 0.5, ХОД.getY(), ХОД.getZ() + 0.5);
 
                for (int n = 0; n < 2; n++) {
-                  зомби(с, ХОД.method_10069(-2 - n, 0, n - 1)).method_5980(с.ты);
+                  зомби(с, ХОД.offset(-2 - n, 0, n - 1)).setTarget(с.ты);
                }
 
-               зомби(с, ХОД.method_10069(-23, 0, 0)).method_5980(боря);
+               зомби(с, ХОД.offset(-23, 0, 0)).setTarget(боря);
             });
          }
       ),
@@ -325,10 +325,10 @@ public final class ПроверкаХодьба {
          с -> {
             вырезатьХод(с);
             с.наМесте(ХОД, 90.0F).потом(боря -> {
-               боря.method_5780("mcfriend.без_драки");
+               боря.addTag("mcfriend.без_драки");
                боря.задержкаПоиска(28);
-               боря.method_5859(ХОД.method_10263() - 24 + 0.5, ХОД.method_10264(), ХОД.method_10260() + 0.5);
-               зомби(с, ХОД.method_10069(-26, 0, 0)).method_5980(боря);
+               боря.teleportTo(ХОД.getX() - 24 + 0.5, ХОД.getY(), ХОД.getZ() + 0.5);
+               зомби(с, ХОД.offset(-26, 0, 0)).setTarget(боря);
             });
          }
       ),
@@ -337,11 +337,11 @@ public final class ПроверкаХодьба {
          "Ты за стеклом. Боря в глухой комнате из земли, с ним зомби. К тебе не пройти, выхода нет. Драться он в этом пункте не будет. Просто смотри.",
          "Подбежит к стеклу, поймёт, что не пройти. Потом копает нишу в стене, и под ударами тоже, ложится и закрывается. Зомби вплотную: ударит его 1–2 раза, чтобы отлетел.",
          с -> {
-            глухаяКомната(с, class_2246.field_10566);
+            глухаяКомната(с, Blocks.DIRT);
             с.наМесте(ЗА_СТЕКЛОМ, 90.0F).потом(боря -> {
-               боря.method_5780("mcfriend.без_драки");
-               боря.method_5859(КОМНАТА.method_10263() + 2 + 0.5, КОМНАТА.method_10264(), КОМНАТА.method_10260() + 0.5);
-               зомби(с, КОМНАТА.method_10069(-3, 0, 3)).method_5980(боря);
+               боря.addTag("mcfriend.без_драки");
+               боря.teleportTo(КОМНАТА.getX() + 2 + 0.5, КОМНАТА.getY(), КОМНАТА.getZ() + 0.5);
+               зомби(с, КОМНАТА.offset(-3, 0, 3)).setTarget(боря);
             });
          }
       ),
@@ -350,12 +350,12 @@ public final class ПроверкаХодьба {
          "Ты за стеклом. Боря в глухой каменной комнате, с ним зомби. В мешке у него булыжник. Драться он в этом пункте не будет. Просто смотри.",
          "Подбежит к стеклу, поймёт, что не пройти. Потом окапывается: ставит блоки вокруг себя и крышу. Зомби встал там, где нужна стена: ударит его 1–2 раза, тот отлетит, и блок встанет.",
          с -> {
-            глухаяКомната(с, class_2246.field_10340);
+            глухаяКомната(с, Blocks.STONE);
             с.наМесте(ЗА_СТЕКЛОМ, 90.0F).потом(боря -> {
-               боря.method_5780("mcfriend.без_драки");
-               боря.bag().method_5447(0, new class_1799(class_1802.field_20412, 32));
-               боря.method_5859(КОМНАТА.method_10263() + 2 + 0.5, КОМНАТА.method_10264(), КОМНАТА.method_10260() + 0.5);
-               зомби(с, КОМНАТА.method_10069(-3, 0, 3)).method_5980(боря);
+               боря.addTag("mcfriend.без_драки");
+               боря.bag().setItem(0, new ItemStack(Items.COBBLESTONE, 32));
+               боря.teleportTo(КОМНАТА.getX() + 2 + 0.5, КОМНАТА.getY(), КОМНАТА.getZ() + 0.5);
+               зомби(с, КОМНАТА.offset(-3, 0, 3)).setTarget(боря);
             });
          }
       ),
@@ -364,11 +364,11 @@ public final class ПроверкаХодьба {
          "Ты за стеклом. Боря в глухой каменной комнате, с ним зомби. Кирки нет, зарыться не может. Драться он в этом пункте не будет. Просто смотри.",
          "Подбежит к стеклу, поймёт, что не пройти. Потом стоит и смотрит на зомби, пока его бьют. Не в сторону, а на него.",
          с -> {
-            глухаяКомната(с, class_2246.field_10340);
+            глухаяКомната(с, Blocks.STONE);
             с.наМесте(ЗА_СТЕКЛОМ, 90.0F).потом(боря -> {
-               боря.method_5780("mcfriend.без_драки");
-               боря.method_5859(КОМНАТА.method_10263() + 2 + 0.5, КОМНАТА.method_10264(), КОМНАТА.method_10260() + 0.5);
-               зомби(с, КОМНАТА.method_10069(-3, 0, 3)).method_5980(боря);
+               боря.addTag("mcfriend.без_драки");
+               боря.teleportTo(КОМНАТА.getX() + 2 + 0.5, КОМНАТА.getY(), КОМНАТА.getZ() + 0.5);
+               зомби(с, КОМНАТА.offset(-3, 0, 3)).setTarget(боря);
             });
          }
       ),
@@ -377,12 +377,12 @@ public final class ПроверкаХодьба {
          "Ты за стеклом. Каменная комната, с Борей три зомби: обычно с такими он не связывается. Навык боя взят. Просто смотри.",
          "Ни убежать, ни зарыться: дерётся с ними до конца, пока не забьют или пока не убьёт всех.",
          с -> {
-            глухаяКомната(с, class_2246.field_10340);
+            глухаяКомната(с, Blocks.STONE);
             с.наМесте(ЗА_СТЕКЛОМ, 90.0F).потом(боря -> {
-               боря.method_5859(КОМНАТА.method_10263() + 2 + 0.5, КОМНАТА.method_10264(), КОМНАТА.method_10260() + 0.5);
+               боря.teleportTo(КОМНАТА.getX() + 2 + 0.5, КОМНАТА.getY(), КОМНАТА.getZ() + 0.5);
 
                for (int n = 0; n < 3; n++) {
-                  зомби(с, КОМНАТА.method_10069(-3, 0, 3 - 3 * n)).method_5980(боря);
+                  зомби(с, КОМНАТА.offset(-3, 0, 3 - 3 * n)).setTarget(боря);
                }
             });
          }
@@ -419,14 +419,14 @@ public final class ПроверкаХодьба {
 
    private static int площадка(Проверка.Сцена с, int x, int z) {
       с.поле(x, z, 3);
-      int y = с.мир.method_14178().method_12129().method_16397(x, z, class_2903.field_13195, с.мир, с.мир.method_14178().method_41248());
+      int y = с.мир.getChunkSource().getGenerator().getBaseHeight(x, z, Types.OCEAN_FLOOR_WG, с.мир, с.мир.getChunkSource().randomState());
 
       for (int dx = -32; dx <= 18; dx++) {
          for (int dz = -18; dz <= 18; dz++) {
-            с.мир.method_8652(new class_2338(x + dx, y - 1, z + dz), class_2246.field_10340.method_9564(), 2);
+            с.мир.setBlock(new BlockPos(x + dx, y - 1, z + dz), Blocks.STONE.defaultBlockState(), 2);
 
             for (int h = y; h <= y + 5 + 3; h++) {
-               с.мир.method_8652(new class_2338(x + dx, h, z + dz), class_2246.field_10124.method_9564(), 2);
+               с.мир.setBlock(new BlockPos(x + dx, h, z + dz), Blocks.AIR.defaultBlockState(), 2);
             }
          }
       }
@@ -446,30 +446,30 @@ public final class ПроверкаХодьба {
 
       for (int dz = -8; dz <= 8; dz++) {
          for (int h = 0; h < 4; h++) {
-            с.мир.method_8652(new class_2338(4650, y + h, -3300 + dz), class_2246.field_10340.method_9564(), 2);
+            с.мир.setBlock(new BlockPos(4650, y + h, -3300 + dz), Blocks.STONE.defaultBlockState(), 2);
          }
       }
 
-      с.наМесте(new class_2338(4652, y, -3300), 90.0F);
-      с.потом(б -> б.method_5859(4648.5, y, -3299.5));
+      с.наМесте(new BlockPos(4652, y, -3300), 90.0F);
+      с.потом(б -> б.teleportTo(4648.5, y, -3299.5));
    }
 
-   private static Проверка.Сцена скала(Проверка.Сцена с, class_2248 из, float поворот, int боряX, int боряВысота) {
+   private static Проверка.Сцена скала(Проверка.Сцена с, Block из, float поворот, int боряX, int боряВысота) {
       безНавыков();
       int y = площадка(с, 4650, -3300);
 
       for (int dx = -1; dx <= 1; dx++) {
          for (int dz = -1; dz <= 1; dz++) {
             for (int h = 0; h < 5; h++) {
-               с.мир.method_8652(new class_2338(4650 + dx, y + h, -3300 + dz), из.method_9564(), 2);
+               с.мир.setBlock(new BlockPos(4650 + dx, y + h, -3300 + dz), из.defaultBlockState(), 2);
             }
          }
       }
 
-      с.наМесте(new class_2338(4650, y + 5, -3300), поворот);
+      с.наМесте(new BlockPos(4650, y + 5, -3300), поворот);
       return с.потом(б -> {
-         б.method_5859(боряX + 0.5, y + боряВысота, -3299.5);
-         б.method_5780("mcfriend.без_драки");
+         б.teleportTo(боряX + 0.5, y + боряВысота, -3299.5);
+         б.addTag("mcfriend.без_драки");
       });
    }
 
@@ -482,31 +482,31 @@ public final class ПроверкаХодьба {
             for (int h = 0; h <= 3; h++) {
                boolean стена = Math.abs(dx) == 7 || Math.abs(dz) == 7 || h == 3;
                с.мир
-                  .method_8652(
-                     new class_2338(4650 + dx, y + h, -3300 + dz), стена ? class_2246.field_10340.method_9564() : class_2246.field_10124.method_9564(), 2
+                  .setBlock(
+                     new BlockPos(4650 + dx, y + h, -3300 + dz), стена ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2
                   );
             }
          }
       }
 
-      с.наМесте(new class_2338(4650, y, -3300), -90.0F);
+      с.наМесте(new BlockPos(4650, y, -3300), -90.0F);
       return с.потом(б -> {
-         б.method_5859(4630.5, y, -3299.5);
-         б.method_5780("mcfriend.без_драки");
+         б.teleportTo(4630.5, y, -3299.5);
+         б.addTag("mcfriend.без_драки");
       });
    }
 
-   private static void глухаяКомната(Проверка.Сцена с, class_2248 стены) {
-      class_2680 воздух = class_2246.field_10124.method_9564();
+   private static void глухаяКомната(Проверка.Сцена с, Block стены) {
+      BlockState воздух = Blocks.AIR.defaultBlockState();
 
       for (int x = -16; x <= 16; x++) {
          for (int z = -16; z <= 16; z++) {
             for (int y = -9; y <= 9; y++) {
-               class_2338 где = КОМНАТА.method_10069(x, y, z);
+               BlockPos где = КОМНАТА.offset(x, y, z);
                if (Math.abs(x) <= 8 && Math.abs(z) <= 8 && y >= -3 && y <= 5) {
-                  с.мир.method_8652(где, стены.method_9564(), 2);
-               } else if (!с.мир.method_8320(где).method_26234(с.мир, где)) {
-                  с.мир.method_8652(где, class_2246.field_10340.method_9564(), 2);
+                  с.мир.setBlock(где, стены.defaultBlockState(), 2);
+               } else if (!с.мир.getBlockState(где).isCollisionShapeFullBlock(с.мир, где)) {
+                  с.мир.setBlock(где, Blocks.STONE.defaultBlockState(), 2);
                }
             }
          }
@@ -515,14 +515,14 @@ public final class ПроверкаХодьба {
       for (int y = 0; y <= 2; y++) {
          for (int x = -3; x <= 3; x++) {
             for (int z = -3; z <= 3; z++) {
-               с.мир.method_8652(КОМНАТА.method_10069(x, y, z), воздух, 2);
+               с.мир.setBlock(КОМНАТА.offset(x, y, z), воздух, 2);
             }
          }
 
          for (int z = -1; z <= 1; z++) {
-            с.мир.method_8652(КОМНАТА.method_10069(4, y, z), class_2246.field_10033.method_9564(), 2);
-            с.мир.method_8652(КОМНАТА.method_10069(5, y, z), воздух, 2);
-            с.мир.method_8652(КОМНАТА.method_10069(6, y, z), воздух, 2);
+            с.мир.setBlock(КОМНАТА.offset(4, y, z), Blocks.GLASS.defaultBlockState(), 2);
+            с.мир.setBlock(КОМНАТА.offset(5, y, z), воздух, 2);
+            с.мир.setBlock(КОМНАТА.offset(6, y, z), воздух, 2);
          }
       }
    }
@@ -538,9 +538,9 @@ public final class ПроверкаХодьба {
                boolean ниша = x == 9 && (z == 0 || z == 1) && (y == 0 || y == 1);
                boolean канава = (x == -8 || x == -7) && z == 3 && y == -1;
                с.мир
-                  .method_8652(
-                     ЗАЛ.method_10069(x, y, z),
-                     !зал && !яма && !подПолом && !заСтеной && !ниша && !канава ? class_2246.field_10340.method_9564() : class_2246.field_10124.method_9564(),
+                  .setBlock(
+                     ЗАЛ.offset(x, y, z),
+                     !зал && !яма && !подПолом && !заСтеной && !ниша && !канава ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(),
                      2
                   );
             }
@@ -549,80 +549,80 @@ public final class ПроверкаХодьба {
 
       for (int x = -12; x <= 8; x += 4) {
          for (int z = -4; z <= 4; z += 4) {
-            с.мир.method_8652(ЗАЛ.method_10069(x, 5, z), class_2246.field_10174.method_9564(), 2);
+            с.мир.setBlock(ЗАЛ.offset(x, 5, z), Blocks.SEA_LANTERN.defaultBlockState(), 2);
          }
       }
 
-      с.мир.method_8652(ЗАЛ.method_10069(6, -6, 2), class_2246.field_10174.method_9564(), 2);
-      с.мир.method_8652(ЗАЛ.method_10069(5, 3, 9), class_2246.field_10174.method_9564(), 2);
-      с.мир.method_8652(ЗАЛ.method_10069(5, -10, -4), class_2246.field_10174.method_9564(), 2);
-      с.мир.method_8652(ЗАЛ.method_10069(8, 0, 0), class_2246.field_10566.method_9564(), 2);
-      с.мир.method_8652(ЗАЛ.method_10069(8, 0, 1), class_2246.field_10566.method_9564(), 2);
-      с.мир.method_8652(ЗАЛ.method_10069(8, 1, 0), class_2246.field_10033.method_9564(), 2);
-      с.мир.method_8652(ЗАЛ.method_10069(8, 1, 1), class_2246.field_10566.method_9564(), 2);
-      с.мир.method_8652(ЗАЛ.method_10069(-8, 0, 3), class_2246.field_10033.method_9564(), 2);
-      с.мир.method_8652(ЗАЛ.method_10069(-7, 0, 3), class_2246.field_10033.method_9564(), 2);
+      с.мир.setBlock(ЗАЛ.offset(6, -6, 2), Blocks.SEA_LANTERN.defaultBlockState(), 2);
+      с.мир.setBlock(ЗАЛ.offset(5, 3, 9), Blocks.SEA_LANTERN.defaultBlockState(), 2);
+      с.мир.setBlock(ЗАЛ.offset(5, -10, -4), Blocks.SEA_LANTERN.defaultBlockState(), 2);
+      с.мир.setBlock(ЗАЛ.offset(8, 0, 0), Blocks.DIRT.defaultBlockState(), 2);
+      с.мир.setBlock(ЗАЛ.offset(8, 0, 1), Blocks.DIRT.defaultBlockState(), 2);
+      с.мир.setBlock(ЗАЛ.offset(8, 1, 0), Blocks.GLASS.defaultBlockState(), 2);
+      с.мир.setBlock(ЗАЛ.offset(8, 1, 1), Blocks.DIRT.defaultBlockState(), 2);
+      с.мир.setBlock(ЗАЛ.offset(-8, 0, 3), Blocks.GLASS.defaultBlockState(), 2);
+      с.мир.setBlock(ЗАЛ.offset(-7, 0, 3), Blocks.GLASS.defaultBlockState(), 2);
    }
 
    private static void нора(Проверка.Сцена с, Runnable злые) {
       зал(с);
-      с.наМесте(ЗАЛ.method_10069(-10, 0, 0), -90.0F).потом(боря -> {
-         боря.method_5780("mcfriend.без_драки");
-         боря.method_5808(ЗАЛ.method_10263() + 9.5, ЗАЛ.method_10264(), ЗАЛ.method_10260() + 0.5, 90.0F, 0.0F);
-         боря.нораОткрыть(List.of(ЗАЛ.method_10069(8, 1, 0), ЗАЛ.method_10069(8, 0, 0)));
-         боря.нораВход(List.of(ЗАЛ.method_10069(8, 0, 0), ЗАЛ.method_10069(8, 0, 1), ЗАЛ.method_10069(8, 1, 0), ЗАЛ.method_10069(8, 1, 1)));
+      с.наМесте(ЗАЛ.offset(-10, 0, 0), -90.0F).потом(боря -> {
+         боря.addTag("mcfriend.без_драки");
+         боря.snapTo(ЗАЛ.getX() + 9.5, ЗАЛ.getY(), ЗАЛ.getZ() + 0.5, 90.0F, 0.0F);
+         боря.нораОткрыть(List.of(ЗАЛ.offset(8, 1, 0), ЗАЛ.offset(8, 0, 0)));
+         боря.нораВход(List.of(ЗАЛ.offset(8, 0, 0), ЗАЛ.offset(8, 0, 1), ЗАЛ.offset(8, 1, 0), ЗАЛ.offset(8, 1, 1)));
          злые.run();
       });
    }
 
-   private static class_1308 злой(Проверка.Сцена с, class_1299<? extends class_1308> вид, double x, int y, double z) {
-      class_1308 м = (class_1308)вид.method_5883(с.мир);
-      м.method_5808(ЗАЛ.method_10263() + x, ЗАЛ.method_10264() + y, ЗАЛ.method_10260() + z, 90.0F, 0.0F);
-      м.method_5977(true);
-      м.method_5971();
-      с.мир.method_8649(м);
+   private static Mob злой(Проверка.Сцена с, EntityType<? extends Mob> вид, double x, int y, double z) {
+      Mob м = (Mob)вид.create(с.мир);
+      м.snapTo(ЗАЛ.getX() + x, ЗАЛ.getY() + y, ЗАЛ.getZ() + z, 90.0F, 0.0F);
+      м.setNoAi(true);
+      м.setPersistenceRequired();
+      с.мир.addFreshEntity(м);
       return м;
    }
 
    private static void зомбиПодПолом(Проверка.Сцена с, int сколько) {
-      List<class_1308> кто = new ArrayList<>();
+      List<Mob> кто = new ArrayList<>();
 
       for (int н = 0; н < сколько; н++) {
-         кто.add(злой(с, class_1299.field_6051, 5.5 + н % 2, -9, 2.5 + н / 2));
+         кто.add(злой(с, EntityType.ZOMBIE, 5.5 + н % 2, -9, 2.5 + н / 2));
       }
 
       стонать(с, кто);
    }
 
-   private static void стонать(Проверка.Сцена с, List<class_1308> кто) {
+   private static void стонать(Проверка.Сцена с, List<Mob> кто) {
       for (int тик = 0; тик < 1200; тик += 40) {
-         class_1308 м = кто.get(тик / 40 % кто.size());
+         Mob м = кто.get(тик / 40 % кто.size());
          с.через(тик + 1, боря -> {
-            if (м.method_5805()) {
-               м.method_5966();
+            if (м.isAlive()) {
+               м.playAmbientSound();
             }
          });
       }
    }
 
-   private static Проверка.Пункт реплики(String имя, String случай, class_2960 вид) {
+   private static Проверка.Пункт реплики(String имя, String случай, Identifier вид) {
       return new Проверка.Пункт(
          имя,
          "Стой и смотри на него. Каждые 3 секунды он говорит следующую фразу, номер и текст в чате.",
          "Случай: " + случай + ". Смотри, как читается фраза и подходит ли лицо. Плохую запиши по номеру.",
          с -> {
             зал(с);
-            с.наМесте(ЗАЛ.method_10069(-6, 0, 0), -90.0F).потом(боря -> {
-               боря.method_5780("mcfriend.без_драки");
-               боря.method_5808(ЗАЛ.method_10263() - 3.5, ЗАЛ.method_10264(), ЗАЛ.method_10260() + 0.5, 90.0F, 0.0F);
+            с.наМесте(ЗАЛ.offset(-6, 0, 0), -90.0F).потом(боря -> {
+               боря.addTag("mcfriend.без_драки");
+               боря.snapTo(ЗАЛ.getX() - 3.5, ЗАЛ.getY(), ЗАЛ.getZ() + 0.5, 90.0F, 0.0F);
                List<Lines.Фраза> фразы = Lines.все(вид);
 
                for (int н = 0; н < фразы.size(); н++) {
                   Lines.Фраза фраза = фразы.get(н);
                   String строка = н + 1 + " из " + фразы.size() + ": " + фраза.текст();
                   с.через(40 + н * 60, кто -> {
-                     кто.bubble().сказатьСЛицом(фраза, ПроверкаХодьба.class, вид.method_12832());
-                     с.ты.method_7353(class_2561.method_43470(строка).method_27692(class_124.field_1075), false);
+                     кто.bubble().сказатьСЛицом(фраза, ПроверкаХодьба.class, вид.getPath());
+                     с.ты.displayClientMessage(Component.literal(строка).withStyle(ChatFormatting.AQUA), false);
                   });
                }
             });
@@ -630,23 +630,23 @@ public final class ПроверкаХодьба {
       );
    }
 
-   private static Проверка.Сцена цветы(Проверка.Сцена с, class_1799... что) {
+   private static Проверка.Сцена цветы(Проверка.Сцена с, ItemStack... что) {
       с.поле(4650, -3100, 3);
 
       for (int н = 0; н < что.length; н++) {
-         с.ты.method_31548().method_5447((с.ты.method_31548().field_7545 + н) % 9, что[н]);
+         с.ты.getInventory().setItem((с.ты.getInventory().selected + н) % 9, что[н]);
       }
 
-      return с.через(0, б -> б.method_5780("mcfriend.без_драки"));
+      return с.через(0, б -> б.addTag("mcfriend.без_драки"));
    }
 
-   private static Проверка.Пункт особый(String имя, class_1792 что, String фразы, String лицо) {
+   private static Проверка.Пункт особый(String имя, Item что, String фразы, String лицо) {
       return new Проверка.Пункт(
          имя,
          "В руке 4 таких цветка. Кинь один Боре, дождись, пока договорит, и кинь следующий. Минуту ждать не надо. Так все четыре.",
          "Первые три раза рука с цветком и фразы по порядку: " + фразы + ". Четвёртый: без руки и без фразы, только " + лицо + ".",
          с -> {
-            цветы(с, new class_1799(что, 4));
+            цветы(с, new ItemStack(что, 4));
 
             for (int с_ = 1; с_ <= 300; с_++) {
                с.через(с_ * 20, б -> б.цветы().безПаузы());
@@ -667,9 +667,9 @@ public final class ПроверкаХодьба {
       с.через(40, кто -> следующаяФраза(с, все, 0));
    }
 
-   private static void строкиЦветка(List<ПроверкаХодьба.СтрокаЦветка> все, class_2960 вид, String зовут, int первая, String предмет) {
+   private static void строкиЦветка(List<ПроверкаХодьба.СтрокаЦветка> все, Identifier вид, String зовут, int первая, String предмет) {
       List<Lines.Фраза> фразы = Lines.все(вид);
-      class_1799 вРуке = new class_1799((class_1935)class_7923.field_41178.method_10223(class_2960.method_60656(предмет)));
+      ItemStack вРуке = new ItemStack((ItemLike)BuiltInRegistries.ITEM.get(Identifier.withDefaultNamespace(предмет)));
 
       for (int н = 0; н < фразы.size(); н++) {
          все.add(new ПроверкаХодьба.СтрокаЦветка(фразы.get(н), вид, вРуке, зовут + ", " + (первая + н) + ": " + фразы.get(н).текст()));
@@ -682,10 +682,10 @@ public final class ПроверкаХодьба {
       } else {
          ПроверкаХодьба.СтрокаЦветка строка = все.get(н);
          с.когда(кто -> !кто.bubble().говорит(), кто -> с.через(20, тот -> {
-            тот.method_5673(class_1304.field_6171, строка.вРуке().method_7972());
+            тот.setItemSlot(EquipmentSlot.OFFHAND, строка.вРуке().copy());
             тот.eyes().смотреть(с.ты);
-            тот.bubble().сказатьСЛицом(строка.фраза(), ПроверкаХодьба.class, строка.вид().method_12832());
-            с.ты.method_7353(class_2561.method_43470(строка.вЧат()).method_27692(class_124.field_1075), false);
+            тот.bubble().сказатьСЛицом(строка.фраза(), ПроверкаХодьба.class, строка.вид().getPath());
+            с.ты.displayClientMessage(Component.literal(строка.вЧат()).withStyle(ChatFormatting.AQUA), false);
             следующаяФраза(с, все, н + 1);
          }));
       }
@@ -696,20 +696,20 @@ public final class ПроверкаХодьба {
          for (int z = -2; z <= 2; z++) {
             for (int y = -1; y <= 3; y++) {
                boolean пусто = Math.abs(x) <= 30 && Math.abs(z) <= 1 && y >= 0 && y <= 2;
-               с.мир.method_8652(ХОД.method_10069(x, y, z), пусто ? class_2246.field_10124.method_9564() : class_2246.field_10340.method_9564(), 2);
+               с.мир.setBlock(ХОД.offset(x, y, z), пусто ? Blocks.AIR.defaultBlockState() : Blocks.STONE.defaultBlockState(), 2);
             }
          }
       }
    }
 
-   private static class_1642 зомби(Проверка.Сцена с, class_2338 где) {
-      class_1642 злой = (class_1642)class_1299.field_6051.method_5883(с.мир);
-      злой.method_5808(где.method_10263() + 0.5, где.method_10264(), где.method_10260() + 0.5, -90.0F, 0.0F);
-      с.мир.method_8649(злой);
+   private static Zombie зомби(Проверка.Сцена с, BlockPos где) {
+      Zombie злой = (Zombie)EntityType.ZOMBIE.create(с.мир);
+      злой.snapTo(где.getX() + 0.5, где.getY(), где.getZ() + 0.5, -90.0F, 0.0F);
+      с.мир.addFreshEntity(злой);
       return злой;
    }
 
-   private record СтрокаЦветка(Lines.Фраза фраза, class_2960 вид, class_1799 вРуке, String вЧат) {
+   private record СтрокаЦветка(Lines.Фраза фраза, Identifier вид, ItemStack вРуке, String вЧат) {
    }
 
    private record ЦветокФраз(String имя, String зовут, int первая) {

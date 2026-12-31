@@ -41,123 +41,123 @@ import net.donila.friend.task.Снаряжение;
 import net.donila.friend.wheel.Wheel;
 import net.donila.friend.wheel.WheelShow;
 import net.donila.friend.wood.Request;
-import net.minecraft.class_11;
-import net.minecraft.class_1263;
-import net.minecraft.class_1268;
-import net.minecraft.class_1282;
-import net.minecraft.class_1293;
-import net.minecraft.class_1294;
-import net.minecraft.class_1297;
-import net.minecraft.class_1304;
-import net.minecraft.class_1308;
-import net.minecraft.class_1309;
-import net.minecraft.class_1429;
-import net.minecraft.class_1430;
-import net.minecraft.class_1439;
-import net.minecraft.class_1440;
-import net.minecraft.class_1456;
-import net.minecraft.class_1493;
-import net.minecraft.class_1501;
-import net.minecraft.class_1536;
-import net.minecraft.class_1560;
-import net.minecraft.class_1569;
-import net.minecraft.class_1588;
-import net.minecraft.class_1590;
-import net.minecraft.class_1628;
-import net.minecraft.class_1641;
-import net.minecraft.class_1657;
-import net.minecraft.class_1680;
-import net.minecraft.class_1681;
-import net.minecraft.class_1738;
-import net.minecraft.class_1743;
-import net.minecraft.class_1747;
-import net.minecraft.class_1753;
-import net.minecraft.class_1764;
-import net.minecraft.class_1792;
-import net.minecraft.class_1794;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_1810;
-import net.minecraft.class_1819;
-import net.minecraft.class_1820;
-import net.minecraft.class_1821;
-import net.minecraft.class_1829;
-import net.minecraft.class_1831;
-import net.minecraft.class_1832;
-import net.minecraft.class_1835;
-import net.minecraft.class_1937;
-import net.minecraft.class_2231;
-import net.minecraft.class_2244;
-import net.minecraft.class_2246;
-import net.minecraft.class_2248;
-import net.minecraft.class_2260;
-import net.minecraft.class_2281;
-import net.minecraft.class_2304;
-import net.minecraft.class_2323;
-import net.minecraft.class_2338;
-import net.minecraft.class_2349;
-import net.minecraft.class_2350;
-import net.minecraft.class_2354;
-import net.minecraft.class_2362;
-import net.minecraft.class_2363;
-import net.minecraft.class_238;
-import net.minecraft.class_2389;
-import net.minecraft.class_2392;
-import net.minecraft.class_2398;
-import net.minecraft.class_243;
-import net.minecraft.class_2478;
-import net.minecraft.class_2482;
-import net.minecraft.class_2488;
-import net.minecraft.class_2510;
-import net.minecraft.class_2527;
-import net.minecraft.class_2531;
-import net.minecraft.class_2533;
-import net.minecraft.class_2544;
-import net.minecraft.class_2561;
-import net.minecraft.class_2577;
-import net.minecraft.class_2586;
-import net.minecraft.class_2609;
-import net.minecraft.class_2640;
-import net.minecraft.class_2680;
-import net.minecraft.class_2741;
-import net.minecraft.class_2742;
-import net.minecraft.class_2745;
-import net.minecraft.class_2818;
-import net.minecraft.class_3215;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3417;
-import net.minecraft.class_3419;
-import net.minecraft.class_3481;
-import net.minecraft.class_3486;
-import net.minecraft.class_3489;
-import net.minecraft.class_3532;
-import net.minecraft.class_3708;
-import net.minecraft.class_3749;
-import net.minecraft.class_3922;
-import net.minecraft.class_3959;
-import net.minecraft.class_3965;
-import net.minecraft.class_3988;
-import net.minecraft.class_4174;
-import net.minecraft.class_4466;
-import net.minecraft.class_4836;
-import net.minecraft.class_7260;
-import net.minecraft.class_7477;
-import net.minecraft.class_7923;
-import net.minecraft.class_8103;
-import net.minecraft.class_8111;
-import net.minecraft.class_8923;
-import net.minecraft.class_9236;
-import net.minecraft.class_9298;
-import net.minecraft.class_9334;
-import net.minecraft.class_9362;
-import net.minecraft.class_2338.class_2339;
-import net.minecraft.class_2350.class_2353;
-import net.minecraft.class_239.class_240;
-import net.minecraft.class_3959.class_242;
-import net.minecraft.class_3959.class_3960;
-import net.minecraft.class_4153.class_4155;
-import net.minecraft.class_9298.class_8751;
+import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.cow.AbstractCow;
+import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.minecraft.world.entity.animal.panda.Panda;
+import net.minecraft.world.entity.animal.polarbear.PolarBear;
+import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.animal.equine.Llama;
+import net.minecraft.world.entity.projectile.FishingHook;
+import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.zombie.ZombifiedPiglin;
+import net.minecraft.world.entity.monster.spider.Spider;
+import net.minecraft.world.entity.monster.zombie.ZombieVillager;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEgg;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.HoeItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.PickaxeItem;
+import net.minecraft.world.item.ShieldItem;
+import net.minecraft.world.item.ShearsItem;
+import net.minecraft.world.item.ShovelItem;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.TieredItem;
+import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.TridentItem;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BasePressurePlateBlock;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.BrewingStandBlock;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.CraftingTableBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.FlowerPotBlock;
+import net.minecraft.world.level.block.AbstractFurnaceBlock;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.block.IronBarsBlock;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.SignBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.SnowLayerBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TorchBlock;
+import net.minecraft.world.level.block.TrappedChestBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.WallBlock;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.CarpetBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.entity.TheEndPortalBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.ChestType;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.server.level.ServerChunkCache;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.BarrelBlock;
+import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.entity.animal.bee.Bee;
+import net.minecraft.world.entity.monster.piglin.Piglin;
+import net.minecraft.world.entity.monster.warden.Warden;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.level.block.TransparentBlock;
+import net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.AbstractWindCharge;
+import net.minecraft.world.item.component.SuspiciousStewEffects;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.MaceItem;
+import net.minecraft.core.BlockPos.MutableBlockPos;
+import net.minecraft.core.Direction.Plane;
+import net.minecraft.world.phys.HitResult.Type;
+import net.minecraft.world.level.ClipContext.Fluid;
+import net.minecraft.world.level.ClipContext.Block;
+import net.minecraft.world.entity.ai.village.poi.PoiManager.Occupancy;
+import net.minecraft.world.item.component.SuspiciousStewEffects.Entry;
 import net.minecraft.server.MinecraftServer;
 
 public final class CoreBugFixHooks {
@@ -165,7 +165,7 @@ public final class CoreBugFixHooks {
    private static final Map<UUID, Long> REWARDED_KILL_MOBS = new ConcurrentHashMap<>();
    private static final Map<UUID, Long> BUNKER_HOLD_SINCE = new ConcurrentHashMap<>();
    private static final Map<UUID, CoreBugFixHooks.GateTracker> GATE_TRACKERS = new ConcurrentHashMap<>();
-   private static final Map<class_2338, Long> GATE_CLOSE_COOLDOWN = new ConcurrentHashMap<>();
+   private static final Map<BlockPos, Long> GATE_CLOSE_COOLDOWN = new ConcurrentHashMap<>();
    private static final Map<UUID, long[]> HOUSE_NEAR_CACHE = new ConcurrentHashMap<>();
    private static final Map<UUID, long[]> PEN_GATE_CACHE = new ConcurrentHashMap<>();
    private static final Map<UUID, Long> LAST_GIFT_SPEAK_TICK = new ConcurrentHashMap<>();
@@ -191,12 +191,12 @@ public final class CoreBugFixHooks {
    private static volatile long nextLegacyTorchCheckTick = 0L;
    private static final Map<UUID, CoreBugFixHooks.AnimatedEatSession> ACTIVE_ANIM_EAT = new ConcurrentHashMap<>();
    private static final Map<UUID, Long> LAST_ANIM_EAT_FINISH_TICK = new ConcurrentHashMap<>();
-   private static final Map<class_2248, Boolean> ARCHITECTURAL_BLOCK_CACHE = new ConcurrentHashMap<>();
+   private static final Map<Block, Boolean> ARCHITECTURAL_BLOCK_CACHE = new ConcurrentHashMap<>();
    private static final Map<UUID, long[]> IGLOO_CURING_CACHE = new ConcurrentHashMap<>();
-   private static final Map<UUID, class_2338> PENDING_MLG_PICKUP_POS = new ConcurrentHashMap<>();
+   private static final Map<UUID, BlockPos> PENDING_MLG_PICKUP_POS = new ConcurrentHashMap<>();
    private static final Map<UUID, Long> PENDING_MLG_PICKUP_TICK = new ConcurrentHashMap<>();
-   private static final Map<class_2338, Long> WALKER_GATE_OPEN_COOLDOWN = new ConcurrentHashMap<>();
-   private static final Map<UUID, Map<class_2338, long[]>> RECENT_OPENED_GATES = new ConcurrentHashMap<>();
+   private static final Map<BlockPos, Long> WALKER_GATE_OPEN_COOLDOWN = new ConcurrentHashMap<>();
+   private static final Map<UUID, Map<BlockPos, long[]>> RECENT_OPENED_GATES = new ConcurrentHashMap<>();
    private static final Map<UUID, CoreBugFixHooks.PlayerActivity> PLAYER_ACTIVITY = new ConcurrentHashMap<>();
    private static final Map<UUID, Integer> LAST_CASUAL_IDX = new ConcurrentHashMap<>();
    private static final Random DIALOGUE_RNG = new Random();
@@ -352,29 +352,29 @@ public final class CoreBugFixHooks {
       return true;
    }
 
-   public static boolean shouldProcessPlayerHitReaction(BoryaEntity var0, class_3218 var1, class_1282 var2) {
+   public static boolean shouldProcessPlayerHitReaction(BoryaEntity var0, ServerLevel var1, DamageSource var2) {
       if (var0 == null || var1 == null || var2 == null) {
          return false;
       }
 
-      if (var2.method_48789(class_8103.field_42246)) {
+      if (var2.is(DamageTypeTags.IS_FIRE)) {
          return false;
       }
 
-      if (var2.method_49708(class_8111.field_47737)
-         || var2.method_5526() instanceof class_9236
-         || var2.method_5526() instanceof class_1680
-         || var2.method_5526() instanceof class_1681
-         || var2.method_5526() instanceof class_1536) {
+      if (var2.is(DamageTypes.WIND_CHARGE)
+         || var2.getDirectEntity() instanceof AbstractWindCharge
+         || var2.getDirectEntity() instanceof Snowball
+         || var2.getDirectEntity() instanceof ThrownEgg
+         || var2.getDirectEntity() instanceof FishingHook) {
          return false;
       }
 
-      if (!(var2.method_5529() instanceof class_3222)) {
+      if (!(var2.getEntity() instanceof ServerPlayer)) {
          return false;
       }
 
-      long var3 = var1.method_8510();
-      CoreBugFixHooks.HitThrottle var5 = PLAYER_HIT_THROTTLE.computeIfAbsent(var0.method_5667(), var0x -> new CoreBugFixHooks.HitThrottle());
+      long var3 = var1.getGameTime();
+      CoreBugFixHooks.HitThrottle var5 = PLAYER_HIT_THROTTLE.computeIfAbsent(var0.getUUID(), var0x -> new CoreBugFixHooks.HitThrottle());
       if (var3 - var5.lastHitTick > 700L) {
          var5.recentHits = 0;
       }
@@ -414,10 +414,10 @@ public final class CoreBugFixHooks {
    public static boolean shouldSkipStuckRecovery(BoryaEntity var0) {
       return var0 == null
          ? true
-         : var0.method_5765()
+         : var0.isPassenger()
             || var0.погиб()
             || var0.вОбмороке()
-            || var0.method_6113()
+            || var0.isSleeping()
             || isPhase8ExclusiveActive(var0)
             || BoryaPortalAndSleepHelper.isWaitingWithoutBed(var0)
             || BoryaSocialPlayHelper.isStareActive(var0);
@@ -433,7 +433,7 @@ public final class CoreBugFixHooks {
          && !BoryaPetHelper.isAnyPetSessionActive(var0)
          && !BoryaFriendAnimHelper.isActive(var0)
          && !BoryaPortalAndSleepHelper.isSleepActive(var0)
-         && !var0.method_6113()) {
+         && !var0.isSleeping()) {
          String var2 = var1.getClass().getSimpleName();
          if (!"Поесть".equals(var2) && !"Поесть".equals(var1.name())) {
             return false;
@@ -450,7 +450,7 @@ public final class CoreBugFixHooks {
                return true;
             }
 
-            if (var3 <= 4.5 && !BoryaCookingHelper.pickBestFoodToEat(var0, var3).method_7960()) {
+            if (var3 <= 4.5 && !BoryaCookingHelper.pickBestFoodToEat(var0, var3).isEmpty()) {
                return true;
             }
          }
@@ -477,27 +477,27 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static boolean isNearProtectedVillager(class_3218 var0, class_2338 var1) {
-      if (var0 != null && var1 != null && var0.method_8477(var1)) {
-         class_238 var2 = new class_238(
-            var1.method_10263() - 3.5,
-            var1.method_10264() - 2.5,
-            var1.method_10260() - 3.5,
-            var1.method_10263() + 4.5,
-            var1.method_10264() + 3.5,
-            var1.method_10260() + 4.5
+   public static boolean isNearProtectedVillager(ServerLevel var0, BlockPos var1) {
+      if (var0 != null && var1 != null && var0.isLoaded(var1)) {
+         AABB var2 = new AABB(
+            var1.getX() - 3.5,
+            var1.getY() - 2.5,
+            var1.getZ() - 3.5,
+            var1.getX() + 4.5,
+            var1.getY() + 3.5,
+            var1.getZ() + 4.5
          );
-         return !var0.method_8390(class_3988.class, var2, var0x -> var0x != null && var0x.method_5805()).isEmpty();
+         return !var0.getEntitiesOfClass(AbstractVillager.class, var2, var0x -> var0x != null && var0x.isAlive()).isEmpty();
       } else {
          return false;
       }
    }
 
    public static boolean shouldCancelMoveMineForVillager(Object var0, Move var1) {
-      if (var0 instanceof BoryaEntity var2 && var1 != null && var2.method_37908() instanceof class_3218 var3) {
+      if (var0 instanceof BoryaEntity var2 && var1 != null && var2.level() instanceof ServerLevel var3) {
          List var7 = var1.breaks();
          if (var7 != null && !var7.isEmpty()) {
-            for (class_2338 var6 : var7) {
+            for (BlockPos var6 : var7) {
                if (isNearProtectedVillager(var3, var6)) {
                   return true;
                }
@@ -515,19 +515,19 @@ public final class CoreBugFixHooks {
    public static void setEatingPropActive(BoryaEntity var0, boolean var1) {
       if (var0 != null) {
          if (var1) {
-            EATING_PROP_ACTIVE.add(var0.method_5667());
+            EATING_PROP_ACTIVE.add(var0.getUUID());
          } else {
-            EATING_PROP_ACTIVE.remove(var0.method_5667());
+            EATING_PROP_ACTIVE.remove(var0.getUUID());
          }
       }
    }
 
    public static boolean isEatingPropActive(BoryaEntity var0) {
-      return var0 != null && EATING_PROP_ACTIVE.contains(var0.method_5667());
+      return var0 != null && EATING_PROP_ACTIVE.contains(var0.getUUID());
    }
 
    public static boolean hasCloseActiveCombat(BoryaEntity var0) {
-      if (var0 != null && var0.method_5805()) {
+      if (var0 != null && var0.isAlive()) {
          try {
             if (var0.tasks() != null && var0.tasks().current() instanceof Fight) {
                return true;
@@ -535,15 +535,15 @@ public final class CoreBugFixHooks {
          } catch (Throwable var2) {
          }
 
-         class_1309 var1 = var0.method_5968();
-         return var1 != null && var1.method_5805() && !var1.method_31481() && var0.method_5858(var1) <= 196.0 && var0.method_6057(var1);
+         LivingEntity var1 = var0.getTarget();
+         return var1 != null && var1.isAlive() && !var1.isRemoved() && var0.distanceToSqr(var1) <= 196.0 && var0.hasLineOfSight(var1);
       } else {
          return false;
       }
    }
 
    public static void touchNativeEquipCombatTimestamp(BoryaEntity var0) {
-      if (var0 != null && var0.method_37908() != null) {
+      if (var0 != null && var0.level() != null) {
          try {
             Снаряжение var1 = var0.снаряжение();
             if (var1 == null) {
@@ -563,7 +563,7 @@ public final class CoreBugFixHooks {
             }
 
             if (var2 != null) {
-               var2.setLong(var1, var0.method_37908().method_8510());
+               var2.setLong(var1, var0.level().getGameTime());
             }
          } catch (Throwable var5) {
          }
@@ -575,16 +575,16 @@ public final class CoreBugFixHooks {
          return false;
       }
 
-      if (EATING_PROP_ACTIVE.contains(var0.method_5667())) {
-         class_1799 var1 = var0.method_6047();
-         if (!var1.method_7960() && var1.method_57826(class_9334.field_50075)) {
+      if (EATING_PROP_ACTIVE.contains(var0.getUUID())) {
+         ItemStack var1 = var0.getMainHandItem();
+         if (!var1.isEmpty() && var1.has(DataComponents.FOOD)) {
             return true;
          }
       }
 
-      if (var0.method_6115()) {
-         class_1799 var3 = var0.method_6047();
-         if (!var3.method_7960() && var3.method_57826(class_9334.field_50075)) {
+      if (var0.isUsingItem()) {
+         ItemStack var3 = var0.getMainHandItem();
+         if (!var3.isEmpty() && var3.has(DataComponents.FOOD)) {
             return true;
          }
       }
@@ -611,7 +611,7 @@ public final class CoreBugFixHooks {
          return true;
       }
 
-      if (!BoryaTaczCompatHelper.isTaczLoaded() || !BoryaTaczCompatHelper.isGun(var0.method_6047()) && !BoryaTaczCompatHelper.isActivelyShootingGun(var0)) {
+      if (!BoryaTaczCompatHelper.isTaczLoaded() || !BoryaTaczCompatHelper.isGun(var0.getMainHandItem()) && !BoryaTaczCompatHelper.isActivelyShootingGun(var0)) {
          try {
             if (var0.tasks() != null && var0.tasks().current() != null) {
                Task var1 = var0.tasks().current();
@@ -624,8 +624,8 @@ public final class CoreBugFixHooks {
          } catch (Throwable var4) {
          }
 
-         class_1799 var5 = var0.method_6047();
-         if (!var5.method_7960() && scoreMeleeWeapon(var5) > 0.0F && hasCloseActiveCombat(var0)) {
+         ItemStack var5 = var0.getMainHandItem();
+         if (!var5.isEmpty() && scoreMeleeWeapon(var5) > 0.0F && hasCloseActiveCombat(var0)) {
             return true;
          }
 
@@ -637,8 +637,8 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static void restoreSaturationAfterSmeltEat(BoryaEntity var0, class_1799 var1) {
-      if (var0 != null && var1 != null && !var1.method_7960() && var0.meters() != null) {
+   public static void restoreSaturationAfterSmeltEat(BoryaEntity var0, ItemStack var1) {
+      if (var0 != null && var1 != null && !var1.isEmpty() && var0.meters() != null) {
          try {
             Meter var2 = var0.meters().get("сытость");
             if (var2 != null) {
@@ -676,18 +676,18 @@ public final class CoreBugFixHooks {
             || "ЗапасДерева".equals(var0);
    }
 
-   public static void onBoryaTeleportedCleanup(BoryaEntity var0, class_3218 var1) {
+   public static void onBoryaTeleportedCleanup(BoryaEntity var0, ServerLevel var1) {
       if (var0 != null) {
-         class_3218 var2 = var1 != null ? var1 : (var0.method_37908() instanceof class_3218 var3 ? var3 : null);
-         class_243 var12 = var0.method_33571();
+         ServerLevel var2 = var1 != null ? var1 : (var0.level() instanceof ServerLevel var3 ? var3 : null);
+         Vec3 var12 = var0.getEyePosition();
 
          try {
             List var13 = var0.нораОткрыть();
             if (var13 != null && !var13.isEmpty()) {
                boolean var5 = false;
 
-               for (class_2338 var7 : var13) {
-                  if (var7 != null && var12.method_1028(var7.method_10263() + 0.5, var7.method_10264() + 0.5, var7.method_10260() + 0.5) > 72.25) {
+               for (BlockPos var7 : var13) {
+                  if (var7 != null && var12.distanceToSqr(var7.getX() + 0.5, var7.getY() + 0.5, var7.getZ() + 0.5) > 72.25) {
                      var5 = true;
                      break;
                   }
@@ -695,9 +695,9 @@ public final class CoreBugFixHooks {
 
                if (var5) {
                   if (var2 != null) {
-                     for (class_2338 var18 : var13) {
+                     for (BlockPos var18 : var13) {
                         if (var18 != null) {
-                           var2.method_8517(var0.method_5628(), var18, -1);
+                           var2.destroyBlockProgress(var0.getId(), var18, -1);
                         }
                      }
                   }
@@ -711,10 +711,10 @@ public final class CoreBugFixHooks {
          }
 
          try {
-            class_2338 var14 = var0.замуровал();
-            if (var14 != null && var12.method_1028(var14.method_10263() + 0.5, var14.method_10264() + 0.5, var14.method_10260() + 0.5) > 144.0) {
+            BlockPos var14 = var0.замуровал();
+            if (var14 != null && var12.distanceToSqr(var14.getX() + 0.5, var14.getY() + 0.5, var14.getZ() + 0.5) > 144.0) {
                if (var2 != null) {
-                  var2.method_8517(var0.method_5628(), var14, -1);
+                  var2.destroyBlockProgress(var0.getId(), var14, -1);
                }
 
                var0.замуровал(null, null);
@@ -736,7 +736,7 @@ public final class CoreBugFixHooks {
             AddonBoryaState.Data var16 = AddonBoryaState.of(var0);
             if (var16 != null) {
                if (var16.activeMineAimPos != null && var2 != null) {
-                  var2.method_8517(var0.method_5628(), var16.activeMineAimPos, -1);
+                  var2.destroyBlockProgress(var0.getId(), var16.activeMineAimPos, -1);
                }
 
                var16.activeMineAimPos = null;
@@ -753,12 +753,12 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static void abortStaleRemoteBreakTask(BoryaEntity var0, class_2338 var1) {
+   public static void abortStaleRemoteBreakTask(BoryaEntity var0, BlockPos var1) {
       if (var0 != null) {
-         class_3218 var2 = var0.method_37908() instanceof class_3218 var3 ? var3 : null;
+         ServerLevel var2 = var0.level() instanceof ServerLevel var3 ? var3 : null;
          if (var2 != null && var1 != null) {
             try {
-               var2.method_8517(var0.method_5628(), var1, -1);
+               var2.destroyBlockProgress(var0.getId(), var1, -1);
             } catch (Throwable var10) {
             }
          }
@@ -766,12 +766,12 @@ public final class CoreBugFixHooks {
          try {
             List var13 = var0.нораОткрыть();
             if (var13 != null && !var13.isEmpty()) {
-               class_243 var17 = var0.method_33571();
+               Vec3 var17 = var0.getEyePosition();
                boolean var5 = false;
 
-               for (class_2338 var7 : var13) {
+               for (BlockPos var7 : var13) {
                   if (var7 != null
-                     && (var7.equals(var1) || var17.method_1028(var7.method_10263() + 0.5, var7.method_10264() + 0.5, var7.method_10260() + 0.5) > 72.25)) {
+                     && (var7.equals(var1) || var17.distanceToSqr(var7.getX() + 0.5, var7.getY() + 0.5, var7.getZ() + 0.5) > 72.25)) {
                      var5 = true;
                      break;
                   }
@@ -779,9 +779,9 @@ public final class CoreBugFixHooks {
 
                if (var5) {
                   if (var2 != null) {
-                     for (class_2338 var20 : var13) {
+                     for (BlockPos var20 : var13) {
                         if (var20 != null) {
-                           var2.method_8517(var0.method_5628(), var20, -1);
+                           var2.destroyBlockProgress(var0.getId(), var20, -1);
                         }
                      }
                   }
@@ -797,7 +797,7 @@ public final class CoreBugFixHooks {
          try {
             if (var1 != null && var0.постройка() != null) {
                Постройка var14 = var0.постройка();
-               Method var18 = var14.getClass().getDeclaredMethod("забыть", class_2338.class);
+               Method var18 = var14.getClass().getDeclaredMethod("забыть", BlockPos.class);
                var18.setAccessible(true);
                var18.invoke(var14, var1);
             }
@@ -805,11 +805,11 @@ public final class CoreBugFixHooks {
          }
 
          try {
-            class_2338 var15 = var0.замуровал();
+            BlockPos var15 = var0.замуровал();
             if (var15 != null
                && (
                   var15.equals(var1)
-                     || var0.method_33571().method_1028(var15.method_10263() + 0.5, var15.method_10264() + 0.5, var15.method_10260() + 0.5) > 72.25
+                     || var0.getEyePosition().distanceToSqr(var15.getX() + 0.5, var15.getY() + 0.5, var15.getZ() + 0.5) > 72.25
                )) {
                var0.замуровал(null, null);
             }
@@ -828,13 +828,13 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static void checkTeleportAndRemoteBreakGuard(BoryaEntity var0, class_3218 var1) {
-      if (var0 != null && var1 != null && var0.method_5805()) {
-         UUID var2 = var0.method_5667();
-         double var3 = var0.method_23317();
-         double var5 = var0.method_23318();
-         double var7 = var0.method_23321();
-         double var9 = var1.method_27983().method_29177().hashCode();
+   public static void checkTeleportAndRemoteBreakGuard(BoryaEntity var0, ServerLevel var1) {
+      if (var0 != null && var1 != null && var0.isAlive()) {
+         UUID var2 = var0.getUUID();
+         double var3 = var0.getX();
+         double var5 = var0.getY();
+         double var7 = var0.getZ();
+         double var9 = var1.dimension().identifier().hashCode();
          double[] var11 = LAST_TELEPORT_CHECK_POS.get(var2);
          if (var11 == null) {
             LAST_TELEPORT_CHECK_POS.put(var2, new double[]{var3, var5, var7, var9});
@@ -856,8 +856,8 @@ public final class CoreBugFixHooks {
          try {
             List var23 = var0.нораОткрыть();
             if (var23 != null && !var23.isEmpty()) {
-               class_2338 var13 = (class_2338)var23.get(0);
-               if (var13 != null && var0.method_33571().method_1028(var13.method_10263() + 0.5, var13.method_10264() + 0.5, var13.method_10260() + 0.5) > 72.25
+               BlockPos var13 = (BlockPos)var23.get(0);
+               if (var13 != null && var0.getEyePosition().distanceToSqr(var13.getX() + 0.5, var13.getY() + 0.5, var13.getZ() + 0.5) > 72.25
                   )
                 {
                   abortStaleRemoteBreakTask(var0, var13);
@@ -869,11 +869,11 @@ public final class CoreBugFixHooks {
          try {
             AddonBoryaState.Data var24 = AddonBoryaState.of(var0);
             if (var24 != null && var24.activeMineAimPos != null) {
-               class_2338 var25 = var24.activeMineAimPos;
-               boolean var27 = var0.method_33571().method_1028(var25.method_10263() + 0.5, var25.method_10264() + 0.5, var25.method_10260() + 0.5) > 72.25;
+               BlockPos var25 = var24.activeMineAimPos;
+               boolean var27 = var0.getEyePosition().distanceToSqr(var25.getX() + 0.5, var25.getY() + 0.5, var25.getZ() + 0.5) > 72.25;
                boolean var15 = isForbiddenHardBlockForAutoDig(var1, var0, var25);
                if (var27 || var15) {
-                  var1.method_8517(var0.method_5628(), var25, -1);
+                  var1.destroyBlockProgress(var0.getId(), var25, -1);
                   var24.activeMineAimPos = null;
                   var24.activeMineAimState = null;
                   var24.activeMineAimUntilTick = 0L;
@@ -885,8 +885,8 @@ public final class CoreBugFixHooks {
                }
             }
 
-            class_2338 var26 = var0.method_24515();
-            if ((var1.method_8320(var26).method_27852(class_2246.field_10316) || var1.method_8320(var26.method_10084()).method_27852(class_2246.field_10316))
+            BlockPos var26 = var0.blockPosition();
+            if ((var1.getBlockState(var26).is(Blocks.NETHER_PORTAL) || var1.getBlockState(var26.above()).is(Blocks.NETHER_PORTAL))
                && var0.tasks() != null
                && var0.tasks().current() != null) {
                String var28 = var0.tasks().current().getClass().getSimpleName();
@@ -900,42 +900,42 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static boolean isForbiddenHardBlockForAutoDig(class_1937 var0, BoryaEntity var1, class_2338 var2) {
+   public static boolean isForbiddenHardBlockForAutoDig(Level var0, BoryaEntity var1, BlockPos var2) {
       if (var0 != null && var2 != null) {
-         class_2680 var3 = var0.method_8320(var2);
-         if (var3 != null && !var3.method_26215()) {
-            class_2248 var4 = var3.method_26204();
-            if (var4 != class_2246.field_10316
-               && var4 != class_2246.field_10027
-               && var4 != class_2246.field_10398
-               && var4 != class_2246.field_9987
-               && var4 != class_2246.field_10499
-               && var4 != class_2246.field_38420
-               && var4 != class_2246.field_22423) {
-               float var5 = var3.method_26214(var0, var2);
+         BlockState var3 = var0.getBlockState(var2);
+         if (var3 != null && !var3.isAir()) {
+            Block var4 = var3.getBlock();
+            if (var4 != Blocks.NETHER_PORTAL
+               && var4 != Blocks.END_PORTAL
+               && var4 != Blocks.END_PORTAL_FRAME
+               && var4 != Blocks.BEDROCK
+               && var4 != Blocks.BARRIER
+               && var4 != Blocks.REINFORCED_DEEPSLATE
+               && var4 != Blocks.CRYING_OBSIDIAN) {
+               float var5 = var3.getDestroySpeed(var0, var2);
                if (var5 < 0.0F) {
                   return true;
                }
 
-               if (var4 != class_2246.field_10540 && !(var5 >= 40.0F)) {
+               if (var4 != Blocks.OBSIDIAN && !(var5 >= 40.0F)) {
                   return false;
                }
 
-               for (class_2350 var9 : class_2350.values()) {
-                  if (var0.method_8320(var2.method_10093(var9)).method_27852(class_2246.field_10316)) {
+               for (Direction var9 : Direction.values()) {
+                  if (var0.getBlockState(var2.relative(var9)).is(Blocks.NETHER_PORTAL)) {
                      return true;
                   }
                }
 
                AddonBoryaState.Data var11 = var1 != null ? AddonBoryaState.of(var1) : null;
                String var12 = var11 != null && var11.statusText != null ? var11.statusText.toLowerCase(Locale.ROOT) : "";
-               boolean var13 = var11 != null && (var11.statusIcon == class_1802.field_8281 || var12.contains("обсидиан") || var12.contains("указанный блок"));
+               boolean var13 = var11 != null && (var11.statusIcon == Items.OBSIDIAN || var12.contains("обсидиан") || var12.contains("указанный блок"));
                if (!var13) {
                   return true;
                }
 
-               class_1799 var14 = var1.method_6047();
-               boolean var10 = var14.method_31574(class_1802.field_8377) || var14.method_31574(class_1802.field_22024);
+               ItemStack var14 = var1.getMainHandItem();
+               boolean var10 = var14.is(Items.DIAMOND_PICKAXE) || var14.is(Items.NETHERITE_PICKAXE);
                return !var10;
             } else {
                return true;
@@ -993,8 +993,8 @@ public final class CoreBugFixHooks {
          } catch (Throwable var2) {
          }
 
-         BUNKER_HOLD_SINCE.remove(var0.method_5667());
-         BRAIN_WATCHDOG.remove(var0.method_5667());
+         BUNKER_HOLD_SINCE.remove(var0.getUUID());
+         BRAIN_WATCHDOG.remove(var0.getUUID());
          AddonBoryaState.Data var1 = AddonBoryaState.of(var0);
          if (var1 != null && (var1.holdingVisualProp || AddonBoryaState.hasAnyOrder(var0))) {
             var1.holdingVisualProp = false;
@@ -1012,23 +1012,23 @@ public final class CoreBugFixHooks {
    }
 
    public static boolean isAnimatedEating(BoryaEntity var0) {
-      return var0 != null && ACTIVE_ANIM_EAT.containsKey(var0.method_5667());
+      return var0 != null && ACTIVE_ANIM_EAT.containsKey(var0.getUUID());
    }
 
    public static void cancelAnimatedEat(BoryaEntity var0) {
       if (var0 != null) {
-         CoreBugFixHooks.AnimatedEatSession var1 = ACTIVE_ANIM_EAT.remove(var0.method_5667());
+         CoreBugFixHooks.AnimatedEatSession var1 = ACTIVE_ANIM_EAT.remove(var0.getUUID());
          if (var1 != null) {
             try {
-               var0.method_6021();
+               var0.stopUsingItem();
             } catch (Throwable var4) {
             }
 
             setEatingPropActive(var0, false);
             if (!var1.fromMainHand) {
                try {
-                  var0.method_6122(class_1268.field_5808, var1.savedMainHand != null ? var1.savedMainHand : class_1799.field_8037);
-                  var0.method_5946(class_1304.field_6173, 2.0F);
+                  var0.setItemInHand(InteractionHand.MAIN_HAND, var1.savedMainHand != null ? var1.savedMainHand : ItemStack.EMPTY);
+                  var0.setDropChance(EquipmentSlot.MAINHAND, 2.0F);
                } catch (Throwable var3) {
                }
             }
@@ -1036,33 +1036,33 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static boolean startAnimatedEat(BoryaEntity var0, class_3218 var1, int var2, boolean var3, String var4, class_243 var5) {
-      if (var0 != null && var1 != null && var0.method_5805() && !var0.погиб() && !var0.вОбмороке() && !var0.method_6113()) {
-         UUID var6 = var0.method_5667();
+   public static boolean startAnimatedEat(BoryaEntity var0, ServerLevel var1, int var2, boolean var3, String var4, Vec3 var5) {
+      if (var0 != null && var1 != null && var0.isAlive() && !var0.погиб() && !var0.вОбмороке() && !var0.isSleeping()) {
+         UUID var6 = var0.getUUID();
          if (!ACTIVE_ANIM_EAT.containsKey(var6) && !isHoldingEatingProp(var0)) {
-            class_1799 var7;
+            ItemStack var7;
             if (var3) {
-               var7 = var0.method_6047();
+               var7 = var0.getMainHandItem();
             } else {
-               class_1263 var8 = var0.bag();
-               if (var8 == null || var2 < 0 || var2 >= var8.method_5439()) {
+               Container var8 = var0.bag();
+               if (var8 == null || var2 < 0 || var2 >= var8.getContainerSize()) {
                   return false;
                }
 
-               var7 = var8.method_5438(var2);
+               var7 = var8.getItem(var2);
             }
 
-            if (var7 != null && !var7.method_7960() && var7.method_57826(class_9334.field_50075)) {
+            if (var7 != null && !var7.isEmpty() && var7.has(DataComponents.FOOD)) {
                CoreBugFixHooks.AnimatedEatSession var13 = new CoreBugFixHooks.AnimatedEatSession();
                var13.bagSlot = var2;
                var13.fromMainHand = var3;
-               var13.propFood = var7.method_46651(1);
+               var13.propFood = var7.copyWithCount(1);
                var13.speakAfter = var4;
                var13.lookAt = var5;
                int var9 = 32;
 
                try {
-                  class_4174 var10 = (class_4174)var7.method_57824(class_9334.field_50075);
+                  FoodProperties var10 = (FoodProperties)var7.get(DataComponents.FOOD);
                   if (var10 != null) {
                      var9 = Math.max(16, Math.round(var10.comp_2494() * 20.0F));
                   }
@@ -1071,17 +1071,17 @@ public final class CoreBugFixHooks {
 
                var13.totalChewTicks = var9;
                if (!var3) {
-                  class_1799 var14 = var0.method_6047();
-                  var13.savedMainHand = var14 != null && !var14.method_7960() ? var14.method_7972() : class_1799.field_8037;
-                  var0.method_6122(class_1268.field_5808, var13.propFood.method_7972());
-                  var0.method_5946(class_1304.field_6173, 0.0F);
+                  ItemStack var14 = var0.getMainHandItem();
+                  var13.savedMainHand = var14 != null && !var14.isEmpty() ? var14.copy() : ItemStack.EMPTY;
+                  var0.setItemInHand(InteractionHand.MAIN_HAND, var13.propFood.copy());
+                  var0.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
                }
 
                setEatingPropActive(var0, true);
                ACTIVE_ANIM_EAT.put(var6, var13);
 
                try {
-                  var0.method_6019(class_1268.field_5808);
+                  var0.startUsingItem(InteractionHand.MAIN_HAND);
                } catch (Throwable var11) {
                }
 
@@ -1097,35 +1097,35 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static void tickAnimatedEat(BoryaEntity var0, class_3218 var1) {
+   public static void tickAnimatedEat(BoryaEntity var0, ServerLevel var1) {
       if (var0 != null && var1 != null) {
-         UUID var2 = var0.method_5667();
+         UUID var2 = var0.getUUID();
          CoreBugFixHooks.AnimatedEatSession var3 = ACTIVE_ANIM_EAT.get(var2);
          if (var3 != null) {
-            if (var0.method_5805() && !var0.погиб() && !var0.вОбмороке() && !var0.method_6113()) {
+            if (var0.isAlive() && !var0.погиб() && !var0.вОбмороке() && !var0.isSleeping()) {
                var3.ticksChewed++;
                if (var3.ticksChewed < var3.totalChewTicks) {
-                  if (!var0.method_6115()) {
+                  if (!var0.isUsingItem()) {
                      try {
                         if (!var3.fromMainHand) {
-                           var0.method_6122(class_1268.field_5808, var3.propFood.method_7972());
+                           var0.setItemInHand(InteractionHand.MAIN_HAND, var3.propFood.copy());
                         }
 
-                        var0.method_6019(class_1268.field_5808);
+                        var0.startUsingItem(InteractionHand.MAIN_HAND);
                      } catch (Throwable var14) {
                      }
                   }
 
                   if (var3.ticksChewed % 4 == 0) {
-                     float var18 = 0.92F + var1.method_8409().method_43057() * 0.2F;
-                     var1.method_43128(
-                        null, var0.method_23317(), var0.method_23318(), var0.method_23321(), class_3417.field_20614, class_3419.field_15254, 0.65F, var18
+                     float var18 = 0.92F + var1.getRandom().nextFloat() * 0.2F;
+                     var1.playSound(
+                        null, var0.getX(), var0.getY(), var0.getZ(), SoundEvents.GENERIC_EAT, SoundSource.NEUTRAL, 0.65F, var18
                      );
-                     var1.method_14199(
-                        new class_2392(class_2398.field_11218, var3.propFood),
-                        var0.method_23317(),
-                        var0.method_23320() - 0.15,
-                        var0.method_23321(),
+                     var1.sendParticles(
+                        new ItemParticleOption(ParticleTypes.ITEM, var3.propFood),
+                        var0.getX(),
+                        var0.getEyeY() - 0.15,
+                        var0.getZ(),
                         4,
                         0.16,
                         0.1,
@@ -1135,44 +1135,44 @@ public final class CoreBugFixHooks {
                   }
                } else {
                   ACTIVE_ANIM_EAT.remove(var2);
-                  LAST_ANIM_EAT_FINISH_TICK.put(var2, var1.method_8510());
+                  LAST_ANIM_EAT_FINISH_TICK.put(var2, var1.getGameTime());
 
                   try {
-                     var0.method_6021();
+                     var0.stopUsingItem();
                   } catch (Throwable var17) {
                   }
 
                   setEatingPropActive(var0, false);
                   if (!var3.fromMainHand) {
                      try {
-                        var0.method_6122(class_1268.field_5808, var3.savedMainHand != null ? var3.savedMainHand : class_1799.field_8037);
-                        var0.method_5946(class_1304.field_6173, 2.0F);
+                        var0.setItemInHand(InteractionHand.MAIN_HAND, var3.savedMainHand != null ? var3.savedMainHand : ItemStack.EMPTY);
+                        var0.setDropChance(EquipmentSlot.MAINHAND, 2.0F);
                      } catch (Throwable var16) {
                      }
                   }
 
-                  class_1799 var4 = class_1799.field_8037;
+                  ItemStack var4 = ItemStack.EMPTY;
                   int var5 = -1;
                   if (var3.fromMainHand) {
-                     class_1799 var6 = var0.method_6047();
-                     if (!var6.method_7960() && var6.method_31574(var3.propFood.method_7909())) {
+                     ItemStack var6 = var0.getMainHandItem();
+                     if (!var6.isEmpty() && var6.is(var3.propFood.getItem())) {
                         var4 = var6;
                      }
                   } else {
-                     class_1263 var19 = var0.bag();
+                     Container var19 = var0.bag();
                      if (var19 != null) {
-                        if (var3.bagSlot >= 0 && var3.bagSlot < var19.method_5439()) {
-                           class_1799 var7 = var19.method_5438(var3.bagSlot);
-                           if (!var7.method_7960() && var7.method_31574(var3.propFood.method_7909())) {
+                        if (var3.bagSlot >= 0 && var3.bagSlot < var19.getContainerSize()) {
+                           ItemStack var7 = var19.getItem(var3.bagSlot);
+                           if (!var7.isEmpty() && var7.is(var3.propFood.getItem())) {
                               var4 = var7;
                               var5 = var3.bagSlot;
                            }
                         }
 
-                        if (var4.method_7960()) {
-                           for (int var21 = 0; var21 < var19.method_5439(); var21++) {
-                              class_1799 var8 = var19.method_5438(var21);
-                              if (!var8.method_7960() && var8.method_31574(var3.propFood.method_7909())) {
+                        if (var4.isEmpty()) {
+                           for (int var21 = 0; var21 < var19.getContainerSize(); var21++) {
+                              ItemStack var8 = var19.getItem(var21);
+                              if (!var8.isEmpty() && var8.is(var3.propFood.getItem())) {
                                  var4 = var8;
                                  var5 = var21;
                                  break;
@@ -1182,63 +1182,63 @@ public final class CoreBugFixHooks {
                      }
                   }
 
-                  if (!var4.method_7960()) {
-                     class_4174 var20 = (class_4174)var4.method_57824(class_9334.field_50075);
+                  if (!var4.isEmpty()) {
+                     FoodProperties var20 = (FoodProperties)var4.get(DataComponents.FOOD);
                      int var22 = var20 != null ? Math.max(2, var20.comp_2491()) : 4;
                      double var23 = Food.restores(var4);
                      if (var23 <= 0.0) {
                         var23 = Math.min(6.0, var22 * 0.5);
                      }
 
-                     if (var4.method_31574(class_1802.field_8766)) {
-                        class_9298 var10 = (class_9298)var4.method_57824(class_9334.field_49652);
+                     if (var4.is(Items.SUSPICIOUS_STEW)) {
+                        SuspiciousStewEffects var10 = (SuspiciousStewEffects)var4.get(DataComponents.SUSPICIOUS_STEW_EFFECTS);
                         if (var10 != null) {
-                           for (class_8751 var12 : var10.comp_2416()) {
-                              class_1293 var13 = var12.method_53247();
-                              if (var13.method_55654(class_1294.field_5922)) {
+                           for (Entry var12 : var10.comp_2416()) {
+                              MobEffectInstance var13 = var12.createEffectInstance();
+                              if (var13.is(MobEffects.SATURATION)) {
                                  var23 = Math.max(var23, 4.5);
                               }
 
-                              var0.method_6092(var13);
+                              var0.addEffect(var13);
                            }
                         }
-                     } else if (var4.method_31574(class_1802.field_8367)) {
+                     } else if (var4.is(Items.ENCHANTED_GOLDEN_APPLE)) {
                         var23 = Math.max(var23, 6.0);
-                        var0.method_6092(new class_1293(class_1294.field_5924, 400, 1));
-                        var0.method_6092(new class_1293(class_1294.field_5907, 6000, 0));
-                        var0.method_6092(new class_1293(class_1294.field_5918, 6000, 0));
-                        var0.method_6092(new class_1293(class_1294.field_5898, 2400, 3));
-                     } else if (var4.method_31574(class_1802.field_8463)) {
+                        var0.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 400, 1));
+                        var0.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 6000, 0));
+                        var0.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 6000, 0));
+                        var0.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 2400, 3));
+                     } else if (var4.is(Items.GOLDEN_APPLE)) {
                         var23 = Math.max(var23, 4.0);
-                        var0.method_6092(new class_1293(class_1294.field_5924, 100, 1));
-                        var0.method_6092(new class_1293(class_1294.field_5898, 2400, 0));
-                     } else if (var4.method_31574(class_1802.field_17534)) {
+                        var0.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 1));
+                        var0.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 2400, 0));
+                     } else if (var4.is(Items.CAKE)) {
                         var23 = Math.max(var23, 6.0);
                         var22 = Math.max(var22, 8);
                      }
 
-                     class_1799 var24 = var20 != null
-                        ? var20.comp_2794().<class_1799>map(class_1799::method_7972).orElse(class_1799.field_8037)
-                        : class_1799.field_8037;
-                     if (var24.method_7960() && var4.method_31574(class_1802.field_8766)) {
-                        var24 = new class_1799(class_1802.field_8428);
+                     ItemStack var24 = var20 != null
+                        ? var20.comp_2794().<ItemStack>map(ItemStack::copy).orElse(ItemStack.EMPTY)
+                        : ItemStack.EMPTY;
+                     if (var24.isEmpty() && var4.is(Items.SUSPICIOUS_STEW)) {
+                        var24 = new ItemStack(Items.BOWL);
                      }
 
-                     var4.method_7934(1);
+                     var4.shrink(1);
                      if (var3.fromMainHand) {
-                        if (var4.method_7960()) {
-                           var0.method_6122(class_1268.field_5808, var24);
-                        } else if (!var24.method_7960()) {
+                        if (var4.isEmpty()) {
+                           var0.setItemInHand(InteractionHand.MAIN_HAND, var24);
+                        } else if (!var24.isEmpty()) {
                            AddonBoryaState.stowOrDrop(var0, var24);
                         }
                      } else if (var0.bag() != null && var5 >= 0) {
-                        if (var4.method_7960()) {
-                           var0.bag().method_5447(var5, var24);
-                        } else if (!var24.method_7960()) {
+                        if (var4.isEmpty()) {
+                           var0.bag().setItem(var5, var24);
+                        } else if (!var24.isEmpty()) {
                            AddonBoryaState.stowOrDrop(var0, var24);
                         }
 
-                        var0.bag().method_5431();
+                        var0.bag().setChanged();
                      }
 
                      if (var0.meters() != null) {
@@ -1253,18 +1253,18 @@ public final class CoreBugFixHooks {
                      } catch (Throwable var15) {
                      }
 
-                     if (var0.method_6032() < var0.method_6063() && var0.field_6235 <= 0) {
-                        var0.method_6025(Math.max(1.5F, var22 * 0.5F));
+                     if (var0.getHealth() < var0.getMaxHealth() && var0.hurtTime <= 0) {
+                        var0.heal(Math.max(1.5F, var22 * 0.5F));
                      }
 
-                     var1.method_43128(
-                        null, var0.method_23317(), var0.method_23318(), var0.method_23321(), class_3417.field_19149, class_3419.field_15254, 0.45F, 1.0F
+                     var1.playSound(
+                        null, var0.getX(), var0.getY(), var0.getZ(), SoundEvents.PLAYER_BURP, SoundSource.NEUTRAL, 0.45F, 1.0F
                      );
-                     var1.method_14199(
-                        new class_2392(class_2398.field_11218, var3.propFood),
-                        var0.method_23317(),
-                        var0.method_23320() - 0.15,
-                        var0.method_23321(),
+                     var1.sendParticles(
+                        new ItemParticleOption(ParticleTypes.ITEM, var3.propFood),
+                        var0.getX(),
+                        var0.getEyeY() - 0.15,
+                        var0.getZ(),
                         8,
                         0.18,
                         0.12,
@@ -1283,12 +1283,12 @@ public final class CoreBugFixHooks {
       }
    }
 
-   private static void tickHungryAutoEatFailsafe(BoryaEntity var0, class_3218 var1, long var2) {
-      UUID var4 = var0.method_5667();
-      if (var0.method_5805()
+   private static void tickHungryAutoEatFailsafe(BoryaEntity var0, ServerLevel var1, long var2) {
+      UUID var4 = var0.getUUID();
+      if (var0.isAlive()
          && !var0.погиб()
          && !var0.вОбмороке()
-         && !var0.method_6113()
+         && !var0.isSleeping()
          && var0.meters() != null
          && !BoryaCookingHelper.isCookingActive(var0)
          && !isNativeEatTaskActive(var0)
@@ -1304,38 +1304,38 @@ public final class CoreBugFixHooks {
             } else {
                boolean var12 = false;
                int var13 = -1;
-               class_1799 var14 = class_1799.field_8037;
+               ItemStack var14 = ItemStack.EMPTY;
                if (BoryaCookingHelper.hasReadyFoodInBag(var0)) {
                   var14 = BoryaCookingHelper.pickBestFoodToEat(var0, var7);
                }
 
-               if (var14.method_7960()) {
-                  class_1799 var15 = var0.method_6047();
-                  if (!var15.method_7960() && !EATING_PROP_ACTIVE.contains(var4) && BoryaCookingHelper.isReadyToEatFood(var15)) {
+               if (var14.isEmpty()) {
+                  ItemStack var15 = var0.getMainHandItem();
+                  if (!var15.isEmpty() && !EATING_PROP_ACTIVE.contains(var4) && BoryaCookingHelper.isReadyToEatFood(var15)) {
                      var14 = var15;
                      var12 = true;
                   }
                }
 
-               if (var14.method_7960() && var7 <= 3.5 && !BoryaCookingHelper.canCookNearbyOrField(var0, var1)) {
+               if (var14.isEmpty() && var7 <= 3.5 && !BoryaCookingHelper.canCookNearbyOrField(var0, var1)) {
                   var14 = BoryaCookingHelper.pickBestFoodToEat(var0, var7);
                }
 
-               if (var14.method_7960()) {
+               if (var14.isEmpty()) {
                   HUNGRY_WITH_FOOD_SINCE.remove(var4);
                } else {
                   if (!var12 && var0.bag() != null) {
-                     for (int var17 = 0; var17 < var0.bag().method_5439(); var17++) {
-                        if (var0.bag().method_5438(var17) == var14) {
+                     for (int var17 = 0; var17 < var0.bag().getContainerSize(); var17++) {
+                        if (var0.bag().getItem(var17) == var14) {
                            var13 = var17;
                            break;
                         }
                      }
 
                      if (var13 < 0) {
-                        for (int var18 = 0; var18 < var0.bag().method_5439(); var18++) {
-                           class_1799 var16 = var0.bag().method_5438(var18);
-                           if (!var16.method_7960() && var16.method_31574(var14.method_7909())) {
+                        for (int var18 = 0; var18 < var0.bag().getContainerSize(); var18++) {
+                           ItemStack var16 = var0.bag().getItem(var18);
+                           if (!var16.isEmpty() && var16.is(var14.getItem())) {
                               var13 = var18;
                               break;
                            }
@@ -1363,9 +1363,9 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static void tickBrainWatchdog(BoryaEntity var0, class_3218 var1) {
+   public static void tickBrainWatchdog(BoryaEntity var0, ServerLevel var1) {
       if (var0 != null && var1 != null) {
-         long var2 = var1.method_8510();
+         long var2 = var1.getGameTime();
          BoryaPetHelper.pruneStaleSessions(var1, var2);
          BoryaFriendAnimHelper.pruneStaleSessions(var1, var2);
          tickHungryAutoEatFailsafe(var0, var1, var2);
@@ -1374,27 +1374,27 @@ public final class CoreBugFixHooks {
             grantLegacyMaxMineTorchPointIfNeeded();
          }
 
-         class_1309 var4 = var0.method_5968();
+         LivingEntity var4 = var0.getTarget();
          if (var4 != null
             && (
                !canBoryaFight()
-                  || !var4.method_5805()
-                  || var4.method_31481()
-                  || var4.method_37908() != var1
-                  || var0.method_5858(var4) > 2304.0
+                  || !var4.isAlive()
+                  || var4.isRemoved()
+                  || var4.level() != var1
+                  || var0.distanceToSqr(var4) > 2304.0
                   || isPeacefulNeutralMob(var4)
             )) {
-            var0.method_5980(null);
+            var0.setTarget(null);
          }
 
          stowUnauthorizedHeldToolIfIdle(var0);
-         UUID var5 = var0.method_5667();
+         UUID var5 = var0.getUUID();
          boolean var6 = BoryaOrderController.isExclusiveAddonMovementActive(var0);
          boolean var7 = AddonBoryaState.hasAnyOrder(var0);
          boolean var8 = var0.tasks() != null && var0.tasks().current() instanceof Wood;
-         boolean var9 = var0.method_6113()
-            || var0.method_5765()
-            || var0.field_6252
+         boolean var9 = var0.isSleeping()
+            || var0.isPassenger()
+            || var0.swinging
             || BoryaPetHelper.isAnyPetSessionActive(var0)
             || BoryaFriendAnimHelper.isActive(var0)
             || BoryaCampHelper.isResting(var0)
@@ -1404,19 +1404,19 @@ public final class CoreBugFixHooks {
          if ((var6 || var7 || var8) && !var9) {
             CoreBugFixHooks.BrainWatch var10 = BRAIN_WATCHDOG.computeIfAbsent(var5, var3 -> {
                CoreBugFixHooks.BrainWatch var4x = new CoreBugFixHooks.BrainWatch();
-               var4x.lastX = var0.method_23317();
-               var4x.lastY = var0.method_23318();
-               var4x.lastZ = var0.method_23321();
+               var4x.lastX = var0.getX();
+               var4x.lastY = var0.getY();
+               var4x.lastZ = var0.getZ();
                var4x.stalledSinceTick = var2;
                return var4x;
             });
-            double var11 = var0.method_23317() - var10.lastX;
-            double var13 = var0.method_23318() - var10.lastY;
-            double var15 = var0.method_23321() - var10.lastZ;
+            double var11 = var0.getX() - var10.lastX;
+            double var13 = var0.getY() - var10.lastY;
+            double var15 = var0.getZ() - var10.lastZ;
             if (var11 * var11 + var13 * var13 + var15 * var15 >= 0.25) {
-               var10.lastX = var0.method_23317();
-               var10.lastY = var0.method_23318();
-               var10.lastZ = var0.method_23321();
+               var10.lastX = var0.getX();
+               var10.lastY = var0.getY();
+               var10.lastZ = var0.getZ();
                var10.stalledSinceTick = var2;
             } else {
                long var17 = var6 || !var7 && !var8 ? 700L : 500L;
@@ -1428,7 +1428,7 @@ public final class CoreBugFixHooks {
 
                   try {
                      var0.stop();
-                     var0.method_5942().method_6340();
+                     var0.getNavigation().stop();
                   } catch (Throwable var20) {
                   }
                }
@@ -1446,7 +1446,7 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static boolean shouldSmeltYieldToPhase8(BoryaEntity var0, class_3218 var1) {
+   public static boolean shouldSmeltYieldToPhase8(BoryaEntity var0, ServerLevel var1) {
       if (var0 == null || var1 == null) {
          return true;
       } else {
@@ -1469,16 +1469,16 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static boolean shouldSkipDuplicateMobDamageHook(class_1309 var0) {
+   public static boolean shouldSkipDuplicateMobDamageHook(LivingEntity var0) {
       if (var0 == null) {
          return true;
       }
 
-      if (var0.method_5805() && var0.method_6032() > 0.01F) {
+      if (var0.isAlive() && var0.getHealth() > 0.01F) {
          return false;
       }
 
-      long var1 = var0.method_37908() != null ? var0.method_37908().method_8510() : 0L;
+      long var1 = var0.level() != null ? var0.level().getGameTime() : 0L;
       if (REWARDED_KILL_MOBS.size() > 256) {
          Iterator var3 = REWARDED_KILL_MOBS.entrySet().iterator();
 
@@ -1489,21 +1489,21 @@ public final class CoreBugFixHooks {
          }
       }
 
-      Long var13 = REWARDED_KILL_MOBS.putIfAbsent(var0.method_5667(), var1);
+      Long var13 = REWARDED_KILL_MOBS.putIfAbsent(var0.getUUID(), var1);
       boolean var4 = var13 != null && var1 - var13 < 100L;
-      if (!var4 && var0 instanceof class_1569 && var0.method_37908() instanceof class_3218 var5) {
-         class_1309 var14 = var0.method_6065();
-         boolean var7 = var14 instanceof BoryaEntity || var14 instanceof class_3222;
+      if (!var4 && var0 instanceof Enemy && var0.level() instanceof ServerLevel var5) {
+         LivingEntity var14 = var0.getLastHurtByMob();
+         boolean var7 = var14 instanceof BoryaEntity || var14 instanceof ServerPlayer;
          if (var7) {
             BoryaEntity var8 = null;
-            Iterator var9 = var5.method_8390(
+            Iterator var9 = var5.getEntitiesOfClass(
                   BoryaEntity.class,
-                  var0.method_5829().method_1009(16.0, 5.0, 16.0),
+                  var0.getBoundingBox().inflate(16.0, 5.0, 16.0),
                   var1x -> var1x != null
-                     && var1x.method_5805()
+                     && var1x.isAlive()
                      && !var1x.погиб()
                      && !var1x.вОбмороке()
-                     && Math.abs(var1x.method_23318() - var0.method_23318()) <= 5.0
+                     && Math.abs(var1x.getY() - var0.getY()) <= 5.0
                )
                .iterator();
             if (var9.hasNext()) {
@@ -1512,10 +1512,10 @@ public final class CoreBugFixHooks {
             }
 
             if (var8 != null) {
-               class_3222 var15 = null;
-               if (var14 instanceof class_3222 var16 && var16.method_5858(var0) <= 324.0 && Math.abs(var16.method_23318() - var0.method_23318()) <= 6.0) {
+               ServerPlayer var15 = null;
+               if (var14 instanceof ServerPlayer var16 && var16.distanceToSqr(var0) <= 324.0 && Math.abs(var16.getY() - var0.getY()) <= 6.0) {
                   var15 = var16;
-               } else if (var5.method_18460(var0, 18.0) instanceof class_3222 var11 && Math.abs(var11.method_23318() - var0.method_23318()) <= 6.0) {
+               } else if (var5.getNearestPlayer(var0, 18.0) instanceof ServerPlayer var11 && Math.abs(var11.getY() - var0.getY()) <= 6.0) {
                   var15 = var11;
                }
 
@@ -1646,38 +1646,38 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static boolean rejectImpossiblePingAction(BoryaEntity var0, class_3218 var1, class_3222 var2, String var3, class_2338 var4) {
+   public static boolean rejectImpossiblePingAction(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, String var3, BlockPos var4) {
       if (var0 != null && var1 != null && var3 != null) {
          if ("mine_block".equals(var3) && var4 != null) {
-            class_2680 var5 = var1.method_8320(var4);
+            BlockState var5 = var1.getBlockState(var4);
             if (TargetedMineLogic.isAnyOre(var5) && !canBoryaMineOre()) {
                String var9 = !OpenSkills.шахта()
                   ? "Я ещё не умею добывать руду — открой навык «Шахта» во вкладке Боря (K)!"
                   : "Я ещё не научился работать киркой — сходим в шахту, покажи мне руды!";
-               AddonSpeech.speakExact(var0, var9, "вопрос", 6, null, var2 != null ? var2.method_33571() : class_243.method_24953(var4));
+               AddonSpeech.speakExact(var0, var9, "вопрос", 6, null, var2 != null ? var2.getEyePosition() : Vec3.atCenterOf(var4));
                return true;
             }
 
-            if (var5.method_29291() && !hasCorrectToolForBlock(var0, var5)) {
+            if (var5.requiresCorrectToolForDrops() && !hasCorrectToolForBlock(var0, var5)) {
                boolean var6 = hasLockedToolForBlock(var0, var5);
                String var7 = var6
                   ? "Я ещё не умею пользоваться такой киркой или инструментом — прокачай навык в дереве (K)!"
                   : "Моя кирка слишком слабая для этого блока, нужна кирка получше!";
-               AddonSpeech.speakExact(var0, var7, "вопрос", 6, null, var2 != null ? var2.method_33571() : class_243.method_24953(var4));
+               AddonSpeech.speakExact(var0, var7, "вопрос", 6, null, var2 != null ? var2.getEyePosition() : Vec3.atCenterOf(var4));
                return true;
             }
          }
 
-         if ("toggle_block".equals(var3) && var4 != null && var1.method_8477(var4)) {
-            class_2680 var8 = var1.method_8320(var4);
-            if (var8.method_27852(class_2246.field_10453)) {
+         if ("toggle_block".equals(var3) && var4 != null && var1.isLoaded(var4)) {
+            BlockState var8 = var1.getBlockState(var4);
+            if (var8.is(Blocks.IRON_TRAPDOOR)) {
                AddonSpeech.speakExact(
                   var0,
                   "Этот люк железный, лапкой не открыть, нужен редстоун!",
                   "вопрос",
                   6,
                   null,
-                  var2 != null ? var2.method_33571() : class_243.method_24953(var4)
+                  var2 != null ? var2.getEyePosition() : Vec3.atCenterOf(var4)
                );
                return true;
             }
@@ -1689,16 +1689,16 @@ public final class CoreBugFixHooks {
       }
    }
 
-   private static boolean hasCorrectToolForBlock(BoryaEntity var0, class_2680 var1) {
-      class_1799 var2 = var0.method_6047();
-      if (!var2.method_7960() && canBoryaUseToolOrWeapon(var2) && var2.method_7951(var1)) {
+   private static boolean hasCorrectToolForBlock(BoryaEntity var0, BlockState var1) {
+      ItemStack var2 = var0.getMainHandItem();
+      if (!var2.isEmpty() && canBoryaUseToolOrWeapon(var2) && var2.isCorrectToolForDrops(var1)) {
          return true;
       }
 
       if (var0.bag() != null) {
-         for (int var3 = 0; var3 < var0.bag().method_5439(); var3++) {
-            class_1799 var4 = var0.bag().method_5438(var3);
-            if (!var4.method_7960() && canBoryaUseToolOrWeapon(var4) && var4.method_7951(var1)) {
+         for (int var3 = 0; var3 < var0.bag().getContainerSize(); var3++) {
+            ItemStack var4 = var0.bag().getItem(var3);
+            if (!var4.isEmpty() && canBoryaUseToolOrWeapon(var4) && var4.isCorrectToolForDrops(var1)) {
                return true;
             }
          }
@@ -1707,16 +1707,16 @@ public final class CoreBugFixHooks {
       return false;
    }
 
-   private static boolean hasLockedToolForBlock(BoryaEntity var0, class_2680 var1) {
-      class_1799 var2 = var0.method_6047();
-      if (!var2.method_7960() && !canBoryaUseToolOrWeapon(var2) && var2.method_7951(var1)) {
+   private static boolean hasLockedToolForBlock(BoryaEntity var0, BlockState var1) {
+      ItemStack var2 = var0.getMainHandItem();
+      if (!var2.isEmpty() && !canBoryaUseToolOrWeapon(var2) && var2.isCorrectToolForDrops(var1)) {
          return true;
       }
 
       if (var0.bag() != null) {
-         for (int var3 = 0; var3 < var0.bag().method_5439(); var3++) {
-            class_1799 var4 = var0.bag().method_5438(var3);
-            if (!var4.method_7960() && !canBoryaUseToolOrWeapon(var4) && var4.method_7951(var1)) {
+         for (int var3 = 0; var3 < var0.bag().getContainerSize(); var3++) {
+            ItemStack var4 = var0.bag().getItem(var3);
+            if (!var4.isEmpty() && !canBoryaUseToolOrWeapon(var4) && var4.isCorrectToolForDrops(var1)) {
                return true;
             }
          }
@@ -1725,52 +1725,52 @@ public final class CoreBugFixHooks {
       return false;
    }
 
-   private static class_1799 findBestToolStack(BoryaEntity var0, class_2680 var1) {
-      class_1799 var2 = var0.method_6047();
-      if (var2.method_7960() || !canBoryaUseToolOrWeapon(var2) || var1.method_29291() && !var2.method_7951(var1)) {
+   private static ItemStack findBestToolStack(BoryaEntity var0, BlockState var1) {
+      ItemStack var2 = var0.getMainHandItem();
+      if (var2.isEmpty() || !canBoryaUseToolOrWeapon(var2) || var1.requiresCorrectToolForDrops() && !var2.isCorrectToolForDrops(var1)) {
          if (var0.bag() != null) {
-            for (int var3 = 0; var3 < var0.bag().method_5439(); var3++) {
-               class_1799 var4 = var0.bag().method_5438(var3);
-               if (!var4.method_7960() && canBoryaUseToolOrWeapon(var4) && var4.method_7951(var1)) {
+            for (int var3 = 0; var3 < var0.bag().getContainerSize(); var3++) {
+               ItemStack var4 = var0.bag().getItem(var3);
+               if (!var4.isEmpty() && canBoryaUseToolOrWeapon(var4) && var4.isCorrectToolForDrops(var1)) {
                   return var4;
                }
             }
          }
 
-         return canBoryaUseToolOrWeapon(var2) ? var2 : class_1799.field_8037;
+         return canBoryaUseToolOrWeapon(var2) ? var2 : ItemStack.EMPTY;
       } else {
          return var2;
       }
    }
 
-   public static boolean breakPingBlockWithRealTool(class_3218 var0, class_2338 var1, boolean var2, class_1297 var3) {
+   public static boolean breakPingBlockWithRealTool(ServerLevel var0, BlockPos var1, boolean var2, Entity var3) {
       if (var0 == null || var1 == null) {
          return false;
       }
 
       if (var3 instanceof BoryaEntity var4) {
-         class_2680 var5 = var0.method_8320(var1);
-         if (var5.method_26215()) {
+         BlockState var5 = var0.getBlockState(var1);
+         if (var5.isAir()) {
             return false;
          }
 
-         class_2586 var6 = var0.method_8321(var1);
-         class_1799 var7 = findBestToolStack(var4, var5);
-         var0.method_8517(var4.method_5628(), var1, -1);
-         boolean var8 = var2 && (!var5.method_29291() || !var7.method_7960() && var7.method_7951(var5));
+         BlockEntity var6 = var0.getBlockEntity(var1);
+         ItemStack var7 = findBestToolStack(var4, var5);
+         var0.destroyBlockProgress(var4.getId(), var1, -1);
+         boolean var8 = var2 && (!var5.requiresCorrectToolForDrops() || !var7.isEmpty() && var7.isCorrectToolForDrops(var5));
          if (var8) {
-            class_2248.method_9511(var5, var0, var1, var6, var4, var7.method_7972());
+            Block.dropResources(var5, var0, var1, var6, var4, var7.copy());
          }
 
-         boolean var9 = var0.method_8651(var1, false, var4);
+         boolean var9 = var0.destroyBlock(var1, false, var4);
          if (var9) {
-            if (!var7.method_7960() && var7.method_7963()) {
-               if (var7 == var4.method_6047()) {
-                  var7.method_7970(1, var4, class_1304.field_6173);
+            if (!var7.isEmpty() && var7.isDamageableItem()) {
+               if (var7 == var4.getMainHandItem()) {
+                  var7.hurtAndBreak(1, var4, EquipmentSlot.MAINHAND);
                } else {
-                  var7.method_7970(1, var4, class_1304.field_6173);
+                  var7.hurtAndBreak(1, var4, EquipmentSlot.MAINHAND);
                   if (var4.bag() != null) {
-                     var4.bag().method_5431();
+                     var4.bag().setChanged();
                   }
                }
             }
@@ -1783,12 +1783,12 @@ public final class CoreBugFixHooks {
 
          return var9;
       } else {
-         return var0.method_8651(var1, var2, var3);
+         return var0.destroyBlock(var1, var2, var3);
       }
    }
 
    public static void onPingOrderCancelling(BoryaEntity var0) {
-      if (var0 != null && var0.method_37908() instanceof class_3218 var1) {
+      if (var0 != null && var0.level() instanceof ServerLevel var1) {
          try {
             if (!pingReflectInit) {
                pingReflectInit = true;
@@ -1802,9 +1802,9 @@ public final class CoreBugFixHooks {
             }
 
             if (pingActiveOrdersField.get(null) instanceof Map var3) {
-               Object var4 = var3.get(var0.method_5667());
-               if (var4 != null && pingOrderBlockPosField.get(var4) instanceof class_2338 var6) {
-                  var1.method_8517(var0.method_5628(), var6, -1);
+               Object var4 = var3.get(var0.getUUID());
+               if (var4 != null && pingOrderBlockPosField.get(var4) instanceof BlockPos var6) {
+                  var1.destroyBlockProgress(var0.getId(), var6, -1);
                }
             }
          } catch (Throwable var7) {
@@ -1812,45 +1812,45 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static void onStartingPingOrder(BoryaEntity var0, class_3218 var1, class_3222 var2) {
+   public static void onStartingPingOrder(BoryaEntity var0, ServerLevel var1, ServerPlayer var2) {
       if (var0 != null) {
          try {
             BoryaPingHelper.cancelPingOrder(var0);
          } catch (Throwable var4) {
          }
 
-         var0.method_5660(false);
+         var0.setShiftKeyDown(false);
          cancelAllPhase8Tasks(var0);
-         if (var0.method_5765()) {
+         if (var0.isPassenger()) {
             if (BoryaVehicleHelper.isRidingMinecart(var0)) {
                BoryaVehicleHelper.requestDismountMinecart(var0, var1, var2);
             } else if (BoryaSmartBrain.isInBoat(var0)) {
                BoryaSmartBrain.requestDismountBoat(var0, var1, var2);
             } else {
-               var0.method_5848();
+               var0.stopRiding();
             }
          }
       }
    }
 
-   public static void handleComeHerePingDispatch(BoryaEntity var0, class_3218 var1, class_3222 var2, int var3, class_2338 var4) {
+   public static void handleComeHerePingDispatch(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, int var3, BlockPos var4) {
       if (var3 == 0 && var4 != null) {
-         class_2680 var5 = var1.method_8320(var4);
+         BlockState var5 = var1.getBlockState(var4);
          if (BoryaCaveEscapeHelper.isAnyClimbable(var5)) {
             cancelAllPhase8Tasks(var0);
-            if (var0.method_5765()) {
+            if (var0.isPassenger()) {
                onStartingPingOrder(var0, var1, var2);
             }
 
             BoryaFollowHelper.onClearedStayMode(var0);
             BoryaCaveEscapeHelper.setExplicitClimbGoal(var0, var1, var4, 280L);
-            class_2338 var6 = BoryaCaveEscapeHelper.findClimbApproachPos(var1, var4);
+            BlockPos var6 = BoryaCaveEscapeHelper.findClimbApproachPos(var1, var4);
             if (var6 == null) {
                var6 = var4;
             }
 
             navigateToWorkTarget(var0, var1, var6, 1.22);
-            AddonSpeech.speakExact(var0, "Лезу туда!", "радость", 9, null, class_243.method_24953(var4));
+            AddonSpeech.speakExact(var0, "Лезу туда!", "радость", 9, null, Vec3.atCenterOf(var4));
          } else {
             BoryaFollowHelper.startComeHereHold(var0, var1, var2, var4, true);
          }
@@ -1863,9 +1863,9 @@ public final class CoreBugFixHooks {
       if (var0 == null) {
          return false;
       } else {
-         class_1799 var1 = var0.method_6079();
-         if (!var1.method_7960() && var1.method_7909() instanceof class_1820) {
-            var1.method_7970(1, var0, class_1304.field_6171);
+         ItemStack var1 = var0.getOffhandItem();
+         if (!var1.isEmpty() && var1.getItem() instanceof ShearsItem) {
+            var1.hurtAndBreak(1, var0, EquipmentSlot.OFFHAND);
             return true;
          } else {
             return false;
@@ -1878,15 +1878,15 @@ public final class CoreBugFixHooks {
          return false;
       }
 
-      class_1799 var1 = var0.method_6079();
-      if (!var1.method_7960() && var1.method_31574(class_1802.field_8550)) {
-         if (var1.method_7947() == 1) {
-            var0.method_6122(class_1268.field_5810, new class_1799(class_1802.field_8103));
+      ItemStack var1 = var0.getOffhandItem();
+      if (!var1.isEmpty() && var1.is(Items.BUCKET)) {
+         if (var1.getCount() == 1) {
+            var0.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.MILK_BUCKET));
          } else {
-            var1.method_7934(1);
-            class_1799 var2 = var0.stow(new class_1799(class_1802.field_8103));
-            if (!var2.method_7960()) {
-               var0.method_5775(var2);
+            var1.shrink(1);
+            ItemStack var2 = var0.stow(new ItemStack(Items.MILK_BUCKET));
+            if (!var2.isEmpty()) {
+               var0.spawnAtLocation(var2);
             }
          }
 
@@ -1898,7 +1898,7 @@ public final class CoreBugFixHooks {
 
    public static void safeGhastDodgeVelocity(BoryaEntity var0, double var1, double var3, double var5) {
       if (var0 != null) {
-         if (var0.method_37908() instanceof class_3218 var7) {
+         if (var0.level() instanceof ServerLevel var7) {
             double var14 = Math.hypot(var1, var5);
             if (var14 > 0.05) {
                double var10 = var1 / var14;
@@ -1914,22 +1914,22 @@ public final class CoreBugFixHooks {
             }
          }
 
-         var0.method_18800(var1, var3, var5);
+         var0.setDeltaMovement(var1, var3, var5);
       }
    }
 
-   private static boolean isSafeDodgeStep(class_3218 var0, BoryaEntity var1, double var2, double var4) {
+   private static boolean isSafeDodgeStep(ServerLevel var0, BoryaEntity var1, double var2, double var4) {
       for (double var9 : new double[]{1.2, 2.2}) {
-         class_2338 var11 = class_2338.method_49637(var1.method_23317() + var2 * var9, var1.method_23318(), var1.method_23321() + var4 * var9);
+         BlockPos var11 = BlockPos.containing(var1.getX() + var2 * var9, var1.getY(), var1.getZ() + var4 * var9);
          boolean var12 = false;
 
          for (int var13 = 0; var13 >= -3; var13--) {
-            class_2338 var14 = var11.method_10069(0, var13, 0);
-            if (!var0.method_8316(var14).method_15769()) {
+            BlockPos var14 = var11.offset(0, var13, 0);
+            if (!var0.getFluidState(var14).isEmpty()) {
                return false;
             }
 
-            if (!var0.method_8320(var14).method_26220(var0, var14).method_1110()) {
+            if (!var0.getBlockState(var14).getCollisionShape(var0, var14).isEmpty()) {
                var12 = true;
                break;
             }
@@ -1943,30 +1943,30 @@ public final class CoreBugFixHooks {
       return true;
    }
 
-   public static class_2338 findNearestPortalFastOptimized(class_3218 var0, class_2338 var1, class_2338 var2, int var3, boolean var4) {
+   public static BlockPos findNearestPortalFastOptimized(ServerLevel var0, BlockPos var1, BlockPos var2, int var3, boolean var4) {
       if (var0 != null && var1 != null) {
-         class_2338 var5 = var2 != null ? var2 : var1;
+         BlockPos var5 = var2 != null ? var2 : var1;
          int var6 = Math.min(Math.max(var3, 8), 64);
          if (var4) {
-            int var24 = var5.method_10263() - var6 >> 4;
-            int var25 = var5.method_10263() + var6 >> 4;
-            int var26 = var5.method_10260() - var6 >> 4;
-            int var27 = var5.method_10260() + var6 >> 4;
+            int var24 = var5.getX() - var6 >> 4;
+            int var25 = var5.getX() + var6 >> 4;
+            int var26 = var5.getZ() - var6 >> 4;
+            int var27 = var5.getZ() + var6 >> 4;
             double var11 = (double)var6 * var6;
-            class_2338 var28 = null;
+            BlockPos var28 = null;
 
             for (int var29 = var24; var29 <= var25; var29++) {
                for (int var30 = var26; var30 <= var27; var30++) {
-                  class_2818 var31 = var0.method_14178().method_21730(var29, var30);
+                  LevelChunk var31 = var0.getChunkSource().getChunkNow(var29, var30);
                   if (var31 != null) {
-                     for (class_2586 var33 : var31.method_12214().values()) {
-                        if (var33 instanceof class_2640) {
-                           class_2338 var19 = var33.method_11016();
-                           if (Math.abs(var19.method_10264() - var5.method_10264()) <= 32) {
-                              double var20 = var19.method_10262(var1);
+                     for (BlockEntity var33 : var31.getBlockEntities().values()) {
+                        if (var33 instanceof TheEndPortalBlockEntity) {
+                           BlockPos var19 = var33.getBlockPos();
+                           if (Math.abs(var19.getY() - var5.getY()) <= 32) {
+                              double var20 = var19.distSqr(var1);
                               if (var20 < var11) {
                                  var11 = var20;
-                                 var28 = var19.method_10062();
+                                 var28 = var19.immutable();
                               }
                            }
                         }
@@ -1978,39 +1978,39 @@ public final class CoreBugFixHooks {
             return var28;
          } else {
             try {
-               Optional var7 = var0.method_19494()
-                  .method_34712(
-                     var0x -> var0x.method_40225(class_7477.field_39295),
-                     var1x -> var0.method_8320(var1x).method_27852(class_2246.field_10316),
+               Optional var7 = var0.getPoiManager()
+                  .findClosest(
+                     var0x -> var0x.is(PoiTypes.NETHER_PORTAL),
+                     var1x -> var0.getBlockState(var1x).is(Blocks.NETHER_PORTAL),
                      var1,
                      var6,
-                     class_4155.field_18489
+                     Occupancy.ANY
                   );
                if (var7.isPresent()) {
-                  return ((class_2338)var7.get()).method_10062();
+                  return ((BlockPos)var7.get()).immutable();
                }
             } catch (Throwable var22) {
             }
 
             int var23 = Math.min(var6, 20);
-            class_2339 var8 = new class_2339();
-            class_2338 var9 = null;
+            MutableBlockPos var8 = new MutableBlockPos();
+            BlockPos var9 = null;
             double var10 = Double.MAX_VALUE;
 
             for (int var12 = -var23; var12 <= var23; var12++) {
-               int var13 = var1.method_10263() + var12;
+               int var13 = var1.getX() + var12;
 
                for (int var14 = -var23; var14 <= var23; var14++) {
-                  int var15 = var1.method_10260() + var14;
-                  if (var0.method_8393(var13 >> 4, var15 >> 4)) {
+                  int var15 = var1.getZ() + var14;
+                  if (var0.hasChunk(var13 >> 4, var15 >> 4)) {
                      for (int var16 = -12; var16 <= 12; var16++) {
-                        int var17 = var1.method_10264() + var16;
-                        var8.method_10103(var13, var17, var15);
-                        if (var0.method_8320(var8).method_27852(class_2246.field_10316)) {
-                           double var18 = var8.method_10262(var1);
+                        int var17 = var1.getY() + var16;
+                        var8.set(var13, var17, var15);
+                        if (var0.getBlockState(var8).is(Blocks.NETHER_PORTAL)) {
+                           double var18 = var8.distSqr(var1);
                            if (var18 < var10) {
                               var10 = var18;
-                              var9 = var8.method_10062();
+                              var9 = var8.immutable();
                            }
                         }
                      }
@@ -2069,10 +2069,10 @@ public final class CoreBugFixHooks {
       if (var0 != null && var1 != null) {
          String var2 = var1.getClass().getSimpleName();
          if (!"Fallen".equals(var2) && !"Faint".equals(var2) && !"Тушится".equals(var2) && !"Boom".equals(var2) && !"Замурован".equals(var2)) {
-            if (!"Fight".equals(var2) && !"Foe".equals(var2) || var0.method_5968() == null && var0.field_6235 <= 0) {
+            if (!"Fight".equals(var2) && !"Foe".equals(var2) || var0.getTarget() == null && var0.hurtTime <= 0) {
                return !BoryaPortalAndSleepHelper.isSleepActive(var0)
                      && !BoryaPortalAndSleepHelper.isWaitingWithoutBed(var0)
-                     && !var0.method_6113()
+                     && !var0.isSleeping()
                      && !BoryaPortalAndSleepHelper.isOwnerSleepingNearby(var0)
                   ? false
                   : !BoryaPortalAndSleepHelper.isTaskAllowedAtBedtime(var1);
@@ -2087,17 +2087,17 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static boolean isChestProtectedLevel(class_1937 var0, class_2338 var1) {
-      if (!(var0 instanceof class_3218 var2 && var1 != null)) {
+   public static boolean isChestProtectedLevel(Level var0, BlockPos var1) {
+      if (!(var0 instanceof ServerLevel var2 && var1 != null)) {
          return false;
       } else {
          if (BoryaSmartChestHelper.isChestProtected(var2, var1)) {
             return true;
          }
 
-         if (var2.method_8477(var1)) {
-            class_2680 var3 = var2.method_8320(var1);
-            if (var3.method_26204() instanceof class_2531) {
+         if (var2.isLoaded(var1)) {
+            BlockState var3 = var2.getBlockState(var1);
+            if (var3.getBlock() instanceof TrappedChestBlock) {
                return true;
             }
 
@@ -2113,63 +2113,63 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static class_243 findAdjacentStandablePos(BoryaEntity var0, class_2338 var1) {
-      if (var0 != null && var1 != null && var0.method_37908() instanceof class_3218 var2) {
-         class_2680 var24 = var2.method_8477(var1) ? var2.method_8320(var1) : null;
-         if (var24 != null && var24.method_26204() instanceof class_2244) {
-            class_243 var4 = findBestStandableBedSpot(var0, var2, var1);
+   public static Vec3 findAdjacentStandablePos(BoryaEntity var0, BlockPos var1) {
+      if (var0 != null && var1 != null && var0.level() instanceof ServerLevel var2) {
+         BlockState var24 = var2.isLoaded(var1) ? var2.getBlockState(var1) : null;
+         if (var24 != null && var24.getBlock() instanceof BedBlock) {
+            Vec3 var4 = findBestStandableBedSpot(var0, var2, var1);
             if (var4 != null) {
                return var4;
             }
          }
 
          if (isStandableWorkTile(var2, var1)) {
-            return class_243.method_24955(var1);
+            return Vec3.atBottomCenterOf(var1);
          }
 
-         class_2350 var25 = null;
-         boolean var5 = var24 != null && var24.method_26204() instanceof class_2363;
-         if (var24 != null && var24.method_28498(class_2741.field_12481)) {
-            var25 = (class_2350)var24.method_11654(class_2741.field_12481);
+         Direction var25 = null;
+         boolean var5 = var24 != null && var24.getBlock() instanceof AbstractFurnaceBlock;
+         if (var24 != null && var24.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+            var25 = (Direction)var24.getValue(BlockStateProperties.HORIZONTAL_FACING);
          }
 
          boolean var6 = var5
             && var25 != null
-            && var2.method_8477(var1.method_10093(var25))
-            && var2.method_8320(var1.method_10093(var25)).method_26220(var2, var1.method_10093(var25)).method_1110();
-         class_243 var7 = null;
+            && var2.isLoaded(var1.relative(var25))
+            && var2.getBlockState(var1.relative(var25)).getCollisionShape(var2, var1.relative(var25)).isEmpty();
+         Vec3 var7 = null;
          double var8 = Double.MAX_VALUE;
 
          for (int var10 = -1; var10 <= 1; var10++) {
             for (int var11 = -1; var11 <= 1; var11++) {
                if (var10 != 0 || var11 != 0) {
                   boolean var12 = var10 == 0 || var11 == 0;
-                  if (!var6 || var25 == null || var10 != -var25.method_10148() || var11 != -var25.method_10165()) {
+                  if (!var6 || var25 == null || var10 != -var25.getStepX() || var11 != -var25.getStepZ()) {
                      for (int var13 = -1; var13 <= 1; var13++) {
-                        class_2338 var14 = var1.method_10069(var10, var13, var11);
+                        BlockPos var14 = var1.offset(var10, var13, var11);
                         if (isStandableWorkTile(var2, var14)) {
                            if (!var12) {
-                              class_2338 var15 = var1.method_10069(var10, 0, 0);
-                              class_2338 var16 = var1.method_10069(0, 0, var11);
-                              if (!var2.method_8320(var15).method_26220(var2, var15).method_1110()
-                                 && !var2.method_8320(var16).method_26220(var2, var16).method_1110()) {
+                              BlockPos var15 = var1.offset(var10, 0, 0);
+                              BlockPos var16 = var1.offset(0, 0, var11);
+                              if (!var2.getBlockState(var15).getCollisionShape(var2, var15).isEmpty()
+                                 && !var2.getBlockState(var16).getCollisionShape(var2, var16).isEmpty()) {
                                  continue;
                               }
                            }
 
-                           double var31 = var14.method_10263() + 0.5;
-                           double var17 = var14.method_10264();
-                           double var19 = var14.method_10260() + 0.5;
-                           boolean var21 = hasLineOfSightFromEye(var2, new class_243(var31, var17 + 1.45, var19), var1, var0);
+                           double var31 = var14.getX() + 0.5;
+                           double var17 = var14.getY();
+                           double var19 = var14.getZ() + 0.5;
+                           boolean var21 = hasLineOfSightFromEye(var2, new Vec3(var31, var17 + 1.45, var19), var1, var0);
                            if (var21 || var12) {
-                              double var22 = var0.method_5649(var31, var17, var19) + Math.abs(var13) * 3.0 + (var12 ? 0.0 : 2.5) + (var21 ? 0.0 : 60.0);
-                              if (var25 != null && var10 == var25.method_10148() && var11 == var25.method_10165() && var13 == 0) {
+                              double var22 = var0.distanceToSqr(var31, var17, var19) + Math.abs(var13) * 3.0 + (var12 ? 0.0 : 2.5) + (var21 ? 0.0 : 60.0);
+                              if (var25 != null && var10 == var25.getStepX() && var11 == var25.getStepZ() && var13 == 0) {
                                  var22 -= 6.0;
                               }
 
                               if (var22 < var8) {
                                  var8 = var22;
-                                 var7 = new class_243(var31, var17, var19);
+                                 var7 = new Vec3(var31, var17, var19);
                               }
                            }
                         }
@@ -2185,21 +2185,21 @@ public final class CoreBugFixHooks {
 
          for (int var26 = -2; var26 <= 2; var26++) {
             for (int var27 = -2; var27 <= 2; var27++) {
-               if ((Math.abs(var26) > 1 || Math.abs(var27) > 1) && (!var6 || var25 == null || var26 * var25.method_10148() + var27 * var25.method_10165() >= 0)
+               if ((Math.abs(var26) > 1 || Math.abs(var27) > 1) && (!var6 || var25 == null || var26 * var25.getStepX() + var27 * var25.getStepZ() >= 0)
                   )
                 {
                   for (int var28 = -1; var28 <= 1; var28++) {
-                     class_2338 var29 = var1.method_10069(var26, var28, var27);
+                     BlockPos var29 = var1.offset(var26, var28, var27);
                      if (isStandableWorkTile(var2, var29)) {
-                        double var30 = var29.method_10263() + 0.5;
-                        double var32 = var29.method_10264();
-                        double var18 = var29.method_10260() + 0.5;
-                        boolean var20 = hasLineOfSightFromEye(var2, new class_243(var30, var32 + 1.45, var18), var1, var0);
+                        double var30 = var29.getX() + 0.5;
+                        double var32 = var29.getY();
+                        double var18 = var29.getZ() + 0.5;
+                        boolean var20 = hasLineOfSightFromEye(var2, new Vec3(var30, var32 + 1.45, var18), var1, var0);
                         if (var20) {
-                           double var33 = var0.method_5649(var30, var32, var18) + Math.abs(var28) * 3.0;
+                           double var33 = var0.distanceToSqr(var30, var32, var18) + Math.abs(var28) * 3.0;
                            if (var33 < var8) {
                               var8 = var33;
-                              var7 = new class_243(var30, var32, var18);
+                              var7 = new Vec3(var30, var32, var18);
                            }
                         }
                      }
@@ -2208,62 +2208,62 @@ public final class CoreBugFixHooks {
             }
          }
 
-         return var7 != null ? var7 : class_243.method_24955(var1);
+         return var7 != null ? var7 : Vec3.atBottomCenterOf(var1);
       } else {
-         return var1 != null ? class_243.method_24953(var1) : class_243.field_1353;
+         return var1 != null ? Vec3.atCenterOf(var1) : Vec3.ZERO;
       }
    }
 
-   private static boolean isStandableWorkTile(class_3218 var0, class_2338 var1) {
-      if (!var0.method_8477(var1)) {
+   private static boolean isStandableWorkTile(ServerLevel var0, BlockPos var1) {
+      if (!var0.isLoaded(var1)) {
          return false;
       } else {
-         class_2680 var2 = var0.method_8320(var1);
-         class_2680 var3 = var0.method_8320(var1.method_10084());
-         class_2680 var4 = var0.method_8320(var1.method_10074());
-         if (!var0.method_8316(var1).method_15769() || !var0.method_8316(var1.method_10084()).method_15769()) {
+         BlockState var2 = var0.getBlockState(var1);
+         BlockState var3 = var0.getBlockState(var1.above());
+         BlockState var4 = var0.getBlockState(var1.below());
+         if (!var0.getFluidState(var1).isEmpty() || !var0.getFluidState(var1.above()).isEmpty()) {
             return false;
-         } else if (!var2.method_26220(var0, var1).method_1110()) {
+         } else if (!var2.getCollisionShape(var0, var1).isEmpty()) {
             return false;
-         } else if (!var3.method_26220(var0, var1.method_10084()).method_1110()) {
+         } else if (!var3.getCollisionShape(var0, var1.above()).isEmpty()) {
             return false;
-         } else if (var4.method_26220(var0, var1.method_10074()).method_1110()) {
+         } else if (var4.getCollisionShape(var0, var1.below()).isEmpty()) {
             return false;
          } else {
-            return !var4.method_26164(class_3481.field_16584) && !var4.method_26164(class_3481.field_15504) && !var4.method_26164(class_3481.field_25147)
-               ? !var4.method_27852(class_2246.field_10164)
-                  && !var4.method_27852(class_2246.field_10092)
-                  && !var4.method_27852(class_2246.field_10036)
-                  && !var2.method_27852(class_2246.field_10164)
-                  && !var2.method_27852(class_2246.field_10036)
+            return !var4.is(BlockTags.FENCES) && !var4.is(BlockTags.WALLS) && !var4.is(BlockTags.FENCE_GATES)
+               ? !var4.is(Blocks.LAVA)
+                  && !var4.is(Blocks.MAGMA_BLOCK)
+                  && !var4.is(Blocks.FIRE)
+                  && !var2.is(Blocks.LAVA)
+                  && !var2.is(Blocks.FIRE)
                : false;
          }
       }
    }
 
-   public static boolean hasLineOfSightFromEye(class_3218 var0, class_243 var1, class_2338 var2, class_1297 var3) {
-      if (var0 != null && var1 != null && var2 != null && var0.method_8477(var2)) {
-         class_2338 var4 = resolvePairedMultiBlock(var0, var2);
-         double var5 = var2.method_10263() + 0.5;
-         double var7 = var2.method_10264() + 0.5;
-         double var9 = var2.method_10260() + 0.5;
-         class_243[] var11 = new class_243[]{
-            new class_243(var5, var7, var9),
-            new class_243(var2.method_10263() + 0.5, var2.method_10264() + 0.5, var2.method_10260() + 0.04),
-            new class_243(var2.method_10263() + 0.5, var2.method_10264() + 0.5, var2.method_10260() + 0.96),
-            new class_243(var2.method_10263() + 0.04, var2.method_10264() + 0.5, var2.method_10260() + 0.5),
-            new class_243(var2.method_10263() + 0.96, var2.method_10264() + 0.5, var2.method_10260() + 0.5),
-            new class_243(var2.method_10263() + 0.5, var2.method_10264() + 0.92, var2.method_10260() + 0.5),
-            new class_243(var2.method_10263() + 0.5, var2.method_10264() + 0.25, var2.method_10260() + 0.5)
+   public static boolean hasLineOfSightFromEye(ServerLevel var0, Vec3 var1, BlockPos var2, Entity var3) {
+      if (var0 != null && var1 != null && var2 != null && var0.isLoaded(var2)) {
+         BlockPos var4 = resolvePairedMultiBlock(var0, var2);
+         double var5 = var2.getX() + 0.5;
+         double var7 = var2.getY() + 0.5;
+         double var9 = var2.getZ() + 0.5;
+         Vec3[] var11 = new Vec3[]{
+            new Vec3(var5, var7, var9),
+            new Vec3(var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.04),
+            new Vec3(var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.96),
+            new Vec3(var2.getX() + 0.04, var2.getY() + 0.5, var2.getZ() + 0.5),
+            new Vec3(var2.getX() + 0.96, var2.getY() + 0.5, var2.getZ() + 0.5),
+            new Vec3(var2.getX() + 0.5, var2.getY() + 0.92, var2.getZ() + 0.5),
+            new Vec3(var2.getX() + 0.5, var2.getY() + 0.25, var2.getZ() + 0.5)
          };
 
-         for (class_243 var15 : var11) {
-            class_3965 var16 = var0.method_17742(new class_3959(var1, var15, class_3960.field_17558, class_242.field_1348, var3));
-            if (var16.method_17783() == class_240.field_1333) {
+         for (Vec3 var15 : var11) {
+            BlockHitResult var16 = var0.clip(new ClipContext(var1, var15, Block.COLLIDER, Fluid.NONE, var3));
+            if (var16.getType() == Type.MISS) {
                return true;
             }
 
-            class_2338 var17 = var16.method_17777();
+            BlockPos var17 = var16.getBlockPos();
             if (var17.equals(var2) || var4 != null && var17.equals(var4)) {
                return true;
             }
@@ -2275,124 +2275,124 @@ public final class CoreBugFixHooks {
       }
    }
 
-   private static class_2338 resolvePairedMultiBlock(class_3218 var0, class_2338 var1) {
-      class_2680 var2 = var0.method_8320(var1);
-      if (var2.method_26204() instanceof class_2244) {
-         class_2350 var5 = (class_2350)var2.method_11654(class_2244.field_11177);
-         class_2742 var4 = (class_2742)var2.method_11654(class_2244.field_9967);
-         return var4 == class_2742.field_12560 ? var1.method_10093(var5.method_10153()) : var1.method_10093(var5);
+   private static BlockPos resolvePairedMultiBlock(ServerLevel var0, BlockPos var1) {
+      BlockState var2 = var0.getBlockState(var1);
+      if (var2.getBlock() instanceof BedBlock) {
+         Direction var5 = (Direction)var2.getValue(BedBlock.FACING);
+         BedPart var4 = (BedPart)var2.getValue(BedBlock.PART);
+         return var4 == BedPart.HEAD ? var1.relative(var5.getOpposite()) : var1.relative(var5);
       }
 
-      if (var2.method_26204() instanceof class_2281 && var2.method_28498(class_2281.field_10770)) {
-         class_2745 var3 = (class_2745)var2.method_11654(class_2281.field_10770);
-         if (var3 != class_2745.field_12569) {
-            return var1.method_10093(class_2281.method_9758(var2));
+      if (var2.getBlock() instanceof ChestBlock && var2.hasProperty(ChestBlock.TYPE)) {
+         ChestType var3 = (ChestType)var2.getValue(ChestBlock.TYPE);
+         if (var3 != ChestType.SINGLE) {
+            return var1.relative(ChestBlock.getConnectedDirection(var2));
          }
       }
 
       return null;
    }
 
-   public static boolean hasLineOfSightToBlock(BoryaEntity var0, class_3218 var1, class_2338 var2) {
-      return var0 != null && var1 != null && var2 != null ? hasLineOfSightFromEye(var1, var0.method_33571(), var2, var0) : false;
+   public static boolean hasLineOfSightToBlock(BoryaEntity var0, ServerLevel var1, BlockPos var2) {
+      return var0 != null && var1 != null && var2 != null ? hasLineOfSightFromEye(var1, var0.getEyePosition(), var2, var0) : false;
    }
 
-   public static boolean hasLineOfSightToPoint(BoryaEntity var0, class_3218 var1, class_243 var2) {
+   public static boolean hasLineOfSightToPoint(BoryaEntity var0, ServerLevel var1, Vec3 var2) {
       if (var0 != null && var1 != null && var2 != null) {
-         class_243 var3 = var0.method_33571();
-         if (var3.method_1025(var2) < 0.04) {
+         Vec3 var3 = var0.getEyePosition();
+         if (var3.distanceToSqr(var2) < 0.04) {
             return true;
          }
 
-         class_2338 var4 = class_2338.method_49638(var2);
-         class_3965 var5 = var1.method_17742(new class_3959(var3, var2, class_3960.field_17558, class_242.field_1348, var0));
-         if (var5.method_17783() == class_240.field_1333) {
+         BlockPos var4 = BlockPos.containing(var2);
+         BlockHitResult var5 = var1.clip(new ClipContext(var3, var2, Block.COLLIDER, Fluid.NONE, var0));
+         if (var5.getType() == Type.MISS) {
             return true;
          }
 
-         if (var5.method_17777().equals(var4)) {
+         if (var5.getBlockPos().equals(var4)) {
             return true;
          }
 
-         class_2338 var6 = resolvePairedMultiBlock(var1, var4);
-         return var6 != null && var5.method_17777().equals(var6) ? true : var5.method_17784().method_1025(var2) <= 0.36;
+         BlockPos var6 = resolvePairedMultiBlock(var1, var4);
+         return var6 != null && var5.getBlockPos().equals(var6) ? true : var5.getLocation().distanceToSqr(var2) <= 0.36;
       } else {
          return false;
       }
    }
 
-   public static boolean hasDirectHandLineOfSight(BoryaEntity var0, class_3218 var1, class_2338 var2) {
-      if (var0 != null && var1 != null && var2 != null && var1.method_8477(var2)) {
-         int var3 = var2.method_10263() - var0.method_31477();
-         int var4 = var2.method_10260() - var0.method_31479();
-         if (Math.abs(var3) == 1 && Math.abs(var4) == 1 && var2.method_10264() >= var0.method_31478() && var2.method_10264() <= var0.method_31478() + 1) {
+   public static boolean hasDirectHandLineOfSight(BoryaEntity var0, ServerLevel var1, BlockPos var2) {
+      if (var0 != null && var1 != null && var2 != null && var1.isLoaded(var2)) {
+         int var3 = var2.getX() - var0.getBlockX();
+         int var4 = var2.getZ() - var0.getBlockZ();
+         if (Math.abs(var3) == 1 && Math.abs(var4) == 1 && var2.getY() >= var0.getBlockY() && var2.getY() <= var0.getBlockY() + 1) {
             int var5 = Integer.signum(var3);
             int var6 = Integer.signum(var4);
-            class_2338 var7 = new class_2338(var0.method_31477() + var5, var2.method_10264(), var0.method_31479());
-            class_2338 var8 = new class_2338(var0.method_31477(), var2.method_10264(), var0.method_31479() + var6);
-            if (!var1.method_8320(var7).method_26220(var1, var7).method_1110() && !var1.method_8320(var8).method_26220(var1, var8).method_1110()) {
+            BlockPos var7 = new BlockPos(var0.getBlockX() + var5, var2.getY(), var0.getBlockZ());
+            BlockPos var8 = new BlockPos(var0.getBlockX(), var2.getY(), var0.getBlockZ() + var6);
+            if (!var1.getBlockState(var7).getCollisionShape(var1, var7).isEmpty() && !var1.getBlockState(var8).getCollisionShape(var1, var8).isEmpty()) {
                return false;
             }
          }
 
-         class_2680 var20 = var1.method_8320(var2);
-         class_2350 var21 = null;
-         if (var20.method_26204() instanceof class_2363 && var20.method_28498(class_2741.field_12481)) {
-            class_2350 var22 = (class_2350)var20.method_11654(class_2741.field_12481);
-            class_2338 var24 = var2.method_10093(var22);
-            if (var1.method_8477(var24) && var1.method_8320(var24).method_26220(var1, var24).method_1110()) {
-               double var9 = var0.method_23317() - (var2.method_10263() + 0.5);
-               double var11 = var0.method_23321() - (var2.method_10260() + 0.5);
-               double var13 = var9 * var22.method_10148() + var11 * var22.method_10165();
+         BlockState var20 = var1.getBlockState(var2);
+         Direction var21 = null;
+         if (var20.getBlock() instanceof AbstractFurnaceBlock && var20.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+            Direction var22 = (Direction)var20.getValue(BlockStateProperties.HORIZONTAL_FACING);
+            BlockPos var24 = var2.relative(var22);
+            if (var1.isLoaded(var24) && var1.getBlockState(var24).getCollisionShape(var1, var24).isEmpty()) {
+               double var9 = var0.getX() - (var2.getX() + 0.5);
+               double var11 = var0.getZ() - (var2.getZ() + 0.5);
+               double var13 = var9 * var22.getStepX() + var11 * var22.getStepZ();
                if (var13 < -0.35) {
                   return false;
                }
 
-               var21 = var22.method_10153();
+               var21 = var22.getOpposite();
             }
          }
 
-         class_2338 var23 = resolvePairedMultiBlock(var1, var2);
-         double var25 = var0.method_23320();
-         double var10 = var0.method_23318() + 0.92;
-         boolean var12 = var2.method_10264() < var0.method_31478();
-         boolean var26 = var2.method_10264() > var0.method_31478();
-         class_243 var14 = !var12 && !var26
-            ? new class_243(var0.method_23317(), var10, var0.method_23321())
-            : new class_243(var0.method_23317(), var25, var0.method_23321());
+         BlockPos var23 = resolvePairedMultiBlock(var1, var2);
+         double var25 = var0.getEyeY();
+         double var10 = var0.getY() + 0.92;
+         boolean var12 = var2.getY() < var0.getBlockY();
+         boolean var26 = var2.getY() > var0.getBlockY();
+         Vec3 var14 = !var12 && !var26
+            ? new Vec3(var0.getX(), var10, var0.getZ())
+            : new Vec3(var0.getX(), var25, var0.getZ());
          ArrayList var15 = new ArrayList(7);
-         var15.add(new class_243(var2.method_10263() + 0.5, var2.method_10264() + 0.5, var2.method_10260() + 0.5));
+         var15.add(new Vec3(var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.5));
          if (var12) {
-            var15.add(new class_243(var2.method_10263() + 0.5, var2.method_10264() + 0.92, var2.method_10260() + 0.5));
+            var15.add(new Vec3(var2.getX() + 0.5, var2.getY() + 0.92, var2.getZ() + 0.5));
          } else {
             if (var26) {
-               var15.add(new class_243(var2.method_10263() + 0.5, var2.method_10264() + 0.06, var2.method_10260() + 0.5));
+               var15.add(new Vec3(var2.getX() + 0.5, var2.getY() + 0.06, var2.getZ() + 0.5));
             }
 
-            if (var21 != class_2350.field_11043) {
-               var15.add(new class_243(var2.method_10263() + 0.5, var2.method_10264() + 0.5, var2.method_10260() + 0.04));
+            if (var21 != Direction.NORTH) {
+               var15.add(new Vec3(var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.04));
             }
 
-            if (var21 != class_2350.field_11035) {
-               var15.add(new class_243(var2.method_10263() + 0.5, var2.method_10264() + 0.5, var2.method_10260() + 0.96));
+            if (var21 != Direction.SOUTH) {
+               var15.add(new Vec3(var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.96));
             }
 
-            if (var21 != class_2350.field_11039) {
-               var15.add(new class_243(var2.method_10263() + 0.04, var2.method_10264() + 0.5, var2.method_10260() + 0.5));
+            if (var21 != Direction.WEST) {
+               var15.add(new Vec3(var2.getX() + 0.04, var2.getY() + 0.5, var2.getZ() + 0.5));
             }
 
-            if (var21 != class_2350.field_11034) {
-               var15.add(new class_243(var2.method_10263() + 0.96, var2.method_10264() + 0.5, var2.method_10260() + 0.5));
+            if (var21 != Direction.EAST) {
+               var15.add(new Vec3(var2.getX() + 0.96, var2.getY() + 0.5, var2.getZ() + 0.5));
             }
          }
 
-         for (class_243 var17 : var15) {
-            class_3965 var18 = var1.method_17742(new class_3959(var14, var17, class_3960.field_17558, class_242.field_1348, var0));
-            if (var18.method_17783() == class_240.field_1333) {
+         for (Vec3 var17 : var15) {
+            BlockHitResult var18 = var1.clip(new ClipContext(var14, var17, Block.COLLIDER, Fluid.NONE, var0));
+            if (var18.getType() == Type.MISS) {
                return true;
             }
 
-            class_2338 var19 = var18.method_17777();
+            BlockPos var19 = var18.getBlockPos();
             if (var19.equals(var2) || var23 != null && var19.equals(var23)) {
                return true;
             }
@@ -2404,22 +2404,22 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static boolean hasDirectBlockReach(BoryaEntity var0, class_3218 var1, class_2338 var2, double var3, double var5) {
-      if (var0 != null && var1 != null && var2 != null && var1.method_8477(var2)) {
-         double var7 = var0.method_23317() - (var2.method_10263() + 0.5);
-         double var9 = var0.method_23321() - (var2.method_10260() + 0.5);
-         double var11 = Math.abs(var0.method_23318() - var2.method_10264());
+   public static boolean hasDirectBlockReach(BoryaEntity var0, ServerLevel var1, BlockPos var2, double var3, double var5) {
+      if (var0 != null && var1 != null && var2 != null && var1.isLoaded(var2)) {
+         double var7 = var0.getX() - (var2.getX() + 0.5);
+         double var9 = var0.getZ() - (var2.getZ() + 0.5);
+         double var11 = Math.abs(var0.getY() - var2.getY());
          return !(var7 * var7 + var9 * var9 > var3 * var3) && !(var11 > var5) ? hasDirectHandLineOfSight(var0, var1, var2) : false;
       } else {
          return false;
       }
    }
 
-   public static boolean canReachStationWithLOS(BoryaEntity var0, class_3218 var1, class_2338 var2) {
+   public static boolean canReachStationWithLOS(BoryaEntity var0, ServerLevel var1, BlockPos var2) {
       return hasDirectBlockReach(var0, var1, var2, 2.05, 1.55);
    }
 
-   public static int handleStationApproach(BoryaEntity var0, class_3218 var1, class_2338 var2) {
+   public static int handleStationApproach(BoryaEntity var0, ServerLevel var1, BlockPos var2) {
       if (var0 == null || var1 == null || var2 == null) {
          return -1;
       }
@@ -2428,11 +2428,11 @@ public final class CoreBugFixHooks {
          return 1;
       }
 
-      double var3 = var0.method_23317() - (var2.method_10263() + 0.5);
-      double var5 = var0.method_23321() - (var2.method_10260() + 0.5);
-      double var7 = Math.abs(var0.method_23318() - var2.method_10264());
+      double var3 = var0.getX() - (var2.getX() + 0.5);
+      double var5 = var0.getZ() - (var2.getZ() + 0.5);
+      double var7 = Math.abs(var0.getY() - var2.getY());
       if (var3 * var3 + var5 * var5 <= 9.0 && var7 <= 2.2 && !hasDirectHandLineOfSight(var0, var1, var2)) {
-         if (var0.method_5942().method_6357() || var1.method_8510() % 12L == 0L) {
+         if (var0.getNavigation().isDone() || var1.getGameTime() % 12L == 0L) {
             navigateToWorkTarget(var0, var1, var2, 1.08);
          }
 
@@ -2442,14 +2442,14 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static boolean smeltIsWithinReach(BoryaEntity var0, class_2338 var1, double var2) {
-      return var0 != null && var1 != null && var0.method_37908() instanceof class_3218 var4
+   public static boolean smeltIsWithinReach(BoryaEntity var0, BlockPos var1, double var2) {
+      return var0 != null && var1 != null && var0.level() instanceof ServerLevel var4
          ? hasDirectBlockReach(var0, var4, var1, Math.min(var2, 2.05), 1.55)
          : false;
    }
 
-   public static boolean smeltMoveCloser(BoryaEntity var0, class_2338 var1, long var2) {
-      if (!(var0 != null && var1 != null && var0.method_37908() instanceof class_3218 var4)) {
+   public static boolean smeltMoveCloser(BoryaEntity var0, BlockPos var1, long var2) {
+      if (!(var0 != null && var1 != null && var0.level() instanceof ServerLevel var4)) {
          return false;
       }
 
@@ -2457,7 +2457,7 @@ public final class CoreBugFixHooks {
          return true;
       }
 
-      class_243 var6 = class_243.method_24953(var1);
+      Vec3 var6 = Vec3.atCenterOf(var1);
       if (hasDirectHandLineOfSight(var0, var4, var1)) {
          PortalAndDimensionHelper.facePointSmoothly(var0, var6);
       }
@@ -2466,7 +2466,7 @@ public final class CoreBugFixHooks {
       return false;
    }
 
-   public static boolean shouldAllowPeacefulHuntNow(class_3218 var0, class_3222 var1, class_1309 var2) {
+   public static boolean shouldAllowPeacefulHuntNow(ServerLevel var0, ServerPlayer var1, LivingEntity var2) {
       return BoryaHuntConfirmHelper.shouldAllowPeacefulHuntNow(var0, var1, var2);
    }
 
@@ -2474,8 +2474,8 @@ public final class CoreBugFixHooks {
       return BoryaHuntConfirmHelper.isHuntQuestionId(var0);
    }
 
-   public static boolean validatePingPacket(class_3222 var0, int var1, class_2338 var2) {
-      if (var0 == null || !var0.method_5805() || var0.method_7325()) {
+   public static boolean validatePingPacket(ServerPlayer var0, int var1, BlockPos var2) {
+      if (var0 == null || !var0.isAlive() || var0.isSpectator()) {
          return false;
       }
 
@@ -2484,12 +2484,12 @@ public final class CoreBugFixHooks {
       }
 
       if (var1 == 0) {
-         class_3218 var3 = var0.method_51469();
-         if (var3 == null || var2 == null || !var3.method_8477(var2)) {
+         ServerLevel var3 = var0.level();
+         if (var3 == null || var2 == null || !var3.isLoaded(var2)) {
             return false;
          }
 
-         if (var0.method_5707(class_243.method_24953(var2)) > 676.0) {
+         if (var0.distanceToSqr(Vec3.atCenterOf(var2)) > 676.0) {
             return false;
          }
       }
@@ -2505,8 +2505,8 @@ public final class CoreBugFixHooks {
       return OpenSkills.шахта() && Кирка.умеет();
    }
 
-   public static boolean canBoryaUseSword(class_1799 var0) {
-      if (var0 != null && !var0.method_7960() && canBoryaFight()) {
+   public static boolean canBoryaUseSword(ItemStack var0) {
+      if (var0 != null && !var0.isEmpty() && canBoryaFight()) {
          int var1 = Снаряжение.ступеньМеча(var0);
          return var1 <= 0 ? false : Снаряжение.умеетНаСтенде >= var1 || OpenSkills.открыт("fight", "м" + var1);
       } else {
@@ -2522,23 +2522,23 @@ public final class CoreBugFixHooks {
       return canBoryaFight() && (Снаряжение.лукНаСтенде || OpenSkills.открыт("fight", "лук"));
    }
 
-   public static boolean canBoryaUsePickaxe(class_1799 var0) {
-      return var0 != null && !var0.method_7960() && var0.method_7909() instanceof class_1810 ? МешокБори.поСилам(var0) : false;
+   public static boolean canBoryaUsePickaxe(ItemStack var0) {
+      return var0 != null && !var0.isEmpty() && var0.getItem() instanceof PickaxeItem ? МешокБори.поСилам(var0) : false;
    }
 
-   public static boolean canBoryaUseToolOrWeapon(class_1799 var0) {
-      if (var0 != null && !var0.method_7960()) {
-         class_1792 var1 = var0.method_7909();
-         if (var1 instanceof class_1829) {
+   public static boolean canBoryaUseToolOrWeapon(ItemStack var0) {
+      if (var0 != null && !var0.isEmpty()) {
+         Item var1 = var0.getItem();
+         if (var1 instanceof SwordItem) {
             return canBoryaUseSword(var0);
-         } else if (var1 instanceof class_1819) {
+         } else if (var1 instanceof ShieldItem) {
             return canBoryaUseShield();
-         } else if (var1 instanceof class_1753 || var1 instanceof class_1764) {
+         } else if (var1 instanceof BowItem || var1 instanceof CrossbowItem) {
             return canBoryaUseBow();
-         } else if (var1 instanceof class_1835 || var1 instanceof class_9362) {
+         } else if (var1 instanceof TridentItem || var1 instanceof MaceItem) {
             return canBoryaFight() && (OpenSkills.открыт("fight", "м3") || OpenSkills.инструменты() >= 3);
          } else {
-            return !(var1 instanceof class_1810) && !(var1 instanceof class_1743) && !(var1 instanceof class_1821) && !(var1 instanceof class_1794)
+            return !(var1 instanceof PickaxeItem) && !(var1 instanceof AxeItem) && !(var1 instanceof ShovelItem) && !(var1 instanceof HoeItem)
                ? true
                : МешокБори.поСилам(var0);
          }
@@ -2547,33 +2547,33 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static boolean canBoryaUseMeleeWeapon(class_1799 var0) {
-      if (var0 != null && !var0.method_7960() && canBoryaFight()) {
-         class_1792 var1 = var0.method_7909();
-         if (var1 instanceof class_1829) {
+   public static boolean canBoryaUseMeleeWeapon(ItemStack var0) {
+      if (var0 != null && !var0.isEmpty() && canBoryaFight()) {
+         Item var1 = var0.getItem();
+         if (var1 instanceof SwordItem) {
             return canBoryaUseSword(var0);
-         } else if (var1 instanceof class_1743) {
+         } else if (var1 instanceof AxeItem) {
             return МешокБори.поСилам(var0);
          } else {
-            return !(var1 instanceof class_1835) && !(var1 instanceof class_9362) ? false : canBoryaUseToolOrWeapon(var0);
+            return !(var1 instanceof TridentItem) && !(var1 instanceof MaceItem) ? false : canBoryaUseToolOrWeapon(var0);
          }
       } else {
          return false;
       }
    }
 
-   public static void safeSetCombatTarget(BoryaEntity var0, class_1309 var1) {
+   public static void safeSetCombatTarget(BoryaEntity var0, LivingEntity var1) {
       if (var0 != null) {
          if (var1 == null) {
-            var0.method_5980(null);
+            var0.setTarget(null);
          } else if (canBoryaFight()) {
-            var0.method_5980(var1);
+            var0.setTarget(var1);
          }
       }
    }
 
    private static void stowUnauthorizedHeldToolIfIdle(BoryaEntity var0) {
-      if (var0 != null && var0.bag() != null && !BoryaCombatHelper.isUnavailable(var0) && !var0.method_6115()) {
+      if (var0 != null && var0.bag() != null && !BoryaCombatHelper.isUnavailable(var0) && !var0.isUsingItem()) {
          AddonBoryaState.Data var1 = AddonBoryaState.of(var0);
          if ((var1 == null || !var1.holdingVisualProp)
             && !isHoldingEatingProp(var0)
@@ -2592,21 +2592,21 @@ public final class CoreBugFixHooks {
             } catch (Throwable var6) {
             }
 
-            class_1799 var7 = var0.method_6047();
-            if (!var7.method_7960() && !canBoryaUseToolOrWeapon(var7) && !bagAlreadyContainsExact(var0.bag(), var7)) {
-               class_1799 var8 = var0.stow(var7.method_7972());
-               if (var8.method_7947() < var7.method_7947()) {
-                  var0.method_6122(class_1268.field_5808, var8);
+            ItemStack var7 = var0.getMainHandItem();
+            if (!var7.isEmpty() && !canBoryaUseToolOrWeapon(var7) && !bagAlreadyContainsExact(var0.bag(), var7)) {
+               ItemStack var8 = var0.stow(var7.copy());
+               if (var8.getCount() < var7.getCount()) {
+                  var0.setItemInHand(InteractionHand.MAIN_HAND, var8);
                }
             }
 
-            class_1799 var9 = var0.method_6079();
-            if (!var9.method_7960() && !canBoryaUseToolOrWeapon(var9)) {
-               boolean var10 = bagAlreadyContainsExact(var0.bag(), var9) || var9.method_7909() instanceof class_1753;
+            ItemStack var9 = var0.getOffhandItem();
+            if (!var9.isEmpty() && !canBoryaUseToolOrWeapon(var9)) {
+               boolean var10 = bagAlreadyContainsExact(var0.bag(), var9) || var9.getItem() instanceof BowItem;
                if (!var10) {
-                  class_1799 var5 = var0.stow(var9.method_7972());
-                  if (var5.method_7947() < var9.method_7947()) {
-                     var0.method_6122(class_1268.field_5810, var5);
+                  ItemStack var5 = var0.stow(var9.copy());
+                  if (var5.getCount() < var9.getCount()) {
+                     var0.setItemInHand(InteractionHand.OFF_HAND, var5);
                   }
                }
             }
@@ -2614,11 +2614,11 @@ public final class CoreBugFixHooks {
       }
    }
 
-   private static boolean bagAlreadyContainsExact(class_1263 var0, class_1799 var1) {
-      if (var0 != null && var1 != null && !var1.method_7960()) {
-         for (int var2 = 0; var2 < var0.method_5439(); var2++) {
-            class_1799 var3 = var0.method_5438(var2);
-            if (!var3.method_7960() && class_1799.method_31577(var3, var1)) {
+   private static boolean bagAlreadyContainsExact(Container var0, ItemStack var1) {
+      if (var0 != null && var1 != null && !var1.isEmpty()) {
+         for (int var2 = 0; var2 < var0.getContainerSize(); var2++) {
+            ItemStack var3 = var0.getItem(var2);
+            if (!var3.isEmpty() && ItemStack.isSameItemSameComponents(var3, var1)) {
                return true;
             }
          }
@@ -2632,28 +2632,28 @@ public final class CoreBugFixHooks {
    public static void safeEnsureMeleeWeaponEquipped(BoryaEntity var0) {
       if (var0 != null && var0.bag() != null && canBoryaFight()) {
          if (!BoryaTaczCompatHelper.isTaczLoaded()
-            || !BoryaTaczCompatHelper.isGun(var0.method_6047())
+            || !BoryaTaczCompatHelper.isGun(var0.getMainHandItem())
                && !BoryaTaczCompatHelper.isActivelyShootingGun(var0)
                && !BoryaTaczCompatHelper.hasReadyGunInBagOrHand(var0)) {
             if (hasCloseActiveCombat(var0)) {
                boolean var1 = isHoldingEatingProp(var0);
                if (var1) {
-                  class_1309 var2 = var0.method_5968();
-                  if (var2 == null || !var2.method_5805() || var0.method_5858(var2) > 30.25) {
+                  LivingEntity var2 = var0.getTarget();
+                  if (var2 == null || !var2.isAlive() || var0.distanceToSqr(var2) > 30.25) {
                      return;
                   }
                }
 
                AddonBoryaState.Data var12 = AddonBoryaState.of(var0);
                boolean var3 = var1 || var12 != null && var12.holdingVisualProp;
-               class_1263 var4 = var0.bag();
-               class_1799 var5 = var0.method_6047();
+               Container var4 = var0.bag();
+               ItemStack var5 = var0.getMainHandItem();
                float var6 = scoreMeleeWeapon(var5);
                int var7 = -1;
                float var8 = var6;
 
-               for (int var9 = 0; var9 < var4.method_5439(); var9++) {
-                  class_1799 var10 = var4.method_5438(var9);
+               for (int var9 = 0; var9 < var4.getContainerSize(); var9++) {
+                  ItemStack var10 = var4.getItem(var9);
                   float var11 = scoreMeleeWeapon(var10);
                   if (var11 > var8) {
                      var8 = var11;
@@ -2662,26 +2662,26 @@ public final class CoreBugFixHooks {
                }
 
                if (var7 >= 0) {
-                  class_1799 var13 = var4.method_5438(var7).method_7972();
-                  class_1799 var14 = var3 ? class_1799.field_8037 : var5.method_7972();
+                  ItemStack var13 = var4.getItem(var7).copy();
+                  ItemStack var14 = var3 ? ItemStack.EMPTY : var5.copy();
                   if (var12 != null && var12.holdingVisualProp) {
                      var12.holdingVisualProp = false;
                   }
 
                   if (var1) {
-                     EATING_PROP_ACTIVE.remove(var0.method_5667());
+                     EATING_PROP_ACTIVE.remove(var0.getUUID());
                   }
 
                   int var15 = AddonBoryaState.mainBagLimit(var4);
-                  if (var7 >= var15 && !var14.method_7960() && !var4.method_5437(var7, var14)) {
-                     var4.method_5447(var7, class_1799.field_8037);
+                  if (var7 >= var15 && !var14.isEmpty() && !var4.canPlaceItem(var7, var14)) {
+                     var4.setItem(var7, ItemStack.EMPTY);
                      AddonBoryaState.stowOrDrop(var0, var14);
                   } else {
-                     var4.method_5447(var7, var14);
+                     var4.setItem(var7, var14);
                   }
 
-                  var4.method_5431();
-                  var0.method_6122(class_1268.field_5808, var13);
+                  var4.setChanged();
+                  var0.setItemInHand(InteractionHand.MAIN_HAND, var13);
                   touchNativeEquipCombatTimestamp(var0);
                } else if (var6 > 0.0F) {
                   touchNativeEquipCombatTimestamp(var0);
@@ -2691,26 +2691,26 @@ public final class CoreBugFixHooks {
       }
    }
 
-   private static float scoreMeleeWeapon(class_1799 var0) {
-      if (var0 != null && !var0.method_7960() && canBoryaUseMeleeWeapon(var0)) {
-         if (var0.method_7909() instanceof class_1829 var5) {
+   private static float scoreMeleeWeapon(ItemStack var0) {
+      if (var0 != null && !var0.isEmpty() && canBoryaUseMeleeWeapon(var0)) {
+         if (var0.getItem() instanceof SwordItem var5) {
             try {
-               class_1832 var8 = var5.method_8022();
-               return 10.0F + (var8 != null ? var8.method_8028() : 3.0F);
+               Tier var8 = var5.getTier();
+               return 10.0F + (var8 != null ? var8.getAttackDamageBonus() : 3.0F);
             } catch (Throwable var3) {
                return 13.0F;
             }
-         } else if (var0.method_7909() instanceof class_1743 var1) {
+         } else if (var0.getItem() instanceof AxeItem var1) {
             try {
-               class_1832 var7 = var1.method_8022();
-               return 7.0F + (var7 != null ? var7.method_8028() : 3.0F);
+               Tier var7 = var1.getTier();
+               return 7.0F + (var7 != null ? var7.getAttackDamageBonus() : 3.0F);
             } catch (Throwable var4) {
                return 10.0F;
             }
-         } else if (var0.method_31574(class_1802.field_8547)) {
+         } else if (var0.is(Items.TRIDENT)) {
             return 12.0F;
          } else {
-            return var0.method_31574(class_1802.field_49814) ? 11.5F : 0.0F;
+            return var0.is(Items.MACE) ? 11.5F : 0.0F;
          }
       } else {
          return 0.0F;
@@ -2721,22 +2721,22 @@ public final class CoreBugFixHooks {
       if (var0 != null && var0.bag() != null && canBoryaMineOre()) {
          boolean var1 = isHoldingEatingProp(var0);
          if (!var1) {
-            if (!canBoryaUsePickaxe(var0.method_6047())) {
+            if (!canBoryaUsePickaxe(var0.getMainHandItem())) {
                AddonBoryaState.Data var2 = AddonBoryaState.of(var0);
                boolean var3 = var2 != null && var2.holdingVisualProp;
-               class_1263 var4 = var0.bag();
+               Container var4 = var0.bag();
                int var5 = -1;
                float var6 = -1.0F;
 
-               for (int var7 = 0; var7 < var4.method_5439(); var7++) {
-                  class_1799 var8 = var4.method_5438(var7);
-                  if (!var8.method_7960() && var8.method_7909() instanceof class_1810 var9 && canBoryaUsePickaxe(var8)) {
+               for (int var7 = 0; var7 < var4.getContainerSize(); var7++) {
+                  ItemStack var8 = var4.getItem(var7);
+                  if (!var8.isEmpty() && var8.getItem() instanceof PickaxeItem var9 && canBoryaUsePickaxe(var8)) {
                      float var16 = 4.0F;
 
                      try {
-                        class_1832 var11 = var9.method_8022();
+                        Tier var11 = var9.getTier();
                         if (var11 != null) {
-                           var16 = var11.method_8027();
+                           var16 = var11.getSpeed();
                         }
                      } catch (Throwable var12) {
                      }
@@ -2749,55 +2749,55 @@ public final class CoreBugFixHooks {
                }
 
                if (var5 >= 0) {
-                  class_1799 var13 = var4.method_5438(var5).method_7972();
-                  class_1799 var14 = var3 ? class_1799.field_8037 : var0.method_6047().method_7972();
+                  ItemStack var13 = var4.getItem(var5).copy();
+                  ItemStack var14 = var3 ? ItemStack.EMPTY : var0.getMainHandItem().copy();
                   if (var2 != null && var2.holdingVisualProp) {
                      var2.holdingVisualProp = false;
                   }
 
                   int var15 = AddonBoryaState.mainBagLimit(var4);
-                  if (var5 >= var15 && !var14.method_7960() && !var4.method_5437(var5, var14)) {
-                     var4.method_5447(var5, class_1799.field_8037);
+                  if (var5 >= var15 && !var14.isEmpty() && !var4.canPlaceItem(var5, var14)) {
+                     var4.setItem(var5, ItemStack.EMPTY);
                      AddonBoryaState.stowOrDrop(var0, var14);
                   } else {
-                     var4.method_5447(var5, var14);
+                     var4.setItem(var5, var14);
                   }
 
-                  var4.method_5431();
-                  var0.method_6122(class_1268.field_5808, var13);
+                  var4.setChanged();
+                  var0.setItemInHand(InteractionHand.MAIN_HAND, var13);
                }
             }
          }
       }
    }
 
-   public static int safeDepositSurplusToChest(BoryaEntity var0, class_1263 var1) {
+   public static int safeDepositSurplusToChest(BoryaEntity var0, Container var1) {
       if (var0 != null && var0.bag() != null && var1 != null) {
-         class_1263 var2 = var0.bag();
+         Container var2 = var0.bag();
          int var3 = AddonBoryaState.mainBagLimit(var2);
          int var4 = 0;
 
          for (int var5 = 0; var5 < var3; var5++) {
-            class_1799 var6 = var2.method_5438(var5);
-            if (!var6.method_7960()
-               && !var6.method_7963()
-               && !var6.method_57826(class_9334.field_50075)
-               && !var6.method_31574(class_1802.field_8810)
-               && !var6.method_31574(class_1802.field_8107)
-               && !var6.method_31574(class_1802.field_8288)) {
-               int var7 = var6.method_7947();
-               class_1799 var8 = safeSmeltInsertIntoInventory(var1, var6.method_7972());
-               int var9 = var7 - var8.method_7947();
+            ItemStack var6 = var2.getItem(var5);
+            if (!var6.isEmpty()
+               && !var6.isDamageableItem()
+               && !var6.has(DataComponents.FOOD)
+               && !var6.is(Items.TORCH)
+               && !var6.is(Items.ARROW)
+               && !var6.is(Items.TOTEM_OF_UNDYING)) {
+               int var7 = var6.getCount();
+               ItemStack var8 = safeSmeltInsertIntoInventory(var1, var6.copy());
+               int var9 = var7 - var8.getCount();
                if (var9 > 0) {
-                  var2.method_5447(var5, var8);
+                  var2.setItem(var5, var8);
                   var4 += var9;
                }
             }
          }
 
          if (var4 > 0) {
-            var2.method_5431();
-            var1.method_5431();
+            var2.setChanged();
+            var1.setChanged();
          }
 
          return var4;
@@ -2806,7 +2806,7 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static boolean safeSmeltHasFreeBagSpace(class_1263 var0) {
+   public static boolean safeSmeltHasFreeBagSpace(Container var0) {
       if (var0 == null) {
          return false;
       }
@@ -2814,7 +2814,7 @@ public final class CoreBugFixHooks {
       int var1 = AddonBoryaState.mainBagLimit(var0);
 
       for (int var2 = 0; var2 < var1; var2++) {
-         if (var0.method_5438(var2).method_7960()) {
+         if (var0.getItem(var2).isEmpty()) {
             return true;
          }
       }
@@ -2822,48 +2822,48 @@ public final class CoreBugFixHooks {
       return false;
    }
 
-   public static class_1799 safeSmeltInsertIntoInventory(class_1263 var0, class_1799 var1) {
-      if (var0 != null && var1 != null && !var1.method_7960()) {
+   public static ItemStack safeSmeltInsertIntoInventory(Container var0, ItemStack var1) {
+      if (var0 != null && var1 != null && !var1.isEmpty()) {
          int var2 = AddonBoryaState.mainBagLimit(var0);
-         class_1799 var3 = var1.method_7972();
+         ItemStack var3 = var1.copy();
 
-         for (int var4 = 0; var4 < var2 && !var3.method_7960(); var4++) {
-            class_1799 var5 = var0.method_5438(var4);
-            if (!var5.method_7960() && class_1799.method_31577(var5, var3)) {
-               int var6 = Math.min(var5.method_7914(), var0.method_5444());
-               int var7 = var6 - var5.method_7947();
+         for (int var4 = 0; var4 < var2 && !var3.isEmpty(); var4++) {
+            ItemStack var5 = var0.getItem(var4);
+            if (!var5.isEmpty() && ItemStack.isSameItemSameComponents(var5, var3)) {
+               int var6 = Math.min(var5.getMaxStackSize(), var0.getMaxStackSize());
+               int var7 = var6 - var5.getCount();
                if (var7 > 0) {
-                  int var8 = Math.min(var7, var3.method_7947());
-                  var5.method_7933(var8);
-                  var3.method_7934(var8);
+                  int var8 = Math.min(var7, var3.getCount());
+                  var5.grow(var8);
+                  var3.shrink(var8);
                }
             }
          }
 
-         for (int var9 = 0; var9 < var2 && !var3.method_7960(); var9++) {
-            if (var0.method_5438(var9).method_7960() && var0.method_5437(var9, var3)) {
-               int var10 = Math.min(var3.method_7947(), Math.min(var3.method_7914(), var0.method_5444()));
-               var0.method_5447(var9, var3.method_7971(var10));
+         for (int var9 = 0; var9 < var2 && !var3.isEmpty(); var9++) {
+            if (var0.getItem(var9).isEmpty() && var0.canPlaceItem(var9, var3)) {
+               int var10 = Math.min(var3.getCount(), Math.min(var3.getMaxStackSize(), var0.getMaxStackSize()));
+               var0.setItem(var9, var3.split(var10));
             }
          }
 
-         var0.method_5431();
+         var0.setChanged();
          return var3;
       } else {
-         return var1 == null ? class_1799.field_8037 : var1;
+         return var1 == null ? ItemStack.EMPTY : var1;
       }
    }
 
-   public static boolean safeTryCraftCoalBlock(BoryaEntity var0, class_3218 var1, List<class_2338> var2) {
+   public static boolean safeTryCraftCoalBlock(BoryaEntity var0, ServerLevel var1, List<BlockPos> var2) {
       if (var0 != null && var0.bag() != null && var1 != null) {
-         class_1263 var3 = var0.bag();
+         Container var3 = var0.bag();
          int var4 = AddonBoryaState.mainBagLimit(var3);
          int var5 = 0;
 
          for (int var6 = 0; var6 < var4; var6++) {
-            class_1799 var7 = var3.method_5438(var6);
-            if (var7.method_31574(class_1802.field_8713)) {
-               var5 += var7.method_7947();
+            ItemStack var7 = var3.getItem(var6);
+            if (var7.is(Items.COAL)) {
+               var5 += var7.getCount();
             }
          }
 
@@ -2874,43 +2874,43 @@ public final class CoreBugFixHooks {
          int var10 = 9;
 
          for (int var11 = 0; var11 < var4 && var10 > 0; var11++) {
-            class_1799 var8 = var3.method_5438(var11);
-            if (var8.method_31574(class_1802.field_8713)) {
-               int var9 = Math.min(var10, var8.method_7947());
-               var8.method_7934(var9);
-               if (var8.method_7960()) {
-                  var3.method_5447(var11, class_1799.field_8037);
+            ItemStack var8 = var3.getItem(var11);
+            if (var8.is(Items.COAL)) {
+               int var9 = Math.min(var10, var8.getCount());
+               var8.shrink(var9);
+               if (var8.isEmpty()) {
+                  var3.setItem(var11, ItemStack.EMPTY);
                }
 
                var10 -= var9;
             }
          }
 
-         class_1799 var12 = new class_1799(class_1802.field_8797, 1);
-         class_1799 var13 = safeSmeltInsertIntoInventory(var3, var12);
-         if (!var13.method_7960()) {
+         ItemStack var12 = new ItemStack(Items.COAL_BLOCK, 1);
+         ItemStack var13 = safeSmeltInsertIntoInventory(var3, var12);
+         if (!var13.isEmpty()) {
             AddonBoryaState.stowOrDrop(var0, var13);
          }
 
-         var3.method_5431();
+         var3.setChanged();
          return true;
       } else {
          return false;
       }
    }
 
-   public static boolean isTrappedInSmallPitSafe(class_3218 var0, class_2338 var1) {
-      if (var0 != null && var1 != null && var0.method_8477(var1)) {
-         class_2680 var2 = var0.method_8320(var1);
-         if (var2.method_26215() || var2.method_45474() && var0.method_8316(var1).method_15769()) {
+   public static boolean isTrappedInSmallPitSafe(ServerLevel var0, BlockPos var1) {
+      if (var0 != null && var1 != null && var0.isLoaded(var1)) {
+         BlockState var2 = var0.getBlockState(var1);
+         if (var2.isAir() || var2.canBeReplaced() && var0.getFluidState(var1).isEmpty()) {
             int var3 = 0;
-            class_2350[] var4 = new class_2350[]{class_2350.field_11043, class_2350.field_11035, class_2350.field_11034, class_2350.field_11039};
+            Direction[] var4 = new Direction[]{Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST};
 
-            for (class_2350 var8 : var4) {
-               class_2338 var9 = var1.method_10093(var8);
-               if (var0.method_8477(var9)
-                  && !var0.method_8320(var9).method_26220(var0, var9).method_1110()
-                  && !var0.method_8320(var9.method_10084()).method_26220(var0, var9.method_10084()).method_1110()) {
+            for (Direction var8 : var4) {
+               BlockPos var9 = var1.relative(var8);
+               if (var0.isLoaded(var9)
+                  && !var0.getBlockState(var9).getCollisionShape(var0, var9).isEmpty()
+                  && !var0.getBlockState(var9.above()).getCollisionShape(var0, var9.above()).isEmpty()) {
                   var3++;
                }
             }
@@ -2924,11 +2924,11 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static boolean isAboveNetherRoof(class_3218 var0, class_2338 var1) {
-      return var0 != null && var1 != null && class_1937.field_25180.equals(var0.method_27983()) && var1.method_10264() >= 122;
+   public static boolean isAboveNetherRoof(ServerLevel var0, BlockPos var1) {
+      return var0 != null && var1 != null && Level.NETHER.equals(var0.dimension()) && var1.getY() >= 122;
    }
 
-   public static boolean safeTryCrossDimensionComeHere(class_3218 var0, class_3222 var1, String var2) {
+   public static boolean safeTryCrossDimensionComeHere(ServerLevel var0, ServerPlayer var1, String var2) {
       if (var0 == null || var1 == null || var2 == null) {
          return false;
       } else {
@@ -2936,18 +2936,18 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static BoryaEntity findOwnedNearBorya(class_3218 var0, class_1297 var1, double var2) {
+   public static BoryaEntity findOwnedNearBorya(ServerLevel var0, Entity var1, double var2) {
       if (var0 != null && var1 != null) {
-         if (var1 instanceof class_3222 var11) {
+         if (var1 instanceof ServerPlayer var11) {
             return BoryaMultiplayerHelper.findOwnedBorya(var0, var11, var2);
          } else {
             BoryaEntity var4 = null;
             double var5 = var2 * var2;
 
-            for (BoryaEntity var8 : var0.method_8390(
-               BoryaEntity.class, var1.method_5829().method_1014(var2), var0x -> var0x != null && var0x.method_5805() && !var0x.погиб()
+            for (BoryaEntity var8 : var0.getEntitiesOfClass(
+               BoryaEntity.class, var1.getBoundingBox().inflate(var2), var0x -> var0x != null && var0x.isAlive() && !var0x.погиб()
             )) {
-               double var9 = var8.method_5858(var1);
+               double var9 = var8.distanceToSqr(var1);
                if (var9 < var5) {
                   var5 = var9;
                   var4 = var8;
@@ -2961,14 +2961,14 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static class_3222 findOwnedNearestPlayer(class_3218 var0, BoryaEntity var1, double var2) {
+   public static ServerPlayer findOwnedNearestPlayer(ServerLevel var0, BoryaEntity var1, double var2) {
       if (var0 != null && var1 != null) {
-         class_3222 var4 = null;
+         ServerPlayer var4 = null;
          double var5 = var2 * var2;
 
-         for (class_3222 var8 : var0.method_18456()) {
-            if (var8 != null && var8.method_5805() && !var8.method_7325() && BoryaMultiplayerHelper.isOwnedByOrUnowned(var1, var8)) {
-               double var9 = var8.method_5858(var1);
+         for (ServerPlayer var8 : var0.players()) {
+            if (var8 != null && var8.isAlive() && !var8.isSpectator() && BoryaMultiplayerHelper.isOwnedByOrUnowned(var1, var8)) {
+               double var9 = var8.distanceToSqr(var1);
                if (var9 < var5) {
                   var5 = var9;
                   var4 = var8;
@@ -2982,19 +2982,19 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static class_3222 findOwnedHungrySurvivalPlayer(class_3218 var0, BoryaEntity var1, double var2) {
+   public static ServerPlayer findOwnedHungrySurvivalPlayer(ServerLevel var0, BoryaEntity var1, double var2) {
       if (var0 != null && var1 != null) {
-         class_3222 var4 = null;
+         ServerPlayer var4 = null;
          double var5 = var2 * var2;
 
-         for (class_3222 var8 : var0.method_18456()) {
+         for (ServerPlayer var8 : var0.players()) {
             if (var8 != null
-               && var8.method_5805()
-               && !var8.method_7325()
-               && !var8.method_7337()
-               && var8.method_7344().method_7586() <= 14
+               && var8.isAlive()
+               && !var8.isSpectator()
+               && !var8.isCreative()
+               && var8.getFoodData().getFoodLevel() <= 14
                && BoryaMultiplayerHelper.isOwnedByOrUnowned(var1, var8)) {
-               double var9 = var8.method_5858(var1);
+               double var9 = var8.distanceToSqr(var1);
                if (var9 < var5) {
                   var5 = var9;
                   var4 = var8;
@@ -3009,58 +3009,58 @@ public final class CoreBugFixHooks {
    }
 
    public static boolean shouldSkipEntityReactionTick(BoryaEntity var0) {
-      return var0 == null || !var0.method_5805() || var0.погиб() || var0.вОбмороке() || var0.method_6113();
+      return var0 == null || !var0.isAlive() || var0.погиб() || var0.вОбмороке() || var0.isSleeping();
    }
 
    public static void clearCrystalMiningCrack(BoryaEntity var0, Object var1) {
-      if (var0 != null && var1 != null && var0.method_37908() instanceof class_3218 var2) {
+      if (var0 != null && var1 != null && var0.level() instanceof ServerLevel var2) {
          try {
             Field var7 = var1.getClass().getDeclaredField("miningPos");
             var7.setAccessible(true);
-            if (var7.get(var1) instanceof class_2338 var5) {
-               var2.method_8517(var0.method_5628(), var5, -1);
+            if (var7.get(var1) instanceof BlockPos var5) {
+               var2.destroyBlockProgress(var0.getId(), var5, -1);
             }
          } catch (Throwable var6) {
          }
       }
    }
 
-   public static class_1263 safeFindChestContaining(class_1937 var0, class_2338 var1, int var2, Predicate<class_1799> var3) {
-      class_2338 var4 = safeFindNearestChestPosContaining(var0, var1, var2, var3);
+   public static Container safeFindChestContaining(Level var0, BlockPos var1, int var2, Predicate<ItemStack> var3) {
+      BlockPos var4 = safeFindNearestChestPosContaining(var0, var1, var2, var3);
       return var4 != null ? AddonBoryaState.resolveStorageContainer(var0, var4) : null;
    }
 
-   public static class_2338 safeFindNearestChestPosContaining(class_1937 var0, class_2338 var1, int var2, Predicate<class_1799> var3) {
+   public static BlockPos safeFindNearestChestPosContaining(Level var0, BlockPos var1, int var2, Predicate<ItemStack> var3) {
       if (var0 != null && var1 != null && var3 != null) {
-         class_2338 var4 = null;
+         BlockPos var4 = null;
          double var5 = Double.MAX_VALUE;
-         int var7 = var1.method_10263() - var2 >> 4;
-         int var8 = var1.method_10263() + var2 >> 4;
-         int var9 = var1.method_10260() - var2 >> 4;
-         int var10 = var1.method_10260() + var2 >> 4;
+         int var7 = var1.getX() - var2 >> 4;
+         int var8 = var1.getX() + var2 >> 4;
+         int var9 = var1.getZ() - var2 >> 4;
+         int var10 = var1.getZ() + var2 >> 4;
 
          for (int var11 = var7; var11 <= var8; var11++) {
             for (int var12 = var9; var12 <= var10; var12++) {
-               class_2818 var13 = var0 instanceof class_3218 var14
-                  ? var14.method_14178().method_21730(var11, var12)
-                  : (var0.method_8393(var11, var12) ? var0.method_8497(var11, var12) : null);
+               LevelChunk var13 = var0 instanceof ServerLevel var14
+                  ? var14.getChunkSource().getChunkNow(var11, var12)
+                  : (var0.hasChunk(var11, var12) ? var0.getChunk(var11, var12) : null);
                if (var13 != null) {
-                  for (class_2586 var15 : var13.method_12214().values()) {
-                     if (var15 instanceof class_1263) {
-                        class_2338 var16 = var15.method_11016();
-                        if (Math.abs(var16.method_10263() - var1.method_10263()) <= var2
-                           && Math.abs(var16.method_10260() - var1.method_10260()) <= var2
-                           && Math.abs(var16.method_10264() - var1.method_10264()) <= 4
+                  for (BlockEntity var15 : var13.getBlockEntities().values()) {
+                     if (var15 instanceof Container) {
+                        BlockPos var16 = var15.getBlockPos();
+                        if (Math.abs(var16.getX() - var1.getX()) <= var2
+                           && Math.abs(var16.getZ() - var1.getZ()) <= var2
+                           && Math.abs(var16.getY() - var1.getY()) <= 4
                            && !isChestProtectedLevel(var0, var16)) {
-                           class_1263 var17 = AddonBoryaState.resolveStorageContainer(var0, var16);
+                           Container var17 = AddonBoryaState.resolveStorageContainer(var0, var16);
                            if (var17 != null) {
-                              for (int var18 = 0; var18 < var17.method_5439(); var18++) {
-                                 class_1799 var19 = var17.method_5438(var18);
-                                 if (!var19.method_7960() && var3.test(var19)) {
-                                    double var20 = var16.method_10262(var1);
+                              for (int var18 = 0; var18 < var17.getContainerSize(); var18++) {
+                                 ItemStack var19 = var17.getItem(var18);
+                                 if (!var19.isEmpty() && var3.test(var19)) {
+                                    double var20 = var16.distSqr(var1);
                                     if (var20 < var5) {
                                        var5 = var20;
-                                       var4 = var16.method_10062();
+                                       var4 = var16.immutable();
                                     }
                                     break;
                                  }
@@ -3079,36 +3079,36 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static class_2338 safeFindNearestChestWithSpace(class_1937 var0, class_2338 var1, int var2) {
+   public static BlockPos safeFindNearestChestWithSpace(Level var0, BlockPos var1, int var2) {
       if (var0 != null && var1 != null) {
-         class_2338 var3 = null;
+         BlockPos var3 = null;
          double var4 = Double.MAX_VALUE;
-         int var6 = var1.method_10263() - var2 >> 4;
-         int var7 = var1.method_10263() + var2 >> 4;
-         int var8 = var1.method_10260() - var2 >> 4;
-         int var9 = var1.method_10260() + var2 >> 4;
+         int var6 = var1.getX() - var2 >> 4;
+         int var7 = var1.getX() + var2 >> 4;
+         int var8 = var1.getZ() - var2 >> 4;
+         int var9 = var1.getZ() + var2 >> 4;
 
          for (int var10 = var6; var10 <= var7; var10++) {
             for (int var11 = var8; var11 <= var9; var11++) {
-               class_2818 var12 = var0 instanceof class_3218 var13
-                  ? var13.method_14178().method_21730(var10, var11)
-                  : (var0.method_8393(var10, var11) ? var0.method_8497(var10, var11) : null);
+               LevelChunk var12 = var0 instanceof ServerLevel var13
+                  ? var13.getChunkSource().getChunkNow(var10, var11)
+                  : (var0.hasChunk(var10, var11) ? var0.getChunk(var10, var11) : null);
                if (var12 != null) {
-                  for (class_2586 var14 : var12.method_12214().values()) {
-                     if (var14 instanceof class_1263) {
-                        class_2338 var15 = var14.method_11016();
-                        if (Math.abs(var15.method_10263() - var1.method_10263()) <= var2
-                           && Math.abs(var15.method_10260() - var1.method_10260()) <= var2
-                           && Math.abs(var15.method_10264() - var1.method_10264()) <= 4
+                  for (BlockEntity var14 : var12.getBlockEntities().values()) {
+                     if (var14 instanceof Container) {
+                        BlockPos var15 = var14.getBlockPos();
+                        if (Math.abs(var15.getX() - var1.getX()) <= var2
+                           && Math.abs(var15.getZ() - var1.getZ()) <= var2
+                           && Math.abs(var15.getY() - var1.getY()) <= 4
                            && !isChestProtectedLevel(var0, var15)) {
-                           class_1263 var16 = AddonBoryaState.resolveStorageContainer(var0, var15);
+                           Container var16 = AddonBoryaState.resolveStorageContainer(var0, var15);
                            if (var16 != null) {
-                              for (int var17 = 0; var17 < var16.method_5439(); var17++) {
-                                 if (var16.method_5438(var17).method_7960()) {
-                                    double var18 = var15.method_10262(var1);
+                              for (int var17 = 0; var17 < var16.getContainerSize(); var17++) {
+                                 if (var16.getItem(var17).isEmpty()) {
+                                    double var18 = var15.distSqr(var1);
                                     if (var18 < var4) {
                                        var4 = var18;
-                                       var3 = var15.method_10062();
+                                       var3 = var15.immutable();
                                     }
                                     break;
                                  }
@@ -3150,12 +3150,12 @@ public final class CoreBugFixHooks {
       resetFriendXpPacing();
    }
 
-   public static BoryaEntity resolveWheelOwnedBorya(class_3222 var0) {
+   public static BoryaEntity resolveWheelOwnedBorya(ServerPlayer var0) {
       if (var0 == null) {
          return null;
       }
 
-      BoryaEntity var1 = BoryaMultiplayerHelper.findOwnedBorya(var0.method_51469(), var0, 32.0);
+      BoryaEntity var1 = BoryaMultiplayerHelper.findOwnedBorya(var0.level(), var0, 32.0);
       if (var1 != null) {
          return var1;
       }
@@ -3164,19 +3164,19 @@ public final class CoreBugFixHooks {
       return var2 != null && !BoryaMultiplayerHelper.isOwnedByOther(var2, var0) ? var2 : null;
    }
 
-   public static boolean canKeepBagOpen(BoryaEntity var0, class_1657 var1) {
-      if (var1 != null && !var1.method_7325() && var0 != null && var0.method_5805()) {
-         return var1.method_37908() == var0.method_37908() && !(var1.method_5858(var0) > 64.0) ? BoryaMultiplayerHelper.canOpenBagForPlayer(var1, var0) : false;
+   public static boolean canKeepBagOpen(BoryaEntity var0, Player var1) {
+      if (var1 != null && !var1.isSpectator() && var0 != null && var0.isAlive()) {
+         return var1.level() == var0.level() && !(var1.distanceToSqr(var0) > 64.0) ? BoryaMultiplayerHelper.canOpenBagForPlayer(var1, var0) : false;
       } else {
          return false;
       }
    }
 
-   public static Predicate<class_2338> filterFollowSpotNoRoof(BoryaEntity var0, class_1657 var1, Predicate<class_2338> var2) {
-      if (var0 != null && var1 != null && var0.method_37908() instanceof class_3218 var3) {
-         class_2338 var7 = var1.method_24515();
-         boolean var5 = !var3.method_8311(var7.method_10084());
-         int var6 = var7.method_10264();
+   public static Predicate<BlockPos> filterFollowSpotNoRoof(BoryaEntity var0, Player var1, Predicate<BlockPos> var2) {
+      if (var0 != null && var1 != null && var0.level() instanceof ServerLevel var3) {
+         BlockPos var7 = var1.blockPosition();
+         boolean var5 = !var3.canSeeSky(var7.above());
+         int var6 = var7.getY();
          return var5x -> {
             if (var2 != null && !var2.test(var5x)) {
                return false;
@@ -3187,14 +3187,14 @@ public final class CoreBugFixHooks {
             }
 
             if (var5) {
-               if (var5x.method_10264() > var6 + 1) {
+               if (var5x.getY() > var6 + 1) {
                   return false;
                }
 
-               if (var5x.method_10264() > var6 && var3.method_8311(var5x)) {
+               if (var5x.getY() > var6 && var3.canSeeSky(var5x)) {
                   return false;
                }
-            } else if (var1.method_24828() && var5x.method_10264() > var6 + 2) {
+            } else if (var1.onGround() && var5x.getY() > var6 + 2) {
                return false;
             }
 
@@ -3205,18 +3205,18 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static boolean shouldBlockFollowPillar(BoryaEntity var0, class_1657 var1) {
-      if (!(var0 != null && var1 != null && var0.method_37908() instanceof class_3218 var2)) {
+   public static boolean shouldBlockFollowPillar(BoryaEntity var0, Player var1) {
+      if (!(var0 != null && var1 != null && var0.level() instanceof ServerLevel var2)) {
          return false;
-      } else if (!var2.method_8311(var1.method_24515().method_10084())) {
+      } else if (!var2.canSeeSky(var1.blockPosition().above())) {
          return true;
       } else {
-         return var1.method_23318() <= var0.method_23318() + 2.2 ? true : isNearHouseStructure(var2, var0.method_24515());
+         return var1.getY() <= var0.getY() + 2.2 ? true : isNearHouseStructure(var2, var0.blockPosition());
       }
    }
 
    public static Moves.Body sanitizeBoryaMoveBody(BoryaEntity var0, Moves.Body var1) {
-      if (var0 != null && var1 != null && var0.method_37908() instanceof class_3218 var2) {
+      if (var0 != null && var1 != null && var0.level() instanceof ServerLevel var2) {
          boolean var15 = var1.laying() != null && var1.laying().allowed();
          boolean var4 = var1.digging() != null && var1.digging().allowed();
          if (!var15 && !var4) {
@@ -3227,17 +3227,17 @@ public final class CoreBugFixHooks {
          String var6 = var5 != null ? var5.getClass().getSimpleName() : "";
          boolean var7 = "Follow".equals(var6);
          boolean var8 = var0.свояШахта() != null && var0.свояШахта().вПоходе();
-         boolean var9 = TargetedMineLogic.isNearHome(var0, var0.method_24515());
+         boolean var9 = TargetedMineLogic.isNearHome(var0, var0.blockPosition());
          boolean var10 = var9 || isNearHouseStructureCached(var0, var2);
          Moves.Body var11 = var1;
          if (var4 && !var8) {
             boolean var12 = var10;
             if (!var12 && var7) {
-               if (var2.method_8311(var0.method_24515().method_10084())) {
+               if (var2.canSeeSky(var0.blockPosition().above())) {
                   var12 = true;
                } else {
-                  class_3222 var13 = findOwnedNearestPlayer(var2, var0, 48.0);
-                  if (var13 != null && isNearHouseStructureCachedFor(var13.method_5667(), var13.method_24515(), var2)) {
+                  ServerPlayer var13 = findOwnedNearestPlayer(var2, var0, 48.0);
+                  if (var13 != null && isNearHouseStructureCachedFor(var13.getUUID(), var13.blockPosition(), var2)) {
                      var12 = true;
                   }
                }
@@ -3248,12 +3248,12 @@ public final class CoreBugFixHooks {
             }
          }
 
-         if (var15 && (var7 || var10 || class_1937.field_25181.equals(var2.method_27983()))) {
-            if (!var10 && !class_1937.field_25181.equals(var2.method_27983())) {
-               class_3222 var16 = findOwnedNearestPlayer(var2, var0, 48.0);
+         if (var15 && (var7 || var10 || Level.END.equals(var2.dimension()))) {
+            if (!var10 && !Level.END.equals(var2.dimension())) {
+               ServerPlayer var16 = findOwnedNearestPlayer(var2, var0, 48.0);
                if (var16 != null) {
-                  boolean var17 = !var2.method_8311(var16.method_24515().method_10084());
-                  boolean var14 = var16.method_23318() <= var0.method_23318() + 2.2;
+                  boolean var17 = !var2.canSeeSky(var16.blockPosition().above());
+                  boolean var14 = var16.getY() <= var0.getY() + 2.2;
                   if (var17 || var14) {
                      var11 = var11.laying(Moves.Laying.NO);
                   }
@@ -3269,13 +3269,13 @@ public final class CoreBugFixHooks {
       }
    }
 
-   private static boolean isNearHouseStructureCached(BoryaEntity var0, class_3218 var1) {
-      return isNearHouseStructureCachedFor(var0.method_5667(), var0.method_24515(), var1);
+   private static boolean isNearHouseStructureCached(BoryaEntity var0, ServerLevel var1) {
+      return isNearHouseStructureCachedFor(var0.getUUID(), var0.blockPosition(), var1);
    }
 
-   private static boolean isNearHouseStructureCachedFor(UUID var0, class_2338 var1, class_3218 var2) {
-      long var3 = var2.method_8510();
-      long var5 = class_2338.method_10064(var1.method_10263() >> 1, var1.method_10264() >> 1, var1.method_10260() >> 1);
+   private static boolean isNearHouseStructureCachedFor(UUID var0, BlockPos var1, ServerLevel var2) {
+      long var3 = var2.getGameTime();
+      long var5 = BlockPos.asLong(var1.getX() >> 1, var1.getY() >> 1, var1.getZ() >> 1);
       long[] var7 = HOUSE_NEAR_CACHE.get(var0);
       if (var7 != null && var3 < var7[0] && var7[1] == var5) {
          return var7[2] != 0L;
@@ -3290,8 +3290,8 @@ public final class CoreBugFixHooks {
       return var8;
    }
 
-   private static boolean isBuiltOrArchitecturalState(class_3218 var0, class_2338 var1, class_2680 var2) {
-      if (var2 == null || var2.method_26215()) {
+   private static boolean isBuiltOrArchitecturalState(ServerLevel var0, BlockPos var1, BlockState var2) {
+      if (var2 == null || var2.isAir()) {
          return false;
       }
 
@@ -3299,7 +3299,7 @@ public final class CoreBugFixHooks {
          return true;
       }
 
-      class_2248 var3 = var2.method_26204();
+      Block var3 = var2.getBlock();
       Boolean var4 = ARCHITECTURAL_BLOCK_CACHE.get(var3);
       if (var4 != null) {
          return var4;
@@ -3310,39 +3310,39 @@ public final class CoreBugFixHooks {
       return var5;
    }
 
-   private static boolean computeArchitecturalBlock(class_2248 var0, class_2680 var1) {
-      if (var1.method_26164(class_3481.field_15471)
-         || var1.method_26164(class_3481.field_15459)
-         || var1.method_26164(class_3481.field_15469)
-         || var1.method_26164(class_3481.field_16584)
-         || var1.method_26164(class_3481.field_25147)
-         || var1.method_26164(class_3481.field_15504)
-         || var1.method_26164(class_3481.field_15487)
-         || var1.method_26164(class_3481.field_15495)
-         || var1.method_26164(class_3481.field_16443)
-         || var1.method_26164(class_3481.field_15481)
-         || var1.method_26164(class_3481.field_36265)
-         || var1.method_26164(class_3481.field_15465)
-         || var1.method_26164(class_3481.field_15490)
-         || var1.method_26164(class_3481.field_26983)
-         || var1.method_26164(class_3481.field_15501)
-         || var1.method_26164(class_3481.field_15470)
-         || var1.method_26164(class_3481.field_15493)
-         || var1.method_26164(class_3481.field_24076)) {
+   private static boolean computeArchitecturalBlock(Block var0, BlockState var1) {
+      if (var1.is(BlockTags.PLANKS)
+         || var1.is(BlockTags.STAIRS)
+         || var1.is(BlockTags.SLABS)
+         || var1.is(BlockTags.FENCES)
+         || var1.is(BlockTags.FENCE_GATES)
+         || var1.is(BlockTags.WALLS)
+         || var1.is(BlockTags.TRAPDOORS)
+         || var1.is(BlockTags.DOORS)
+         || var1.is(BlockTags.BEDS)
+         || var1.is(BlockTags.WOOL)
+         || var1.is(BlockTags.TERRACOTTA)
+         || var1.is(BlockTags.STONE_BRICKS)
+         || var1.is(BlockTags.IMPERMEABLE)
+         || var1.is(BlockTags.CANDLES)
+         || var1.is(BlockTags.BANNERS)
+         || var1.is(BlockTags.FLOWER_POTS)
+         || var1.is(BlockTags.BUTTONS)
+         || var1.is(BlockTags.PRESSURE_PLATES)) {
          return true;
-      } else if (!(var0 instanceof class_2281)
-         && !(var0 instanceof class_3708)
-         && !(var0 instanceof class_8923)
-         && !(var0 instanceof class_2389)
-         && !(var0 instanceof class_3749)
-         && !(var0 instanceof class_2527)
-         && !(var0 instanceof class_2577)
-         && !(var0 instanceof class_2478)
-         && !(var0 instanceof class_3922)
-         && !(var0 instanceof class_2363)
-         && !(var0 instanceof class_2304)
-         && !(var0 instanceof class_2260)) {
-         String var2 = class_7923.field_41175.method_10221(var0).method_12832();
+      } else if (!(var0 instanceof ChestBlock)
+         && !(var0 instanceof BarrelBlock)
+         && !(var0 instanceof TransparentBlock)
+         && !(var0 instanceof IronBarsBlock)
+         && !(var0 instanceof LanternBlock)
+         && !(var0 instanceof TorchBlock)
+         && !(var0 instanceof CarpetBlock)
+         && !(var0 instanceof SignBlock)
+         && !(var0 instanceof CampfireBlock)
+         && !(var0 instanceof AbstractFurnaceBlock)
+         && !(var0 instanceof CraftingTableBlock)
+         && !(var0 instanceof BrewingStandBlock)) {
+         String var2 = BuiltInRegistries.BLOCK.getKey(var0).getPath();
          return var2.contains("brick")
             || var2.contains("concrete")
             || var2.contains("terracotta")
@@ -3380,26 +3380,26 @@ public final class CoreBugFixHooks {
       }
    }
 
-   private static boolean isNearHouseStructure(class_3218 var0, class_2338 var1) {
+   private static boolean isNearHouseStructure(ServerLevel var0, BlockPos var1) {
       int var2 = 0;
-      class_2339 var3 = new class_2339();
+      MutableBlockPos var3 = new MutableBlockPos();
 
       for (byte var4 = -3; var4 <= 3; var4 += 2) {
          for (int var5 = 0; var5 <= 2; var5++) {
             for (byte var6 = -3; var6 <= 3; var6 += 2) {
-               var3.method_10103(var1.method_10263() + var4, var1.method_10264() + var5, var1.method_10260() + var6);
-               if (var0.method_8477(var3)) {
-                  class_2680 var7 = var0.method_8320(var3);
-                  if (!var7.method_26215()) {
-                     if (var7.method_26164(class_3481.field_15495)
-                        || var7.method_26164(class_3481.field_16443)
-                        || var7.method_27852(class_2246.field_9980)
-                        || var7.method_27852(class_2246.field_10181)
-                        || var7.method_27852(class_2246.field_16333)
-                        || var7.method_27852(class_2246.field_16334)
-                        || var7.method_27852(class_2246.field_10333)
-                        || var7.method_27852(class_2246.field_10485)
-                        || var7.method_27852(class_2246.field_10576)) {
+               var3.set(var1.getX() + var4, var1.getY() + var5, var1.getZ() + var6);
+               if (var0.isLoaded(var3)) {
+                  BlockState var7 = var0.getBlockState(var3);
+                  if (!var7.isAir()) {
+                     if (var7.is(BlockTags.DOORS)
+                        || var7.is(BlockTags.BEDS)
+                        || var7.is(Blocks.CRAFTING_TABLE)
+                        || var7.is(Blocks.FURNACE)
+                        || var7.is(Blocks.BLAST_FURNACE)
+                        || var7.is(Blocks.SMOKER)
+                        || var7.is(Blocks.BREWING_STAND)
+                        || var7.is(Blocks.ENCHANTING_TABLE)
+                        || var7.is(Blocks.IRON_BARS)) {
                         return true;
                      }
 
@@ -3417,80 +3417,80 @@ public final class CoreBugFixHooks {
       return false;
    }
 
-   public static boolean isProtectedNonHostileMob(BoryaEntity var0, class_1308 var1) {
-      if (var1 == null || !var1.method_5805() || var1.method_31481() || var1.method_5655()) {
+   public static boolean isProtectedNonHostileMob(BoryaEntity var0, Mob var1) {
+      if (var1 == null || !var1.isAlive() || var1.isRemoved() || var1.isInvulnerable()) {
          return true;
       }
 
-      if (var1 instanceof class_7260) {
+      if (var1 instanceof Warden) {
          return true;
       }
 
-      boolean var2 = var1 instanceof class_1641
-         || var1 instanceof class_1590
-         || var1 instanceof class_4836
-         || var1 instanceof class_1560
-         || var1 instanceof class_1628
-         || var1 instanceof class_1439
-         || var1 instanceof class_1493
-         || var1 instanceof class_4466
-         || var1 instanceof class_1456
-         || var1 instanceof class_1440
-         || var1 instanceof class_1501;
+      boolean var2 = var1 instanceof ZombieVillager
+         || var1 instanceof ZombifiedPiglin
+         || var1 instanceof Piglin
+         || var1 instanceof EnderMan
+         || var1 instanceof Spider
+         || var1 instanceof IronGolem
+         || var1 instanceof Wolf
+         || var1 instanceof Bee
+         || var1 instanceof PolarBear
+         || var1 instanceof Panda
+         || var1 instanceof Llama;
       if (!var2) {
          return false;
       }
 
-      class_3218 var3 = var1.method_37908() instanceof class_3218 var5 ? var5 : (var0 != null && var0.method_37908() instanceof class_3218 var4 ? var4 : null);
-      class_3222 var11 = var0 != null && var3 != null ? findOwnedNearestPlayer(var3, var0, 32.0) : null;
+      ServerLevel var3 = var1.level() instanceof ServerLevel var5 ? var5 : (var0 != null && var0.level() instanceof ServerLevel var4 ? var4 : null);
+      ServerPlayer var11 = var0 != null && var3 != null ? findOwnedNearestPlayer(var3, var0, 32.0) : null;
       boolean var12 = var11 != null
-         && var11.method_6052() == var1
-         && var11.field_6012 - var11.method_6083() >= 0
-         && var11.field_6012 - var11.method_6083() <= 100;
-      boolean var14 = var0 != null && (var1.method_5968() == var0 || var0.method_6065() == var1);
-      boolean var7 = var11 != null && (var1.method_5968() == var11 || var11.method_6065() == var11);
+         && var11.getLastHurtMob() == var1
+         && var11.tickCount - var11.getLastHurtMobTimestamp() >= 0
+         && var11.tickCount - var11.getLastHurtMobTimestamp() <= 100;
+      boolean var14 = var0 != null && (var1.getTarget() == var0 || var0.getLastHurtByMob() == var1);
+      boolean var7 = var11 != null && (var1.getTarget() == var11 || var11.getLastHurtByMob() == var11);
 
       try {
-         if (var1 instanceof class_1641 var18) {
-            if (!var18.method_7198() && !var18.method_16914() && !var18.method_5765()) {
+         if (var1 instanceof ZombieVillager var18) {
+            if (!var18.isConverting() && !var18.hasCustomName() && !var18.isPassenger()) {
                if (var3 != null && isNearIglooOrCuringStationCached(var3, var18)) {
                   return true;
                }
 
-               boolean var20 = var0 != null && var0.method_6065() == var18 && var0.field_6012 - var0.method_6117() <= 60
-                  || var11 != null && var11.method_6065() == var18 && var11.field_6012 - var11.method_6117() <= 60;
+               boolean var20 = var0 != null && var0.getLastHurtByMob() == var18 && var0.tickCount - var0.getLastHurtByMobTimestamp() <= 60
+                  || var11 != null && var11.getLastHurtByMob() == var18 && var11.tickCount - var11.getLastHurtByMobTimestamp() <= 60;
                return !var12 && !var20;
             }
 
             return true;
          }
 
-         if (var1 instanceof class_1590 var17) {
-            boolean var19 = var17.method_29511() && (var14 || var7) || var12;
+         if (var1 instanceof ZombifiedPiglin var17) {
+            boolean var19 = var17.isAngry() && (var14 || var7) || var12;
             return !var19;
          }
 
-         if (var1 instanceof class_4836) {
+         if (var1 instanceof Piglin) {
             boolean var16 = var14 || var7 || var12;
             return !var16;
          }
 
-         if (var1 instanceof class_1560 var15) {
-            boolean var9 = var15.method_7028() || var15.method_29511() || var14 || var7 || var12;
+         if (var1 instanceof EnderMan var15) {
+            boolean var9 = var15.isCreepy() || var15.isAngry() || var14 || var7 || var12;
             return !var9;
          }
 
-         if (var1 instanceof class_1628 var8 && var8.method_5718() >= 0.5F) {
+         if (var1 instanceof Spider var8 && var8.getLightLevelDependentMagicValue() >= 0.5F) {
             return !var14 && !var7 && !var12;
          }
 
-         if (var1 instanceof class_1439
-            || var1 instanceof class_1493
-            || var1 instanceof class_4466
-            || var1 instanceof class_1456
-            || var1 instanceof class_1440
-            || var1 instanceof class_1501) {
-            return !var14 && (var11 == null || var11.method_6065() != var1 || var11.field_6012 - var11.method_6117() > 60);
+         if (var1 instanceof IronGolem
+            || var1 instanceof Wolf
+            || var1 instanceof Bee
+            || var1 instanceof PolarBear
+            || var1 instanceof Panda
+            || var1 instanceof Llama) {
+            return !var14 && (var11 == null || var11.getLastHurtByMob() != var1 || var11.tickCount - var11.getLastHurtByMobTimestamp() > 60);
          }
       } catch (Throwable var10) {
       }
@@ -3498,23 +3498,23 @@ public final class CoreBugFixHooks {
       return false;
    }
 
-   public static boolean isUnsafeDimensionCombatTarget(BoryaEntity var0, class_1308 var1) {
-      if (!(var0 != null && var1 != null && var0.method_37908() instanceof class_3218 var2)) {
+   public static boolean isUnsafeDimensionCombatTarget(BoryaEntity var0, Mob var1) {
+      if (!(var0 != null && var1 != null && var0.level() instanceof ServerLevel var2)) {
          return false;
       }
 
-      if (!var1.method_5771() && !var2.method_8316(var1.method_24515()).method_15767(class_3486.field_15518)) {
-         if (class_1937.field_25181.equals(var2.method_27983())) {
-            if (isOverEndVoid(var2, var1.method_24515())) {
+      if (!var1.isInLava() && !var2.getFluidState(var1.blockPosition()).is(FluidTags.LAVA)) {
+         if (Level.END.equals(var2.dimension())) {
+            if (isOverEndVoid(var2, var1.blockPosition())) {
                return true;
             }
 
-            double var6 = var0.method_5858(var1);
+            double var6 = var0.distanceToSqr(var1);
             if (var6 > 9.0) {
-               class_2338 var5 = class_2338.method_49637(
-                  (var0.method_23317() + var1.method_23317()) * 0.5,
-                  Math.min(var0.method_23318(), var1.method_23318()),
-                  (var0.method_23321() + var1.method_23321()) * 0.5
+               BlockPos var5 = BlockPos.containing(
+                  (var0.getX() + var1.getX()) * 0.5,
+                  Math.min(var0.getY(), var1.getY()),
+                  (var0.getZ() + var1.getZ()) * 0.5
                );
                if (isOverEndVoid(var2, var5)) {
                   return true;
@@ -3528,18 +3528,18 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static boolean isOverEndVoid(class_3218 var0, class_2338 var1) {
-      if (var0 != null && var1 != null && class_1937.field_25181.equals(var0.method_27983())) {
-         class_2339 var2 = new class_2339();
-         int var3 = Math.max(var0.method_31607(), var1.method_10264() - 8);
+   public static boolean isOverEndVoid(ServerLevel var0, BlockPos var1) {
+      if (var0 != null && var1 != null && Level.END.equals(var0.dimension())) {
+         MutableBlockPos var2 = new MutableBlockPos();
+         int var3 = Math.max(var0.getMinY(), var1.getY() - 8);
 
-         for (int var4 = var1.method_10264(); var4 >= var3; var4--) {
-            var2.method_10103(var1.method_10263(), var4, var1.method_10260());
-            if (!var0.method_8477(var2)) {
+         for (int var4 = var1.getY(); var4 >= var3; var4--) {
+            var2.set(var1.getX(), var4, var1.getZ());
+            if (!var0.isLoaded(var2)) {
                return false;
             }
 
-            if (!var0.method_8320(var2).method_26220(var0, var2).method_1110()) {
+            if (!var0.getBlockState(var2).getCollisionShape(var0, var2).isEmpty()) {
                return false;
             }
          }
@@ -3550,15 +3550,15 @@ public final class CoreBugFixHooks {
       }
    }
 
-   private static boolean isNearIglooOrCuringStationCached(class_3218 var0, class_1641 var1) {
-      long var2 = var0.method_8510();
-      UUID var4 = var1.method_5667();
+   private static boolean isNearIglooOrCuringStationCached(ServerLevel var0, ZombieVillager var1) {
+      long var2 = var0.getGameTime();
+      UUID var4 = var1.getUUID();
       long[] var5 = IGLOO_CURING_CACHE.get(var4);
       if (var5 != null && var2 < var5[0]) {
          return var5[1] != 0L;
       }
 
-      boolean var6 = isNearIglooOrCuringStation(var0, var1.method_24515());
+      boolean var6 = isNearIglooOrCuringStation(var0, var1.blockPosition());
       if (IGLOO_CURING_CACHE.size() > 64) {
          IGLOO_CURING_CACHE.clear();
       }
@@ -3567,20 +3567,20 @@ public final class CoreBugFixHooks {
       return var6;
    }
 
-   private static boolean isNearIglooOrCuringStation(class_3218 var0, class_2338 var1) {
-      class_2339 var2 = new class_2339();
+   private static boolean isNearIglooOrCuringStation(ServerLevel var0, BlockPos var1) {
+      MutableBlockPos var2 = new MutableBlockPos();
 
       for (int var3 = -3; var3 <= 3; var3++) {
          for (int var4 = -1; var4 <= 2; var4++) {
             for (int var5 = -3; var5 <= 3; var5++) {
-               var2.method_10103(var1.method_10263() + var3, var1.method_10264() + var4, var1.method_10260() + var5);
-               if (var0.method_8477(var2)) {
-                  class_2680 var6 = var0.method_8320(var2);
-                  if (var6.method_27852(class_2246.field_10576)
-                     || var6.method_27852(class_2246.field_10333)
-                     || var6.method_27852(class_2246.field_10593)
-                     || var6.method_27852(class_2246.field_27097)
-                     || var6.method_27852(class_2246.field_10491)) {
+               var2.set(var1.getX() + var3, var1.getY() + var4, var1.getZ() + var5);
+               if (var0.isLoaded(var2)) {
+                  BlockState var6 = var0.getBlockState(var2);
+                  if (var6.is(Blocks.IRON_BARS)
+                     || var6.is(Blocks.BREWING_STAND)
+                     || var6.is(Blocks.CAULDRON)
+                     || var6.is(Blocks.WATER_CAULDRON)
+                     || var6.is(Blocks.SNOW_BLOCK)) {
                      return true;
                   }
                }
@@ -3591,66 +3591,66 @@ public final class CoreBugFixHooks {
       return false;
    }
 
-   public static void tickCliffEdgeSafety(BoryaEntity var0, class_3218 var1) {
+   public static void tickCliffEdgeSafety(BoryaEntity var0, ServerLevel var1) {
       if (var0 != null
          && var1 != null
-         && var0.method_5805()
+         && var0.isAlive()
          && !var0.погиб()
          && !var0.вОбмороке()
-         && !var0.method_5765()
-         && !var0.method_6113()
+         && !var0.isPassenger()
+         && !var0.isSleeping()
          && !ElytraFlightHelper.isFlying(var0)) {
-         if (PENDING_MLG_PICKUP_POS.isEmpty() && var0.method_24828()) {
-            class_243 var2 = var0.method_18798();
-            if (var2.field_1352 * var2.field_1352 + var2.field_1350 * var2.field_1350 <= 4.0E-4) {
+         if (PENDING_MLG_PICKUP_POS.isEmpty() && var0.onGround()) {
+            Vec3 var2 = var0.getDeltaMovement();
+            if (var2.x * var2.x + var2.z * var2.z <= 4.0E-4) {
                return;
             }
          }
 
-         UUID var33 = var0.method_5667();
-         long var3 = var1.method_8510();
-         class_2338 var5 = PENDING_MLG_PICKUP_POS.get(var33);
+         UUID var33 = var0.getUUID();
+         long var3 = var1.getGameTime();
+         BlockPos var5 = PENDING_MLG_PICKUP_POS.get(var33);
          if (var5 != null && var3 >= PENDING_MLG_PICKUP_TICK.getOrDefault(var33, 0L)) {
             PENDING_MLG_PICKUP_POS.remove(var33);
             PENDING_MLG_PICKUP_TICK.remove(var33);
-            if (var1.method_8477(var5) && var1.method_8320(var5).method_27852(class_2246.field_10382)) {
-               var1.method_8652(var5, class_2246.field_10124.method_9564(), 3);
-               var1.method_8396(null, var5, class_3417.field_15126, class_3419.field_15248, 0.7F, 1.0F);
+            if (var1.isLoaded(var5) && var1.getBlockState(var5).is(Blocks.WATER)) {
+               var1.setBlock(var5, Blocks.AIR.defaultBlockState(), 3);
+               var1.playSound(null, var5, SoundEvents.BUCKET_FILL, SoundSource.PLAYERS, 0.7F, 1.0F);
                restoreMlgWaterBucket(var0);
             }
          }
 
-         if (!var0.method_5799() && !var0.method_5771() && !var0.method_6101()) {
-            if (var0.method_24828()) {
+         if (!var0.isInWater() && !var0.isInLava() && !var0.onClimbable()) {
+            if (var0.onGround()) {
                if (!BoryaFollowHelper.isParkourHopActive(var0, var3)) {
-                  if (!(var0.method_6047().method_7909() instanceof class_1747)) {
-                     class_243 var34 = var0.method_18798();
-                     double var35 = var34.field_1352;
-                     double var36 = var34.field_1350;
+                  if (!(var0.getMainHandItem().getItem() instanceof BlockItem)) {
+                     Vec3 var34 = var0.getDeltaMovement();
+                     double var35 = var34.x;
+                     double var36 = var34.z;
                      double var11 = var35 * var35 + var36 * var36;
                      if (var11 > 4.0E-4) {
                         double var13 = Math.sqrt(var11);
                         double var15 = var35 / var13;
                         double var17 = var36 / var13;
-                        class_2338 var19 = var0.method_24515();
-                        boolean var20 = var1.method_8477(var19.method_10074())
-                           && !var1.method_8320(var19.method_10074()).method_26220(var1, var19.method_10074()).method_1110();
+                        BlockPos var19 = var0.blockPosition();
+                        boolean var20 = var1.isLoaded(var19.below())
+                           && !var1.getBlockState(var19.below()).getCollisionShape(var1, var19.below()).isEmpty();
                         if (var20) {
-                           int var21 = var19.method_10264();
-                           int var22 = class_3532.method_15357(var0.method_23317() + var15 * 0.85);
-                           int var23 = class_3532.method_15357(var0.method_23321() + var17 * 0.85);
-                           int var24 = class_3532.method_15357(var0.method_23317() + var15 * 1.35);
-                           int var25 = class_3532.method_15357(var0.method_23321() + var17 * 1.35);
-                           boolean var26 = var22 == var19.method_10263() && var23 == var19.method_10260();
-                           boolean var27 = var24 == var19.method_10263() && var25 == var19.method_10260();
+                           int var21 = var19.getY();
+                           int var22 = Mth.floor(var0.getX() + var15 * 0.85);
+                           int var23 = Mth.floor(var0.getZ() + var17 * 0.85);
+                           int var24 = Mth.floor(var0.getX() + var15 * 1.35);
+                           int var25 = Mth.floor(var0.getZ() + var17 * 1.35);
+                           boolean var26 = var22 == var19.getX() && var23 == var19.getZ();
+                           boolean var27 = var24 == var19.getX() && var25 == var19.getZ();
                            boolean var28 = !var26 && isDangerousDropColumn(var1, var22, var21, var23)
                               || !var27 && isDangerousDropColumn(var1, var24, var21, var25);
-                           if (var28 && !hasParkourLandingAhead(var1, var0.method_23317(), var21, var0.method_23321(), var15, var17)) {
-                              double var29 = (var19.method_10263() + 0.5 - var0.method_23317()) * 0.35;
-                              double var31 = (var19.method_10260() + 0.5 - var0.method_23321()) * 0.35;
-                              var0.method_18800(var29, Math.min(var34.field_1351, 0.0), var31);
-                              var0.field_6037 = true;
-                              var0.method_5942().method_6340();
+                           if (var28 && !hasParkourLandingAhead(var1, var0.getX(), var21, var0.getZ(), var15, var17)) {
+                              double var29 = (var19.getX() + 0.5 - var0.getX()) * 0.35;
+                              double var31 = (var19.getZ() + 0.5 - var0.getZ()) * 0.35;
+                              var0.setDeltaMovement(var29, Math.min(var34.y, 0.0), var31);
+                              var0.hurtMarked = true;
+                              var0.getNavigation().stop();
                               return;
                            }
                         }
@@ -3658,41 +3658,41 @@ public final class CoreBugFixHooks {
                   }
                }
             } else {
-               if (var0.field_6017 >= 5.5F && var0.method_18798().field_1351 < -0.35) {
-                  class_2338 var6 = var0.method_24515();
+               if (var0.fallDistance >= 5.5F && var0.getDeltaMovement().y < -0.35) {
+                  BlockPos var6 = var0.blockPosition();
                   boolean var7 = false;
 
                   for (int var8 = 1; var8 <= 3; var8++) {
-                     class_2338 var9 = var6.method_10087(var8);
-                     if (!var1.method_8477(var9)) {
+                     BlockPos var9 = var6.below(var8);
+                     if (!var1.isLoaded(var9)) {
                         break;
                      }
 
-                     if (var1.method_8316(var9).method_15767(class_3486.field_15517)) {
+                     if (var1.getFluidState(var9).is(FluidTags.WATER)) {
                         return;
                      }
 
-                     if (!var1.method_8320(var9).method_26220(var1, var9).method_1110()) {
+                     if (!var1.getBlockState(var9).getCollisionShape(var1, var9).isEmpty()) {
                         var7 = true;
                         break;
                      }
                   }
 
                   if (var7) {
-                     if (!class_1937.field_25180.equals(var1.method_27983())
-                        && var1.method_8477(var6)
-                        && var1.method_8320(var6).method_26215()
+                     if (!Level.NETHER.equals(var1.dimension())
+                        && var1.isLoaded(var6)
+                        && var1.getBlockState(var6).isAir()
                         && consumeMlgWaterBucket(var0)) {
-                        var1.method_8652(var6, class_2246.field_10382.method_9564(), 3);
-                        var1.method_8396(null, var6, class_3417.field_14834, class_3419.field_15248, 0.85F, 1.05F);
-                        var0.field_6017 = 0.0F;
-                        PENDING_MLG_PICKUP_POS.put(var33, var6.method_10062());
+                        var1.setBlock(var6, Blocks.WATER.defaultBlockState(), 3);
+                        var1.playSound(null, var6, SoundEvents.BUCKET_EMPTY, SoundSource.PLAYERS, 0.85F, 1.05F);
+                        var0.fallDistance = 0.0F;
+                        PENDING_MLG_PICKUP_POS.put(var33, var6.immutable());
                         PENDING_MLG_PICKUP_TICK.put(var33, var3 + 10L);
                         return;
                      }
 
-                     if (var0.field_6017 > 5.0F) {
-                        var0.field_6017 = 5.0F;
+                     if (var0.fallDistance > 5.0F) {
+                        var0.fallDistance = 5.0F;
                      }
                   }
                }
@@ -3701,23 +3701,23 @@ public final class CoreBugFixHooks {
       }
    }
 
-   private static boolean hasParkourLandingAhead(class_3218 var0, double var1, int var3, double var4, double var6, double var8) {
-      class_2339 var10 = new class_2339();
+   private static boolean hasParkourLandingAhead(ServerLevel var0, double var1, int var3, double var4, double var6, double var8) {
+      MutableBlockPos var10 = new MutableBlockPos();
 
       for (int var11 = 2; var11 <= 4; var11++) {
-         int var12 = class_3532.method_15357(var1 + var6 * var11);
-         int var13 = class_3532.method_15357(var4 + var8 * var11);
+         int var12 = Mth.floor(var1 + var6 * var11);
+         int var13 = Mth.floor(var4 + var8 * var11);
 
          for (int var14 = 1; var14 >= -1; var14--) {
             int var15 = var3 + var14;
-            var10.method_10103(var12, var15 - 1, var13);
-            if (var0.method_8477(var10)
-               && !var0.method_8316(var10).method_15767(class_3486.field_15518)
-               && !var0.method_8320(var10).method_26220(var0, var10).method_1110()) {
-               var10.method_10103(var12, var15, var13);
-               if (var0.method_8320(var10).method_26220(var0, var10).method_1110() && var0.method_8316(var10).method_15769()) {
-                  var10.method_10103(var12, var15 + 1, var13);
-                  if (var0.method_8320(var10).method_26220(var0, var10).method_1110()) {
+            var10.set(var12, var15 - 1, var13);
+            if (var0.isLoaded(var10)
+               && !var0.getFluidState(var10).is(FluidTags.LAVA)
+               && !var0.getBlockState(var10).getCollisionShape(var0, var10).isEmpty()) {
+               var10.set(var12, var15, var13);
+               if (var0.getBlockState(var10).getCollisionShape(var0, var10).isEmpty() && var0.getFluidState(var10).isEmpty()) {
+                  var10.set(var12, var15 + 1, var13);
+                  if (var0.getBlockState(var10).getCollisionShape(var0, var10).isEmpty()) {
                      return true;
                   }
                }
@@ -3728,36 +3728,36 @@ public final class CoreBugFixHooks {
       return false;
    }
 
-   private static boolean isDangerousDropColumn(class_3218 var0, int var1, int var2, int var3) {
-      class_2339 var4 = new class_2339();
-      var4.method_10103(var1, var2, var3);
-      if (!var0.method_8477(var4)) {
+   private static boolean isDangerousDropColumn(ServerLevel var0, int var1, int var2, int var3) {
+      MutableBlockPos var4 = new MutableBlockPos();
+      var4.set(var1, var2, var3);
+      if (!var0.isLoaded(var4)) {
          return false;
       }
 
-      if (!var0.method_8320(var4).method_26220(var0, var4).method_1110()) {
+      if (!var0.getBlockState(var4).getCollisionShape(var0, var4).isEmpty()) {
          return false;
       }
 
-      if (var0.method_8316(var4).method_15767(class_3486.field_15518)) {
+      if (var0.getFluidState(var4).is(FluidTags.LAVA)) {
          return true;
       }
 
       for (int var5 = 1; var5 <= 7; var5++) {
-         var4.method_10103(var1, var2 - var5, var3);
-         if (!var0.method_8477(var4)) {
+         var4.set(var1, var2 - var5, var3);
+         if (!var0.isLoaded(var4)) {
             return false;
          }
 
-         if (var0.method_8316(var4).method_15767(class_3486.field_15518)) {
+         if (var0.getFluidState(var4).is(FluidTags.LAVA)) {
             return true;
          }
 
-         if (var0.method_8316(var4).method_15767(class_3486.field_15517)) {
+         if (var0.getFluidState(var4).is(FluidTags.WATER)) {
             return false;
          }
 
-         if (!var0.method_8320(var4).method_26220(var0, var4).method_1110()) {
+         if (!var0.getBlockState(var4).getCollisionShape(var0, var4).isEmpty()) {
             return var5 >= 7;
          }
       }
@@ -3770,13 +3770,13 @@ public final class CoreBugFixHooks {
          return false;
       }
 
-      class_1263 var1 = var0.bag();
+      Container var1 = var0.bag();
 
-      for (int var2 = 0; var2 < var1.method_5439(); var2++) {
-         class_1799 var3 = var1.method_5438(var2);
-         if (!var3.method_7960() && var3.method_31574(class_1802.field_8705)) {
-            var1.method_5447(var2, new class_1799(class_1802.field_8550));
-            var1.method_5431();
+      for (int var2 = 0; var2 < var1.getContainerSize(); var2++) {
+         ItemStack var3 = var1.getItem(var2);
+         if (!var3.isEmpty() && var3.is(Items.WATER_BUCKET)) {
+            var1.setItem(var2, new ItemStack(Items.BUCKET));
+            var1.setChanged();
             return true;
          }
       }
@@ -3786,19 +3786,19 @@ public final class CoreBugFixHooks {
 
    private static void restoreMlgWaterBucket(BoryaEntity var0) {
       if (var0.bag() != null) {
-         class_1263 var1 = var0.bag();
+         Container var1 = var0.bag();
 
-         for (int var2 = 0; var2 < var1.method_5439(); var2++) {
-            class_1799 var3 = var1.method_5438(var2);
-            if (!var3.method_7960() && var3.method_31574(class_1802.field_8550)) {
-               if (var3.method_7947() == 1) {
-                  var1.method_5447(var2, new class_1799(class_1802.field_8705));
+         for (int var2 = 0; var2 < var1.getContainerSize(); var2++) {
+            ItemStack var3 = var1.getItem(var2);
+            if (!var3.isEmpty() && var3.is(Items.BUCKET)) {
+               if (var3.getCount() == 1) {
+                  var1.setItem(var2, new ItemStack(Items.WATER_BUCKET));
                } else {
-                  var3.method_7934(1);
-                  var0.stow(new class_1799(class_1802.field_8705));
+                  var3.shrink(1);
+                  var0.stow(new ItemStack(Items.WATER_BUCKET));
                }
 
-               var1.method_5431();
+               var1.setChanged();
                return;
             }
          }
@@ -3806,19 +3806,19 @@ public final class CoreBugFixHooks {
    }
 
    public static boolean shouldAllowIntentionalWaterCrossing(BoryaEntity var0) {
-      if (var0 != null && var0.method_5805() && var0.method_5799() && !var0.погиб() && !var0.вОбмороке()) {
-         if (var0.method_5669() < 120) {
+      if (var0 != null && var0.isAlive() && var0.isInWater() && !var0.погиб() && !var0.вОбмороке()) {
+         if (var0.getAirSupply() < 120) {
             return false;
          }
 
          if (!var0.вПутиДомой() && !AddonBoryaState.isOrderActive(var0, AddonBoryaState.Order.FISH)) {
-            if (BoryaFollowHelper.isFollowingPlayer(var0) && var0.method_37908() instanceof class_3218 var1) {
-               class_3222 var3 = findOwnedNearestPlayer(var1, var0, 64.0);
-               if (var3 != null && var3.method_5799()) {
+            if (BoryaFollowHelper.isFollowingPlayer(var0) && var0.level() instanceof ServerLevel var1) {
+               ServerPlayer var3 = findOwnedNearestPlayer(var1, var0, 64.0);
+               if (var3 != null && var3.isInWater()) {
                   return true;
                }
 
-               if (BoryaFollowHelper.isIntentionalSwimActive(var0, var1.method_8510()) && var3 != null && var3.method_5858(var0) > 25.0) {
+               if (BoryaFollowHelper.isIntentionalSwimActive(var0, var1.getGameTime()) && var3 != null && var3.distanceToSqr(var0) > 25.0) {
                   return true;
                }
             }
@@ -3834,7 +3834,7 @@ public final class CoreBugFixHooks {
 
    public static void markGiftSpoken(BoryaEntity var0, long var1) {
       if (var0 != null) {
-         LAST_GIFT_SPEAK_TICK.put(var0.method_5667(), var1);
+         LAST_GIFT_SPEAK_TICK.put(var0.getUUID(), var1);
       }
    }
 
@@ -3843,15 +3843,15 @@ public final class CoreBugFixHooks {
          return false;
       }
 
-      long var5 = LAST_GIFT_SPEAK_TICK.getOrDefault(var0.method_5667(), -9999L);
+      long var5 = LAST_GIFT_SPEAK_TICK.getOrDefault(var0.getUUID(), -9999L);
       return var1 - var5 < var3;
    }
 
-   public static void onGiftGivenFallback(BoryaEntity var0, class_3218 var1, class_1657 var2, class_1799 var3, String var4) {
-      if (var0 != null && var1 != null && var3 != null && !var3.method_7960()) {
-         if (var0.method_5805() && !var0.погиб() && !var0.вОбмороке() && !var0.method_6113()) {
-            long var5 = var1.method_8510();
-            long var7 = LAST_GIFT_SPEAK_TICK.getOrDefault(var0.method_5667(), -9999L);
+   public static void onGiftGivenFallback(BoryaEntity var0, ServerLevel var1, Player var2, ItemStack var3, String var4) {
+      if (var0 != null && var1 != null && var3 != null && !var3.isEmpty()) {
+         if (var0.isAlive() && !var0.погиб() && !var0.вОбмороке() && !var0.isSleeping()) {
+            long var5 = var1.getGameTime();
+            long var7 = LAST_GIFT_SPEAK_TICK.getOrDefault(var0.getUUID(), -9999L);
             boolean var9 = false;
 
             try {
@@ -3865,29 +3865,29 @@ public final class CoreBugFixHooks {
                if (var2 != null) {
                   try {
                      if (var0.eyes() != null) {
-                        var0.eyes().смотреть(var2.method_33571(), false);
+                        var0.eyes().смотреть(var2.getEyePosition(), false);
                      }
                   } catch (Throwable var16) {
                   }
                }
 
-               boolean var10 = var3.method_57826(class_9334.field_50075);
-               boolean var11 = var3.method_31574(class_1802.field_8477)
-                  || var3.method_31574(class_1802.field_8687)
-                  || var3.method_31574(class_1802.field_8695)
-                  || var3.method_31574(class_1802.field_22020)
-                  || var3.method_31574(class_1802.field_8367)
-                  || var3.method_31574(class_1802.field_8463)
-                  || var3.method_31574(class_1802.field_8288);
+               boolean var10 = var3.has(DataComponents.FOOD);
+               boolean var11 = var3.is(Items.DIAMOND)
+                  || var3.is(Items.EMERALD)
+                  || var3.is(Items.GOLD_INGOT)
+                  || var3.is(Items.NETHERITE_INGOT)
+                  || var3.is(Items.ENCHANTED_GOLDEN_APPLE)
+                  || var3.is(Items.GOLDEN_APPLE)
+                  || var3.is(Items.TOTEM_OF_UNDYING);
                if (!var10 && !var11) {
-                  var1.method_8396(null, var0.method_24515(), class_3417.field_15051, class_3419.field_15254, 0.35F, 1.18F);
+                  var1.playSound(null, var0.blockPosition(), SoundEvents.CAT_AMBIENT, SoundSource.NEUTRAL, 0.35F, 1.18F);
                } else {
-                  var1.method_14199(class_2398.field_11201, var0.method_23317(), var0.method_23318() + 1.55, var0.method_23321(), 3, 0.25, 0.18, 0.25, 0.02);
-                  var1.method_8396(null, var0.method_24515(), class_3417.field_14741, class_3419.field_15254, 0.45F, 1.08F);
+                  var1.sendParticles(ParticleTypes.HEART, var0.getX(), var0.getY() + 1.55, var0.getZ(), 3, 0.25, 0.18, 0.25, 0.02);
+                  var1.playSound(null, var0.blockPosition(), SoundEvents.CAT_PURR, SoundSource.NEUTRAL, 0.45F, 1.08F);
                }
 
                if (var5 - var7 >= 90L) {
-                  LAST_GIFT_SPEAK_TICK.put(var0.method_5667(), var5);
+                  LAST_GIFT_SPEAK_TICK.put(var0.getUUID(), var5);
                   String var12;
                   String[] var13;
                   if (var10) {
@@ -3907,10 +3907,10 @@ public final class CoreBugFixHooks {
                         "Блестит-то как! Спасибо огромное, друг!",
                         "Вау, доверяешь мне такое добро? Не подведу!"
                      };
-                  } else if (var3.method_7909() instanceof class_1831
-                     || var3.method_7909() instanceof class_1753
-                     || var3.method_7909() instanceof class_1764
-                     || var3.method_7909() instanceof class_1819) {
+                  } else if (var3.getItem() instanceof TieredItem
+                     || var3.getItem() instanceof BowItem
+                     || var3.getItem() instanceof CrossbowItem
+                     || var3.getItem() instanceof ShieldItem) {
                      var12 = "gift_tool";
                      var13 = new String[]{
                         "О, отличная штука! В деле точно пригодится!",
@@ -3918,28 +3918,28 @@ public final class CoreBugFixHooks {
                         "Хороший инструмент, спасибо! Убрал к себе в мешок.",
                         "Круто, теперь я ещё полезнее буду! Спасибо!"
                      };
-                  } else if (var3.method_7909() instanceof class_1738) {
+                  } else if (var3.getItem() instanceof ArmorItem) {
                      var12 = "gift_armor";
                      var13 = new String[]{
                         "О, броня! Спасибо, теперь криперы не страшны!",
                         "Круто, спасибо за защиту! Примерю с удовольствием!",
                         "Заботишься обо мне? Приятно, спасибо!"
                      };
-                  } else if (var3.method_31574(class_1802.field_8810) || var3.method_31574(class_1802.field_22001)) {
+                  } else if (var3.is(Items.TORCH) || var3.is(Items.SOUL_TORCH)) {
                      var12 = "gift_torch";
                      var13 = new String[]{
                         "Факелы всегда нужны! Спасибо, в пещере пригодятся!",
                         "О, светлячки для шахты! Забрал в мешок, спасибо!",
                         "Спасибо за факелы — теперь в темноте не потеряемся!"
                      };
-                  } else if (var3.method_31573(class_3489.field_20344)) {
+                  } else if (var3.is(ItemTags.FLOWERS)) {
                      var12 = "gift_flower";
                      var13 = new String[]{
                         "Ой, цветочек? Как мило, спасибо!", "Красивый какой! Прямо настроение поднялось, спасибо!", "Мрр, подарок от души! Сохраню его у себя!"
                      };
                   } else {
                      var12 = "gift_generic";
-                     String var14 = var3.method_7964().getString();
+                     String var14 = var3.getHoverName().getString();
                      var13 = new String[]{
                         "О, спасибо! Приберу «" + var14 + "» к себе в мешок!",
                         "Взял, спасибо! Если понадобится — только скажи!",
@@ -3950,34 +3950,34 @@ public final class CoreBugFixHooks {
                   }
 
                   int var18 = LAST_GIFT_LINE_IDX.getOrDefault(var12, -1);
-                  int var15 = var1.method_8409().method_43048(var13.length);
+                  int var15 = var1.getRandom().nextInt(var13.length);
                   if (var13.length > 1 && var15 == var18) {
                      var15 = (var15 + 1) % var13.length;
                   }
 
                   LAST_GIFT_LINE_IDX.put(var12, var15);
-                  AddonSpeech.speakExact(var0, var13[var15], "радость", 9, null, var2 != null ? var2.method_33571() : null);
+                  AddonSpeech.speakExact(var0, var13[var15], "радость", 9, null, var2 != null ? var2.getEyePosition() : null);
                }
             }
          }
       }
    }
 
-   public static boolean isAutoTeleportDisabled(BoryaEntity var0, class_1657 var1) {
+   public static boolean isAutoTeleportDisabled(BoryaEntity var0, Player var1) {
       BoryaMultiplayerData var2 = BoryaMultiplayerData.getActive();
-      if (var2 == null && var0 != null && var0.method_37908() instanceof class_3218 var3) {
-         var2 = BoryaMultiplayerData.get(var3.method_8503());
+      if (var2 == null && var0 != null && var0.level() instanceof ServerLevel var3) {
+         var2 = BoryaMultiplayerData.get(var3.getServer());
       }
 
-      if (var2 == null && var1 instanceof class_3222 var6) {
-         var2 = BoryaMultiplayerData.get(var6.field_13995);
+      if (var2 == null && var1 instanceof ServerPlayer var6) {
+         var2 = BoryaMultiplayerData.get(var6.server);
       }
 
       if (var2 == null) {
          return false;
       }
 
-      if (var1 != null && var2.isNoTeleport(var1.method_5667())) {
+      if (var1 != null && var2.isNoTeleport(var1.getUUID())) {
          return true;
       }
 
@@ -3987,9 +3987,9 @@ public final class CoreBugFixHooks {
             return true;
          }
 
-         if (var7 == null && var0.method_37908() instanceof class_3218 var8 && var8.method_8503() != null) {
-            List var9 = var8.method_8503().method_3760().method_14571();
-            if (var9.size() == 1 && var2.isNoTeleport(((class_3222)var9.get(0)).method_5667())) {
+         if (var7 == null && var0.level() instanceof ServerLevel var8 && var8.getServer() != null) {
+            List var9 = var8.getServer().method_3760().getPlayers();
+            if (var9.size() == 1 && var2.isNoTeleport(((ServerPlayer)var9.get(0)).getUUID())) {
                return true;
             }
          }
@@ -3998,7 +3998,7 @@ public final class CoreBugFixHooks {
       return false;
    }
 
-   public static boolean handleCustomPingAction(class_3222 var0, int var1, class_2338 var2, String var3) {
+   public static boolean handleCustomPingAction(ServerPlayer var0, int var1, BlockPos var2, String var3) {
       if (var0 == null || var3 == null) {
          return false;
       }
@@ -4008,29 +4008,29 @@ public final class CoreBugFixHooks {
       }
 
       if (var1 == 0 && var2 != null) {
-         class_3218 var4 = var0.method_51469();
-         if (var4 != null && var4.method_8477(var2)) {
-            class_2680 var5 = var4.method_8320(var2);
-            class_2586 var6 = var4.method_8321(var2);
-            String var7 = class_7923.field_41175.method_10221(var5.method_26204()).method_12832();
-            boolean var8 = var6 instanceof class_1263 || var7.contains("chest") || var7.equals("barrel") || var7.contains("shulker_box");
+         ServerLevel var4 = var0.level();
+         if (var4 != null && var4.isLoaded(var2)) {
+            BlockState var5 = var4.getBlockState(var2);
+            BlockEntity var6 = var4.getBlockEntity(var2);
+            String var7 = BuiltInRegistries.BLOCK.getKey(var5.getBlock()).getPath();
+            boolean var8 = var6 instanceof Container || var7.contains("chest") || var7.equals("barrel") || var7.contains("shulker_box");
             if (!var8) {
                return true;
             }
 
-            BoryaMultiplayerData var9 = BoryaMultiplayerData.get(var4.method_8503());
+            BoryaMultiplayerData var9 = BoryaMultiplayerData.get(var4.getServer());
             if (var9 == null) {
                return true;
             }
 
             List var10 = BoryaSmartChestHelper.getChestBlockPositions(var4, var2);
             if (var10.isEmpty()) {
-               var10 = List.of(var2.method_10062());
+               var10 = List.of(var2.immutable());
             }
 
             boolean var11 = false;
 
-            for (class_2338 var13 : var10) {
+            for (BlockPos var13 : var10) {
                if (var9.isChestLocked(var4, var13)) {
                   var11 = true;
                   break;
@@ -4038,27 +4038,27 @@ public final class CoreBugFixHooks {
             }
 
             if (var11) {
-               for (class_2338 var18 : var10) {
+               for (BlockPos var18 : var10) {
                   var9.unlockChest(var4, var18);
                }
 
-               var4.method_8396(null, var2, class_3417.field_14627, class_3419.field_15245, 0.65F, 1.25F);
-               var4.method_14199(
-                  class_2398.field_11211, var2.method_10263() + 0.5, var2.method_10264() + 1.05, var2.method_10260() + 0.5, 8, 0.35, 0.2, 0.35, 0.02
+               var4.playSound(null, var2, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.65F, 1.25F);
+               var4.sendParticles(
+                  ParticleTypes.HAPPY_VILLAGER, var2.getX() + 0.5, var2.getY() + 1.05, var2.getZ() + 0.5, 8, 0.35, 0.2, 0.35, 0.02
                );
-               var0.method_7353(class_2561.method_43470("§aСундук снова открыт для Бори"), true);
+               var0.displayClientMessage(Component.literal("§aСундук снова открыт для Бори"), true);
             } else {
-               for (class_2338 var19 : var10) {
+               for (BlockPos var19 : var10) {
                   var9.lockChest(var4, var19);
                }
 
-               var4.method_8396(null, var2, class_3417.field_14731, class_3419.field_15245, 0.75F, 1.05F);
-               var4.method_14199(
-                  class_2398.field_11251, var2.method_10263() + 0.5, var2.method_10264() + 1.05, var2.method_10260() + 0.5, 10, 0.3, 0.2, 0.3, 0.02
+               var4.playSound(null, var2, SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 0.75F, 1.05F);
+               var4.sendParticles(
+                  ParticleTypes.SMOKE, var2.getX() + 0.5, var2.getY() + 1.05, var2.getZ() + 0.5, 10, 0.3, 0.2, 0.3, 0.02
                );
-               var0.method_7353(class_2561.method_43470("§cСундук закрыт для Бори — он не будет в него лазить"), true);
+               var0.displayClientMessage(Component.literal("§cСундук закрыт для Бори — он не будет в него лазить"), true);
 
-               for (BoryaEntity var20 : var4.method_8390(BoryaEntity.class, var0.method_5829().method_1014(32.0), var0x -> var0x != null && var0x.method_5805())) {
+               for (BoryaEntity var20 : var4.getEntitiesOfClass(BoryaEntity.class, var0.getBoundingBox().inflate(32.0), var0x -> var0x != null && var0x.isAlive())) {
                   if (BoryaSmartChestHelper.isActive(var20)) {
                      BoryaSmartChestHelper.cancel(var20);
                   }
@@ -4075,14 +4075,14 @@ public final class CoreBugFixHooks {
 
             BoryaPetNetwork.broadcastLockedChests(var4);
             BoryaEntity var17 = BoryaMultiplayerHelper.findOwnedBorya(var4, var0, 24.0);
-            if (var17 != null && !BoryaCombatHelper.isUnavailable(var17) && !var17.method_6113()) {
+            if (var17 != null && !BoryaCombatHelper.isUnavailable(var17) && !var17.isSleeping()) {
                AddonSpeech.speakExact(
                   var17,
                   var11 ? "Хорошо, снова могу пользоваться этим сундуком!" : "Понял, этот сундук теперь только твой, в него не полезу!",
                   "спокойно",
                   var11 ? 9 : 4,
                   null,
-                  var0.method_33571()
+                  var0.getEyePosition()
                );
             }
 
@@ -4095,38 +4095,38 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static boolean canPhysicallyEnterBed(BoryaEntity var0, class_3218 var1, class_2338 var2) {
-      if (var0 != null && var1 != null && var2 != null && var1.method_8477(var2)) {
-         class_2680 var3 = var1.method_8320(var2);
-         if (!(var3.method_26204() instanceof class_2244)) {
+   public static boolean canPhysicallyEnterBed(BoryaEntity var0, ServerLevel var1, BlockPos var2) {
+      if (var0 != null && var1 != null && var2 != null && var1.isLoaded(var2)) {
+         BlockState var3 = var1.getBlockState(var2);
+         if (!(var3.getBlock() instanceof BedBlock)) {
             return false;
          }
 
-         class_2338 var4 = resolvePairedMultiBlock(var1, var2);
-         return hasPhysicalAccessToBedFromPoint(var1, var0.method_23317(), var0.method_23318(), var0.method_23321(), var2, var2, var4, var0)
+         BlockPos var4 = resolvePairedMultiBlock(var1, var2);
+         return hasPhysicalAccessToBedFromPoint(var1, var0.getX(), var0.getY(), var0.getZ(), var2, var2, var4, var0)
             ? true
-            : var4 != null && hasPhysicalAccessToBedFromPoint(var1, var0.method_23317(), var0.method_23318(), var0.method_23321(), var4, var2, var4, var0);
+            : var4 != null && hasPhysicalAccessToBedFromPoint(var1, var0.getX(), var0.getY(), var0.getZ(), var4, var2, var4, var0);
       } else {
          return false;
       }
    }
 
    private static boolean hasPhysicalAccessToBedFromPoint(
-      class_3218 var0, double var1, double var3, double var5, class_2338 var7, class_2338 var8, class_2338 var9, class_1297 var10
+      ServerLevel var0, double var1, double var3, double var5, BlockPos var7, BlockPos var8, BlockPos var9, Entity var10
    ) {
-      if (var7 != null && var0.method_8477(var7)) {
-         double var11 = var7.method_10263() + 0.5;
-         double var13 = var7.method_10260() + 0.5;
+      if (var7 != null && var0.isLoaded(var7)) {
+         double var11 = var7.getX() + 0.5;
+         double var13 = var7.getZ() + 0.5;
          double var15 = var1 - var11;
          double var17 = var5 - var13;
-         double var19 = Math.abs(var3 - var7.method_10264());
+         double var19 = Math.abs(var3 - var7.getY());
          if (!(var15 * var15 + var17 * var17 > 9.9225) && !(var19 > 1.75)) {
             int var21 = (int)Math.floor(var1);
             int var22 = (int)Math.floor(var5);
-            if (Math.abs(var21 - var7.method_10263()) <= 3 && Math.abs(var22 - var7.method_10260()) <= 3) {
-               if (Math.abs(var21 - var7.method_10263()) == 1 && Math.abs(var22 - var7.method_10260()) == 1) {
-                  class_2338 var23 = new class_2338(var21, var7.method_10264(), var7.method_10260());
-                  class_2338 var24 = new class_2338(var7.method_10263(), var7.method_10264(), var22);
+            if (Math.abs(var21 - var7.getX()) <= 3 && Math.abs(var22 - var7.getZ()) <= 3) {
+               if (Math.abs(var21 - var7.getX()) == 1 && Math.abs(var22 - var7.getZ()) == 1) {
+                  BlockPos var23 = new BlockPos(var21, var7.getY(), var7.getZ());
+                  BlockPos var24 = new BlockPos(var7.getX(), var7.getY(), var22);
                   boolean var25 = isPassableForBedStep(var0, var23, var8, var9);
                   boolean var26 = isPassableForBedStep(var0, var24, var8, var9);
                   if (!var25 && !var26) {
@@ -4134,10 +4134,10 @@ public final class CoreBugFixHooks {
                   }
                }
 
-               class_243 var29 = new class_243(var1, var3 + 0.6, var5);
-               class_243 var30 = new class_243(var11, var7.method_10264() + 0.55, var13);
-               class_243 var31 = new class_243(var1, var3 + 1.15, var5);
-               class_243 var32 = new class_243(var11, var7.method_10264() + 0.7, var13);
+               Vec3 var29 = new Vec3(var1, var3 + 0.6, var5);
+               Vec3 var30 = new Vec3(var11, var7.getY() + 0.55, var13);
+               Vec3 var31 = new Vec3(var1, var3 + 1.15, var5);
+               Vec3 var32 = new Vec3(var11, var7.getY() + 0.7, var13);
                boolean var27 = rayHitsBedOnly(var0, var29, var30, var8, var9, var10);
                boolean var28 = rayHitsBedOnly(var0, var31, var32, var8, var9, var10);
                return var27 && var28 ? true : var28 && !rayHitsSolidWallBlock(var0, var29, var30, var8, var9, var10);
@@ -4152,22 +4152,22 @@ public final class CoreBugFixHooks {
       }
    }
 
-   private static boolean rayHitsSolidWallBlock(class_3218 var0, class_243 var1, class_243 var2, class_2338 var3, class_2338 var4, class_1297 var5) {
-      if (var1.method_1025(var2) < 0.04) {
+   private static boolean rayHitsSolidWallBlock(ServerLevel var0, Vec3 var1, Vec3 var2, BlockPos var3, BlockPos var4, Entity var5) {
+      if (var1.distanceToSqr(var2) < 0.04) {
          return false;
       } else {
-         class_3965 var6 = var0.method_17742(new class_3959(var1, var2, class_3960.field_17558, class_242.field_1348, var5));
-         if (var6.method_17783() == class_240.field_1333) {
+         BlockHitResult var6 = var0.clip(new ClipContext(var1, var2, Block.COLLIDER, Fluid.NONE, var5));
+         if (var6.getType() == Type.MISS) {
             return false;
          } else {
-            class_2338 var7 = var6.method_17777();
+            BlockPos var7 = var6.getBlockPos();
             if (!var7.equals(var3) && (var4 == null || !var7.equals(var4)) && !isNonBlockingForBedAccess(var0, var7, var3, var4)) {
-               class_2680 var8 = var0.method_8320(var7);
-               return var8.method_26234(var0, var7)
-                  || var8.method_26204() instanceof class_2323
-                  || var8.method_26204() instanceof class_2354
-                  || var8.method_26204() instanceof class_2349
-                  || var8.method_26204() instanceof class_2544;
+               BlockState var8 = var0.getBlockState(var7);
+               return var8.isCollisionShapeFullBlock(var0, var7)
+                  || var8.getBlock() instanceof DoorBlock
+                  || var8.getBlock() instanceof FenceBlock
+                  || var8.getBlock() instanceof FenceGateBlock
+                  || var8.getBlock() instanceof WallBlock;
             } else {
                return false;
             }
@@ -4175,28 +4175,28 @@ public final class CoreBugFixHooks {
       }
    }
 
-   private static boolean isNonBlockingForBedAccess(class_3218 var0, class_2338 var1, class_2338 var2, class_2338 var3) {
-      if (var1 != null && var0.method_8477(var1)) {
+   private static boolean isNonBlockingForBedAccess(ServerLevel var0, BlockPos var1, BlockPos var2, BlockPos var3) {
+      if (var1 != null && var0.isLoaded(var1)) {
          if (!var1.equals(var2) && (var3 == null || !var1.equals(var3))) {
-            class_2680 var4 = var0.method_8320(var1);
-            if (!var4.method_26215() && !var4.method_26220(var0, var1).method_1110()) {
-               class_2248 var5 = var4.method_26204();
-               return var5 instanceof class_2244
-                  || var5 instanceof class_2577
-                  || var5 instanceof class_2533
-                  || var5 instanceof class_2231
-                  || var5 instanceof class_2482
-                  || var5 instanceof class_2510
-                  || var5 instanceof class_2281
-                  || var5 instanceof class_3708
-                  || var5 instanceof class_3749
-                  || var5 instanceof class_2527
-                  || var5 instanceof class_2478
-                  || var5 instanceof class_2488
-                  || var5 instanceof class_2362
-                  || var5 instanceof class_2304
-                  || var5 instanceof class_2323 && Boolean.TRUE.equals(var4.method_11654(class_2323.field_10945))
-                  || var5 instanceof class_2349 && Boolean.TRUE.equals(var4.method_11654(class_2349.field_11026));
+            BlockState var4 = var0.getBlockState(var1);
+            if (!var4.isAir() && !var4.getCollisionShape(var0, var1).isEmpty()) {
+               Block var5 = var4.getBlock();
+               return var5 instanceof BedBlock
+                  || var5 instanceof CarpetBlock
+                  || var5 instanceof TrapDoorBlock
+                  || var5 instanceof BasePressurePlateBlock
+                  || var5 instanceof SlabBlock
+                  || var5 instanceof StairBlock
+                  || var5 instanceof ChestBlock
+                  || var5 instanceof BarrelBlock
+                  || var5 instanceof LanternBlock
+                  || var5 instanceof TorchBlock
+                  || var5 instanceof SignBlock
+                  || var5 instanceof SnowLayerBlock
+                  || var5 instanceof FlowerPotBlock
+                  || var5 instanceof CraftingTableBlock
+                  || var5 instanceof DoorBlock && Boolean.TRUE.equals(var4.getValue(DoorBlock.OPEN))
+                  || var5 instanceof FenceGateBlock && Boolean.TRUE.equals(var4.getValue(FenceGateBlock.OPEN));
             } else {
                return true;
             }
@@ -4208,39 +4208,39 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static boolean canReachBedCloseFallback(BoryaEntity var0, class_3218 var1, class_2338 var2) {
-      if (var0 != null && var1 != null && var2 != null && var1.method_8477(var2)) {
-         if (Math.abs(var0.method_23318() - var2.method_10264()) > 1.75) {
+   public static boolean canReachBedCloseFallback(BoryaEntity var0, ServerLevel var1, BlockPos var2) {
+      if (var0 != null && var1 != null && var2 != null && var1.isLoaded(var2)) {
+         if (Math.abs(var0.getY() - var2.getY()) > 1.75) {
             return false;
          }
 
-         class_2338 var3 = resolvePairedMultiBlock(var1, var2);
-         class_243 var4 = class_243.method_24953(var2);
-         class_243 var5 = var3 != null ? class_243.method_24953(var3) : null;
-         double var6 = var0.method_19538().method_1025(var4);
-         double var8 = var5 != null ? var0.method_19538().method_1025(var5) : Double.MAX_VALUE;
+         BlockPos var3 = resolvePairedMultiBlock(var1, var2);
+         Vec3 var4 = Vec3.atCenterOf(var2);
+         Vec3 var5 = var3 != null ? Vec3.atCenterOf(var3) : null;
+         double var6 = var0.position().distanceToSqr(var4);
+         double var8 = var5 != null ? var0.position().distanceToSqr(var5) : Double.MAX_VALUE;
          if (Math.min(var6, var8) > 10.24) {
             return false;
          }
 
-         class_243 var10 = new class_243(var0.method_23317(), var0.method_23318() + 1.25, var0.method_23321());
-         return var6 <= 10.24 && !rayHitsSolidWallBlock(var1, var10, var4.method_1031(0.0, 0.25, 0.0), var2, var3, var0)
+         Vec3 var10 = new Vec3(var0.getX(), var0.getY() + 1.25, var0.getZ());
+         return var6 <= 10.24 && !rayHitsSolidWallBlock(var1, var10, var4.add(0.0, 0.25, 0.0), var2, var3, var0)
             ? true
-            : var5 != null && var8 <= 10.24 && !rayHitsSolidWallBlock(var1, var10, var5.method_1031(0.0, 0.25, 0.0), var2, var3, var0);
+            : var5 != null && var8 <= 10.24 && !rayHitsSolidWallBlock(var1, var10, var5.add(0.0, 0.25, 0.0), var2, var3, var0);
       } else {
          return false;
       }
    }
 
-   public static boolean isPeacefulNeutralMob(class_1309 var0) {
+   public static boolean isPeacefulNeutralMob(LivingEntity var0) {
       if (var0 == null) {
          return false;
-      } else if (var0 instanceof class_1590 var3) {
-         return !var3.method_29511() && var3.method_5968() == null && var3.method_6065() == null;
-      } else if (var0 instanceof class_1560 var2) {
-         return !var2.method_7028() && var2.method_5968() == null && var2.method_6065() == null;
+      } else if (var0 instanceof ZombifiedPiglin var3) {
+         return !var3.isAngry() && var3.getTarget() == null && var3.getLastHurtByMob() == null;
+      } else if (var0 instanceof EnderMan var2) {
+         return !var2.isCreepy() && var2.getTarget() == null && var2.getLastHurtByMob() == null;
       } else {
-         return !(var0 instanceof class_4836 var1) ? false : var1.method_5968() == null && var1.method_6065() == null && !var1.method_6510();
+         return !(var0 instanceof Piglin var1) ? false : var1.getTarget() == null && var1.getLastHurtByMob() == null && !var1.isAggressive();
       }
    }
 
@@ -4266,67 +4266,67 @@ public final class CoreBugFixHooks {
       }
    }
 
-   private static boolean isPassableForBedStep(class_3218 var0, class_2338 var1, class_2338 var2, class_2338 var3) {
-      if (!var0.method_8477(var1)) {
+   private static boolean isPassableForBedStep(ServerLevel var0, BlockPos var1, BlockPos var2, BlockPos var3) {
+      if (!var0.isLoaded(var1)) {
          return false;
       } else {
          return !var1.equals(var2) && (var3 == null || !var1.equals(var3))
-            ? isNonBlockingForBedAccess(var0, var1, var2, var3) && isNonBlockingForBedAccess(var0, var1.method_10084(), var2, var3)
+            ? isNonBlockingForBedAccess(var0, var1, var2, var3) && isNonBlockingForBedAccess(var0, var1.above(), var2, var3)
             : true;
       }
    }
 
-   private static boolean rayHitsBedOnly(class_3218 var0, class_243 var1, class_243 var2, class_2338 var3, class_2338 var4, class_1297 var5) {
-      if (var1.method_1025(var2) < 0.04) {
+   private static boolean rayHitsBedOnly(ServerLevel var0, Vec3 var1, Vec3 var2, BlockPos var3, BlockPos var4, Entity var5) {
+      if (var1.distanceToSqr(var2) < 0.04) {
          return true;
       }
 
-      class_3965 var6 = var0.method_17742(new class_3959(var1, var2, class_3960.field_17558, class_242.field_1348, var5));
-      if (var6.method_17783() == class_240.field_1333) {
+      BlockHitResult var6 = var0.clip(new ClipContext(var1, var2, Block.COLLIDER, Fluid.NONE, var5));
+      if (var6.getType() == Type.MISS) {
          return true;
       }
 
-      class_2338 var7 = var6.method_17777();
+      BlockPos var7 = var6.getBlockPos();
       if (!var7.equals(var3) && (var4 == null || !var7.equals(var4))) {
          if (!isNonBlockingForBedAccess(var0, var7, var3, var4)) {
             return false;
          }
 
-         class_243 var8 = var6.method_17784().method_1019(var2.method_1020(var1).method_1029().method_1021(0.35));
-         if (var8.method_1025(var2) < 0.09) {
+         Vec3 var8 = var6.getLocation().add(var2.subtract(var1).normalize().scale(0.35));
+         if (var8.distanceToSqr(var2) < 0.09) {
             return true;
          }
 
-         class_3965 var9 = var0.method_17742(new class_3959(var8, var2, class_3960.field_17558, class_242.field_1348, var5));
-         if (var9.method_17783() == class_240.field_1333) {
+         BlockHitResult var9 = var0.clip(new ClipContext(var8, var2, Block.COLLIDER, Fluid.NONE, var5));
+         if (var9.getType() == Type.MISS) {
             return true;
          }
 
-         class_2338 var10 = var9.method_17777();
+         BlockPos var10 = var9.getBlockPos();
          return var10.equals(var3) || var4 != null && var10.equals(var4) || isNonBlockingForBedAccess(var0, var10, var3, var4);
       } else {
          return true;
       }
    }
 
-   public static void navigateToBedCleanly(BoryaEntity var0, class_3218 var1, class_2338 var2, double var3) {
+   public static void navigateToBedCleanly(BoryaEntity var0, ServerLevel var1, BlockPos var2, double var3) {
       if (var0 != null && var1 != null && var2 != null) {
          safeTryOpenNearbyDoorOrGate(var0, var1);
-         class_243 var5 = findBestStandableBedSpot(var0, var1, var2);
+         Vec3 var5 = findBestStandableBedSpot(var0, var1, var2);
          if (var5 != null) {
-            class_2338 var6 = class_2338.method_49638(var5);
-            double var7 = var0.method_5649(var5.field_1352, var5.field_1351, var5.field_1350);
+            BlockPos var6 = BlockPos.containing(var5);
+            double var7 = var0.distanceToSqr(var5.x, var5.y, var5.z);
             if (var7 <= 16.0) {
-               class_11 var9 = null;
+               Path var9 = null;
 
                try {
-                  var9 = var0.method_5942().method_6348(var6, 0);
+                  var9 = var0.getNavigation().createPath(var6, 0);
                } catch (Throwable var11) {
                }
 
-               if (var9 != null && var9.method_21655()) {
+               if (var9 != null && var9.canReach()) {
                   var0.stop();
-                  var0.method_5942().method_6334(var9, var3);
+                  var0.getNavigation().moveTo(var9, var3);
                   return;
                }
             }
@@ -4338,29 +4338,29 @@ public final class CoreBugFixHooks {
       }
    }
 
-   private static class_243 findBestStandableBedSpot(BoryaEntity var0, class_3218 var1, class_2338 var2) {
-      class_2338 var3 = resolvePairedMultiBlock(var1, var2);
-      class_2338[] var4 = var3 != null ? new class_2338[]{var2, var3} : new class_2338[]{var2};
-      class_243 var5 = null;
+   private static Vec3 findBestStandableBedSpot(BoryaEntity var0, ServerLevel var1, BlockPos var2) {
+      BlockPos var3 = resolvePairedMultiBlock(var1, var2);
+      BlockPos[] var4 = var3 != null ? new BlockPos[]{var2, var3} : new BlockPos[]{var2};
+      Vec3 var5 = null;
       double var6 = Double.MAX_VALUE;
 
-      for (class_2338 var11 : var4) {
+      for (BlockPos var11 : var4) {
          for (int var12 = -1; var12 <= 1; var12++) {
             for (int var13 = -1; var13 <= 1; var13++) {
                if (var12 != 0 || var13 != 0) {
                   boolean var14 = var12 == 0 || var13 == 0;
 
                   for (int var15 = -1; var15 <= 1; var15++) {
-                     class_2338 var16 = var11.method_10069(var12, var15, var13);
+                     BlockPos var16 = var11.offset(var12, var15, var13);
                      if (!var16.equals(var2) && (var3 == null || !var16.equals(var3)) && isStandableWorkTile(var1, var16)) {
-                        double var17 = var16.method_10263() + 0.5;
-                        double var19 = var16.method_10264();
-                        double var21 = var16.method_10260() + 0.5;
+                        double var17 = var16.getX() + 0.5;
+                        double var19 = var16.getY();
+                        double var21 = var16.getZ() + 0.5;
                         if (hasPhysicalAccessToBedFromPoint(var1, var17, var19, var21, var11, var2, var3, var0)) {
-                           double var23 = var0.method_5649(var17, var19, var21) + Math.abs(var15) * 3.0 + (var14 ? 0.0 : 2.0);
+                           double var23 = var0.distanceToSqr(var17, var19, var21) + Math.abs(var15) * 3.0 + (var14 ? 0.0 : 2.0);
                            if (var23 < var6) {
                               var6 = var23;
-                              var5 = new class_243(var17, var19, var21);
+                              var5 = new Vec3(var17, var19, var21);
                            }
                         }
                      }
@@ -4384,21 +4384,21 @@ public final class CoreBugFixHooks {
          }
 
          try {
-            walkerCancelCloseMethod = WalkerEntity.class.getDeclaredMethod("неЗакрывать", class_2338.class);
+            walkerCancelCloseMethod = WalkerEntity.class.getDeclaredMethod("неЗакрывать", BlockPos.class);
             walkerCancelCloseMethod.setAccessible(true);
          } catch (Throwable var1) {
          }
       }
    }
 
-   private static class_2338 getWalkerOpenedGate(BoryaEntity var0, class_3218 var1) {
+   private static BlockPos getWalkerOpenedGate(BoryaEntity var0, ServerLevel var1) {
       initWalkerGateReflection();
       if (walkerOpenedField != null && var0 != null && var1 != null) {
          try {
-            if (walkerOpenedField.get(var0) instanceof class_2338 var3 && var1.method_8477(var3)) {
-               class_2680 var4 = var1.method_8320(var3);
-               if (var4.method_26204() instanceof class_2349 && Boolean.TRUE.equals(var4.method_11654(class_2349.field_11026))) {
-                  return var3.method_10062();
+            if (walkerOpenedField.get(var0) instanceof BlockPos var3 && var1.isLoaded(var3)) {
+               BlockState var4 = var1.getBlockState(var3);
+               if (var4.getBlock() instanceof FenceGateBlock && Boolean.TRUE.equals(var4.getValue(FenceGateBlock.OPEN))) {
+                  return var3.immutable();
                }
             }
          } catch (Throwable var5) {
@@ -4410,7 +4410,7 @@ public final class CoreBugFixHooks {
       }
    }
 
-   private static void clearWalkerOpenedGate(BoryaEntity var0, class_2338 var1) {
+   private static void clearWalkerOpenedGate(BoryaEntity var0, BlockPos var1) {
       initWalkerGateReflection();
       if (var0 != null && var1 != null) {
          if (walkerCancelCloseMethod != null) {
@@ -4422,30 +4422,30 @@ public final class CoreBugFixHooks {
       }
    }
 
-   private static boolean isOpenFenceGate(class_3218 var0, class_2338 var1) {
-      if (var0 != null && var1 != null && var0.method_8477(var1)) {
-         class_2680 var2 = var0.method_8320(var1);
-         return var2.method_26204() instanceof class_2349 && Boolean.TRUE.equals(var2.method_11654(class_2349.field_11026));
+   private static boolean isOpenFenceGate(ServerLevel var0, BlockPos var1) {
+      if (var0 != null && var1 != null && var0.isLoaded(var1)) {
+         BlockState var2 = var0.getBlockState(var1);
+         return var2.getBlock() instanceof FenceGateBlock && Boolean.TRUE.equals(var2.getValue(FenceGateBlock.OPEN));
       } else {
          return false;
       }
    }
 
-   private static boolean isClosedFenceGate(class_3218 var0, class_2338 var1) {
-      if (var0 != null && var1 != null && var0.method_8477(var1)) {
-         class_2680 var2 = var0.method_8320(var1);
-         return var2.method_26204() instanceof class_2349 && !Boolean.TRUE.equals(var2.method_11654(class_2349.field_11026));
+   private static boolean isClosedFenceGate(ServerLevel var0, BlockPos var1) {
+      if (var0 != null && var1 != null && var0.isLoaded(var1)) {
+         BlockState var2 = var0.getBlockState(var1);
+         return var2.getBlock() instanceof FenceGateBlock && !Boolean.TRUE.equals(var2.getValue(FenceGateBlock.OPEN));
       } else {
          return false;
       }
    }
 
-   private static boolean isPlayerInGate(class_3218 var0, class_2338 var1) {
+   private static boolean isPlayerInGate(ServerLevel var0, BlockPos var1) {
       if (var0 != null && var1 != null) {
-         class_238 var2 = new class_238(var1).method_1009(0.35, 0.2, 0.35);
+         AABB var2 = new AABB(var1).inflate(0.35, 0.2, 0.35);
 
-         for (class_3222 var4 : var0.method_18456()) {
-            if (var4 != null && var4.method_5805() && !var4.method_7325() && var4.method_5829().method_994(var2)) {
+         for (ServerPlayer var4 : var0.players()) {
+            if (var4 != null && var4.isAlive() && !var4.isSpectator() && var4.getBoundingBox().intersects(var2)) {
                return true;
             }
          }
@@ -4456,31 +4456,31 @@ public final class CoreBugFixHooks {
       }
    }
 
-   private static void keepAnimalsOutOfOpenGate(class_3218 var0, class_2338 var1, BoryaEntity var2) {
+   private static void keepAnimalsOutOfOpenGate(ServerLevel var0, BlockPos var1, BoryaEntity var2) {
       if (var0 != null && var1 != null) {
-         class_243 var3 = class_243.method_24955(var1);
-         class_238 var4 = new class_238(var1).method_1009(4.5, 2.0, 4.5);
+         Vec3 var3 = Vec3.atBottomCenterOf(var1);
+         AABB var4 = new AABB(var1).inflate(4.5, 2.0, 4.5);
 
-         for (class_1429 var6 : var0.method_8390(class_1429.class, var4, var0x -> var0x != null && var0x.method_5805())) {
-            double var7 = var6.method_19538().method_1025(var3);
+         for (Animal var6 : var0.getEntitiesOfClass(Animal.class, var4, var0x -> var0x != null && var0x.isAlive())) {
+            double var7 = var6.position().distanceToSqr(var3);
             if (var7 <= 16.0) {
-               if (!var6.method_5942().method_6357()) {
-                  class_243 var9 = var6.method_18798();
-                  class_243 var10 = var3.method_1020(var6.method_19538());
-                  double var11 = var9.field_1352 * var10.field_1352 + var9.field_1350 * var10.field_1350;
+               if (!var6.getNavigation().isDone()) {
+                  Vec3 var9 = var6.getDeltaMovement();
+                  Vec3 var10 = var3.subtract(var6.position());
+                  double var11 = var9.x * var10.x + var9.z * var10.z;
                   if (var7 <= 4.84 || var11 > 0.0) {
-                     var6.method_5942().method_6340();
+                     var6.getNavigation().stop();
                   }
                }
 
                if (var7 <= 2.1) {
-                  class_243 var14 = var6.method_19538().method_1020(var3);
-                  double var15 = Math.hypot(var14.field_1352, var14.field_1350);
+                  Vec3 var14 = var6.position().subtract(var3);
+                  double var15 = Math.hypot(var14.x, var14.z);
                   if (var15 > 0.08) {
                      double var12 = 0.09;
-                     double var10001 = var14.field_1352 / var15 * var12;
-                     double var10003 = var14.field_1350 / var15;
-                     var6.method_18800(var10001, var6.method_18798().field_1351, var10003 * var12);
+                     double var10001 = var14.x / var15 * var12;
+                     double var10003 = var14.z / var15;
+                     var6.setDeltaMovement(var10001, var6.getDeltaMovement().y, var10003 * var12);
                   }
                }
             }
@@ -4488,39 +4488,39 @@ public final class CoreBugFixHooks {
       }
    }
 
-   private static boolean isAdjacentHorizontal(class_2338 var0, class_2338 var1) {
-      if (var0 != null && var1 != null && var0.method_10264() == var1.method_10264()) {
-         int var2 = Math.abs(var0.method_10263() - var1.method_10263()) + Math.abs(var0.method_10260() - var1.method_10260());
+   private static boolean isAdjacentHorizontal(BlockPos var0, BlockPos var1) {
+      if (var0 != null && var1 != null && var0.getY() == var1.getY()) {
+         int var2 = Math.abs(var0.getX() - var1.getX()) + Math.abs(var0.getZ() - var1.getZ());
          return var2 == 1;
       } else {
          return false;
       }
    }
 
-   private static void closeGateAndPair(BoryaEntity var0, class_3218 var1, class_2338 var2) {
+   private static void closeGateAndPair(BoryaEntity var0, ServerLevel var1, BlockPos var2) {
       if (var0 != null && var1 != null && var2 != null) {
-         long var3 = var1.method_8510();
+         long var3 = var1.getGameTime();
          boolean var5 = false;
-         class_238 var6 = new class_238(var2).method_1009(0.22, 0.05, 0.22);
-         if (isOpenFenceGate(var1, var2) && !isPlayerInGate(var1, var2) && !var0.method_5829().method_994(var6)) {
-            class_2680 var7 = var1.method_8320(var2);
-            var1.method_8652(var2, (class_2680)var7.method_11657(class_2349.field_11026, Boolean.FALSE), 10);
-            var1.method_8396(null, var2, class_3417.field_14861, class_3419.field_15245, 0.9F, 1.0F);
+         AABB var6 = new AABB(var2).inflate(0.22, 0.05, 0.22);
+         if (isOpenFenceGate(var1, var2) && !isPlayerInGate(var1, var2) && !var0.getBoundingBox().intersects(var6)) {
+            BlockState var7 = var1.getBlockState(var2);
+            var1.setBlock(var2, (BlockState)var7.setValue(FenceGateBlock.OPEN, Boolean.FALSE), 10);
+            var1.playSound(null, var2, SoundEvents.FENCE_GATE_CLOSE, SoundSource.BLOCKS, 0.9F, 1.0F);
             clearWalkerOpenedGate(var0, var2);
-            GATE_CLOSE_COOLDOWN.put(var2.method_10062(), var3 + 45L);
+            GATE_CLOSE_COOLDOWN.put(var2.immutable(), var3 + 45L);
             var5 = true;
          }
 
-         for (class_2350 var8 : class_2353.field_11062) {
-            class_2338 var9 = var2.method_10093(var8);
+         for (Direction var8 : Plane.HORIZONTAL) {
+            BlockPos var9 = var2.relative(var8);
             if (isOpenFenceGate(var1, var9) && !isPlayerInGate(var1, var9)) {
-               class_238 var10 = new class_238(var9).method_1009(0.22, 0.05, 0.22);
-               if (!var0.method_5829().method_994(var10)) {
-                  class_2680 var11 = var1.method_8320(var9);
-                  var1.method_8652(var9, (class_2680)var11.method_11657(class_2349.field_11026, Boolean.FALSE), 10);
-                  var1.method_8396(null, var9, class_3417.field_14861, class_3419.field_15245, 0.85F, 1.0F);
+               AABB var10 = new AABB(var9).inflate(0.22, 0.05, 0.22);
+               if (!var0.getBoundingBox().intersects(var10)) {
+                  BlockState var11 = var1.getBlockState(var9);
+                  var1.setBlock(var9, (BlockState)var11.setValue(FenceGateBlock.OPEN, Boolean.FALSE), 10);
+                  var1.playSound(null, var9, SoundEvents.FENCE_GATE_CLOSE, SoundSource.BLOCKS, 0.85F, 1.0F);
                   clearWalkerOpenedGate(var0, var9);
-                  GATE_CLOSE_COOLDOWN.put(var9.method_10062(), var3 + 45L);
+                  GATE_CLOSE_COOLDOWN.put(var9.immutable(), var3 + 45L);
                   var5 = true;
                }
             }
@@ -4531,22 +4531,22 @@ public final class CoreBugFixHooks {
          }
 
          if (var5) {
-            class_243 var13 = class_243.method_24953(var2);
-            var0.method_5988().method_6230(var13.field_1352, var13.field_1351, var13.field_1350, 20.0F, 20.0F);
-            var0.method_6104(class_1268.field_5808);
+            Vec3 var13 = Vec3.atCenterOf(var2);
+            var0.getLookControl().setLookAt(var13.x, var13.y, var13.z, 20.0F, 20.0F);
+            var0.swing(InteractionHand.MAIN_HAND);
          }
       }
    }
 
-   public static boolean shouldBlockWalkerGateOpen(BoryaEntity var0, class_3218 var1, class_2338 var2) {
-      if (var0 != null && var1 != null && var2 != null && var1.method_8477(var2)) {
-         class_2680 var3 = var1.method_8320(var2);
-         if (!(var3.method_26204() instanceof class_2349)) {
+   public static boolean shouldBlockWalkerGateOpen(BoryaEntity var0, ServerLevel var1, BlockPos var2) {
+      if (var0 != null && var1 != null && var2 != null && var1.isLoaded(var2)) {
+         BlockState var3 = var1.getBlockState(var2);
+         if (!(var3.getBlock() instanceof FenceGateBlock)) {
             return false;
          }
 
-         long var4 = var1.method_8510();
-         if (Boolean.TRUE.equals(var3.method_11654(class_2349.field_11026))) {
+         long var4 = var1.getGameTime();
+         if (Boolean.TRUE.equals(var3.getValue(FenceGateBlock.OPEN))) {
             return true;
          }
 
@@ -4560,7 +4560,7 @@ public final class CoreBugFixHooks {
             return true;
          }
 
-         WALKER_GATE_OPEN_COOLDOWN.put(var2.method_10062(), var4 + 35L);
+         WALKER_GATE_OPEN_COOLDOWN.put(var2.immutable(), var4 + 35L);
          if (WALKER_GATE_OPEN_COOLDOWN.size() > 64) {
             WALKER_GATE_OPEN_COOLDOWN.entrySet().removeIf(var2x -> var4 >= var2x.getValue());
          }
@@ -4572,26 +4572,26 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static boolean shouldHandoffWalkerGateClose(BoryaEntity var0, class_3218 var1, class_2338 var2) {
-      if (var0 != null && var1 != null && var2 != null && var1.method_8477(var2)) {
-         class_2680 var3 = var1.method_8320(var2);
-         if (!(var3.method_26204() instanceof class_2349)) {
+   public static boolean shouldHandoffWalkerGateClose(BoryaEntity var0, ServerLevel var1, BlockPos var2) {
+      if (var0 != null && var1 != null && var2 != null && var1.isLoaded(var2)) {
+         BlockState var3 = var1.getBlockState(var2);
+         if (!(var3.getBlock() instanceof FenceGateBlock)) {
             return false;
          }
 
-         long var4 = var1.method_8510();
+         long var4 = var1.getGameTime();
          rememberOpenedGate(var0, var2, var4);
-         CoreBugFixHooks.GateTracker var6 = GATE_TRACKERS.get(var0.method_5667());
+         CoreBugFixHooks.GateTracker var6 = GATE_TRACKERS.get(var0.getUUID());
          if (var6 == null || !var2.equals(var6.gatePos)) {
             CoreBugFixHooks.GateTracker var7 = new CoreBugFixHooks.GateTracker();
-            var7.gatePos = var2.method_10062();
-            var7.entryPos = var0.method_24515().method_10062();
+            var7.gatePos = var2.immutable();
+            var7.entryPos = var0.blockPosition().immutable();
             var7.insideTarget = null;
             var7.openedTick = var4;
             var7.expiresTick = var4 + 110L;
-            var7.steppedIntoGate = var0.method_24515().equals(var2) || var0.method_5829().method_994(new class_238(var2).method_1014(0.25));
+            var7.steppedIntoGate = var0.blockPosition().equals(var2) || var0.getBoundingBox().intersects(new AABB(var2).inflate(0.25));
             var7.herdMode = false;
-            GATE_TRACKERS.put(var0.method_5667(), var7);
+            GATE_TRACKERS.put(var0.getUUID(), var7);
          }
 
          return true;
@@ -4600,41 +4600,41 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static boolean shouldBlockUnrequestedBreak(BoryaEntity var0, class_3218 var1, class_2338 var2, class_2680 var3) {
-      if (var0 == null || var1 == null || var2 == null || var3 == null || var3.method_26215()) {
+   public static boolean shouldBlockUnrequestedBreak(BoryaEntity var0, ServerLevel var1, BlockPos var2, BlockState var3) {
+      if (var0 == null || var1 == null || var2 == null || var3 == null || var3.isAir()) {
          return false;
       } else if (isPlayerPlacedBlock(var1, var2)) {
          return true;
       } else if (TargetedMineLogic.isProtectedHouseBlock(var1, var0, var2, false)) {
          return true;
-      } else if (var1.method_8321(var2) != null) {
+      } else if (var1.getBlockEntity(var2) != null) {
          return true;
       } else {
          return isBuiltOrArchitecturalState(var1, var2, var3)
             ? true
-            : var3.method_26164(class_3481.field_15475) && (TargetedMineLogic.isNearHome(var0, var2) || isNearHouseStructureCached(var0, var1));
+            : var3.is(BlockTags.LOGS) && (TargetedMineLogic.isNearHome(var0, var2) || isNearHouseStructureCached(var0, var1));
       }
    }
 
-   private static void rememberOpenedGate(BoryaEntity var0, class_2338 var1, long var2) {
+   private static void rememberOpenedGate(BoryaEntity var0, BlockPos var1, long var2) {
       if (var0 != null && var1 != null) {
-         Map var4 = RECENT_OPENED_GATES.computeIfAbsent(var0.method_5667(), var0x -> new ConcurrentHashMap<>());
-         var4.put(var1.method_10062(), new long[]{var2, var2 + 400L});
+         Map var4 = RECENT_OPENED_GATES.computeIfAbsent(var0.getUUID(), var0x -> new ConcurrentHashMap<>());
+         var4.put(var1.immutable(), new long[]{var2, var2 + 400L});
          if (var4.size() > 8) {
             var4.entrySet().removeIf(var2x -> var2 > ((long[])var2x.getValue())[1]);
          }
       }
    }
 
-   public static boolean openAndTrackGate(BoryaEntity var0, class_3218 var1, class_2338 var2, class_243 var3) {
-      if (var0 != null && var1 != null && var2 != null && var1.method_8477(var2)) {
-         class_2680 var4 = var1.method_8320(var2);
-         if (!(var4.method_26204() instanceof class_2349)) {
+   public static boolean openAndTrackGate(BoryaEntity var0, ServerLevel var1, BlockPos var2, Vec3 var3) {
+      if (var0 != null && var1 != null && var2 != null && var1.isLoaded(var2)) {
+         BlockState var4 = var1.getBlockState(var2);
+         if (!(var4.getBlock() instanceof FenceGateBlock)) {
             return false;
          }
 
-         long var5 = var1.method_8510();
-         boolean var7 = !Boolean.TRUE.equals(var4.method_11654(class_2349.field_11026));
+         long var5 = var1.getGameTime();
+         boolean var7 = !Boolean.TRUE.equals(var4.getValue(FenceGateBlock.OPEN));
          if (var7 && var3 == null) {
             long var8 = GATE_CLOSE_COOLDOWN.getOrDefault(var2, 0L);
             if (var5 < var8) {
@@ -4644,49 +4644,49 @@ public final class CoreBugFixHooks {
 
          keepAnimalsOutOfOpenGate(var1, var2, var0);
          if (var7) {
-            class_243 var10 = class_243.method_24953(var2);
-            var0.method_5988().method_6230(var10.field_1352, var10.field_1351, var10.field_1350, 20.0F, 20.0F);
-            var0.method_6104(class_1268.field_5808);
-            var1.method_8652(var2, (class_2680)var4.method_11657(class_2349.field_11026, Boolean.TRUE), 10);
-            var1.method_8396(null, var2, class_3417.field_14766, class_3419.field_15245, 0.9F, 1.0F);
+            Vec3 var10 = Vec3.atCenterOf(var2);
+            var0.getLookControl().setLookAt(var10.x, var10.y, var10.z, 20.0F, 20.0F);
+            var0.swing(InteractionHand.MAIN_HAND);
+            var1.setBlock(var2, (BlockState)var4.setValue(FenceGateBlock.OPEN, Boolean.TRUE), 10);
+            var1.playSound(null, var2, SoundEvents.FENCE_GATE_OPEN, SoundSource.BLOCKS, 0.9F, 1.0F);
          }
 
          rememberOpenedGate(var0, var2, var5);
          CoreBugFixHooks.GateTracker var11 = new CoreBugFixHooks.GateTracker();
-         var11.gatePos = var2.method_10062();
-         var11.entryPos = var0.method_24515().method_10062();
+         var11.gatePos = var2.immutable();
+         var11.entryPos = var0.blockPosition().immutable();
          var11.insideTarget = var3;
          var11.openedTick = var5;
          var11.expiresTick = var5 + 110L;
-         var11.steppedIntoGate = var0.method_24515().equals(var2);
+         var11.steppedIntoGate = var0.blockPosition().equals(var2);
          var11.herdMode = var3 != null;
-         GATE_TRACKERS.put(var0.method_5667(), var11);
+         GATE_TRACKERS.put(var0.getUUID(), var11);
          return true;
       } else {
          return false;
       }
    }
 
-   public static boolean safeTryOpenNearbyDoorOrGate(BoryaEntity var0, class_3218 var1) {
-      if (var0 != null && var1 != null && var0.method_5805() && !var0.погиб()) {
-         long var2 = var1.method_8510();
-         class_2338 var4 = var0.method_24515();
+   public static boolean safeTryOpenNearbyDoorOrGate(BoryaEntity var0, ServerLevel var1) {
+      if (var0 != null && var1 != null && var0.isAlive() && !var0.погиб()) {
+         long var2 = var1.getGameTime();
+         BlockPos var4 = var0.blockPosition();
 
          for (int var5 = -1; var5 <= 1; var5++) {
             for (int var6 = -1; var6 <= 1; var6++) {
                for (int var7 = 0; var7 <= 1; var7++) {
-                  class_2338 var8 = var4.method_10069(var5, var7, var6);
-                  if (var1.method_8477(var8)) {
-                     class_2680 var9 = var1.method_8320(var8);
-                     class_2248 var10 = var9.method_26204();
-                     if (var10 instanceof class_2323 var11) {
-                        if (var11.method_51169().comp_1471() && !Boolean.TRUE.equals(var9.method_11654(class_2323.field_10945))) {
-                           var11.method_10033(var0, var1, var9, var8, true);
+                  BlockPos var8 = var4.offset(var5, var7, var6);
+                  if (var1.isLoaded(var8)) {
+                     BlockState var9 = var1.getBlockState(var8);
+                     Block var10 = var9.getBlock();
+                     if (var10 instanceof DoorBlock var11) {
+                        if (var11.type().comp_1471() && !Boolean.TRUE.equals(var9.getValue(DoorBlock.OPEN))) {
+                           var11.setOpen(var0, var1, var9, var8, true);
                            BoryaSmartBrain.forceVisibleSwing(var0, var1, true);
                            return true;
                         }
-                     } else if (var10 instanceof class_2349
-                        && !Boolean.TRUE.equals(var9.method_11654(class_2349.field_11026))
+                     } else if (var10 instanceof FenceGateBlock
+                        && !Boolean.TRUE.equals(var9.getValue(FenceGateBlock.OPEN))
                         && var2 >= GATE_CLOSE_COOLDOWN.getOrDefault(var8, 0L)
                         && openAndTrackGate(var0, var1, var8, null)) {
                         return true;
@@ -4702,20 +4702,20 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static boolean safeTryOpenNearbyDoorOnly(BoryaEntity var0, class_3218 var1) {
-      if (var0 != null && var1 != null && var0.method_5805() && !var0.погиб()) {
-         class_2338 var2 = var0.method_24515();
+   public static boolean safeTryOpenNearbyDoorOnly(BoryaEntity var0, ServerLevel var1) {
+      if (var0 != null && var1 != null && var0.isAlive() && !var0.погиб()) {
+         BlockPos var2 = var0.blockPosition();
 
          for (int var3 = -1; var3 <= 1; var3++) {
             for (int var4 = -1; var4 <= 1; var4++) {
                for (int var5 = 0; var5 <= 1; var5++) {
-                  class_2338 var6 = var2.method_10069(var3, var5, var4);
-                  if (var1.method_8477(var6)) {
-                     class_2680 var7 = var1.method_8320(var6);
-                     if (var7.method_26204() instanceof class_2323 var8
-                        && var8.method_51169().comp_1471()
-                        && !Boolean.TRUE.equals(var7.method_11654(class_2323.field_10945))) {
-                        var8.method_10033(var0, var1, var7, var6, true);
+                  BlockPos var6 = var2.offset(var3, var5, var4);
+                  if (var1.isLoaded(var6)) {
+                     BlockState var7 = var1.getBlockState(var6);
+                     if (var7.getBlock() instanceof DoorBlock var8
+                        && var8.type().comp_1471()
+                        && !Boolean.TRUE.equals(var7.getValue(DoorBlock.OPEN))) {
+                        var8.setOpen(var0, var1, var7, var6, true);
                         BoryaSmartBrain.forceVisibleSwing(var0, var1, true);
                         return true;
                      }
@@ -4730,25 +4730,25 @@ public final class CoreBugFixHooks {
       }
    }
 
-   private static class_2338 findOverlappingOpenGate(BoryaEntity var0, class_3218 var1) {
-      class_2338 var2 = var0.method_24515();
+   private static BlockPos findOverlappingOpenGate(BoryaEntity var0, ServerLevel var1) {
+      BlockPos var2 = var0.blockPosition();
       if (isOpenFenceGate(var1, var2)) {
-         return var2.method_10062();
+         return var2.immutable();
       }
 
-      class_238 var3 = var0.method_5829().method_1009(0.1, 0.0, 0.1);
-      int var4 = class_3532.method_15357(var3.field_1323);
-      int var5 = class_3532.method_15357(var3.field_1320);
-      int var6 = class_3532.method_15357(var3.field_1321);
-      int var7 = class_3532.method_15357(var3.field_1324);
-      int var8 = var2.method_10264();
-      class_2339 var9 = new class_2339();
+      AABB var3 = var0.getBoundingBox().inflate(0.1, 0.0, 0.1);
+      int var4 = Mth.floor(var3.minX);
+      int var5 = Mth.floor(var3.maxX);
+      int var6 = Mth.floor(var3.minZ);
+      int var7 = Mth.floor(var3.maxZ);
+      int var8 = var2.getY();
+      MutableBlockPos var9 = new MutableBlockPos();
 
       for (int var10 = var4; var10 <= var5; var10++) {
          for (int var11 = var6; var11 <= var7; var11++) {
-            var9.method_10103(var10, var8, var11);
+            var9.set(var10, var8, var11);
             if (isOpenFenceGate(var1, var9)) {
-               return var9.method_10062();
+               return var9.immutable();
             }
          }
       }
@@ -4756,18 +4756,18 @@ public final class CoreBugFixHooks {
       return null;
    }
 
-   public static void tickSmartFenceGateGuard(BoryaEntity var0, class_3218 var1) {
-      if (var0 != null && var1 != null && var0.method_5805() && !var0.погиб() && !var0.method_6113()) {
-         long var2 = var1.method_8510();
-         UUID var4 = var0.method_5667();
+   public static void tickSmartFenceGateGuard(BoryaEntity var0, ServerLevel var1) {
+      if (var0 != null && var1 != null && var0.isAlive() && !var0.погиб() && !var0.isSleeping()) {
+         long var2 = var1.getGameTime();
+         UUID var4 = var0.getUUID();
          CoreBugFixHooks.GateTracker var5 = GATE_TRACKERS.get(var4);
-         boolean var6 = Math.abs(var0.method_23317() - var0.field_6014) > 0.01 || Math.abs(var0.method_23321() - var0.field_5969) > 0.01;
-         class_2338 var7 = var0.method_24515();
-         class_2338 var8 = null;
+         boolean var6 = Math.abs(var0.getX() - var0.xo) > 0.01 || Math.abs(var0.getZ() - var0.zo) > 0.01;
+         BlockPos var7 = var0.blockPosition();
+         BlockPos var8 = null;
          if (var5 != null || (var6 ? var2 % 3L == 0L : var2 % 12L == 0L)) {
             var8 = findOverlappingOpenGate(var0, var1);
             if (var8 == null) {
-               class_2338 var9 = getWalkerOpenedGate(var0, var1);
+               BlockPos var9 = getWalkerOpenedGate(var0, var1);
                if (var9 != null) {
                   var8 = var9;
                }
@@ -4783,8 +4783,8 @@ public final class CoreBugFixHooks {
                }
             } else {
                if (var5 != null && var5.gatePos != null && isOpenFenceGate(var1, var5.gatePos)) {
-                  class_238 var28 = new class_238(var5.gatePos).method_1014(0.25);
-                  if (!var0.method_5829().method_994(var28) && !isPlayerInGate(var1, var5.gatePos)) {
+                  AABB var28 = new AABB(var5.gatePos).inflate(0.25);
+                  if (!var0.getBoundingBox().intersects(var28) && !isPlayerInGate(var1, var5.gatePos)) {
                      closeGateAndPair(var0, var1, var5.gatePos);
                   }
                }
@@ -4792,11 +4792,11 @@ public final class CoreBugFixHooks {
                rememberOpenedGate(var0, var8, var2);
                CoreBugFixHooks.GateTracker var29 = new CoreBugFixHooks.GateTracker();
                var29.gatePos = var8;
-               var29.entryPos = var7.method_10062();
+               var29.entryPos = var7.immutable();
                var29.insideTarget = null;
                var29.openedTick = var2;
                var29.expiresTick = var2 + 120L;
-               var29.steppedIntoGate = var7.equals(var8) || var0.method_5829().method_994(new class_238(var8).method_1014(0.12));
+               var29.steppedIntoGate = var7.equals(var8) || var0.getBoundingBox().intersects(new AABB(var8).inflate(0.12));
                var29.herdMode = false;
                GATE_TRACKERS.put(var4, var29);
                var5 = var29;
@@ -4809,12 +4809,12 @@ public final class CoreBugFixHooks {
                   keepAnimalsOutOfOpenGate(var1, var5.gatePos, var0);
                }
 
-               class_238 var30 = new class_238(var5.gatePos).method_1009(0.18, 0.05, 0.18);
-               boolean var10 = var0.method_5829().method_994(var30);
+               AABB var30 = new AABB(var5.gatePos).inflate(0.18, 0.05, 0.18);
+               boolean var10 = var0.getBoundingBox().intersects(var30);
                if (!var10) {
-                  for (class_2350 var12 : class_2353.field_11062) {
-                     class_2338 var13 = var5.gatePos.method_10093(var12);
-                     if (isOpenFenceGate(var1, var13) && var0.method_5829().method_994(new class_238(var13).method_1009(0.18, 0.05, 0.18))) {
+                  for (Direction var12 : Plane.HORIZONTAL) {
+                     BlockPos var13 = var5.gatePos.relative(var12);
+                     if (isOpenFenceGate(var1, var13) && var0.getBoundingBox().intersects(new AABB(var13).inflate(0.18, 0.05, 0.18))) {
                         var10 = true;
                         break;
                      }
@@ -4822,16 +4822,16 @@ public final class CoreBugFixHooks {
                }
 
                if (!var10 && !var7.equals(var5.gatePos)) {
-                  double var33 = var5.gatePos.method_10263() + 0.5;
-                  double var36 = var5.gatePos.method_10260() + 0.5;
-                  double var15 = Math.hypot(var0.method_23317() - var33, var0.method_23321() - var36);
+                  double var33 = var5.gatePos.getX() + 0.5;
+                  double var36 = var5.gatePos.getZ() + 0.5;
+                  double var15 = Math.hypot(var0.getX() - var33, var0.getZ() - var36);
                   long var17 = var2 - var5.openedTick;
                   boolean var19 = false;
                   if (var5.entryPos != null && !var5.entryPos.equals(var5.gatePos)) {
-                     double var20 = var5.entryPos.method_10263() + 0.5 - var33;
-                     double var22 = var5.entryPos.method_10260() + 0.5 - var36;
-                     double var24 = var0.method_23317() - var33;
-                     double var26 = var0.method_23321() - var36;
+                     double var20 = var5.entryPos.getX() + 0.5 - var33;
+                     double var22 = var5.entryPos.getZ() + 0.5 - var36;
+                     double var24 = var0.getX() - var33;
+                     double var26 = var0.getZ() - var36;
                      var19 = var20 * var24 + var22 * var26 < -0.15;
                   }
 
@@ -4857,21 +4857,21 @@ public final class CoreBugFixHooks {
          if (var2 % 10L == 0L) {
             Map var31 = RECENT_OPENED_GATES.get(var4);
             if (var31 != null && !var31.isEmpty()) {
-               class_2338 var32 = GATE_TRACKERS.get(var4) != null ? GATE_TRACKERS.get(var4).gatePos : null;
+               BlockPos var32 = GATE_TRACKERS.get(var4) != null ? GATE_TRACKERS.get(var4).gatePos : null;
                Iterator var34 = var31.entrySet().iterator();
 
                while (var34.hasNext()) {
                   Entry var35 = (Entry)var34.next();
-                  class_2338 var37 = (class_2338)var35.getKey();
+                  BlockPos var37 = (BlockPos)var35.getKey();
                   long[] var14 = (long[])var35.getValue();
                   long var38 = var14[0];
                   long var39 = var14[1];
-                  if (var37 == null || var2 > var39 || !var1.method_8477(var37) || !isOpenFenceGate(var1, var37)) {
+                  if (var37 == null || var2 > var39 || !var1.isLoaded(var37) || !isOpenFenceGate(var1, var37)) {
                      var34.remove();
                   } else if (!var37.equals(var32) && var2 - var38 >= 30L) {
-                     double var40 = Math.hypot(var0.method_23317() - (var37.method_10263() + 0.5), var0.method_23321() - (var37.method_10260() + 0.5));
-                     class_238 var21 = new class_238(var37).method_1009(0.1, 0.05, 0.1);
-                     if (var40 >= 1.75 && var40 <= 16.0 && !var0.method_5829().method_994(var21) && !isPlayerInGate(var1, var37)) {
+                     double var40 = Math.hypot(var0.getX() - (var37.getX() + 0.5), var0.getZ() - (var37.getZ() + 0.5));
+                     AABB var21 = new AABB(var37).inflate(0.1, 0.05, 0.1);
+                     if (var40 >= 1.75 && var40 <= 16.0 && !var0.getBoundingBox().intersects(var21) && !isPlayerInGate(var1, var37)) {
                         closeGateAndPair(var0, var1, var37);
                         var34.remove();
                      }
@@ -4882,12 +4882,12 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static void navigateToWorkTarget(BoryaEntity var0, class_3218 var1, class_2338 var2, double var3) {
+   public static void navigateToWorkTarget(BoryaEntity var0, ServerLevel var1, BlockPos var2, double var3) {
       if (var0 != null && var1 != null && var2 != null) {
-         long var5 = var1.method_8510();
-         UUID var7 = var0.method_5667();
-         class_243 var8 = findAdjacentStandablePos(var0, var2);
-         class_2338 var9 = class_2338.method_49638(var8);
+         long var5 = var1.getGameTime();
+         UUID var7 = var0.getUUID();
+         Vec3 var8 = findAdjacentStandablePos(var0, var2);
+         BlockPos var9 = BlockPos.containing(var8);
          CoreBugFixHooks.GateTracker var10 = GATE_TRACKERS.get(var7);
          if (var10 != null && var10.gatePos != null && isOpenFenceGate(var1, var10.gatePos)) {
             if (var5 % 4L == 0L) {
@@ -4898,22 +4898,22 @@ public final class CoreBugFixHooks {
                var10.insideTarget = computeGateInsideTarget(var1, var10.gatePos, var8);
             }
 
-            class_238 var11 = new class_238(var10.gatePos).method_1009(0.08, 0.05, 0.08);
-            double var12 = Math.hypot(var0.method_23317() - (var10.gatePos.method_10263() + 0.5), var0.method_23321() - (var10.gatePos.method_10260() + 0.5));
-            if (var0.method_5829().method_994(var11) || !(var12 >= 0.88) || !isSameSideAsPoint(var10.gatePos, var0.method_19538(), var10.insideTarget)) {
+            AABB var11 = new AABB(var10.gatePos).inflate(0.08, 0.05, 0.08);
+            double var12 = Math.hypot(var0.getX() - (var10.gatePos.getX() + 0.5), var0.getZ() - (var10.gatePos.getZ() + 0.5));
+            if (var0.getBoundingBox().intersects(var11) || !(var12 >= 0.88) || !isSameSideAsPoint(var10.gatePos, var0.position(), var10.insideTarget)) {
                var0.stop();
-               if (var5 % 4L == 0L || var0.method_5942().method_6357()) {
-                  var0.method_5942()
-                     .method_6337(var10.insideTarget.field_1352, var10.insideTarget.field_1351, var10.insideTarget.field_1350, Math.max(var3, 1.15));
+               if (var5 % 4L == 0L || var0.getNavigation().isDone()) {
+                  var0.getNavigation()
+                     .moveTo(var10.insideTarget.x, var10.insideTarget.y, var10.insideTarget.z, Math.max(var3, 1.15));
                }
 
-               if (var0.method_5829().method_994(var11)) {
-                  class_243 var28 = var10.insideTarget.method_1020(var0.method_19538());
-                  double var29 = Math.hypot(var28.field_1352, var28.field_1350);
+               if (var0.getBoundingBox().intersects(var11)) {
+                  Vec3 var28 = var10.insideTarget.subtract(var0.position());
+                  double var29 = Math.hypot(var28.x, var28.z);
                   if (var29 > 0.1) {
-                     double var10001 = var28.field_1352 / var29 * 0.22;
-                     double var10003 = var28.field_1350 / var29;
-                     var0.method_18800(var10001, var0.method_18798().field_1351, var10003 * 0.22);
+                     double var10001 = var28.x / var29 * 0.22;
+                     double var10003 = var28.z / var29;
+                     var0.setDeltaMovement(var10001, var0.getDeltaMovement().y, var10003 * 0.22);
                   }
                }
 
@@ -4926,63 +4926,63 @@ public final class CoreBugFixHooks {
             }
          }
 
-         if (var0.method_5799()) {
-            class_2338 var25 = findNearestDryLandSpot(var1, var0.method_24515(), var8);
+         if (var0.isInWater()) {
+            BlockPos var25 = findNearestDryLandSpot(var1, var0.blockPosition(), var8);
             if (var25 != null) {
                var0.stop();
-               var0.method_5942().method_6337(var25.method_10263() + 0.5, var25.method_10264(), var25.method_10260() + 0.5, Math.max(var3, 1.15));
+               var0.getNavigation().moveTo(var25.getX() + 0.5, var25.getY(), var25.getZ() + 0.5, Math.max(var3, 1.15));
                return;
             }
          }
 
          safeTryOpenNearbyDoorOnly(var0, var1);
-         class_11 var26 = null;
+         Path var26 = null;
 
          try {
-            var26 = var0.method_5942().method_6348(var9, 0);
-            if ((var26 == null || !var26.method_21655()) && var0.method_5707(var8) > 5.0) {
-               var26 = var0.method_5942().method_6348(var9, 1);
+            var26 = var0.getNavigation().createPath(var9, 0);
+            if ((var26 == null || !var26.canReach()) && var0.distanceToSqr(var8) > 5.0) {
+               var26 = var0.getNavigation().createPath(var9, 1);
             }
          } catch (Throwable var24) {
          }
 
-         boolean var27 = var26 != null && var26.method_21655();
+         boolean var27 = var26 != null && var26.canReach();
          if (var27) {
             var0.stop();
-            var0.method_5942().method_6334(var26, var3);
+            var0.getNavigation().moveTo(var26, var3);
          } else {
-            class_2338 var13 = findBestClosedPenGate(var0, var1, var8);
+            BlockPos var13 = findBestClosedPenGate(var0, var1, var8);
             if (var13 == null) {
                safeTryOpenNearbyDoorOrGate(var0, var1);
-               var0.method_5942().method_6340();
+               var0.getNavigation().stop();
                var0.sendTo(var9);
             } else {
-               class_243 var14 = class_243.method_24953(var13);
-               double var15 = var0.method_5707(var14);
-               double var17 = Math.abs(var0.method_23318() - var13.method_10264());
+               Vec3 var14 = Vec3.atCenterOf(var13);
+               double var15 = var0.distanceToSqr(var14);
+               double var17 = Math.abs(var0.getY() - var13.getY());
                if (var15 <= 3.6 && var17 <= 1.35) {
-                  class_243 var30 = computeGateInsideTarget(var1, var13, var8);
+                  Vec3 var30 = computeGateInsideTarget(var1, var13, var8);
                   openAndTrackGate(var0, var1, var13, var30);
                   var0.stop();
-                  var0.method_5942().method_6337(var30.field_1352, var30.field_1351, var30.field_1350, Math.max(var3, 1.16));
+                  var0.getNavigation().moveTo(var30.x, var30.y, var30.z, Math.max(var3, 1.16));
                } else {
-                  class_243 var19 = computeGateApproachTarget(var1, var13, var0.method_19538());
-                  class_2338 var20 = class_2338.method_49638(var19);
-                  class_11 var21 = null;
+                  Vec3 var19 = computeGateApproachTarget(var1, var13, var0.position());
+                  BlockPos var20 = BlockPos.containing(var19);
+                  Path var21 = null;
 
                   try {
-                     var21 = var0.method_5942().method_6348(var20, 0);
-                     if ((var21 == null || !var21.method_21655()) && var0.method_5707(var19) > 5.0) {
-                        var21 = var0.method_5942().method_6348(var20, 1);
+                     var21 = var0.getNavigation().createPath(var20, 0);
+                     if ((var21 == null || !var21.canReach()) && var0.distanceToSqr(var19) > 5.0) {
+                        var21 = var0.getNavigation().createPath(var20, 1);
                      }
                   } catch (Throwable var23) {
                   }
 
-                  if (var21 != null && var21.method_21655()) {
+                  if (var21 != null && var21.canReach()) {
                      var0.stop();
-                     var0.method_5942().method_6334(var21, Math.max(var3, 1.14));
+                     var0.getNavigation().moveTo(var21, Math.max(var3, 1.14));
                   } else {
-                     var0.method_5942().method_6340();
+                     var0.getNavigation().stop();
                      var0.sendTo(var20);
                   }
                }
@@ -4991,41 +4991,41 @@ public final class CoreBugFixHooks {
       }
    }
 
-   private static class_2338 findBestClosedPenGate(BoryaEntity var0, class_3218 var1, class_243 var2) {
-      class_243 var3 = new class_243(var0.method_23317(), var0.method_23318() + 0.55, var0.method_23321());
-      class_243 var4 = new class_243(var2.field_1352, var2.field_1351 + 0.55, var2.field_1350);
-      class_3965 var5 = var1.method_17742(new class_3959(var3, var4, class_3960.field_17558, class_242.field_1348, var0));
+   private static BlockPos findBestClosedPenGate(BoryaEntity var0, ServerLevel var1, Vec3 var2) {
+      Vec3 var3 = new Vec3(var0.getX(), var0.getY() + 0.55, var0.getZ());
+      Vec3 var4 = new Vec3(var2.x, var2.y + 0.55, var2.z);
+      BlockHitResult var5 = var1.clip(new ClipContext(var3, var4, Block.COLLIDER, Fluid.NONE, var0));
       boolean var6 = false;
-      if (var5.method_17783() == class_240.field_1332) {
-         class_2248 var7 = var1.method_8320(var5.method_17777()).method_26204();
-         var6 = var7 instanceof class_2354 || var7 instanceof class_2349 || var7 instanceof class_2544;
+      if (var5.getType() == Type.BLOCK) {
+         Block var7 = var1.getBlockState(var5.getBlockPos()).getBlock();
+         var6 = var7 instanceof FenceBlock || var7 instanceof FenceGateBlock || var7 instanceof WallBlock;
       }
 
       if (!var6) {
          return null;
       }
 
-      class_2338 var29 = var0.method_24515();
-      long var8 = var1.method_8510();
-      double var10 = Math.hypot(var2.field_1352 - var0.method_23317(), var2.field_1350 - var0.method_23321());
-      class_2338 var12 = null;
+      BlockPos var29 = var0.blockPosition();
+      long var8 = var1.getGameTime();
+      double var10 = Math.hypot(var2.x - var0.getX(), var2.z - var0.getZ());
+      BlockPos var12 = null;
       double var13 = Double.MAX_VALUE;
-      class_2339 var15 = new class_2339();
+      MutableBlockPos var15 = new MutableBlockPos();
 
       for (int var16 = -6; var16 <= 6; var16++) {
          for (int var17 = -6; var17 <= 6; var17++) {
             for (int var18 = -2; var18 <= 2; var18++) {
-               var15.method_10103(var29.method_10263() + var16, var29.method_10264() + var18, var29.method_10260() + var17);
-               if (var1.method_8477(var15) && isClosedFenceGate(var1, var15) && var8 >= GATE_CLOSE_COOLDOWN.getOrDefault(var15, 0L)) {
-                  double var19 = var15.method_10263() + 0.5;
-                  double var21 = var15.method_10260() + 0.5;
-                  double var23 = Math.hypot(var0.method_23317() - var19, var0.method_23321() - var21);
-                  double var25 = Math.hypot(var2.field_1352 - var19, var2.field_1350 - var21);
+               var15.set(var29.getX() + var16, var29.getY() + var18, var29.getZ() + var17);
+               if (var1.isLoaded(var15) && isClosedFenceGate(var1, var15) && var8 >= GATE_CLOSE_COOLDOWN.getOrDefault(var15, 0L)) {
+                  double var19 = var15.getX() + 0.5;
+                  double var21 = var15.getZ() + 0.5;
+                  double var23 = Math.hypot(var0.getX() - var19, var0.getZ() - var21);
+                  double var25 = Math.hypot(var2.x - var19, var2.z - var21);
                   if (!(var23 + var25 > var10 + 10.0)) {
                      double var27 = var23 * 1.15 + var25 * 0.65 + Math.abs(var18) * 2.5;
                      if (var27 < var13) {
                         var13 = var27;
-                        var12 = var15.method_10062();
+                        var12 = var15.immutable();
                      }
                   }
                }
@@ -5036,22 +5036,22 @@ public final class CoreBugFixHooks {
       return var12;
    }
 
-   private static class_2338 findNearestDryLandSpot(class_3218 var0, class_2338 var1, class_243 var2) {
-      class_2338 var3 = null;
+   private static BlockPos findNearestDryLandSpot(ServerLevel var0, BlockPos var1, Vec3 var2) {
+      BlockPos var3 = null;
       double var4 = Double.MAX_VALUE;
-      class_2339 var6 = new class_2339();
+      MutableBlockPos var6 = new MutableBlockPos();
 
       for (int var7 = -5; var7 <= 5; var7++) {
          for (int var8 = -5; var8 <= 5; var8++) {
             for (int var9 = 0; var9 <= 2; var9++) {
-               var6.method_10103(var1.method_10263() + var7, var1.method_10264() + var9, var1.method_10260() + var8);
+               var6.set(var1.getX() + var7, var1.getY() + var9, var1.getZ() + var8);
                if (isStandableWorkTile(var0, var6)) {
-                  double var10 = var6.method_10262(var1);
-                  double var12 = Math.hypot(var6.method_10263() + 0.5 - var2.field_1352, var6.method_10260() + 0.5 - var2.field_1350);
+                  double var10 = var6.distSqr(var1);
+                  double var12 = Math.hypot(var6.getX() + 0.5 - var2.x, var6.getZ() + 0.5 - var2.z);
                   double var14 = var10 * 2.0 + var12 * 0.35;
                   if (var14 < var4) {
                      var4 = var14;
-                     var3 = var6.method_10062();
+                     var3 = var6.immutable();
                   }
                }
             }
@@ -5061,136 +5061,136 @@ public final class CoreBugFixHooks {
       return var3;
    }
 
-   public static boolean hasClearPenAccessToEntity(BoryaEntity var0, class_3218 var1, class_1297 var2) {
-      if (var0 != null && var1 != null && var2 != null && var2.method_5805()) {
-         class_2338 var3 = var0.method_24515();
-         if (var1.method_8477(var3) && var1.method_8320(var3).method_26204() instanceof class_2349) {
+   public static boolean hasClearPenAccessToEntity(BoryaEntity var0, ServerLevel var1, Entity var2) {
+      if (var0 != null && var1 != null && var2 != null && var2.isAlive()) {
+         BlockPos var3 = var0.blockPosition();
+         if (var1.isLoaded(var3) && var1.getBlockState(var3).getBlock() instanceof FenceGateBlock) {
             return false;
          }
 
-         CoreBugFixHooks.GateTracker var4 = GATE_TRACKERS.get(var0.method_5667());
+         CoreBugFixHooks.GateTracker var4 = GATE_TRACKERS.get(var0.getUUID());
          if (var4 != null && var4.gatePos != null && isOpenFenceGate(var1, var4.gatePos)) {
             return false;
          }
 
-         class_243 var5 = new class_243(var0.method_23317(), var0.method_23318() + 0.55, var0.method_23321());
-         class_243 var6 = new class_243(var2.method_23317(), var2.method_23318() + Math.min(0.55, var2.method_17682() * 0.55), var2.method_23321());
-         if (var5.method_1025(var6) < 0.04) {
+         Vec3 var5 = new Vec3(var0.getX(), var0.getY() + 0.55, var0.getZ());
+         Vec3 var6 = new Vec3(var2.getX(), var2.getY() + Math.min(0.55, var2.getBbHeight() * 0.55), var2.getZ());
+         if (var5.distanceToSqr(var6) < 0.04) {
             return true;
          }
 
-         class_3965 var7 = var1.method_17742(new class_3959(var5, var6, class_3960.field_17558, class_242.field_1348, var0));
-         return var7.method_17783() == class_240.field_1333;
+         BlockHitResult var7 = var1.clip(new ClipContext(var5, var6, Block.COLLIDER, Fluid.NONE, var0));
+         return var7.getType() == Type.MISS;
       } else {
          return false;
       }
    }
 
-   public static boolean tickHerdGateEntry(BoryaEntity var0, class_3218 var1, class_1297 var2) {
-      if (var0 != null && var1 != null && var2 != null && var2.method_5805()) {
-         long var3 = var1.method_8510();
-         UUID var5 = var0.method_5667();
+   public static boolean tickHerdGateEntry(BoryaEntity var0, ServerLevel var1, Entity var2) {
+      if (var0 != null && var1 != null && var2 != null && var2.isAlive()) {
+         long var3 = var1.getGameTime();
+         UUID var5 = var0.getUUID();
          CoreBugFixHooks.GateTracker var6 = GATE_TRACKERS.get(var5);
          if (var6 != null && var6.gatePos != null && isOpenFenceGate(var1, var6.gatePos)) {
             keepAnimalsOutOfOpenGate(var1, var6.gatePos, var0);
             if (var6.insideTarget == null) {
-               var6.insideTarget = computeGateInsideTarget(var1, var6.gatePos, var2.method_19538());
+               var6.insideTarget = computeGateInsideTarget(var1, var6.gatePos, var2.position());
             }
 
-            class_238 var25 = new class_238(var6.gatePos).method_1009(0.08, 0.05, 0.08);
-            double var26 = var6.gatePos.method_10263() + 0.5;
-            double var29 = var6.gatePos.method_10260() + 0.5;
-            double var31 = Math.hypot(var0.method_23317() - var26, var0.method_23321() - var29);
-            boolean var32 = !var0.method_5829().method_994(var25) && var31 >= 0.92 && isSameSideAsPoint(var6.gatePos, var0.method_19538(), var6.insideTarget);
+            AABB var25 = new AABB(var6.gatePos).inflate(0.08, 0.05, 0.08);
+            double var26 = var6.gatePos.getX() + 0.5;
+            double var29 = var6.gatePos.getZ() + 0.5;
+            double var31 = Math.hypot(var0.getX() - var26, var0.getZ() - var29);
+            boolean var32 = !var0.getBoundingBox().intersects(var25) && var31 >= 0.92 && isSameSideAsPoint(var6.gatePos, var0.position(), var6.insideTarget);
             if (var32 && !isPlayerInGate(var1, var6.gatePos)) {
                closeGateAndPair(var0, var1, var6.gatePos);
                GATE_TRACKERS.remove(var5);
-               var0.method_5942().method_6340();
+               var0.getNavigation().stop();
                return false;
             }
 
             var0.stop();
-            if (var3 % 4L == 0L || var0.method_5942().method_6357()) {
-               var0.method_5942().method_6337(var6.insideTarget.field_1352, var6.insideTarget.field_1351, var6.insideTarget.field_1350, 1.18);
+            if (var3 % 4L == 0L || var0.getNavigation().isDone()) {
+               var0.getNavigation().moveTo(var6.insideTarget.x, var6.insideTarget.y, var6.insideTarget.z, 1.18);
             }
 
-            if (var0.method_5829().method_994(var25)) {
-               class_243 var33 = var6.insideTarget.method_1020(var0.method_19538());
-               double var34 = Math.hypot(var33.field_1352, var33.field_1350);
+            if (var0.getBoundingBox().intersects(var25)) {
+               Vec3 var33 = var6.insideTarget.subtract(var0.position());
+               double var34 = Math.hypot(var33.x, var33.z);
                if (var34 > 0.1) {
-                  double var10001 = var33.field_1352 / var34 * 0.22;
-                  double var10003 = var33.field_1350 / var34;
-                  var0.method_18800(var10001, var0.method_18798().field_1351, var10003 * 0.22);
+                  double var10001 = var33.x / var34 * 0.22;
+                  double var10003 = var33.z / var34;
+                  var0.setDeltaMovement(var10001, var0.getDeltaMovement().y, var10003 * 0.22);
                }
             }
 
             return true;
          } else {
-            class_2338 var7 = var0.method_24515();
-            class_2339 var8 = new class_2339();
+            BlockPos var7 = var0.blockPosition();
+            MutableBlockPos var8 = new MutableBlockPos();
 
             for (int var9 = -1; var9 <= 1; var9++) {
                for (int var10 = -1; var10 <= 1; var10++) {
-                  var8.method_10103(var7.method_10263() + var9, var7.method_10264(), var7.method_10260() + var10);
+                  var8.set(var7.getX() + var9, var7.getY(), var7.getZ() + var10);
                   if (isOpenFenceGate(var1, var8)) {
-                     class_238 var11 = new class_238(var8).method_1009(0.08, 0.05, 0.08);
-                     if (!var0.method_5829().method_994(var11)
+                     AABB var11 = new AABB(var8).inflate(0.08, 0.05, 0.08);
+                     if (!var0.getBoundingBox().intersects(var11)
                         && !isPlayerInGate(var1, var8)
-                        && isSameSideAsPoint(var8, var0.method_19538(), var2.method_19538())) {
-                        closeGateAndPair(var0, var1, var8.method_10062());
+                        && isSameSideAsPoint(var8, var0.position(), var2.position())) {
+                        closeGateAndPair(var0, var1, var8.immutable());
                         return true;
                      }
                   }
                }
             }
 
-            class_243 var27 = new class_243(var0.method_23317(), var0.method_23318() + 0.55, var0.method_23321());
-            class_243 var28 = new class_243(var2.method_23317(), var2.method_23318() + Math.min(0.55, var2.method_17682() * 0.55), var2.method_23321());
-            class_3965 var30 = var1.method_17742(new class_3959(var27, var28, class_3960.field_17558, class_242.field_1348, var0));
-            if (var30.method_17783() == class_240.field_1333) {
+            Vec3 var27 = new Vec3(var0.getX(), var0.getY() + 0.55, var0.getZ());
+            Vec3 var28 = new Vec3(var2.getX(), var2.getY() + Math.min(0.55, var2.getBbHeight() * 0.55), var2.getZ());
+            BlockHitResult var30 = var1.clip(new ClipContext(var27, var28, Block.COLLIDER, Fluid.NONE, var0));
+            if (var30.getType() == Type.MISS) {
                return false;
             }
 
-            class_2248 var12 = var1.method_8320(var30.method_17777()).method_26204();
-            boolean var13 = var12 instanceof class_2354 || var12 instanceof class_2349 || var12 instanceof class_2544;
+            Block var12 = var1.getBlockState(var30.getBlockPos()).getBlock();
+            boolean var13 = var12 instanceof FenceBlock || var12 instanceof FenceGateBlock || var12 instanceof WallBlock;
             if (!var13) {
                return false;
             }
 
-            class_2338 var14 = findBestPenGate(var0, var1, var2.method_19538());
+            BlockPos var14 = findBestPenGate(var0, var1, var2.position());
             if (var14 == null) {
                return false;
             }
 
-            class_243 var15 = class_243.method_24953(var14);
-            double var16 = var0.method_5707(var15);
-            double var18 = Math.abs(var0.method_23318() - var14.method_10264());
+            Vec3 var15 = Vec3.atCenterOf(var14);
+            double var16 = var0.distanceToSqr(var15);
+            double var18 = Math.abs(var0.getY() - var14.getY());
             if (var16 <= 3.1 && var18 <= 1.25) {
-               class_243 var35 = computeGateInsideTarget(var1, var14, var2.method_19538());
+               Vec3 var35 = computeGateInsideTarget(var1, var14, var2.position());
                openAndTrackGate(var0, var1, var14, var35);
                var0.stop();
-               var0.method_5942().method_6337(var35.field_1352, var35.field_1351, var35.field_1350, 1.18);
+               var0.getNavigation().moveTo(var35.x, var35.y, var35.z, 1.18);
                return true;
             }
 
-            if (var3 % 8L == 0L || var0.method_5942().method_6357()) {
-               class_243 var20 = computeGateApproachTarget(var1, var14, var0.method_19538());
-               class_2338 var21 = class_2338.method_49638(var20);
-               class_11 var22 = null;
+            if (var3 % 8L == 0L || var0.getNavigation().isDone()) {
+               Vec3 var20 = computeGateApproachTarget(var1, var14, var0.position());
+               BlockPos var21 = BlockPos.containing(var20);
+               Path var22 = null;
 
                try {
-                  var22 = var0.method_5942().method_6348(var21, 0);
-                  if ((var22 == null || !var22.method_21655()) && var0.method_5707(var20) > 5.0) {
-                     var22 = var0.method_5942().method_6348(var21, 1);
+                  var22 = var0.getNavigation().createPath(var21, 0);
+                  if ((var22 == null || !var22.canReach()) && var0.distanceToSqr(var20) > 5.0) {
+                     var22 = var0.getNavigation().createPath(var21, 1);
                   }
                } catch (Throwable var24) {
                }
 
-               if (var22 != null && var22.method_21655()) {
+               if (var22 != null && var22.canReach()) {
                   var0.stop();
-                  var0.method_5942().method_6334(var22, 1.14);
+                  var0.getNavigation().moveTo(var22, 1.14);
                } else {
-                  var0.method_5942().method_6340();
+                  var0.getNavigation().stop();
                   var0.sendTo(var21);
                }
             }
@@ -5202,28 +5202,28 @@ public final class CoreBugFixHooks {
       }
    }
 
-   private static class_2338 findBestPenGate(BoryaEntity var0, class_3218 var1, class_243 var2) {
-      class_2338 var3 = var0.method_24515();
-      class_2338 var4 = null;
+   private static BlockPos findBestPenGate(BoryaEntity var0, ServerLevel var1, Vec3 var2) {
+      BlockPos var3 = var0.blockPosition();
+      BlockPos var4 = null;
       double var5 = Double.MAX_VALUE;
-      class_2339 var7 = new class_2339();
+      MutableBlockPos var7 = new MutableBlockPos();
 
       for (int var8 = -10; var8 <= 10; var8++) {
          for (int var9 = -10; var9 <= 10; var9++) {
             for (int var10 = -2; var10 <= 2; var10++) {
-               var7.method_10103(var3.method_10263() + var8, var3.method_10264() + var10, var3.method_10260() + var9);
-               if (var1.method_8477(var7)) {
-                  class_2680 var11 = var1.method_8320(var7);
-                  if (var11.method_26204() instanceof class_2349) {
-                     double var12 = var7.method_10263() + 0.5;
-                     double var14 = var7.method_10264();
-                     double var16 = var7.method_10260() + 0.5;
-                     double var18 = Math.hypot(var0.method_23317() - var12, var0.method_23321() - var16);
-                     double var20 = Math.hypot(var2.field_1352 - var12, var2.field_1350 - var16);
+               var7.set(var3.getX() + var8, var3.getY() + var10, var3.getZ() + var9);
+               if (var1.isLoaded(var7)) {
+                  BlockState var11 = var1.getBlockState(var7);
+                  if (var11.getBlock() instanceof FenceGateBlock) {
+                     double var12 = var7.getX() + 0.5;
+                     double var14 = var7.getY();
+                     double var16 = var7.getZ() + 0.5;
+                     double var18 = Math.hypot(var0.getX() - var12, var0.getZ() - var16);
+                     double var20 = Math.hypot(var2.x - var12, var2.z - var16);
                      double var22 = var18 + var20 * 0.75 + Math.abs(var10) * 2.5;
                      if (var22 < var5) {
                         var5 = var22;
-                        var4 = var7.method_10062();
+                        var4 = var7.immutable();
                      }
                   }
                }
@@ -5234,86 +5234,86 @@ public final class CoreBugFixHooks {
       return var4;
    }
 
-   private static class_243 computeGateInsideTarget(class_3218 var0, class_2338 var1, class_243 var2) {
-      class_2680 var3 = var0.method_8320(var1);
-      class_2350 var4 = var3.method_26204() instanceof class_2349 && var3.method_28498(class_2349.field_11177)
-         ? (class_2350)var3.method_11654(class_2349.field_11177)
-         : class_2350.field_11043;
-      class_2350 var5 = var4.method_10153();
-      class_2338 var6 = var1.method_10093(var4);
-      class_2338 var7 = var1.method_10093(var5);
-      double var8 = class_243.method_24953(var6).method_1025(var2);
-      double var10 = class_243.method_24953(var7).method_1025(var2);
-      class_2350 var12 = var8 <= var10 ? var4 : var5;
-      class_2338 var13 = var1.method_10079(var12, 2);
+   private static Vec3 computeGateInsideTarget(ServerLevel var0, BlockPos var1, Vec3 var2) {
+      BlockState var3 = var0.getBlockState(var1);
+      Direction var4 = var3.getBlock() instanceof FenceGateBlock && var3.hasProperty(FenceGateBlock.FACING)
+         ? (Direction)var3.getValue(FenceGateBlock.FACING)
+         : Direction.NORTH;
+      Direction var5 = var4.getOpposite();
+      BlockPos var6 = var1.relative(var4);
+      BlockPos var7 = var1.relative(var5);
+      double var8 = Vec3.atCenterOf(var6).distanceToSqr(var2);
+      double var10 = Vec3.atCenterOf(var7).distanceToSqr(var2);
+      Direction var12 = var8 <= var10 ? var4 : var5;
+      BlockPos var13 = var1.relative(var12, 2);
       if (isStandableWorkTile(var0, var13)) {
-         return new class_243(
-            var1.method_10263() + 0.5 + var12.method_10148() * 1.55, var13.method_10264(), var1.method_10260() + 0.5 + var12.method_10165() * 1.55
+         return new Vec3(
+            var1.getX() + 0.5 + var12.getStepX() * 1.55, var13.getY(), var1.getZ() + 0.5 + var12.getStepZ() * 1.55
          );
       }
 
-      class_2338 var14 = var1.method_10093(var12);
-      return new class_243(
-         var1.method_10263() + 0.5 + var12.method_10148() * 1.15, var14.method_10264(), var1.method_10260() + 0.5 + var12.method_10165() * 1.15
+      BlockPos var14 = var1.relative(var12);
+      return new Vec3(
+         var1.getX() + 0.5 + var12.getStepX() * 1.15, var14.getY(), var1.getZ() + 0.5 + var12.getStepZ() * 1.15
       );
    }
 
-   private static class_243 computeGateApproachTarget(class_3218 var0, class_2338 var1, class_243 var2) {
-      class_2680 var3 = var0.method_8320(var1);
-      class_2350 var4 = var3.method_26204() instanceof class_2349 && var3.method_28498(class_2349.field_11177)
-         ? (class_2350)var3.method_11654(class_2349.field_11177)
-         : class_2350.field_11043;
-      class_2350 var5 = var4.method_10153();
-      class_2338 var6 = var1.method_10093(var4);
-      class_2338 var7 = var1.method_10093(var5);
-      double var8 = class_243.method_24953(var6).method_1025(var2);
-      double var10 = class_243.method_24953(var7).method_1025(var2);
-      class_2338 var12 = var8 <= var10 ? var6 : var7;
+   private static Vec3 computeGateApproachTarget(ServerLevel var0, BlockPos var1, Vec3 var2) {
+      BlockState var3 = var0.getBlockState(var1);
+      Direction var4 = var3.getBlock() instanceof FenceGateBlock && var3.hasProperty(FenceGateBlock.FACING)
+         ? (Direction)var3.getValue(FenceGateBlock.FACING)
+         : Direction.NORTH;
+      Direction var5 = var4.getOpposite();
+      BlockPos var6 = var1.relative(var4);
+      BlockPos var7 = var1.relative(var5);
+      double var8 = Vec3.atCenterOf(var6).distanceToSqr(var2);
+      double var10 = Vec3.atCenterOf(var7).distanceToSqr(var2);
+      BlockPos var12 = var8 <= var10 ? var6 : var7;
       if (isStandableWorkTile(var0, var12)) {
-         return class_243.method_24955(var12);
+         return Vec3.atBottomCenterOf(var12);
       }
 
-      class_2338 var13 = var12 == var6 ? var7 : var6;
-      return isStandableWorkTile(var0, var13) ? class_243.method_24955(var13) : class_243.method_24955(var1);
+      BlockPos var13 = var12 == var6 ? var7 : var6;
+      return isStandableWorkTile(var0, var13) ? Vec3.atBottomCenterOf(var13) : Vec3.atBottomCenterOf(var1);
    }
 
-   private static boolean isSameSideAsPoint(class_2338 var0, class_243 var1, class_243 var2) {
+   private static boolean isSameSideAsPoint(BlockPos var0, Vec3 var1, Vec3 var2) {
       if (var0 != null && var1 != null && var2 != null) {
-         double var3 = var0.method_10263() + 0.5;
-         double var5 = var0.method_10260() + 0.5;
-         double var7 = var1.field_1352 - var3;
-         double var9 = var1.field_1350 - var5;
-         double var11 = var2.field_1352 - var3;
-         double var13 = var2.field_1350 - var5;
+         double var3 = var0.getX() + 0.5;
+         double var5 = var0.getZ() + 0.5;
+         double var7 = var1.x - var3;
+         double var9 = var1.z - var5;
+         double var11 = var2.x - var3;
+         double var13 = var2.z - var5;
          return var7 * var11 + var9 * var13 > 0.1;
       } else {
          return false;
       }
    }
 
-   public static boolean isPlayerPlacedBlock(class_3218 var0, class_2338 var1) {
+   public static boolean isPlayerPlacedBlock(ServerLevel var0, BlockPos var1) {
       if (var0 != null && var1 != null) {
-         Set var2 = PLAYER_PLACED_BLOCKS.get(var0.method_27983().method_29177().toString());
-         return var2 != null && var2.contains(var1.method_10063());
+         Set var2 = PLAYER_PLACED_BLOCKS.get(var0.dimension().identifier().toString());
+         return var2 != null && var2.contains(var1.asLong());
       } else {
          return false;
       }
    }
 
-   public static void recordPlayerBlockPlace(class_3218 var0, class_1657 var1, class_2338 var2) {
+   public static void recordPlayerBlockPlace(ServerLevel var0, Player var1, BlockPos var2) {
       if (var0 != null && var1 != null) {
          if (var2 != null) {
-            String var3 = var0.method_27983().method_29177().toString();
+            String var3 = var0.dimension().identifier().toString();
             Set var4 = PLAYER_PLACED_BLOCKS.computeIfAbsent(var3, var0x -> ConcurrentHashMap.newKeySet());
             if (var4.size() > 8192) {
                var4.clear();
             }
 
-            var4.add(var2.method_10063());
+            var4.add(var2.asLong());
          }
 
-         long var9 = var0.method_8510();
-         CoreBugFixHooks.PlayerActivity var5 = PLAYER_ACTIVITY.computeIfAbsent(var1.method_5667(), var0x -> new CoreBugFixHooks.PlayerActivity());
+         long var9 = var0.getGameTime();
+         CoreBugFixHooks.PlayerActivity var5 = PLAYER_ACTIVITY.computeIfAbsent(var1.getUUID(), var0x -> new CoreBugFixHooks.PlayerActivity());
          synchronized (var5) {
             var5.placeTicks.addLast(var9);
             var5.lastPlaceTick = var9;
@@ -5322,10 +5322,10 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static void recordPlayerBlockBreak(class_3218 var0, class_1657 var1, class_2338 var2) {
+   public static void recordPlayerBlockBreak(ServerLevel var0, Player var1, BlockPos var2) {
       if (var0 != null && var1 != null) {
-         long var3 = var0.method_8510();
-         CoreBugFixHooks.PlayerActivity var5 = PLAYER_ACTIVITY.computeIfAbsent(var1.method_5667(), var0x -> new CoreBugFixHooks.PlayerActivity());
+         long var3 = var0.getGameTime();
+         CoreBugFixHooks.PlayerActivity var5 = PLAYER_ACTIVITY.computeIfAbsent(var1.getUUID(), var0x -> new CoreBugFixHooks.PlayerActivity());
          synchronized (var5) {
             var5.breakTicks.addLast(var3);
             var5.lastBreakTick = var3;
@@ -5354,13 +5354,13 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static void tickPlayerMotionTracking(BoryaEntity var0, class_3218 var1) {
+   public static void tickPlayerMotionTracking(BoryaEntity var0, ServerLevel var1) {
       if (var0 != null && var1 != null) {
-         long var2 = var1.method_8510();
+         long var2 = var1.getGameTime();
          if (var2 % 10L == 0L) {
-            for (class_3222 var5 : var1.method_18456()) {
-               if (var5 != null && !var5.method_7325() && var5.method_5805()) {
-                  CoreBugFixHooks.PlayerActivity var6 = PLAYER_ACTIVITY.computeIfAbsent(var5.method_5667(), var0x -> new CoreBugFixHooks.PlayerActivity());
+            for (ServerPlayer var5 : var1.players()) {
+               if (var5 != null && !var5.isSpectator() && var5.isAlive()) {
+                  CoreBugFixHooks.PlayerActivity var6 = PLAYER_ACTIVITY.computeIfAbsent(var5.getUUID(), var0x -> new CoreBugFixHooks.PlayerActivity());
                   synchronized (var6) {
                      if (var6.lastSampleGameTick != var2) {
                         if (var2 - var6.lastSampleGameTick > 60L) {
@@ -5369,8 +5369,8 @@ public final class CoreBugFixHooks {
                         }
 
                         var6.lastSampleGameTick = var2;
-                        var6.sampleX[var6.sampleHead] = var5.method_23317();
-                        var6.sampleZ[var6.sampleHead] = var5.method_23321();
+                        var6.sampleX[var6.sampleHead] = var5.getX();
+                        var6.sampleZ[var6.sampleHead] = var5.getZ();
                         var6.sampleTick[var6.sampleHead] = var2;
                         var6.sampleHead = (var6.sampleHead + 1) % var6.sampleX.length;
                         if (var6.sampleCount < var6.sampleX.length) {
@@ -5384,32 +5384,32 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static boolean isPlayerActivelyTraveling(class_1657 var0) {
-      if (var0 == null || !var0.method_5805() || var0.method_6113() || var0.method_7325()) {
+   public static boolean isPlayerActivelyTraveling(Player var0) {
+      if (var0 == null || !var0.isAlive() || var0.isSleeping() || var0.isSpectator()) {
          return false;
       }
 
-      if (var0.method_5715()) {
+      if (var0.isShiftKeyDown()) {
          return false;
       }
 
-      CoreBugFixHooks.PlayerActivity var1 = PLAYER_ACTIVITY.get(var0.method_5667());
+      CoreBugFixHooks.PlayerActivity var1 = PLAYER_ACTIVITY.get(var0.getUUID());
       if (var1 == null) {
-         class_243 var17 = var0.method_18798();
-         double var3 = var17.field_1352 * var17.field_1352 + var17.field_1350 * var17.field_1350;
-         return var0.method_5624() && var3 > 0.015;
+         Vec3 var17 = var0.getDeltaMovement();
+         double var3 = var17.x * var17.x + var17.z * var17.z;
+         return var0.isSprinting() && var3 > 0.015;
       }
 
-      long var2 = var0.method_37908().method_8510();
+      long var2 = var0.level().getGameTime();
       synchronized (var1) {
          if (var1.sampleCount >= 3 && var2 - var1.lastSampleGameTick <= 40L) {
             int var5 = (var1.sampleHead + var1.sampleX.length - 1) % var1.sampleX.length;
             int var6 = (var1.sampleHead + var1.sampleX.length - 2) % var1.sampleX.length;
             int var7 = var1.sampleCount < var1.sampleX.length ? 0 : var1.sampleHead;
-            double var8 = Math.hypot(var0.method_23317() - var1.sampleX[var6], var0.method_23321() - var1.sampleZ[var6]);
-            double var10 = Math.hypot(var0.method_23317() - var1.sampleX[var5], var0.method_23321() - var1.sampleZ[var5]);
-            double var12 = Math.hypot(var0.method_23317() - var1.sampleX[var7], var0.method_23321() - var1.sampleZ[var7]);
-            boolean var14 = var8 >= 1.6 || var10 >= 0.65 || var0.method_5624();
+            double var8 = Math.hypot(var0.getX() - var1.sampleX[var6], var0.getZ() - var1.sampleZ[var6]);
+            double var10 = Math.hypot(var0.getX() - var1.sampleX[var5], var0.getZ() - var1.sampleZ[var5]);
+            double var12 = Math.hypot(var0.getX() - var1.sampleX[var7], var0.getZ() - var1.sampleZ[var7]);
+            boolean var14 = var8 >= 1.6 || var10 >= 0.65 || var0.isSprinting();
             return var14 && var12 >= 5.5;
          } else {
             return false;
@@ -5417,12 +5417,12 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static boolean isPlayerActivelyBreakingBlocks(class_1657 var0, long var1) {
+   public static boolean isPlayerActivelyBreakingBlocks(Player var0, long var1) {
       if (var0 == null) {
          return false;
       }
 
-      CoreBugFixHooks.PlayerActivity var3 = PLAYER_ACTIVITY.get(var0.method_5667());
+      CoreBugFixHooks.PlayerActivity var3 = PLAYER_ACTIVITY.get(var0.getUUID());
       if (var3 == null) {
          return false;
       }
@@ -5439,12 +5439,12 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static boolean isPlayerActivelyBuildingBlocks(class_1657 var0, long var1) {
+   public static boolean isPlayerActivelyBuildingBlocks(Player var0, long var1) {
       if (var0 == null) {
          return false;
       }
 
-      CoreBugFixHooks.PlayerActivity var3 = PLAYER_ACTIVITY.get(var0.method_5667());
+      CoreBugFixHooks.PlayerActivity var3 = PLAYER_ACTIVITY.get(var0.getUUID());
       if (var3 == null) {
          return false;
       }
@@ -5457,19 +5457,19 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static boolean shouldBlockHomeStartWhileBreaking(BoryaEntity var0, class_3218 var1, long var2) {
+   public static boolean shouldBlockHomeStartWhileBreaking(BoryaEntity var0, ServerLevel var1, long var2) {
       if (var0 != null && var1 != null) {
-         class_3222 var4 = findOwnedNearestPlayer(var1, var0, 24.0);
+         ServerPlayer var4 = findOwnedNearestPlayer(var1, var0, 24.0);
          return var4 == null ? false : isPlayerActivelyBreakingBlocks(var4, var2);
       } else {
          return false;
       }
    }
 
-   public static void handleCasualChatterSpeak(BoryaEntity var0, AddonSpeech.Group var1, class_243 var2, boolean var3, long var4) {
-      if (var0 != null && var0.method_5805() && !var0.method_6113() && !var0.погиб() && !var0.вОбмороке()) {
-         if (var0.method_37908() instanceof class_3218 var6) {
-            long var17 = var6.method_8510();
+   public static void handleCasualChatterSpeak(BoryaEntity var0, AddonSpeech.Group var1, Vec3 var2, boolean var3, long var4) {
+      if (var0 != null && var0.isAlive() && !var0.isSleeping() && !var0.погиб() && !var0.вОбмороке()) {
+         if (var0.level() instanceof ServerLevel var6) {
+            long var17 = var6.getGameTime();
             AddonBoryaState.Data var9 = AddonBoryaState.of(var0);
             if (!var3) {
                if (var17 < var9.nextBubbleTick) {
@@ -5481,38 +5481,38 @@ public final class CoreBugFixHooks {
                }
             }
 
-            class_3222 var10 = findOwnedNearestPlayer(var6, var0, 16.0);
+            ServerPlayer var10 = findOwnedNearestPlayer(var6, var0, 16.0);
             if (var10 != null) {
                boolean var11 = isPlayerActivelyTraveling(var10);
                String[] var12 = var11 ? CUTE_TRAVEL_CASUAL_LINES : CUTE_STILL_CASUAL_LINES;
-               int var13 = LAST_CASUAL_IDX.getOrDefault(var0.method_5667(), -1);
+               int var13 = LAST_CASUAL_IDX.getOrDefault(var0.getUUID(), -1);
                int var14 = DIALOGUE_RNG.nextInt(var12.length);
                if (var12.length > 1 && var14 == var13) {
                   var14 = (var14 + 1 + DIALOGUE_RNG.nextInt(var12.length - 1)) % var12.length;
                }
 
-               LAST_CASUAL_IDX.put(var0.method_5667(), var14);
+               LAST_CASUAL_IDX.put(var0.getUUID(), var14);
                var9.nextBubbleTick = var17 + Math.max(var4, 360L);
                String var15 = var11 ? "радость" : (var14 % 3 == 0 ? "радость" : "спокойно");
                int var16 = var11 ? 9 : (var14 % 2 == 0 ? 0 : 9);
-               AddonSpeech.speakExact(var0, var12[var14], var15, var16, null, var2 != null ? var2 : var10.method_33571());
+               AddonSpeech.speakExact(var0, var12[var14], var15, var16, null, var2 != null ? var2 : var10.getEyePosition());
             }
          }
       }
    }
 
-   public static void handleObserverSpeakWithLOS(BoryaEntity var0, AddonSpeech.Group var1, class_243 var2, boolean var3, long var4) {
+   public static void handleObserverSpeakWithLOS(BoryaEntity var0, AddonSpeech.Group var1, Vec3 var2, boolean var3, long var4) {
       if (var0 != null && var1 != null) {
-         if (var2 == null || !(var0.method_37908() instanceof class_3218 var6 && !hasLineOfSightToPoint(var0, var6, var2))) {
+         if (var2 == null || !(var0.level() instanceof ServerLevel var6 && !hasLineOfSightToPoint(var0, var6, var2))) {
             AddonSpeech.speak(var0, var1, var2, var3, var4);
          }
       }
    }
 
-   public static boolean shouldAbortStuckComeHere(BoryaEntity var0, class_3218 var1, class_243 var2, long var3) {
+   public static boolean shouldAbortStuckComeHere(BoryaEntity var0, ServerLevel var1, Vec3 var2, long var3) {
       if (var0 != null && var1 != null && var2 != null) {
-         UUID var5 = var0.method_5667();
-         double var6 = var0.method_5649(var2.field_1352, var2.field_1351, var2.field_1350);
+         UUID var5 = var0.getUUID();
+         double var6 = var0.distanceToSqr(var2.x, var2.y, var2.z);
          if (var6 <= 5.0) {
             COME_HERE_WATCH.remove(var5);
             return false;
@@ -5520,19 +5520,19 @@ public final class CoreBugFixHooks {
 
          CoreBugFixHooks.ComeHereStuckWatch var8 = COME_HERE_WATCH.computeIfAbsent(var5, var3x -> {
             CoreBugFixHooks.ComeHereStuckWatch var4 = new CoreBugFixHooks.ComeHereStuckWatch();
-            var4.lastX = var0.method_23317();
-            var4.lastY = var0.method_23318();
-            var4.lastZ = var0.method_23321();
+            var4.lastX = var0.getX();
+            var4.lastY = var0.getY();
+            var4.lastZ = var0.getZ();
             var4.lastProgressTick = var3;
             return var4;
          });
-         double var9 = (var0.method_23317() - var8.lastX) * (var0.method_23317() - var8.lastX)
-            + (var0.method_23318() - var8.lastY) * (var0.method_23318() - var8.lastY)
-            + (var0.method_23321() - var8.lastZ) * (var0.method_23321() - var8.lastZ);
+         double var9 = (var0.getX() - var8.lastX) * (var0.getX() - var8.lastX)
+            + (var0.getY() - var8.lastY) * (var0.getY() - var8.lastY)
+            + (var0.getZ() - var8.lastZ) * (var0.getZ() - var8.lastZ);
          if (var9 >= 0.36) {
-            var8.lastX = var0.method_23317();
-            var8.lastY = var0.method_23318();
-            var8.lastZ = var0.method_23321();
+            var8.lastX = var0.getX();
+            var8.lastY = var0.getY();
+            var8.lastZ = var0.getZ();
             var8.lastProgressTick = var3;
             return false;
          }
@@ -5542,8 +5542,8 @@ public final class CoreBugFixHooks {
             var8.lastSendToTick = var3;
 
             try {
-               var0.method_5942().method_6340();
-               var0.sendTo(class_2338.method_49637(var2.field_1352, var2.field_1351, var2.field_1350));
+               var0.getNavigation().stop();
+               var0.sendTo(BlockPos.containing(var2.x, var2.y, var2.z));
             } catch (Throwable var14) {
             }
 
@@ -5553,7 +5553,7 @@ public final class CoreBugFixHooks {
 
             try {
                var0.stop();
-               var0.method_5942().method_6340();
+               var0.getNavigation().stop();
             } catch (Throwable var15) {
             }
 
@@ -5566,15 +5566,15 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static void handleBuddyBuildWatchSpeak(BoryaEntity var0, String var1, String var2, int var3, String var4, class_243 var5) {
-      if (var0 != null && var0.method_5805() && !var0.method_6113() && !var0.погиб() && !var0.вОбмороке()) {
-         if (var0.method_37908() instanceof class_3218 var6) {
-            long var11 = var6.method_8510();
-            class_3222 var9 = findOwnedNearestPlayer(var6, var0, 10.0);
+   public static void handleBuddyBuildWatchSpeak(BoryaEntity var0, String var1, String var2, int var3, String var4, Vec3 var5) {
+      if (var0 != null && var0.isAlive() && !var0.isSleeping() && !var0.погиб() && !var0.вОбмороке()) {
+         if (var0.level() instanceof ServerLevel var6) {
+            long var11 = var6.getGameTime();
+            ServerPlayer var9 = findOwnedNearestPlayer(var6, var0, 10.0);
             if (var9 != null && isPlayerActivelyBuildingBlocks(var9, var11)) {
                if (var0.bubble() == null || !var0.bubble().говорит()) {
                   String var10 = CUTE_BUILD_WATCH_LINES[DIALOGUE_RNG.nextInt(CUTE_BUILD_WATCH_LINES.length)];
-                  AddonSpeech.speakExact(var0, var10, "радость", 9, null, var5 != null ? var5 : var9.method_33571());
+                  AddonSpeech.speakExact(var0, var10, "радость", 9, null, var5 != null ? var5 : var9.getEyePosition());
                }
             }
          }
@@ -5582,7 +5582,7 @@ public final class CoreBugFixHooks {
    }
 
    public static boolean isSilentIncapacitated(BoryaEntity var0) {
-      return var0 == null || !var0.method_5805() || var0.погиб() || var0.вОбмороке();
+      return var0 == null || !var0.isAlive() || var0.погиб() || var0.вОбмороке();
    }
 
    public static boolean shouldForceAllowNativeMineOrWoodTask(BoryaEntity var0, Task var1) {
@@ -5650,11 +5650,11 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static void stopAllCancellableTasks(BoryaEntity var0, class_3218 var1, class_3222 var2) {
+   public static void stopAllCancellableTasks(BoryaEntity var0, ServerLevel var1, ServerPlayer var2) {
       stopAllCancellableTasks(var0, var1, var2, true);
    }
 
-   public static void stopAllCancellableTasks(BoryaEntity var0, class_3218 var1, class_3222 var2, boolean var3) {
+   public static void stopAllCancellableTasks(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, boolean var3) {
       if (var0 != null && var1 != null) {
          try {
             if (var0.дрова() != null) {
@@ -5702,23 +5702,23 @@ public final class CoreBugFixHooks {
          BoryaSmartBrain.cancelPendingBoat(var0);
 
          try {
-            var0.method_5980(null);
+            var0.setTarget(null);
             var0.stop();
-            var0.method_5942().method_6340();
+            var0.getNavigation().stop();
          } catch (Throwable var5) {
          }
 
          stopActiveTasksSafely(var0);
          if (var3) {
-            AddonSpeech.speakExact(var0, "Хорошо, хватит! Останавливаюсь, что делаем дальше?", "спокойно", 3, null, var2 != null ? var2.method_33571() : null);
+            AddonSpeech.speakExact(var0, "Хорошо, хватит! Останавливаюсь, что делаем дальше?", "спокойно", 3, null, var2 != null ? var2.getEyePosition() : null);
          }
       }
    }
 
-   public static void safeTurnSmoothlyToward(BoryaEntity var0, class_243 var1, float var2) {
+   public static void safeTurnSmoothlyToward(BoryaEntity var0, Vec3 var1, float var2) {
       if (!isSilentIncapacitated(var0) && var1 != null) {
-         double var3 = var1.field_1352 - var0.method_23317();
-         double var5 = var1.field_1350 - var0.method_23321();
+         double var3 = var1.x - var0.getX();
+         double var5 = var1.z - var0.getZ();
          double var7 = var3 * var3 + var5 * var5;
          if (!(var7 < 0.25)) {
             if (var0.eyes() != null) {
@@ -5726,86 +5726,86 @@ public final class CoreBugFixHooks {
             }
 
             float var9 = Math.max(8.0F, Math.min(15.0F, var2 * 0.65F));
-            var0.method_5988().method_6230(var1.field_1352, var1.field_1351, var1.field_1350, var9, 15.0F);
+            var0.getLookControl().setLookAt(var1.x, var1.y, var1.z, var9, 15.0F);
             float var10 = (float)(Math.toDegrees(Math.atan2(var5, var3)) - 90.0);
-            class_243 var11 = var0.method_18798();
-            double var12 = var11.field_1352 * var11.field_1352 + var11.field_1350 * var11.field_1350;
-            if (var0.method_5942().method_6357() && var12 < 0.012) {
-               float var14 = class_3532.method_15393(var10 - var0.field_6283);
+            Vec3 var11 = var0.getDeltaMovement();
+            double var12 = var11.x * var11.x + var11.z * var11.z;
+            if (var0.getNavigation().isDone() && var12 < 0.012) {
+               float var14 = Mth.wrapDegrees(var10 - var0.yBodyRot);
                if (Math.abs(var14) > 12.0F) {
-                  float var15 = class_3532.method_15363(var14, -8.0F, 8.0F);
-                  var0.field_6283 += var15;
-                  if (Math.abs(var0.field_6283 - var0.field_6220) > 180.0F) {
-                     var0.field_6220 = var0.field_6283 - var15;
+                  float var15 = Mth.clamp(var14, -8.0F, 8.0F);
+                  var0.yBodyRot += var15;
+                  if (Math.abs(var0.yBodyRot - var0.yBodyRotO) > 180.0F) {
+                     var0.yBodyRotO = var0.yBodyRot - var15;
                   }
                }
 
-               float var17 = class_3532.method_15393(var10 - var0.method_36454());
+               float var17 = Mth.wrapDegrees(var10 - var0.getYRot());
                if (Math.abs(var17) > 12.0F) {
-                  float var16 = class_3532.method_15363(var17, -9.0F, 9.0F);
-                  var0.method_36456(var0.method_36454() + var16);
+                  float var16 = Mth.clamp(var17, -9.0F, 9.0F);
+                  var0.setYRot(var0.getYRot() + var16);
                }
             }
          }
       }
    }
 
-   public static class_2338 computeSafeCombatFlankPos(BoryaEntity var0, class_1308 var1, class_2338 var2) {
-      if (var0 != null && var1 != null && var2 != null && var0.method_37908() instanceof class_3218 var3) {
-         class_3222 var30 = findOwnedNearestPlayer(var3, var0, 8.5);
-         if (var30 == null || !var30.method_5805() || var30.method_7325()) {
+   public static BlockPos computeSafeCombatFlankPos(BoryaEntity var0, Mob var1, BlockPos var2) {
+      if (var0 != null && var1 != null && var2 != null && var0.level() instanceof ServerLevel var3) {
+         ServerPlayer var30 = findOwnedNearestPlayer(var3, var0, 8.5);
+         if (var30 == null || !var30.isAlive() || var30.isSpectator()) {
             return var2;
          }
 
-         if (var30.method_5858(var1) > 36.0) {
+         if (var30.distanceToSqr(var1) > 36.0) {
             return var2;
          }
 
-         class_243 var5 = var30.method_19538();
-         class_243 var6 = var1.method_19538();
-         class_243 var7 = new class_243(var6.field_1352 - var5.field_1352, 0.0, var6.field_1350 - var5.field_1350);
-         double var8 = var7.method_1033();
+         Vec3 var5 = var30.position();
+         Vec3 var6 = var1.position();
+         Vec3 var7 = new Vec3(var6.x - var5.x, 0.0, var6.z - var5.z);
+         double var8 = var7.length();
          if (var8 < 0.6) {
             return var2;
          }
 
-         class_243 var10 = var7.method_1021(1.0 / var8);
-         class_243 var11 = var30.method_5720();
-         class_243 var12 = new class_243(var11.field_1352, 0.0, var11.field_1350);
-         double var13 = var12.method_1033();
+         Vec3 var10 = var7.scale(1.0 / var8);
+         Vec3 var11 = var30.getLookAngle();
+         Vec3 var12 = new Vec3(var11.x, 0.0, var11.z);
+         double var13 = var12.length();
          if (var13 < 0.05) {
             return var2;
          }
 
-         var12 = var12.method_1021(1.0 / var13);
-         if (var12.method_1026(var10) < 0.42) {
+         var12 = var12.scale(1.0 / var13);
+         if (var12.dot(var10) < 0.42) {
             return var2;
          }
 
-         class_243 var15 = new class_243(-var10.field_1350, 0.0, var10.field_1352);
-         class_243 var16 = new class_243(var10.field_1350, 0.0, -var10.field_1352);
-         class_243 var17 = var0.method_19538().method_1020(var6);
-         boolean var18 = var17.field_1352 * var15.field_1352 + var17.field_1350 * var15.field_1350 >= 0.0;
-         class_243 var19 = var18 ? var15 : var16;
-         class_243 var20 = var18 ? var16 : var15;
-         class_243[] var21 = new class_243[]{
-            var6.method_1019(var19.method_1021(2.0)).method_1019(var10.method_1021(0.6)),
-            var6.method_1019(var19.method_1021(2.2)).method_1019(var10.method_1021(1.3)),
-            var6.method_1019(var20.method_1021(2.0)).method_1019(var10.method_1021(0.6)),
-            var6.method_1019(var10.method_1021(2.1))
+         Vec3 var15 = new Vec3(-var10.z, 0.0, var10.x);
+         Vec3 var16 = new Vec3(var10.z, 0.0, -var10.x);
+         Vec3 var17 = var0.position().subtract(var6);
+         boolean var18 = var17.x * var15.x + var17.z * var15.z >= 0.0;
+         Vec3 var19 = var18 ? var15 : var16;
+         Vec3 var20 = var18 ? var16 : var15;
+         Vec3[] var21 = new Vec3[]{
+            var6.add(var19.scale(2.0)).add(var10.scale(0.6)),
+            var6.add(var19.scale(2.2)).add(var10.scale(1.3)),
+            var6.add(var20.scale(2.0)).add(var10.scale(0.6)),
+            var6.add(var10.scale(2.1))
          };
 
-         for (class_243 var25 : var21) {
-            class_2338 var26 = class_2338.method_49637(var25.field_1352, var1.method_23318(), var25.field_1350);
+         for (Vec3 var25 : var21) {
+            BlockPos var26 = BlockPos.containing(var25.x, var1.getY(), var25.z);
 
             for (int var27 = 0; var27 <= 1; var27++) {
-               class_2338 var28 = var27 == 0 ? var26 : var26.method_10084();
+               BlockPos var28 = var27 == 0 ? var26 : var26.above();
                if (isSafeCombatFlankStand(var3, var28, var5, var12)) {
                   return var28;
                }
 
                if (var27 == 1) {
-                  class_2338 var29 = var26.method_10074();
+                  BlockPos var29 = var26.below();
                   if (isSafeCombatFlankStand(var3, var29, var5, var12)) {
                      return var29;
                   }
@@ -5819,27 +5819,27 @@ public final class CoreBugFixHooks {
       }
    }
 
-   private static boolean isSafeCombatFlankStand(class_3218 var0, class_2338 var1, class_243 var2, class_243 var3) {
-      if (!var0.method_8477(var1)) {
+   private static boolean isSafeCombatFlankStand(ServerLevel var0, BlockPos var1, Vec3 var2, Vec3 var3) {
+      if (!var0.isLoaded(var1)) {
          return false;
       }
 
-      if (var0.method_8316(var1).method_15769() && var0.method_8316(var1.method_10074()).method_15769()) {
-         if (var0.method_8320(var1).method_26220(var0, var1).method_1110()
-            && var0.method_8320(var1.method_10084()).method_26220(var0, var1.method_10084()).method_1110()) {
-            class_2680 var4 = var0.method_8320(var1.method_10074());
-            if (var4.method_26206(var0, var1.method_10074(), class_2350.field_11036)
-               && !var4.method_27852(class_2246.field_10092)
-               && !var4.method_27852(class_2246.field_10029)) {
-               double var5 = var1.method_10263() + 0.5 - var2.field_1352;
-               double var7 = var1.method_10260() + 0.5 - var2.field_1350;
+      if (var0.getFluidState(var1).isEmpty() && var0.getFluidState(var1.below()).isEmpty()) {
+         if (var0.getBlockState(var1).getCollisionShape(var0, var1).isEmpty()
+            && var0.getBlockState(var1.above()).getCollisionShape(var0, var1.above()).isEmpty()) {
+            BlockState var4 = var0.getBlockState(var1.below());
+            if (var4.isFaceSturdy(var0, var1.below(), Direction.UP)
+               && !var4.is(Blocks.MAGMA_BLOCK)
+               && !var4.is(Blocks.CACTUS)) {
+               double var5 = var1.getX() + 0.5 - var2.x;
+               double var7 = var1.getZ() + 0.5 - var2.z;
                double var9 = Math.hypot(var5, var7);
                if (var9 < 1.6) {
                   return false;
                }
 
                if (var9 < 3.6) {
-                  double var11 = (var5 * var3.field_1352 + var7 * var3.field_1350) / var9;
+                  double var11 = (var5 * var3.x + var7 * var3.z) / var9;
                   if (var11 > 0.65) {
                      return false;
                   }
@@ -5857,34 +5857,34 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static void tickAntiCrossfireFlank(BoryaEntity var0, class_3218 var1) {
-      if (var0 != null && var1 != null && var0.field_6012 % 6 == 0 && !isSilentIncapacitated(var0)) {
+   public static void tickAntiCrossfireFlank(BoryaEntity var0, ServerLevel var1) {
+      if (var0 != null && var1 != null && var0.tickCount % 6 == 0 && !isSilentIncapacitated(var0)) {
          if (var0.tasks() != null && var0.tasks().current() instanceof Fight) {
-            class_3222 var2 = findOwnedNearestPlayer(var1, var0, 4.2);
-            if (var2 != null && var2.method_5805() && !var2.method_7325()) {
-               class_243 var3 = var2.method_19538();
-               class_243 var4 = var2.method_5720();
-               class_243 var5 = new class_243(var4.field_1352, 0.0, var4.field_1350);
-               double var6 = var5.method_1033();
+            ServerPlayer var2 = findOwnedNearestPlayer(var1, var0, 4.2);
+            if (var2 != null && var2.isAlive() && !var2.isSpectator()) {
+               Vec3 var3 = var2.position();
+               Vec3 var4 = var2.getLookAngle();
+               Vec3 var5 = new Vec3(var4.x, 0.0, var4.z);
+               double var6 = var5.length();
                if (!(var6 < 0.05)) {
-                  var5 = var5.method_1021(1.0 / var6);
-                  double var8 = var0.method_23317() - var3.field_1352;
-                  double var10 = var0.method_23321() - var3.field_1350;
+                  var5 = var5.scale(1.0 / var6);
+                  double var8 = var0.getX() - var3.x;
+                  double var10 = var0.getZ() - var3.z;
                   double var12 = Math.hypot(var8, var10);
                   if (!(var12 < 0.4) && !(var12 > 3.5)) {
-                     double var14 = (var8 * var5.field_1352 + var10 * var5.field_1350) / var12;
+                     double var14 = (var8 * var5.x + var10 * var5.z) / var12;
                      if (!(var14 < 0.72)) {
-                        List var16 = var1.method_8390(
-                           class_1588.class, var2.method_5829().method_1014(6.0), var0x -> var0x != null && var0x.method_5805() && !var0x.method_31481()
+                        List var16 = var1.getEntitiesOfClass(
+                           Monster.class, var2.getBoundingBox().inflate(6.0), var0x -> var0x != null && var0x.isAlive() && !var0x.isRemoved()
                         );
                         if (!var16.isEmpty()) {
-                           class_243 var17 = new class_243(-var5.field_1350, 0.0, var5.field_1352);
-                           double var18 = var8 * var17.field_1352 + var10 * var17.field_1350 >= 0.0 ? 1.0 : -1.0;
-                           class_243 var20 = var0.method_19538().method_1019(var17.method_1021(var18 * 2.1)).method_1019(var5.method_1021(0.4));
-                           class_2338 var21 = class_2338.method_49637(var20.field_1352, var0.method_23318(), var20.field_1350);
+                           Vec3 var17 = new Vec3(-var5.z, 0.0, var5.x);
+                           double var18 = var8 * var17.x + var10 * var17.z >= 0.0 ? 1.0 : -1.0;
+                           Vec3 var20 = var0.position().add(var17.scale(var18 * 2.1)).add(var5.scale(0.4));
+                           BlockPos var21 = BlockPos.containing(var20.x, var0.getY(), var20.z);
                            if (!isSafeCombatFlankStand(var1, var21, var3, var5)) {
-                              var20 = var0.method_19538().method_1019(var17.method_1021(-var18 * 2.1)).method_1019(var5.method_1021(0.4));
-                              var21 = class_2338.method_49637(var20.field_1352, var0.method_23318(), var20.field_1350);
+                              var20 = var0.position().add(var17.scale(-var18 * 2.1)).add(var5.scale(0.4));
+                              var21 = BlockPos.containing(var20.x, var0.getY(), var20.z);
                            }
 
                            if (isSafeCombatFlankStand(var1, var21, var3, var5)) {
@@ -5899,15 +5899,15 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static int safeContainerSlotLimit(class_1263 var0) {
+   public static int safeContainerSlotLimit(Container var0) {
       return var0 == null ? 0 : AddonBoryaState.mainBagLimit(var0);
    }
 
    public static boolean isLivingBoryaFishingHelper(BoryaEntity var0) {
-      return var0 != null && var0.method_5805() && !var0.погиб() && !var0.вОбмороке() && !var0.method_6113();
+      return var0 != null && var0.isAlive() && !var0.погиб() && !var0.вОбмороке() && !var0.isSleeping();
    }
 
-   public static List<BoryaEntity> filterOwnedBoryaList(List<BoryaEntity> var0, class_3222 var1) {
+   public static List<BoryaEntity> filterOwnedBoryaList(List<BoryaEntity> var0, ServerPlayer var1) {
       if (var0 != null && !var0.isEmpty() && var1 != null) {
          ArrayList var2 = new ArrayList(var0.size());
 
@@ -5923,11 +5923,11 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static boolean isValidBobberOwner(class_1297 var0) {
-      return var0 instanceof BoryaEntity var1 && var1.method_5805() && !var1.погиб() && !var1.вОбмороке();
+   public static boolean isValidBobberOwner(Entity var0) {
+      return var0 instanceof BoryaEntity var1 && var1.isAlive() && !var1.погиб() && !var1.вОбмороке();
    }
 
-   public static boolean rejectImpossibleEntityPingAction(BoryaEntity var0, class_3218 var1, class_3222 var2, String var3, class_1297 var4) {
+   public static boolean rejectImpossibleEntityPingAction(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, String var3, Entity var4) {
       if (var0 == null || var1 == null || var3 == null) {
          return false;
       } else if (var0.погиб() || var0.вОбмороке()) {
@@ -5939,31 +5939,31 @@ public final class CoreBugFixHooks {
             "испуг",
             16,
             null,
-            var2 != null ? var2.method_33571() : (var4 != null ? var4.method_33571() : null)
+            var2 != null ? var2.getEyePosition() : (var4 != null ? var4.getEyePosition() : null)
          );
          return true;
-      } else if ("milk".equals(var3) && var4 instanceof class_1430 var5 && var5.method_6109()) {
-         AddonSpeech.speakExact(var0, "это же ещё телёнок, его доить нельзя!", "вопрос", 8, null, var5.method_33571());
+      } else if ("milk".equals(var3) && var4 instanceof AbstractCow var5 && var5.isBaby()) {
+         AddonSpeech.speakExact(var0, "это же ещё телёнок, его доить нельзя!", "вопрос", 8, null, var5.getEyePosition());
          return true;
-      } else if (!("feed".equals(var3) && var4 instanceof class_1429 var6) || !var6.method_6109() && var6.method_5618() == 0 && var6.method_6482()) {
+      } else if (!("feed".equals(var3) && var4 instanceof Animal var6) || !var6.isBaby() && var6.getAge() == 0 && var6.canFallInLove()) {
          return false;
       } else {
-         AddonSpeech.speakExact(var0, "он сейчас не хочет есть или ещё слишком маленький!", "спокойно", 3, null, var6.method_33571());
+         AddonSpeech.speakExact(var0, "он сейчас не хочет есть или ещё слишком маленький!", "спокойно", 3, null, var6.getEyePosition());
          return true;
       }
    }
 
-   public static boolean isBlockPosLoaded(class_3218 var0, class_2338 var1) {
-      return var0 != null && var1 != null && var0.method_8477(var1);
+   public static boolean isBlockPosLoaded(ServerLevel var0, BlockPos var1) {
+      return var0 != null && var1 != null && var0.isLoaded(var1);
    }
 
-   public static boolean hasDirectPingBlockReach(BoryaEntity var0, class_3218 var1, class_2338 var2) {
-      return var0 != null && var1 != null && var2 != null && var1.method_8477(var2) ? hasDirectBlockReach(var0, var1, var2, 3.25, 2.8) : false;
+   public static boolean hasDirectPingBlockReach(BoryaEntity var0, ServerLevel var1, BlockPos var2) {
+      return var0 != null && var1 != null && var2 != null && var1.isLoaded(var2) ? hasDirectBlockReach(var0, var1, var2, 3.25, 2.8) : false;
    }
 
    public static void registerLiveBorya(BoryaEntity var0) {
-      if (var0 != null && !var0.method_31481()) {
-         UUID var1 = var0.method_5667();
+      if (var0 != null && !var0.isRemoved()) {
+         UUID var1 = var0.getUUID();
          WeakReference var2 = LIVE_BORYAS.get(var1);
          if (var2 == null || var2.get() != var0) {
             LIVE_BORYAS.put(var1, new WeakReference<>(var0));
@@ -5973,8 +5973,8 @@ public final class CoreBugFixHooks {
 
    public static void unregisterLiveBorya(BoryaEntity var0) {
       if (var0 != null) {
-         LIVE_BORYAS.remove(var0.method_5667());
-         PEN_GATE_CACHE.remove(var0.method_5667());
+         LIVE_BORYAS.remove(var0.getUUID());
+         PEN_GATE_CACHE.remove(var0.getUUID());
       }
    }
 
@@ -5982,7 +5982,7 @@ public final class CoreBugFixHooks {
       return LIVE_BORYAS.size();
    }
 
-   public static List<BoryaEntity> getLiveBoryasInLevel(class_3218 var0) {
+   public static List<BoryaEntity> getLiveBoryasInLevel(ServerLevel var0) {
       if (var0 != null && !LIVE_BORYAS.isEmpty()) {
          ArrayList var1 = new ArrayList(LIVE_BORYAS.size());
          Iterator var2 = LIVE_BORYAS.entrySet().iterator();
@@ -5990,8 +5990,8 @@ public final class CoreBugFixHooks {
          while (var2.hasNext()) {
             Entry var3 = (Entry)var2.next();
             BoryaEntity var4 = var3.getValue() != null ? (BoryaEntity)((WeakReference)var3.getValue()).get() : null;
-            if (var4 != null && !var4.method_31481()) {
-               if (var4.method_37908() == var0 && var4.method_5805()) {
+            if (var4 != null && !var4.isRemoved()) {
+               if (var4.level() == var0 && var4.isAlive()) {
                   var1.add(var4);
                }
             } else {
@@ -6016,9 +6016,9 @@ public final class CoreBugFixHooks {
       while (var1.hasNext()) {
          Entry var2 = (Entry)var1.next();
          BoryaEntity var3 = var2.getValue() != null ? (BoryaEntity)((WeakReference)var2.getValue()).get() : null;
-         if (var3 == null || var3.method_31481()) {
+         if (var3 == null || var3.isRemoved()) {
             var1.remove();
-         } else if (var3.method_5805()) {
+         } else if (var3.isAlive()) {
             var0.add(var3);
          }
       }
@@ -6026,39 +6026,39 @@ public final class CoreBugFixHooks {
       return var0;
    }
 
-   public static class_2338 findBlockEntityNearby(class_3218 var0, class_2338 var1, int var2, int var3, int var4, Predicate<class_2586> var5) {
+   public static BlockPos findBlockEntityNearby(ServerLevel var0, BlockPos var1, int var2, int var3, int var4, Predicate<BlockEntity> var5) {
       if (var0 != null && var1 != null && var5 != null && var2 >= 0) {
-         int var6 = var1.method_10263() - var2 >> 4;
-         int var7 = var1.method_10263() + var2 >> 4;
-         int var8 = var1.method_10260() - var2 >> 4;
-         int var9 = var1.method_10260() + var2 >> 4;
-         int var10 = var1.method_10264() - var3;
-         int var11 = var1.method_10264() + var4;
-         int var12 = var1.method_10263() - var2;
-         int var13 = var1.method_10263() + var2;
-         int var14 = var1.method_10260() - var2;
-         int var15 = var1.method_10260() + var2;
-         class_2338 var16 = null;
+         int var6 = var1.getX() - var2 >> 4;
+         int var7 = var1.getX() + var2 >> 4;
+         int var8 = var1.getZ() - var2 >> 4;
+         int var9 = var1.getZ() + var2 >> 4;
+         int var10 = var1.getY() - var3;
+         int var11 = var1.getY() + var4;
+         int var12 = var1.getX() - var2;
+         int var13 = var1.getX() + var2;
+         int var14 = var1.getZ() - var2;
+         int var15 = var1.getZ() + var2;
+         BlockPos var16 = null;
          double var17 = Double.MAX_VALUE;
-         class_3215 var19 = var0.method_14178();
+         ServerChunkCache var19 = var0.getChunkSource();
 
          for (int var20 = var6; var20 <= var7; var20++) {
             for (int var21 = var8; var21 <= var9; var21++) {
-               class_2818 var22 = var19.method_21730(var20, var21);
+               LevelChunk var22 = var19.getChunkNow(var20, var21);
                if (var22 != null) {
-                  Map var23 = var22.method_12214();
+                  Map var23 = var22.getBlockEntities();
                   if (!var23.isEmpty()) {
-                     for (class_2586 var25 : var23.values()) {
-                        if (var25 != null && !var25.method_11015()) {
-                           class_2338 var26 = var25.method_11016();
-                           int var27 = var26.method_10263();
-                           int var28 = var26.method_10264();
-                           int var29 = var26.method_10260();
+                     for (BlockEntity var25 : var23.values()) {
+                        if (var25 != null && !var25.isRemoved()) {
+                           BlockPos var26 = var25.getBlockPos();
+                           int var27 = var26.getX();
+                           int var28 = var26.getY();
+                           int var29 = var26.getZ();
                            if (var27 >= var12 && var27 <= var13 && var28 >= var10 && var28 <= var11 && var29 >= var14 && var29 <= var15) {
-                              double var30 = var26.method_10262(var1);
+                              double var30 = var26.distSqr(var1);
                               if (!(var30 >= var17) && var5.test(var25)) {
                                  var17 = var30;
-                                 var16 = var26.method_10062();
+                                 var16 = var26.immutable();
                               }
                            }
                         }
@@ -6074,32 +6074,32 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static boolean hasBlockEntityNearby(class_3218 var0, class_2338 var1, int var2, int var3, int var4, Predicate<class_2586> var5) {
+   public static boolean hasBlockEntityNearby(ServerLevel var0, BlockPos var1, int var2, int var3, int var4, Predicate<BlockEntity> var5) {
       if (var0 != null && var1 != null && var5 != null && var2 >= 0) {
-         int var6 = var1.method_10263() - var2 >> 4;
-         int var7 = var1.method_10263() + var2 >> 4;
-         int var8 = var1.method_10260() - var2 >> 4;
-         int var9 = var1.method_10260() + var2 >> 4;
-         int var10 = var1.method_10264() - var3;
-         int var11 = var1.method_10264() + var4;
-         int var12 = var1.method_10263() - var2;
-         int var13 = var1.method_10263() + var2;
-         int var14 = var1.method_10260() - var2;
-         int var15 = var1.method_10260() + var2;
-         class_3215 var16 = var0.method_14178();
+         int var6 = var1.getX() - var2 >> 4;
+         int var7 = var1.getX() + var2 >> 4;
+         int var8 = var1.getZ() - var2 >> 4;
+         int var9 = var1.getZ() + var2 >> 4;
+         int var10 = var1.getY() - var3;
+         int var11 = var1.getY() + var4;
+         int var12 = var1.getX() - var2;
+         int var13 = var1.getX() + var2;
+         int var14 = var1.getZ() - var2;
+         int var15 = var1.getZ() + var2;
+         ServerChunkCache var16 = var0.getChunkSource();
 
          for (int var17 = var6; var17 <= var7; var17++) {
             for (int var18 = var8; var18 <= var9; var18++) {
-               class_2818 var19 = var16.method_21730(var17, var18);
+               LevelChunk var19 = var16.getChunkNow(var17, var18);
                if (var19 != null) {
-                  Map var20 = var19.method_12214();
+                  Map var20 = var19.getBlockEntities();
                   if (!var20.isEmpty()) {
-                     for (class_2586 var22 : var20.values()) {
-                        if (var22 != null && !var22.method_11015()) {
-                           class_2338 var23 = var22.method_11016();
-                           int var24 = var23.method_10263();
-                           int var25 = var23.method_10264();
-                           int var26 = var23.method_10260();
+                     for (BlockEntity var22 : var20.values()) {
+                        if (var22 != null && !var22.isRemoved()) {
+                           BlockPos var23 = var22.getBlockPos();
+                           int var24 = var23.getX();
+                           int var25 = var23.getY();
+                           int var26 = var23.getZ();
                            if (var24 >= var12 && var24 <= var13 && var25 >= var10 && var25 <= var11 && var26 >= var14 && var26 <= var15 && var5.test(var22)) {
                               return true;
                            }
@@ -6116,36 +6116,36 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static List<class_2338> fastScanNearbyFurnaces(class_3218 var0, class_2338 var1) {
+   public static List<BlockPos> fastScanNearbyFurnaces(ServerLevel var0, BlockPos var1) {
       ArrayList var2 = new ArrayList();
       if (var0 != null && var1 != null) {
          byte var3 = 18;
-         int var4 = var1.method_10263() - var3 >> 4;
-         int var5 = var1.method_10263() + var3 >> 4;
-         int var6 = var1.method_10260() - var3 >> 4;
-         int var7 = var1.method_10260() + var3 >> 4;
-         int var8 = var1.method_10264() - 4;
-         int var9 = var1.method_10264() + 6;
-         int var10 = var1.method_10263() - var3;
-         int var11 = var1.method_10263() + var3;
-         int var12 = var1.method_10260() - var3;
-         int var13 = var1.method_10260() + var3;
-         class_3215 var14 = var0.method_14178();
+         int var4 = var1.getX() - var3 >> 4;
+         int var5 = var1.getX() + var3 >> 4;
+         int var6 = var1.getZ() - var3 >> 4;
+         int var7 = var1.getZ() + var3 >> 4;
+         int var8 = var1.getY() - 4;
+         int var9 = var1.getY() + 6;
+         int var10 = var1.getX() - var3;
+         int var11 = var1.getX() + var3;
+         int var12 = var1.getZ() - var3;
+         int var13 = var1.getZ() + var3;
+         ServerChunkCache var14 = var0.getChunkSource();
 
          for (int var15 = var4; var15 <= var5; var15++) {
             for (int var16 = var6; var16 <= var7; var16++) {
-               class_2818 var17 = var14.method_21730(var15, var16);
+               LevelChunk var17 = var14.getChunkNow(var15, var16);
                if (var17 != null) {
-                  Map var18 = var17.method_12214();
+                  Map var18 = var17.getBlockEntities();
                   if (!var18.isEmpty()) {
-                     for (class_2586 var20 : var18.values()) {
-                        if (var20 instanceof class_2609 && !var20.method_11015()) {
-                           class_2338 var21 = var20.method_11016();
-                           int var22 = var21.method_10263();
-                           int var23 = var21.method_10264();
-                           int var24 = var21.method_10260();
+                     for (BlockEntity var20 : var18.values()) {
+                        if (var20 instanceof AbstractFurnaceBlockEntity && !var20.isRemoved()) {
+                           BlockPos var21 = var20.getBlockPos();
+                           int var22 = var21.getX();
+                           int var23 = var21.getY();
+                           int var24 = var21.getZ();
                            if (var22 >= var10 && var22 <= var11 && var23 >= var8 && var23 <= var9 && var24 >= var12 && var24 <= var13) {
-                              var2.add(var21.method_10062());
+                              var2.add(var21.immutable());
                            }
                         }
                      }
@@ -6154,7 +6154,7 @@ public final class CoreBugFixHooks {
             }
          }
 
-         var2.sort((var1x, var2x) -> Double.compare(var1x.method_10262(var1), var2x.method_10262(var1)));
+         var2.sort((var1x, var2x) -> Double.compare(var1x.distSqr(var1), var2x.distSqr(var1)));
          return var2;
       } else {
          return var2;
@@ -6174,7 +6174,7 @@ public final class CoreBugFixHooks {
 
       try {
          if (var0 != null && var0.method_30002() != null) {
-            var3 = var0.method_30002().method_8510();
+            var3 = var0.method_30002().getGameTime();
          }
       } catch (Throwable var8) {
       }
@@ -6330,22 +6330,22 @@ public final class CoreBugFixHooks {
    }
 
    public static void markPlayerChatInteraction(BoryaEntity var0) {
-      if (var0 != null && var0.method_37908() != null) {
-         LAST_PLAYER_CHAT_TICK.put(var0.method_5667(), var0.method_37908().method_8510());
+      if (var0 != null && var0.level() != null) {
+         LAST_PLAYER_CHAT_TICK.put(var0.getUUID(), var0.level().getGameTime());
       }
    }
 
-   private static boolean isRecentPlayerChat(class_1308 var0, long var1) {
+   private static boolean isRecentPlayerChat(Mob var0, long var1) {
       if (var0 == null) {
          return false;
       }
 
-      long var3 = LAST_PLAYER_CHAT_TICK.getOrDefault(var0.method_5667(), -9999L);
+      long var3 = LAST_PLAYER_CHAT_TICK.getOrDefault(var0.getUUID(), -9999L);
       return var1 - var3 <= 100L;
    }
 
-   public static boolean shouldBlockBubbleLine(class_1308 var0, Bubble var1, Lines.Фраза var2, String var3) {
-      if (!(var0 != null && var0.method_37908() instanceof class_3218 var4)) {
+   public static boolean shouldBlockBubbleLine(Mob var0, Bubble var1, Lines.Фраза var2, String var3) {
+      if (!(var0 != null && var0.level() instanceof ServerLevel var4)) {
          return false;
       }
 
@@ -6353,7 +6353,7 @@ public final class CoreBugFixHooks {
          return false;
       }
 
-      long var20 = var4.method_8510();
+      long var20 = var4.getGameTime();
       String var7 = null;
 
       try {
@@ -6374,16 +6374,16 @@ public final class CoreBugFixHooks {
                || var8.contains("туда мне не пройти")
                || var8.contains("портал") && var8.contains("не работают")
          )) {
-         class_2338 var23 = PortalAndDimensionHelper.findNearestAnyPortal(var4, var9.method_24515(), var9.method_24515(), 28);
+         BlockPos var23 = PortalAndDimensionHelper.findNearestAnyPortal(var4, var9.blockPosition(), var9.blockPosition(), 28);
          boolean var25 = var23 != null
-            && (var4.method_8320(var23).method_27852(class_2246.field_10027) || var4.method_8320(var23).method_27852(class_2246.field_10613));
+            && (var4.getBlockState(var23).is(Blocks.END_PORTAL) || var4.getBlockState(var23).is(Blocks.END_GATEWAY));
          String var26 = var25 ? "Ого, портал в Энд открылся! Прыгай — я пойду прямо за тобой!" : "Портал открыт! Не переживай, я пойду туда вместе с тобой!";
-         recordSpoken(var0.method_5667(), var8, var20);
+         recordSpoken(var0.getUUID(), var8, var20);
          AddonSpeech.speakExact(var9, var26, "радость", 9, null, null);
          return true;
       } else {
          if (isRecentPlayerChat(var0, var20)) {
-            recordSpoken(var0.method_5667(), var8, var20);
+            recordSpoken(var0.getUUID(), var8, var20);
             return false;
          }
 
@@ -6450,18 +6450,18 @@ public final class CoreBugFixHooks {
             || var8.contains("кроват")
             || var8.contains("дом");
          if (var22) {
-            recordSpoken(var0.method_5667(), var8, var20);
+            recordSpoken(var0.getUUID(), var8, var20);
             return false;
          }
 
          if (!var8.isEmpty()) {
-            boolean var11 = var4.method_27983().equals(class_1937.field_25179);
-            long var12 = var4.method_8532() % 24000L;
-            boolean var14 = var4.method_8311(var0.method_24515().method_10084());
-            boolean var15 = var0.field_27857
-               || var0.method_40071()
-               || var4.method_8320(var0.method_24515()).method_27852(class_2246.field_27879)
-               || var4.method_8320(var0.method_24515().method_10084()).method_27852(class_2246.field_27879);
+            boolean var11 = var4.dimension().equals(Level.OVERWORLD);
+            long var12 = var4.getDayTime() % 24000L;
+            boolean var14 = var4.canSeeSky(var0.blockPosition().above());
+            boolean var15 = var0.isInPowderSnow
+               || var0.isFreezing()
+               || var4.getBlockState(var0.blockPosition()).is(Blocks.POWDER_SNOW)
+               || var4.getBlockState(var0.blockPosition().above()).is(Blocks.POWDER_SNOW);
             if (var15 && (var8.contains("жар") || var8.contains("пекло") || var8.contains("горяч") || var8.contains("подпал"))) {
                return true;
             }
@@ -6475,28 +6475,28 @@ public final class CoreBugFixHooks {
                return true;
             }
 
-            if ((var8.contains("звезд") || var8.contains("луна яркая")) && (!var11 || !var14 || var4.method_8419() || var12 < 13200L || var12 > 22500L)) {
+            if ((var8.contains("звезд") || var8.contains("луна яркая")) && (!var11 || !var14 || var4.isRaining() || var12 < 13200L || var12 > 22500L)) {
                return true;
             }
 
             if ((var8.contains("дождь по крыше") || var8.contains("на улице ливень") || var8.contains("гроза началась"))
-               && (!var11 || !var4.method_8419() && !var4.method_8546())) {
+               && (!var11 || !var4.isRaining() && !var4.isThundering())) {
                return true;
             }
 
-            String var16 = LAST_SPEECH_TEXT.get(var0.method_5667());
-            long var17 = LAST_SPEECH_TEXT_TICK.getOrDefault(var0.method_5667(), -9999L);
+            String var16 = LAST_SPEECH_TEXT.get(var0.getUUID());
+            long var17 = LAST_SPEECH_TEXT_TICK.getOrDefault(var0.getUUID(), -9999L);
             if (var8.equals(var16) && var20 - var17 < 700L) {
                return true;
             }
          }
 
-         long var24 = LAST_AMBIENT_SPEECH_TICK.getOrDefault(var0.method_5667(), -9999L);
+         long var24 = LAST_AMBIENT_SPEECH_TICK.getOrDefault(var0.getUUID(), -9999L);
          if (var20 - var24 < 60L) {
             return true;
          }
 
-         recordSpoken(var0.method_5667(), var8, var20);
+         recordSpoken(var0.getUUID(), var8, var20);
          return false;
       }
    }
@@ -6509,42 +6509,42 @@ public final class CoreBugFixHooks {
       }
    }
 
-   public static boolean wouldBlockScriptedSpeech(class_1308 var0, String var1) {
+   public static boolean wouldBlockScriptedSpeech(Mob var0, String var1) {
       if (shouldMuteScriptedSpeech()) {
          return true;
       }
 
-      if (var0 != null && var1 != null && !var1.isBlank() && var0.method_37908() instanceof class_3218 var2) {
-         long var9 = var2.method_8510();
+      if (var0 != null && var1 != null && !var1.isBlank() && var0.level() instanceof ServerLevel var2) {
+         long var9 = var2.getGameTime();
          if (isRecentPlayerChat(var0, var9)) {
             return false;
          }
 
          String var5 = var1.toLowerCase(Locale.ROOT).replace('ё', 'е').trim();
-         String var6 = LAST_SPEECH_TEXT.get(var0.method_5667());
-         long var7 = LAST_SPEECH_TEXT_TICK.getOrDefault(var0.method_5667(), -9999L);
+         String var6 = LAST_SPEECH_TEXT.get(var0.getUUID());
+         long var7 = LAST_SPEECH_TEXT_TICK.getOrDefault(var0.getUUID(), -9999L);
          return var5.equals(var6) && var9 - var7 < 700L;
       } else {
          return false;
       }
    }
 
-   public static void echoBubbleLineToChat(class_1308 var0, String var1) {
+   public static void echoBubbleLineToChat(Mob var0, String var1) {
    }
 
-   public static boolean shouldBlockContextOrSpamString(class_1308 var0, Bubble var1, String var2) {
+   public static boolean shouldBlockContextOrSpamString(Mob var0, Bubble var1, String var2) {
       return false;
    }
 
    private static final class AnimatedEatSession {
-      class_1799 savedMainHand = class_1799.field_8037;
-      class_1799 propFood = class_1799.field_8037;
+      ItemStack savedMainHand = ItemStack.EMPTY;
+      ItemStack propFood = ItemStack.EMPTY;
       int bagSlot = -1;
       boolean fromMainHand = false;
       int ticksChewed = 0;
       int totalChewTicks = 32;
       String speakAfter = null;
-      class_243 lookAt = null;
+      Vec3 lookAt = null;
    }
 
    private static final class BrainWatch {
@@ -6563,9 +6563,9 @@ public final class CoreBugFixHooks {
    }
 
    private static final class GateTracker {
-      class_2338 gatePos;
-      class_2338 entryPos;
-      class_243 insideTarget;
+      BlockPos gatePos;
+      BlockPos entryPos;
+      Vec3 insideTarget;
       long openedTick;
       long expiresTick;
       boolean steppedIntoGate;

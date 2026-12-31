@@ -2,11 +2,11 @@ package net.donila.friend.debug;
 
 import java.util.List;
 import net.donila.friend.McFriend;
-import net.minecraft.class_1429;
-import net.minecraft.class_2338;
-import net.minecraft.class_238;
-import net.minecraft.class_3218;
-import net.minecraft.class_2902.class_2903;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.levelgen.Heightmap.Types;
 
 final class ПроверкаМысли {
    static final int X = -48;
@@ -30,21 +30,21 @@ final class ПроверкаМысли {
    private ПроверкаМысли() {
    }
 
-   private static int земля(class_3218 мир, int x, int z) {
-      мир.method_8497(x >> 4, z >> 4);
-      return мир.method_8624(class_2903.field_13203, x, z);
+   private static int земля(ServerLevel мир, int x, int z) {
+      мир.getChunk(x >> 4, z >> 4);
+      return мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z);
    }
 
    private static Проверка.Сцена луг(Проверка.Сцена с, int даль) {
-      class_3218 мир = с.мир;
+      ServerLevel мир = с.мир;
       int y = земля(мир, -48 + даль, -240);
-      с.наМесте(new class_2338(-48 + даль, y, -240), 90.0F);
+      с.наМесте(new BlockPos(-48 + даль, y, -240), 90.0F);
 
-      for (class_1429 зверь : мир.method_18467(class_1429.class, new class_238(-72.0, y - 16, -264.0, -48 + даль + 24, y + 16, -216.0))) {
-         зверь.method_31472();
+      for (Animal зверь : мир.getEntitiesOfClass(Animal.class, new AABB(-72.0, y - 16, -264.0, -48 + даль + 24, y + 16, -216.0))) {
+         зверь.discard();
       }
 
-      return с.потом(б -> б.method_5859(-47.5, земля(мир, -48, -240), -239.5)).когда(б -> б.field_6012 >= 100 && !б.bubble().говорит(), б -> {
+      return с.потом(б -> б.teleportTo(-47.5, земля(мир, -48, -240), -239.5)).когда(б -> б.tickCount >= 100 && !б.bubble().говорит(), б -> {
          б.bubble().молчитДляПроверки(3400L);
          McFriend.LOGGER.info("ПРОВЕРКА | мысли: будто молчит {} с", 170L);
       });

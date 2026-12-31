@@ -21,17 +21,17 @@ import net.donila.friend.perception.Weather;
 import net.donila.friend.task.RainTalk;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.class_1297;
-import net.minecraft.class_1299;
-import net.minecraft.class_1538;
-import net.minecraft.class_1657;
-import net.minecraft.class_2338;
-import net.minecraft.class_243;
-import net.minecraft.class_3218;
-import net.minecraft.class_3532;
-import net.minecraft.class_5268;
-import net.minecraft.class_1959.class_1963;
-import net.minecraft.class_2902.class_2903;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.storage.ServerLevelData;
+import net.minecraft.world.level.biome.Biome.Precipitation;
+import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.server.MinecraftServer;
 
 public final class WeatherPanel {
@@ -120,37 +120,37 @@ public final class WeatherPanel {
    }
 
    private static void тик(MinecraftServer сервер) {
-      class_3218 верхний = сервер.method_30002();
+      ServerLevel верхний = сервер.method_30002();
       String кнопка = КНОПКА.getAndSet(null);
       if (кнопка != null) {
          нажать(верхний, кнопка);
       }
 
-      if (верхний.method_8510() % 10L == 0L) {
-         мир = слепокМира(верхний, (class_5268)верхний.method_8401());
+      if (верхний.getGameTime() % 10L == 0L) {
+         мир = слепокМира(верхний, (ServerLevelData)верхний.getLevelData());
       }
    }
 
-   private static void нажать(class_3218 верхний, String кнопка) {
+   private static void нажать(ServerLevel верхний, String кнопка) {
       if (кнопка.startsWith("bolt-")) {
          молния(верхний, Integer.parseInt(кнопка.substring(5)));
       } else {
          switch (кнопка) {
             case "clear":
-               верхний.method_27910(72000, 0, false, false);
+               верхний.setWeatherParameters(72000, 0, false, false);
                Weather.навязано = null;
                break;
             case "rain":
-               верхний.method_27910(0, 72000, true, false);
-               Weather.навязано = class_1963.field_9382;
+               верхний.setWeatherParameters(0, 72000, true, false);
+               Weather.навязано = Precipitation.RAIN;
                break;
             case "thunder":
-               верхний.method_27910(0, 72000, true, true);
-               Weather.навязано = class_1963.field_9382;
+               верхний.setWeatherParameters(0, 72000, true, true);
+               Weather.навязано = Precipitation.RAIN;
                break;
             case "snow":
-               верхний.method_27910(0, 72000, true, false);
-               Weather.навязано = class_1963.field_9383;
+               верхний.setWeatherParameters(0, 72000, true, false);
+               Weather.навязано = Precipitation.SNOW;
                break;
             case "biome":
                Weather.навязано = null;
@@ -163,15 +163,15 @@ public final class WeatherPanel {
       }
    }
 
-   private static void молния(class_3218 мир, int даль) {
-      даль = class_3532.method_15340(даль, 2, 48);
-      class_1657 ты = мир.method_18456().isEmpty() ? null : (class_1657)мир.method_18456().get(0);
+   private static void молния(ServerLevel мир, int даль) {
+      даль = Mth.clamp(даль, 2, 48);
+      Player ты = мир.players().isEmpty() ? null : (Player)мир.players().get(0);
       BoryaEntity боря = null;
       double лучше = Double.MAX_VALUE;
 
-      for (class_1297 e : мир.method_27909()) {
-         if (e instanceof BoryaEntity б && б.method_5805()) {
-            double д = ты == null ? 0.0 : б.method_5858(ты);
+      for (Entity e : мир.getAllEntities()) {
+         if (e instanceof BoryaEntity б && б.isAlive()) {
+            double д = ты == null ? 0.0 : б.distanceToSqr(ты);
             if (д < лучше) {
                лучше = д;
                боря = б;
@@ -182,48 +182,48 @@ public final class WeatherPanel {
       if (боря == null) {
          McFriend.LOGGER.info("Погода: молния из окна — Бори в мире нет, не бью");
       } else {
-         class_243 он = боря.method_19538();
-         class_243 прочь = ты == null ? class_243.field_1353 : new class_243(он.field_1352 - ты.method_23317(), 0.0, он.field_1350 - ты.method_23321());
-         class_243 куда = он.method_1019((прочь.method_1027() < 1.0 ? new class_243(1.0, 0.0, 0.0) : прочь.method_1029()).method_1021(даль));
-         int x = class_3532.method_15357(куда.field_1352);
-         int z = class_3532.method_15357(куда.field_1350);
-         int y = мир.method_8624(class_2903.field_13197, x, z);
-         class_1538 удар = (class_1538)class_1299.field_6112.method_5883(мир);
+         Vec3 он = боря.position();
+         Vec3 прочь = ты == null ? Vec3.ZERO : new Vec3(он.x - ты.getX(), 0.0, он.z - ты.getZ());
+         Vec3 куда = он.add((прочь.lengthSqr() < 1.0 ? new Vec3(1.0, 0.0, 0.0) : прочь.normalize()).scale(даль));
+         int x = Mth.floor(куда.x);
+         int z = Mth.floor(куда.z);
+         int y = мир.getHeight(Types.MOTION_BLOCKING, x, z);
+         LightningBolt удар = (LightningBolt)EntityType.LIGHTNING_BOLT.create(мир);
          if (удар != null) {
-            удар.method_24203(x + 0.5, y, z + 0.5);
-            удар.method_29498(true);
-            мир.method_8649(удар);
+            удар.snapTo(x + 0.5, y, z + 0.5);
+            удар.setVisualOnly(true);
+            мир.addFreshEntity(удар);
             McFriend.LOGGER.info("Погода: молния из окна — {} блоков от Бори, в {} {} {}", new Object[]{даль, x, y, z});
          }
       }
    }
 
-   private static String слепокМира(class_3218 верхний, class_5268 данные) {
-      class_1963 навязано = Weather.навязано;
-      int ещё = данные.method_156() ? данные.method_190() : данные.method_155();
+   private static String слепокМира(ServerLevel верхний, ServerLevelData данные) {
+      Precipitation навязано = Weather.навязано;
+      int ещё = данные.isRaining() ? данные.getRainTime() : данные.getClearWeatherTime();
       return String.format(
          Locale.ROOT,
          "{\"дождь\":%b,\"гроза\":%b,\"сила\":%.2f,\"силаГрозы\":%.2f,\"навязано\":%s,\"минут\":%d}",
-         данные.method_156(),
-         данные.method_203(),
-         верхний.method_8430(1.0F),
-         верхний.method_8478(1.0F),
-         Panel.quote(навязано == null ? "" : (навязано == class_1963.field_9383 ? "снег везде" : "дождь везде")),
+         данные.isRaining(),
+         данные.isThundering(),
+         верхний.getRainLevel(1.0F),
+         верхний.getThunderLevel(1.0F),
+         Panel.quote(навязано == null ? "" : (навязано == Precipitation.SNOW ? "снег везде" : "дождь везде")),
          ещё / 1200
       );
    }
 
    public static void боря(BoryaEntity who) {
-      if (включено && !who.method_37908().field_9236 && who.method_37908().method_8510() % 10L == 0L) {
+      if (включено && !who.level().isClientSide && who.level().getGameTime() % 10L == 0L) {
          Weather.Сводка с = who.погода().сейчас();
-         class_2338 ноги = who.method_24515();
-         class_2338 голова = Weather.голова(who);
-         boolean игра = who.method_37908().method_8520(ноги) || who.method_37908().method_8520(голова);
-         String биом = who.method_37908().method_23753(ноги).method_40230().map(к -> к.method_29177().method_12832()).orElse("?");
+         BlockPos ноги = who.blockPosition();
+         BlockPos голова = Weather.голова(who);
+         boolean игра = who.level().isRainingAt(ноги) || who.level().isRainingAt(голова);
+         String биом = who.level().getBiome(ноги).unwrapKey().map(к -> к.identifier().getPath()).orElse("?");
          String json = String.format(
             Locale.ROOT,
             "{\"кто\":%d,\"словами\":%s,\"что\":%s,\"где\":%s,\"чем\":%s,\"даль\":%.0f,\"биом\":%s,\"игра\":%b,\"мокрый\":%b,\"уровень\":%d,\"укрытие\":%s,\"x\":%d,\"y\":%d,\"z\":%d}",
-            who.method_5628(),
+            who.getId(),
             Panel.quote(с.словами()),
             Panel.quote(с.что().слово),
             Panel.quote(с.где().слово),
@@ -234,11 +234,11 @@ public final class WeatherPanel {
             who.вода().мокрый(),
             who.вода().уровень(),
             Panel.quote(who.укрытие().словами()),
-            ноги.method_10263(),
-            ноги.method_10264(),
-            ноги.method_10260()
+            ноги.getX(),
+            ноги.getY(),
+            ноги.getZ()
          );
-         БОРИ.put(who.method_5628(), new Object[]{System.currentTimeMillis(), json});
+         БОРИ.put(who.getId(), new Object[]{System.currentTimeMillis(), json});
       }
    }
 

@@ -7,17 +7,17 @@ import java.util.Map;
 import java.util.Map.Entry;
 import net.donila.friend.box.Box;
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_1263;
-import net.minecraft.class_1304;
-import net.minecraft.class_1738;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_1819;
-import net.minecraft.class_1935;
-import net.minecraft.class_2338;
-import net.minecraft.class_3218;
-import net.minecraft.class_3489;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ShieldItem;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.ItemTags;
 
 public final class ЖелезныеВещи {
    public static final int БИТ_ДОСПЕХОВ = 15;
@@ -38,20 +38,20 @@ public final class ЖелезныеВещи {
    private ЖелезныеВещи() {
    }
 
-   public static boolean слиток(class_1799 s) {
-      return s.method_31574(class_1802.field_8620);
+   public static boolean слиток(ItemStack s) {
+      return s.is(Items.IRON_INGOT);
    }
 
-   public static boolean сырьё(class_1799 s) {
-      return s.method_31574(class_1802.field_33400) || s.method_31573(class_3489.field_28994);
+   public static boolean сырьё(ItemStack s) {
+      return s.is(Items.RAW_IRON) || s.is(ItemTags.IRON_ORES);
    }
 
-   public static boolean железо(class_1799 s) {
+   public static boolean железо(ItemStack s) {
       return слиток(s) || сырьё(s);
    }
 
-   public static boolean уголь(class_1799 s) {
-      return s.method_31574(class_1802.field_8713) || s.method_31574(class_1802.field_8665);
+   public static boolean уголь(ItemStack s) {
+      return s.is(Items.COAL) || s.is(Items.CHARCOAL);
    }
 
    public static int слитковУНего(BoryaEntity who) {
@@ -66,11 +66,11 @@ public final class ЖелезныеВещи {
       return Box.count(who.bag(), ЖелезныеВещи::уголь);
    }
 
-   public static int вСундуках(BoryaEntity who, class_3218 мир) {
+   public static int вСундуках(BoryaEntity who, ServerLevel мир) {
       int всего = 0;
 
-      for (class_2338 p : ДеревянныеВещи.сундукиДома(who, мир)) {
-         class_1263 ящик = Box.at(мир, p);
+      for (BlockPos p : ДеревянныеВещи.сундукиДома(who, мир)) {
+         Container ящик = Box.at(мир, p);
          if (ящик != null) {
             всего += Box.count(ящик, ЖелезныеВещи::железо);
          }
@@ -79,8 +79,8 @@ public final class ЖелезныеВещи {
       return всего;
    }
 
-   public static boolean своё(BoryaEntity who, class_1799 s) {
-      return s.method_31574(class_1802.field_8732)
+   public static boolean своё(BoryaEntity who, ItemStack s) {
+      return s.is(Items.FURNACE)
          ? true
          : (железо(s) || уголь(s)) && (who.запасЖелеза().нужноЖелезное() || who.запасЖелеза().плавит() != null);
    }
@@ -94,7 +94,7 @@ public final class ЖелезныеВещи {
          return false;
       }
 
-      List<class_1799> мои = ДеревянныеВещи.мои(who, в);
+      List<ItemStack> мои = ДеревянныеВещи.мои(who, в);
       return мои.isEmpty() || ДеревянныеВещи.хуже(в, мои, ДеревянныеВещи.Ступень.ЖЕЛЕЗО) || мои.stream().allMatch(ДеревянныеВещи::почтиСломана);
    }
 
@@ -103,17 +103,17 @@ public final class ЖелезныеВещи {
          return false;
       }
 
-      class_1263 мешок = who.bag();
+      Container мешок = who.bag();
       if (д == ЖелезныеВещи.Доспех.ЩИТ) {
-         return Снаряжение.умеетЩит() && !(who.method_6079().method_7909() instanceof class_1819)
-            ? !Box.has(мешок, sx -> sx.method_7909() instanceof class_1819)
+         return Снаряжение.умеетЩит() && !(who.getOffhandItem().getItem() instanceof ShieldItem)
+            ? !Box.has(мешок, sx -> sx.getItem() instanceof ShieldItem)
             : false;
       }
 
-      if (Снаряжение.умеетЖелезнуюБроню() && Снаряжение.ступеньБрони(who.method_6118(д.место)) < 2) {
-         for (int i = 0; i < мешок.method_5439(); i++) {
-            class_1799 s = мешок.method_5438(i);
-            if (s.method_7909() instanceof class_1738 броня && броня.method_7685() == д.место && Снаряжение.ступеньБрони(s) >= 2) {
+      if (Снаряжение.умеетЖелезнуюБроню() && Снаряжение.ступеньБрони(who.getItemBySlot(д.место)) < 2) {
+         for (int i = 0; i < мешок.getContainerSize(); i++) {
+            ItemStack s = мешок.getItem(i);
+            if (s.getItem() instanceof ArmorItem броня && броня.getEquipmentSlot() == д.место && Снаряжение.ступеньБрони(s) >= 2) {
                return false;
             }
          }
@@ -124,7 +124,7 @@ public final class ЖелезныеВещи {
       }
    }
 
-   static ЖелезныеВещи.Расклад посчитать(BoryaEntity who, class_3218 мир) {
+   static ЖелезныеВещи.Расклад посчитать(BoryaEntity who, ServerLevel мир) {
       ЖелезныеВещи.Расклад р = new ЖелезныеВещи.Расклад();
       if (!ДеревянныеВещи.железоКакВИгре()) {
          return р;
@@ -188,10 +188,10 @@ public final class ЖелезныеВещи {
    }
 
    public static boolean цель(BoryaEntity who, ДеревянныеВещи.Вещь в) {
-      return ДеревянныеВещи.железоКакВИгре() && who.method_37908() instanceof class_3218 мир ? who.запасЖелеза().расклад(who, мир).цель.contains(в) : false;
+      return ДеревянныеВещи.железоКакВИгре() && who.level() instanceof ServerLevel мир ? who.запасЖелеза().расклад(who, мир).цель.contains(в) : false;
    }
 
-   public static boolean сейчас(BoryaEntity who, class_3218 мир, ДеревянныеВещи.Вещь в) {
+   public static boolean сейчас(BoryaEntity who, ServerLevel мир, ДеревянныеВещи.Вещь в) {
       return who.запасЖелеза().расклад(who, мир).сейчас.contains(в);
    }
 
@@ -217,19 +217,19 @@ public final class ЖелезныеВещи {
       return (руды * 2 + 2) / 3;
    }
 
-   public static int оставитьСебе(BoryaEntity who, Map<class_1792, Integer> отдаёт) {
-      if (делает() && who.method_37908() instanceof class_3218 мир && !отдаёт.isEmpty()) {
+   public static int оставитьСебе(BoryaEntity who, Map<Item, Integer> отдаёт) {
+      if (делает() && who.level() instanceof ServerLevel мир && !отдаёт.isEmpty()) {
          ЖелезныеВещи.Расклад р = who.запасЖелеза().расклад(who, мир);
          int надоСырья = Math.max(0, р.нужно - р.слитков - р.вПечке);
          int оставил = 0;
          int сырьяОставил = 0;
 
-         for (Entry<class_1792, Integer> е : отдаёт.entrySet()) {
+         for (Entry<Item, Integer> е : отдаёт.entrySet()) {
             if (надоСырья <= 0) {
                break;
             }
 
-            if (сырьё(new class_1799((class_1935)е.getKey()))) {
+            if (сырьё(new ItemStack((ItemLike)е.getKey()))) {
                int n = Math.min(е.getValue(), надоСырья);
                е.setValue(е.getValue() - n);
                надоСырья -= n;
@@ -241,12 +241,12 @@ public final class ЖелезныеВещи {
          int сырьяВсего = Math.min(Math.max(0, р.нужно - р.слитков - р.вПечке), р.сырья);
          int угляНадо = сырьяОставил <= 0 && сырьяВсего <= 0 ? 0 : угляНа(Math.max(сырьяОставил, сырьяВсего));
 
-         for (Entry<class_1792, Integer> е : отдаёт.entrySet()) {
+         for (Entry<Item, Integer> е : отдаёт.entrySet()) {
             if (угляНадо <= 0) {
                break;
             }
 
-            if (уголь(new class_1799((class_1935)е.getKey()))) {
+            if (уголь(new ItemStack((ItemLike)е.getKey()))) {
                int n = Math.min(е.getValue(), угляНадо);
                е.setValue(е.getValue() - n);
                угляНадо -= n;
@@ -265,36 +265,36 @@ public final class ЖелезныеВещи {
       return ДеревянныеВещи.вынуть(who, ЖелезныеВещи::слиток, сколько);
    }
 
-   public static class_1799 сделать(BoryaEntity who, class_3218 мир, ЖелезныеВещи.Доспех д) {
+   public static ItemStack сделать(BoryaEntity who, ServerLevel мир, ЖелезныеВещи.Доспех д) {
       if (слитковУНего(who) < д.железа) {
-         return class_1799.field_8037;
+         return ItemStack.EMPTY;
       }
 
       if (д.досок > 0) {
          ДеревянныеВещи.вДоски(who, мир, д.досок);
          if (!ДеревянныеВещи.вынуть(who, ДеревянныеВещи::доска, д.досок)) {
-            return class_1799.field_8037;
+            return ItemStack.EMPTY;
          }
       }
 
-      return !вынутьСлитки(who, д.железа) ? class_1799.field_8037 : new class_1799(д.вещь);
+      return !вынутьСлитки(who, д.железа) ? ItemStack.EMPTY : new ItemStack(д.вещь);
    }
 
    public enum Доспех implements ДеревянныеВещи.Изделие {
-      НАГРУДНИК(class_1802.field_8523, class_1304.field_6174, 8, 0, "железный нагрудник", "делает нагрудник"),
-      ПОНОЖИ(class_1802.field_8396, class_1304.field_6172, 7, 0, "железные поножи", "делает поножи"),
-      БОТИНКИ(class_1802.field_8660, class_1304.field_6166, 4, 0, "железные ботинки", "делает ботинки"),
-      ШЛЕМ(class_1802.field_8743, class_1304.field_6169, 5, 0, "железный шлем", "делает шлем"),
-      ЩИТ(class_1802.field_8255, class_1304.field_6171, 1, 6, "щит", "делает щит");
+      НАГРУДНИК(Items.IRON_CHESTPLATE, EquipmentSlot.CHEST, 8, 0, "железный нагрудник", "делает нагрудник"),
+      ПОНОЖИ(Items.IRON_LEGGINGS, EquipmentSlot.LEGS, 7, 0, "железные поножи", "делает поножи"),
+      БОТИНКИ(Items.IRON_BOOTS, EquipmentSlot.FEET, 4, 0, "железные ботинки", "делает ботинки"),
+      ШЛЕМ(Items.IRON_HELMET, EquipmentSlot.HEAD, 5, 0, "железный шлем", "делает шлем"),
+      ЩИТ(Items.SHIELD, EquipmentSlot.OFFHAND, 1, 6, "щит", "делает щит");
 
-      public final class_1792 вещь;
-      public final class_1304 место;
+      public final Item вещь;
+      public final EquipmentSlot место;
       public final int железа;
       public final int досок;
       public final String имя;
       public final String дело;
 
-      Доспех(class_1792 вещь, class_1304 место, int железа, int досок, String имя, String дело) {
+      Доспех(Item вещь, EquipmentSlot место, int железа, int досок, String имя, String дело) {
          this.вещь = вещь;
          this.место = место;
          this.железа = железа;
@@ -304,7 +304,7 @@ public final class ЖелезныеВещи {
       }
 
       @Override
-      public class_1792 предмет() {
+      public Item предмет() {
          return this.вещь;
       }
 

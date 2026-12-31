@@ -7,10 +7,10 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.move.Terrain;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
-import net.minecraft.class_1301;
-import net.minecraft.class_1657;
-import net.minecraft.class_2338;
-import net.minecraft.class_243;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
 
 public final class ПоказываетРуду implements Task {
    static final int RANK = 11;
@@ -22,13 +22,13 @@ public final class ПоказываетРуду implements Task {
    static final int ПОСЛЕ_ФРАЗЫ = 120;
    static final double ОТ_РУДЫ = 5.0;
    private ПодЗемлёй.Показ показ;
-   private class_1657 ты;
+   private Player ты;
    private int с;
    private int договорилВ = -1;
    private boolean кончил;
-   private class_243 тыГде;
+   private Vec3 тыГде;
    private int тыСтоишьС;
-   private class_2338 кРуде;
+   private BlockPos кРуде;
    private int trip = -1;
    private boolean наТебя;
    private int перевестиВ;
@@ -60,29 +60,29 @@ public final class ПоказываетРуду implements Task {
             && who.подЗемлёй().показГоден(who, 5.0);
    }
 
-   private static class_1657 твой(BoryaEntity who) {
-      return who.method_37908()
-         .method_8604(who.method_23317(), who.method_23318(), who.method_23321(), 16.0, кто -> class_1301.field_6155.test(кто) && кто.method_5805());
+   private static Player твой(BoryaEntity who) {
+      return who.level()
+         .getNearestPlayer(who.getX(), who.getY(), who.getZ(), 16.0, кто -> EntitySelector.NO_SPECTATORS.test(кто) && кто.isAlive());
    }
 
    @Override
    public void begin(BoryaEntity who) {
       this.показ = who.подЗемлёй().взятьСейчас(who);
       this.ты = твой(who);
-      this.с = who.field_6012;
+      this.с = who.tickCount;
       this.кончил = this.показ == null || this.ты == null;
       this.кРуде = null;
       this.trip = -1;
       this.наТебя = false;
-      this.перевестиВ = who.field_6012 + 40;
+      this.перевестиВ = who.tickCount + 40;
       this.договорилВ = -1;
       if (!this.кончил) {
-         this.тыГде = this.ты.method_19538();
-         this.тыСтоишьС = who.field_6012;
+         this.тыГде = this.ты.position();
+         this.тыСтоишьС = who.tickCount;
          who.stop();
          who.присесть(true);
          who.смотретьПокаГоворит(this.показ.точка(), this);
-         who.bubble().неДальше(this, who.method_19538(), 5.0);
+         who.bubble().неДальше(this, who.position(), 5.0);
          Set<String> нужно = this.показ.нужно().contains("под")
             ? this.показ.нужно().stream().filter(м -> !"под".equals(м)).collect(Collectors.toUnmodifiableSet())
             : this.показ.нужно();
@@ -90,8 +90,8 @@ public final class ПоказываетРуду implements Task {
             who.bubble().безМеста(this);
             this.кончил = true;
          } else {
-            who.кирка().показал(who, this.показ.где(), ПодЗемлёй.руда(who.method_37908().method_8320(this.показ.где())));
-            McFriend.LOGGER.info("Боря: под землёй — показываю руду {}, {}", this.показ.нужно(), this.показ.где().method_23854());
+            who.кирка().показал(who, this.показ.где(), ПодЗемлёй.руда(who.level().getBlockState(this.показ.где())));
+            McFriend.LOGGER.info("Боря: под землёй — показываю руду {}, {}", this.показ.нужно(), this.показ.где().toShortString());
          }
       }
    }
@@ -99,15 +99,15 @@ public final class ПоказываетРуду implements Task {
    @Override
    public void tick(BoryaEntity who) {
       if (!this.кончил && this.показ != null && this.ты != null) {
-         int сейчас = who.field_6012;
+         int сейчас = who.tickCount;
          if (this.договорилВ < 0 && !who.bubble().моя(this)) {
             this.договорилВ = сейчас;
          }
 
-         class_243 точка = this.показ.точка();
-         boolean идёшь = this.ты.method_19538().method_1022(this.тыГде) > 0.6;
+         Vec3 точка = this.показ.точка();
+         boolean идёшь = this.ты.position().distanceTo(this.тыГде) > 0.6;
          if (идёшь) {
-            this.тыГде = this.ты.method_19538();
+            this.тыГде = this.ты.position();
             this.тыСтоишьС = сейчас;
             if (this.кРуде != null || сейчас - this.с >= 30 && !who.bubble().моя(this)) {
                this.кончил = true;
@@ -128,7 +128,7 @@ public final class ПоказываетРуду implements Task {
             this.trip = who.trip();
          }
 
-         boolean уРуды = this.кРуде != null && who.method_19538().method_1022(class_243.method_24955(this.кРуде)) <= 1.2;
+         boolean уРуды = this.кРуде != null && who.position().distanceTo(Vec3.atBottomCenterOf(this.кРуде)) <= 1.2;
          if (this.кРуде != null && !уРуды) {
             Gaze.at(who, точка);
          } else if (уРуды) {
@@ -138,7 +138,7 @@ public final class ПоказываетРуду implements Task {
                this.перевестиВ = сейчас + 40;
             }
 
-            Gaze.at(who, this.наТебя ? this.ты.method_33571() : точка);
+            Gaze.at(who, this.наТебя ? this.ты.getEyePosition() : точка);
          } else {
             who.присесть(true);
             Gaze.at(who, точка);
@@ -146,21 +146,21 @@ public final class ПоказываетРуду implements Task {
       }
    }
 
-   private class_2338 клеткаУРуды(BoryaEntity who) {
-      class_2338 руда = this.показ.где();
-      class_243 центр = class_243.method_24953(руда);
-      class_2338 лучшая = null;
+   private BlockPos клеткаУРуды(BoryaEntity who) {
+      BlockPos руда = this.показ.где();
+      Vec3 центр = Vec3.atCenterOf(руда);
+      BlockPos лучшая = null;
       double лучшаяКРуде = Double.MAX_VALUE;
 
       for (int dx = -2; dx <= 2; dx++) {
          for (int dy = -2; dy <= 1; dy++) {
             for (int dz = -2; dz <= 2; dz++) {
-               class_2338 к = руда.method_10069(dx, dy, dz);
-               if (!к.equals(руда) && Terrain.standable(who.method_37908(), к, who.method_17682())) {
-                  double кРуде = class_243.method_24955(к).method_1031(0.0, 0.5, 0.0).method_1022(центр);
+               BlockPos к = руда.offset(dx, dy, dz);
+               if (!к.equals(руда) && Terrain.standable(who.level(), к, who.getBbHeight())) {
+                  double кРуде = Vec3.atBottomCenterOf(к).add(0.0, 0.5, 0.0).distanceTo(центр);
                   if (лучшая == null
                      || кРуде < лучшаяКРуде - 0.01
-                     || кРуде < лучшаяКРуде + 0.01 && к.method_10262(who.method_24515()) < лучшая.method_10262(who.method_24515())) {
+                     || кРуде < лучшаяКРуде + 0.01 && к.distSqr(who.blockPosition()) < лучшая.distSqr(who.blockPosition())) {
                      лучшая = к;
                      лучшаяКРуде = кРуде;
                   }
@@ -176,9 +176,9 @@ public final class ПоказываетРуду implements Task {
    public boolean done(BoryaEntity who) {
       return this.кончил
          || this.ты == null
-         || !this.ты.method_5805()
-         || who.method_5739(this.ты) > 16.0
-         || who.field_6012 - this.с > 200 && this.договорилВ >= 0 && who.field_6012 - this.договорилВ > 120;
+         || !this.ты.isAlive()
+         || who.distanceTo(this.ты) > 16.0
+         || who.tickCount - this.с > 200 && this.договорилВ >= 0 && who.tickCount - this.договорилВ > 120;
    }
 
    @Override

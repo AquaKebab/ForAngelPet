@@ -9,8 +9,8 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.donila.friend.entity.BoryaEntity;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 
 public final class BoryaChunkLoadingHelper {
    private static final String CONFIG_FILE = "borya_chunk_radius.txt";
@@ -29,7 +29,7 @@ public final class BoryaChunkLoadingHelper {
    }
 
    public static boolean needsTicketRelease(BoryaEntity var0) {
-      return var0 != null && RELEASED_TICKETS.add(var0.method_5667());
+      return var0 != null && RELEASED_TICKETS.add(var0.getUUID());
    }
 
    public static int getRadius() {
@@ -67,7 +67,7 @@ public final class BoryaChunkLoadingHelper {
       return var0 <= 0 ? "Прогрузка чанков выключена (максимум FPS)" : "Боря держит активными чанки в радиусе " + var0 + " (нажми для смены)";
    }
 
-   public static void cycleRadius(class_3218 var0, BoryaEntity var1, class_3222 var2) {
+   public static void cycleRadius(ServerLevel var0, BoryaEntity var1, ServerPlayer var2) {
       int var3 = getRadius();
       int var4 = (var3 + 1) % 4;
       setRadius(var4);
@@ -83,7 +83,7 @@ public final class BoryaChunkLoadingHelper {
             var5 = "Включил широкий радиус прогрузки чанков: 3!";
          }
 
-         AddonSpeech.speakExact(var1, var5, "спокойно", 8, null, var2.method_33571());
+         AddonSpeech.speakExact(var1, var5, "спокойно", 8, null, var2.getEyePosition());
       }
    }
 
@@ -101,7 +101,7 @@ public final class BoryaChunkLoadingHelper {
          : false;
    }
 
-   public static void tryHandleChat(class_3218 var0, class_3222 var1, String var2) {
+   public static void tryHandleChat(ServerLevel var0, ServerPlayer var1, String var2) {
       if (var0 != null && var1 != null && var2 != null) {
          BoryaEntity var3 = BoryaMultiplayerHelper.findOwnedBorya(var0, var1, 32.0);
          if (var3 == null) {
@@ -112,8 +112,8 @@ public final class BoryaChunkLoadingHelper {
          }
 
          if (var3 != null && !BoryaCombatHelper.isIncapacitated(var3)) {
-            long var9 = var0.method_8510();
-            Long var6 = LAST_CHAT_TICK.put(var3.method_5667(), var9);
+            long var9 = var0.getGameTime();
+            Long var6 = LAST_CHAT_TICK.put(var3.getUUID(), var9);
             if (var6 == null || var9 - var6 >= 10L) {
                int var7;
                if (var2.contains("выкл") || var2.contains("откл") || var2.endsWith("0")) {
@@ -130,7 +130,7 @@ public final class BoryaChunkLoadingHelper {
 
                setRadius(var7);
                String var8 = var7 <= 0 ? "Прогрузку чанков выключил, FPS скажет спасибо!" : "Поставил радиус прогрузки чанков на " + var7 + "!";
-               AddonSpeech.speakExact(var3, var8, "спокойно", 8, null, var1.method_33571());
+               AddonSpeech.speakExact(var3, var8, "спокойно", 8, null, var1.getEyePosition());
             }
          }
       }

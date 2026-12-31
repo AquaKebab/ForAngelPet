@@ -1,14 +1,14 @@
 package net.donila.friend.task;
 
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_1657;
-import net.minecraft.class_2338;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.BlockPos;
 
 public final class ОтдаётРуду implements Task {
    static final int RANK = 11;
    static final double БЛИЖЕ = 2.5;
    static final int ДОЛЬШЕ = 300;
-   private class_1657 ты;
+   private Player ты;
    private int с;
    private final Посылка посылка = new Посылка();
    private int trip = -1;
@@ -37,7 +37,7 @@ public final class ОтдаётРуду implements Task {
    @Override
    public void begin(BoryaEntity who) {
       this.ты = ПодЗемлёй.тыДляРуды(who);
-      this.с = who.field_6012;
+      this.с = who.tickCount;
       this.посылка.сброс();
       this.trip = -1;
       this.кончил = this.ты == null;
@@ -46,17 +46,17 @@ public final class ОтдаётРуду implements Task {
    @Override
    public void tick(BoryaEntity who) {
       if (!this.кончил && this.ты != null) {
-         if (who.method_5739(this.ты) <= 2.5) {
+         if (who.distanceTo(this.ты) <= 2.5) {
             who.stop();
-            Gaze.at(who, this.ты.method_33571());
+            Gaze.at(who, this.ты.getEyePosition());
             who.подЗемлёй().отдать(who, this.ты);
             this.кончил = true;
          } else {
-            if (this.посылка.пора(who, this.ты.method_19538(), 2.0)) {
-               class_2338 к = Spots.near(
-                  who.method_37908(), Spots.of(who.method_37908()), this.ты.method_24515(), 1, 2, 2, 2, who.method_24515(), who.method_17682()
+            if (this.посылка.пора(who, this.ты.position(), 2.0)) {
+               BlockPos к = Spots.near(
+                  who.level(), Spots.of(who.level()), this.ты.blockPosition(), 1, 2, 2, 2, who.blockPosition(), who.getBbHeight()
                );
-               this.посылка.кТебе(who, к != null ? к : this.ты.method_24515(), this.ты.method_19538(), 2.0);
+               this.посылка.кТебе(who, к != null ? к : this.ты.blockPosition(), this.ты.position(), 2.0);
                this.trip = who.trip();
             }
          }
@@ -65,7 +65,7 @@ public final class ОтдаётРуду implements Task {
 
    @Override
    public boolean done(BoryaEntity who) {
-      return this.кончил || this.ты == null || !this.ты.method_5805() || who.field_6012 - this.с > 300;
+      return this.кончил || this.ты == null || !this.ты.isAlive() || who.tickCount - this.с > 300;
    }
 
    @Override
@@ -74,7 +74,7 @@ public final class ОтдаётРуду implements Task {
          who.stop();
       }
 
-      Gaze.отпустить(who, this.ты != null ? this.ты.method_33571() : null);
+      Gaze.отпустить(who, this.ты != null ? this.ты.getEyePosition() : null);
       this.ты = null;
       this.trip = -1;
    }

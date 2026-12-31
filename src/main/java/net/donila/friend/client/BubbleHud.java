@@ -6,16 +6,16 @@ import net.donila.friend.talk.Bubble;
 import net.donila.friend.talk.Speaks;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_1297;
-import net.minecraft.class_1309;
-import net.minecraft.class_156;
-import net.minecraft.class_1657;
-import net.minecraft.class_243;
-import net.minecraft.class_2561;
-import net.minecraft.class_310;
-import net.minecraft.class_327;
-import net.minecraft.class_332;
-import net.minecraft.class_5481;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.util.Util;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.network.chat.Component;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.util.FormattedCharSequence;
 
 @Environment(EnvType.CLIENT)
 public final class BubbleHud {
@@ -44,38 +44,38 @@ public final class BubbleHud {
       return где != BubbleHud.Где.НАД_ИНВЕНТАРЁМ;
    }
 
-   public static void draw(class_332 холст) {
-      class_310 игра = class_310.method_1551();
-      if (игра.field_1724 != null && игра.field_1687 != null && !игра.field_1690.field_1842) {
-         class_1297 говорящий = найти(игра.field_1724);
+   public static void draw(GuiGraphics холст) {
+      Minecraft игра = Minecraft.getInstance();
+      if (игра.player != null && игра.level != null && !игра.options.hideGui) {
+         Entity говорящий = найти(игра.player);
          if (говорящий != null) {
             String текст = ((Speaks)говорящий).bubble().текст();
-            class_327 шрифт = игра.field_1772;
-            List<class_5481> строки = шрифт.method_1728(class_2561.method_43470(текст), 220);
+            Font шрифт = игра.font;
+            List<FormattedCharSequence> строки = шрифт.split(Component.literal(текст), 220);
             if (!строки.isEmpty()) {
-               int середина = холст.method_51421() / 2;
-               int низ = холст.method_51443() - 62 - (int)Math.round(подъём(игра, холст.method_51443(), 9));
+               int середина = холст.guiWidth() / 2;
+               int низ = холст.guiHeight() - 62 - (int)Math.round(подъём(игра, холст.guiHeight(), 9));
 
                for (int i = строки.size() - 1; i >= 0; i--) {
-                  class_5481 строка = строки.get(i);
-                  int ширина = шрифт.method_30880(строка);
+                  FormattedCharSequence строка = строки.get(i);
+                  int ширина = шрифт.width(строка);
                   int x = середина - ширина / 2;
                   int y = низ - (строки.size() - 1 - i) * (9 + 2);
-                  холст.method_25294(x - 3, y - 2, x + ширина + 3, y + 9, Integer.MIN_VALUE);
-                  холст.method_51430(шрифт, строка, x, y, -1, true);
+                  холст.fill(x - 3, y - 2, x + ширина + 3, y + 9, Integer.MIN_VALUE);
+                  холст.drawString(шрифт, строка, x, y, -1, true);
                }
             }
          }
       }
    }
 
-   private static double подъём(class_310 игра, int высота, int строка) {
+   private static double подъём(Minecraft игра, int высота, int строка) {
       double нужно = 0.0;
       int верх = высота - 62 - 2;
       int низПлашки = высота - 62 + строка;
-      GuiTexts гуи = (GuiTexts)игра.field_1705;
-      if (гуи.mcfriend$таймерИмени() > 0 && !гуи.mcfriend$предметИмени().method_7960()) {
-         int имя = высота - 59 + (игра.field_1761 != null && !игра.field_1761.method_2908() ? 14 : 0);
+      GuiTexts гуи = (GuiTexts)игра.gui;
+      if (гуи.mcfriend$таймерИмени() > 0 && !гуи.mcfriend$предметИмени().isEmpty()) {
+         int имя = высота - 59 + (игра.gameMode != null && !игра.gameMode.canHurtPlayer() ? 14 : 0);
          if (низПлашки > имя - 3 && верх < имя + строка + 2) {
             нужно = Math.max(нужно, низПлашки - (имя - 3));
          }
@@ -88,7 +88,7 @@ public final class BubbleHud {
          }
       }
 
-      long сейчас = class_156.method_658();
+      long сейчас = Util.getMillis();
       double шаг = Math.min(1.0, (сейчас - поднятаВ) / 1000.0);
       поднятаВ = сейчас;
       поднята = поднята + (нужно - поднята) * (1.0 - Math.exp(-шаг / 0.08));
@@ -99,16 +99,16 @@ public final class BubbleHud {
       return поднята;
    }
 
-   private static class_1297 найти(class_1657 игрок) {
-      class_1297 лучший = null;
+   private static Entity найти(Player игрок) {
+      Entity лучший = null;
       double ближе = 576.0;
 
-      for (class_1297 рядом : игрок.method_37908().method_8335(игрок, игрок.method_5829().method_1014(24.0))) {
-         if (рядом instanceof Speaks говорит && рядом instanceof class_1309) {
+      for (Entity рядом : игрок.level().getEntities(игрок, игрок.getBoundingBox().inflate(24.0))) {
+         if (рядом instanceof Speaks говорит && рядом instanceof LivingEntity) {
             Bubble облако = говорит.bubble();
             String текст = облако.текст();
             if (текст != null && !текст.isEmpty() && (где != BubbleHud.Где.НАД_ГОЛОВОЙ || !смотрит(игрок, рядом))) {
-               double даль = игрок.method_5858(рядом);
+               double даль = игрок.distanceToSqr(рядом);
                if (даль < ближе) {
                   ближе = даль;
                   лучший = рядом;
@@ -120,17 +120,17 @@ public final class BubbleHud {
       return лучший;
    }
 
-   private static boolean смотрит(class_1657 игрок, class_1297 кто) {
-      class_243 куда = игрок.method_5828(1.0F).method_1029();
-      class_243 туда = кто.method_33571().method_1020(игрок.method_33571());
-      double длина = туда.method_1033();
+   private static boolean смотрит(Player игрок, Entity кто) {
+      Vec3 куда = игрок.getViewVector(1.0F).normalize();
+      Vec3 туда = кто.getEyePosition().subtract(игрок.getEyePosition());
+      double длина = туда.length();
       if (длина < 1.0E-4) {
          return true;
       }
 
-      double косинус = куда.method_1026(туда.method_1021(1.0 / длина));
+      double косинус = куда.dot(туда.scale(1.0 / длина));
       double угол = Math.toDegrees(Math.acos(Math.max(-1.0, Math.min(1.0, косинус))));
-      return угол > 40.0 ? false : игрок.method_6057(кто);
+      return угол > 40.0 ? false : игрок.hasLineOfSight(кто);
    }
 
    @Environment(EnvType.CLIENT)

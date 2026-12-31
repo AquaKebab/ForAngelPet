@@ -8,24 +8,24 @@ import net.donila.friend.wheel.WheelShow;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.class_1109;
-import net.minecraft.class_156;
-import net.minecraft.class_1921;
-import net.minecraft.class_2561;
-import net.minecraft.class_2960;
-import net.minecraft.class_304;
-import net.minecraft.class_310;
-import net.minecraft.class_332;
-import net.minecraft.class_3417;
-import net.minecraft.class_3675;
-import net.minecraft.class_437;
-import net.minecraft.class_4588;
-import net.minecraft.class_3675.class_306;
-import net.minecraft.class_3675.class_307;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.util.Util;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.sounds.SoundEvents;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.gui.screens.Screen;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.platform.InputConstants.Key;
+import com.mojang.blaze3d.platform.InputConstants.Type;
 import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
-public class WheelScreen extends class_437 {
+public class WheelScreen extends Screen {
    private static final int ВЫСОТА = 20;
    private static final int ПОЛЕ = 10;
    private static final int МИН = 64;
@@ -46,10 +46,10 @@ public class WheelScreen extends class_437 {
    private static final String НАЗАД_ТЕКСТ = "‹ назад";
    private static final int СМЕНА_УХОД = 140;
    private static final int СМЕНА_ВЫХОД = 120;
-   private static final class_2960 КНОПКА = class_2960.method_60656("widget/button");
-   private static final class_2960 КНОПКА_НАД = class_2960.method_60656("widget/button_highlighted");
-   private static final class_2960 КНОПКА_НЕЛЬЗЯ = class_2960.method_60656("widget/button_disabled");
-   public static class_304 клавиша;
+   private static final Identifier КНОПКА = Identifier.withDefaultNamespace("widget/button");
+   private static final Identifier КНОПКА_НАД = Identifier.withDefaultNamespace("widget/button_highlighted");
+   private static final Identifier КНОПКА_НЕЛЬЗЯ = Identifier.withDefaultNamespace("widget/button_disabled");
+   public static KeyMapping клавиша;
    private static boolean ждётОтпускания;
    private boolean клавишаОтпущена;
    private static final int ВЫХОД = 0;
@@ -72,7 +72,7 @@ public class WheelScreen extends class_437 {
    private boolean уходит;
    private long выбранВ = -1L;
 
-   public static boolean можноОткрыть(class_310 игра) {
+   public static boolean можноОткрыть(Minecraft игра) {
       if (ждётОтпускания && !клавишаНажата(игра)) {
          ждётОтпускания = false;
       }
@@ -80,13 +80,13 @@ public class WheelScreen extends class_437 {
       return !ждётОтпускания;
    }
 
-   private static boolean клавишаНажата(class_310 игра) {
+   private static boolean клавишаНажата(Minecraft игра) {
       if (клавиша == null) {
          return false;
       }
 
-      class_306 к = class_3675.method_15981(клавиша.method_1428());
-      return к.method_1442() == class_307.field_1668 && к.method_1444() >= 0 && class_3675.method_15987(игра.method_22683().method_4490(), к.method_1444());
+      Key к = InputConstants.getKey(клавиша.saveString());
+      return к.getType() == Type.KEYSYM && к.getValue() >= 0 && InputConstants.isKeyDown(игра.getWindow().handle(), к.getValue());
    }
 
    private static float изогнуть(int изгиб, float p) {
@@ -100,21 +100,21 @@ public class WheelScreen extends class_437 {
    }
 
    public WheelScreen(WheelShow колесо) {
-      super(class_2561.method_43470(колесо.вопрос()));
+      super(Component.literal(колесо.вопрос()));
       this.колесо = колесо;
-      this.клавишаОтпущена = клавиша == null || !клавиша.method_1434();
+      this.клавишаОтпущена = клавиша == null || !клавиша.isDown();
    }
 
-   public boolean method_25421() {
+   public boolean isPauseScreen() {
       return false;
    }
 
-   protected void method_25426() {
+   protected void init() {
       boolean впервые = !this.начато;
       this.начато = true;
-      this.cx = this.field_22789 / 2.0F;
-      this.cy = this.field_22790 / 2.0F;
-      long сейчас = class_156.method_658();
+      this.cx = this.width / 2.0F;
+      this.cy = this.height / 2.0F;
+      long сейчас = Util.getMillis();
       if (this.сменаВ >= 0L) {
          this.расставитьПапку(сейчас);
       } else {
@@ -154,10 +154,10 @@ public class WheelScreen extends class_437 {
    private void разложить() {
       this.назадВидно = !this.папка.isEmpty();
       this.строкиВопроса = this.перенести(this.назадВидно ? WheelShow.имяПапки(this.папка) : this.колесо.вопрос());
-      this.центрW = this.назадВидно ? this.field_22793.method_1727("‹ назад") * 0.8888889F : 0.0F;
+      this.центрW = this.назадВидно ? this.font.width("‹ назад") * 0.8888889F : 0.0F;
 
       for (String с : this.строкиВопроса) {
-         this.центрW = Math.max(this.центрW, this.field_22793.method_1727(с) * 1.3333334F);
+         this.центрW = Math.max(this.центрW, this.font.width(с) * 1.3333334F);
       }
 
       this.центрH = this.строкиВопроса.size() * 15 + (this.назадВидно ? 10 : 0);
@@ -170,7 +170,7 @@ public class WheelScreen extends class_437 {
 
       for (int i = 0; i < n; i++) {
          WheelScreen.Кнопка к = this.кнопки.get(i);
-         к.w = Math.min(200, Math.max(64, this.field_22793.method_1727(к.ответ.текст()) + 20));
+         к.w = Math.min(200, Math.max(64, this.font.width(к.ответ.текст()) + 20));
          w[i] = к.w;
       }
 
@@ -194,7 +194,7 @@ public class WheelScreen extends class_437 {
          выс = Math.max(выс, Math.abs(y[i]) + 10.0F);
       }
 
-      this.доля = Math.max(0.35F, Math.min(1.0F, Math.min((this.field_22789 / 2.0F - 12.0F) / (шир + 6.0F), (this.field_22790 / 2.0F - 12.0F) / (выс + 6.0F))));
+      this.доля = Math.max(0.35F, Math.min(1.0F, Math.min((this.width / 2.0F - 12.0F) / (шир + 6.0F), (this.height / 2.0F - 12.0F) / (выс + 6.0F))));
 
       for (int i = 0; i < n; i++) {
          WheelScreen.Кнопка к = this.кнопки.get(i);
@@ -225,7 +225,7 @@ public class WheelScreen extends class_437 {
 
       for (String слово : текст.trim().split("\\s+")) {
          String проба = сейчас.isEmpty() ? слово : сейчас + " " + слово;
-         if (!сейчас.isEmpty() && !(this.field_22793.method_1727(проба) * 1.3333334F <= 150.0F)) {
+         if (!сейчас.isEmpty() && !(this.font.width(проба) * 1.3333334F <= 150.0F)) {
             строки.add(сейчас);
             сейчас = слово;
          } else {
@@ -237,12 +237,12 @@ public class WheelScreen extends class_437 {
       return строки;
    }
 
-   public void method_25420(class_332 g, int мышьX, int мышьY, float доляКадра) {
-      g.method_25294(0, 0, this.field_22789, this.field_22790, 1073741824);
+   public void renderBackground(GuiGraphics g, int мышьX, int мышьY, float доляКадра) {
+      g.fill(0, 0, this.width, this.height, 1073741824);
    }
 
-   public void method_25394(class_332 g, int мышьX, int мышьY, float доляКадра) {
-      long сейчас = class_156.method_658();
+   public void render(GuiGraphics g, int мышьX, int мышьY, float доляКадра) {
+      long сейчас = Util.getMillis();
       if (this.сменаВ >= 0L && сейчас >= this.сменаВ) {
          this.расставитьПапку(сейчас);
       }
@@ -264,7 +264,7 @@ public class WheelScreen extends class_437 {
          this.шагНаведения(к, сейчас);
       }
 
-      this.method_25420(g, мышьX, мышьY, доляКадра);
+      this.renderBackground(g, мышьX, мышьY, доляКадра);
       this.рисоватьЛинии(g);
 
       for (WheelScreen.Кнопка к : this.уходят) {
@@ -279,7 +279,7 @@ public class WheelScreen extends class_437 {
       if (!this.уходит) {
          for (WheelScreen.Кнопка к : this.кнопки) {
             if (!к.ответ.можно() && !к.ответ.почему().isEmpty() && this.под(к, мышьX, мышьY)) {
-               g.method_51438(this.field_22793, class_2561.method_43470(к.ответ.почему()), мышьX, мышьY);
+               g.setTooltipForNextFrame(this.font, Component.literal(к.ответ.почему()), мышьX, мышьY);
             }
          }
       }
@@ -306,7 +306,7 @@ public class WheelScreen extends class_437 {
       }
    }
 
-   private void рисоватьКнопку(class_332 g, WheelScreen.Кнопка к) {
+   private void рисоватьКнопку(GuiGraphics g, WheelScreen.Кнопка к) {
       float o = Math.max(0.0F, Math.min(1.0F, к.тело.o));
       if (!(o < 0.02F)) {
          float s = к.рост() * this.доля;
@@ -314,60 +314,60 @@ public class WheelScreen extends class_437 {
          int h = 20;
          boolean можно = к.ответ.можно();
          boolean наведена = можно && к.н > 0.5F;
-         g.method_51448().method_22903();
-         g.method_51448().method_46416(к.тело.x, к.тело.y, 0.0F);
-         g.method_51448().method_22905(s, s, 1.0F);
+         g.pose().pushPose();
+         g.pose().translate(к.тело.x, к.тело.y, 0.0F);
+         g.pose().scale(s, s, 1.0F);
          int сдвиг = наведена ? 3 : 2;
-         g.method_25294(-w / 2 + сдвиг, -h / 2 + сдвиг, w - w / 2 + сдвиг, h - h / 2 + сдвиг, argb(0.55F * o, 0.0F, 0.0F, 0.0F));
+         g.fill(-w / 2 + сдвиг, -h / 2 + сдвиг, w - w / 2 + сдвиг, h - h / 2 + сдвиг, argb(0.55F * o, 0.0F, 0.0F, 0.0F));
          RenderSystem.enableBlend();
          RenderSystem.defaultBlendFunc();
-         g.method_51422(1.0F, 1.0F, 1.0F, o);
-         g.method_52706(!можно ? КНОПКА_НЕЛЬЗЯ : (наведена ? КНОПКА_НАД : КНОПКА), -w / 2, -h / 2, w, h);
-         g.method_51422(1.0F, 1.0F, 1.0F, 1.0F);
+         g.setColor(1.0F, 1.0F, 1.0F, o);
+         g.blitSprite(!можно ? КНОПКА_НЕЛЬЗЯ : (наведена ? КНОПКА_НАД : КНОПКА), -w / 2, -h / 2, w, h);
+         g.setColor(1.0F, 1.0F, 1.0F, 1.0F);
          if (o > 0.1F) {
             String текст = к.ответ.текст();
             int цвет = можно ? 16777215 : 10526880;
-            g.method_51433(this.field_22793, текст, -this.field_22793.method_1727(текст) / 2, -4, argbЦвет(o, цвет), true);
+            g.drawString(this.font, текст, -this.font.width(текст) / 2, -4, argbЦвет(o, цвет), true);
          }
 
-         g.method_51448().method_22909();
+         g.pose().popPose();
       }
    }
 
-   private void рисоватьВопрос(class_332 g) {
+   private void рисоватьВопрос(GuiGraphics g) {
       float o = Math.max(0.0F, Math.min(1.0F, this.вопрос.o));
       if (!(o < 0.1F)) {
          float подъём = this.назадВидно ? 5.0F * this.вопрос.m * this.доля : 0.0F;
          float s = 1.3333334F * this.вопрос.m * this.доля;
-         g.method_51448().method_22903();
-         g.method_51448().method_46416(this.cx, this.cy - подъём, 0.0F);
-         g.method_51448().method_22905(s, s, 1.0F);
+         g.pose().pushPose();
+         g.pose().translate(this.cx, this.cy - подъём, 0.0F);
+         g.pose().scale(s, s, 1.0F);
          float всего = this.строкиВопроса.size() * 15 / 1.3333334F;
 
          for (int i = 0; i < this.строкиВопроса.size(); i++) {
             String с = this.строкиВопроса.get(i);
             int y = Math.round(-всего / 2.0F + i * 15 / 1.3333334F + 1.625F);
-            g.method_51433(this.field_22793, с, -this.field_22793.method_1727(с) / 2, y, argbЦвет(o, 16777215), true);
+            g.drawString(this.font, с, -this.font.width(с) / 2, y, argbЦвет(o, 16777215), true);
          }
 
-         g.method_51448().method_22909();
+         g.pose().popPose();
          if (this.назадВидно) {
             float sн = 0.8888889F * this.вопрос.m * this.доля;
             float низ = this.строкиВопроса.size() * 15 / 2.0F * this.вопрос.m * this.доля - подъём;
-            g.method_51448().method_22903();
-            g.method_51448().method_46416(this.cx, this.cy + низ + 5.0F * this.вопрос.m * this.доля, 0.0F);
-            g.method_51448().method_22905(sн, sн, 1.0F);
-            g.method_51433(this.field_22793, "‹ назад", -this.field_22793.method_1727("‹ назад") / 2, -4, argbЦвет(o, 10526880), true);
-            g.method_51448().method_22909();
+            g.pose().pushPose();
+            g.pose().translate(this.cx, this.cy + низ + 5.0F * this.вопрос.m * this.доля, 0.0F);
+            g.pose().scale(sн, sн, 1.0F);
+            g.drawString(this.font, "‹ назад", -this.font.width("‹ назад") / 2, -4, argbЦвет(o, 10526880), true);
+            g.pose().popPose();
          }
       }
    }
 
-   private void рисоватьЛинии(class_332 g) {
+   private void рисоватьЛинии(GuiGraphics g) {
       float qo = Math.max(0.0F, Math.min(1.0F, this.вопрос.o));
       float R = this.радиус * this.вопрос.m * this.доля;
-      Matrix4f м = g.method_51448().method_23760().method_23761();
-      class_4588 кисть = g.method_51450().getBuffer(class_1921.method_51784());
+      Matrix4f м = g.pose().last().pose();
+      VertexConsumer кисть = g.bufferSource().getBuffer(RenderType.gui());
       if (qo > 0.03F) {
          float r0 = Math.max(R, (float)Math.hypot(this.центрW * this.доля / 2.0F + 4.0F, this.центрH * this.доля / 2.0F + 4.0F)) * 1.8F;
          пятно(кисть, м, this.cx, this.cy, r0, 0.34F * qo);
@@ -431,7 +431,7 @@ public class WheelScreen extends class_437 {
          }
       }
 
-      g.method_51452();
+      g.flush();
    }
 
    private List<float[]> дугиКольца(List<float[]> лучи, List<WheelScreen.Кнопка> чьи, float R) {
@@ -479,21 +479,21 @@ public class WheelScreen extends class_437 {
       return дуги;
    }
 
-   private static void линия(class_4588 кисть, Matrix4f м, float x0, float y0, float x1, float y1, float толщина, int цвет) {
+   private static void линия(VertexConsumer кисть, Matrix4f м, float x0, float y0, float x1, float y1, float толщина, int цвет) {
       float dx = x1 - x0;
       float dy = y1 - y0;
       float d = (float)Math.hypot(dx, dy);
       if (!(d < 0.01F)) {
          float nx = -dy / d * толщина / 2.0F;
          float ny = dx / d * толщина / 2.0F;
-         кисть.method_22918(м, x0 + nx, y0 + ny, 0.0F).method_39415(цвет);
-         кисть.method_22918(м, x0 - nx, y0 - ny, 0.0F).method_39415(цвет);
-         кисть.method_22918(м, x1 - nx, y1 - ny, 0.0F).method_39415(цвет);
-         кисть.method_22918(м, x1 + nx, y1 + ny, 0.0F).method_39415(цвет);
+         кисть.addVertex(м, x0 + nx, y0 + ny, 0.0F).setColor(цвет);
+         кисть.addVertex(м, x0 - nx, y0 - ny, 0.0F).setColor(цвет);
+         кисть.addVertex(м, x1 - nx, y1 - ny, 0.0F).setColor(цвет);
+         кисть.addVertex(м, x1 + nx, y1 + ny, 0.0F).setColor(цвет);
       }
    }
 
-   private static void дуга(class_4588 кисть, Matrix4f м, float cx, float cy, float R, float от, float до, float толщина, int цвет) {
+   private static void дуга(VertexConsumer кисть, Matrix4f м, float cx, float cy, float R, float от, float до, float толщина, int цвет) {
       int кусков = Math.max(1, (int)Math.ceil((до - от) / Math.toRadians(4.0)));
       float шаг = (до - от) / кусков;
 
@@ -513,7 +513,7 @@ public class WheelScreen extends class_437 {
       }
    }
 
-   private static void пятно(class_4588 кисть, Matrix4f м, float cx, float cy, float r, float альфа) {
+   private static void пятно(VertexConsumer кисть, Matrix4f м, float cx, float cy, float r, float альфа) {
       int кусков = 48;
       int середина = argb(альфа, 0.0F, 0.0F, 0.0F);
       int край = argb(0.0F, 0.0F, 0.0F, 0.0F);
@@ -521,10 +521,10 @@ public class WheelScreen extends class_437 {
       for (int i = 0; i < кусков; i++) {
          double а = (Math.PI * 2) * i / кусков;
          double б = (Math.PI * 2) * (i + 1) / кусков;
-         кисть.method_22918(м, cx, cy, 0.0F).method_39415(середина);
-         кисть.method_22918(м, cx + r * (float)Math.cos(а), cy + r * (float)Math.sin(а), 0.0F).method_39415(край);
-         кисть.method_22918(м, cx + r * (float)Math.cos(б), cy + r * (float)Math.sin(б), 0.0F).method_39415(край);
-         кисть.method_22918(м, cx, cy, 0.0F).method_39415(середина);
+         кисть.addVertex(м, cx, cy, 0.0F).setColor(середина);
+         кисть.addVertex(м, cx + r * (float)Math.cos(а), cy + r * (float)Math.sin(а), 0.0F).setColor(край);
+         кисть.addVertex(м, cx + r * (float)Math.cos(б), cy + r * (float)Math.sin(б), 0.0F).setColor(край);
+         кисть.addVertex(м, cx, cy, 0.0F).setColor(середина);
       }
    }
 
@@ -536,7 +536,7 @@ public class WheelScreen extends class_437 {
       return Math.max(4, (int)(Math.max(0.0F, Math.min(1.0F, a)) * 255.0F)) << 24 | rgb;
    }
 
-   public boolean method_25402(double мышьX, double мышьY, int кнопкаМыши) {
+   public boolean mouseClicked(double мышьX, double мышьY, int кнопкаМыши) {
       if (!this.уходит && this.выбранВ < 0L && this.сменаВ < 0L) {
          if (кнопкаМыши == 1) {
             if (!this.папка.isEmpty()) {
@@ -573,8 +573,8 @@ public class WheelScreen extends class_437 {
    }
 
    private void открытьПапку(String путь) {
-      long сейчас = class_156.method_658();
-      this.field_22787.method_1483().method_4873(class_1109.method_47978(class_3417.field_15015, 1.0F));
+      long сейчас = Util.getMillis();
+      this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
 
       for (WheelScreen.Кнопка к : this.кнопки) {
          к.тело.повести(this.cx, this.cy, 0.0F, 0.55F, 140, 0, 1, сейчас);
@@ -617,23 +617,23 @@ public class WheelScreen extends class_437 {
    }
 
    private void выбрать(WheelScreen.Кнопка к) {
-      this.field_22787.method_1483().method_4873(class_1109.method_47978(class_3417.field_15015, 1.0F));
+      this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
       к.нажата = true;
-      this.выбранВ = class_156.method_658();
+      this.выбранВ = Util.getMillis();
       ClientPlayNetworking.send(new WheelPick(к.ответ.id(), this.колесо.кровать()));
-      if (this.field_22787.field_1724 != null) {
-         this.field_22787.field_1724.method_7353(class_2561.method_43470("Выбрано: " + к.ответ.текст()), true);
+      if (this.minecraft.player != null) {
+         this.minecraft.player.displayClientMessage(Component.literal("Выбрано: " + к.ответ.текст()), true);
       }
    }
 
-   public void method_25393() {
-      long сейчас = class_156.method_658();
+   public void tick() {
+      long сейчас = Util.getMillis();
       if (this.выбранВ >= 0L && !this.уходит && сейчас - this.выбранВ >= 140L) {
          this.уйти();
       }
 
       if (this.уходит && this.вопрос.изгиб < 0 && this.кнопки.stream().allMatch(к -> к.тело.изгиб < 0) && this.уходят.stream().allMatch(к -> к.тело.изгиб < 0)) {
-         this.field_22787.method_1507(null);
+         this.minecraft.setScreen(null);
       }
    }
 
@@ -641,7 +641,7 @@ public class WheelScreen extends class_437 {
       if (!this.уходит) {
          this.уходит = true;
          this.сменаВ = -1L;
-         long сейчас = class_156.method_658();
+         long сейчас = Util.getMillis();
          this.вопрос.повести(this.cx, this.cy, 0.0F, 0.85F, 150, 0, 1, сейчас);
 
          for (WheelScreen.Кнопка к : this.кнопки) {
@@ -650,12 +650,12 @@ public class WheelScreen extends class_437 {
       }
    }
 
-   public void method_25419() {
+   public void onClose() {
       this.уйти();
    }
 
-   public boolean method_25404(int keyCode, int scanCode, int modifiers) {
-      if (клавиша != null && клавиша.method_1417(keyCode, scanCode)) {
+   public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+      if (клавиша != null && клавиша.matches(keyCode, scanCode)) {
          if (this.клавишаОтпущена) {
             ждётОтпускания = true;
             this.уйти();
@@ -663,16 +663,16 @@ public class WheelScreen extends class_437 {
 
          return true;
       } else {
-         return super.method_25404(keyCode, scanCode, modifiers);
+         return super.keyPressed(keyCode, scanCode, modifiers);
       }
    }
 
-   public boolean method_16803(int keyCode, int scanCode, int modifiers) {
-      if (клавиша != null && клавиша.method_1417(keyCode, scanCode)) {
+   public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
+      if (клавиша != null && клавиша.matches(keyCode, scanCode)) {
          this.клавишаОтпущена = true;
       }
 
-      return super.method_16803(keyCode, scanCode, modifiers);
+      return super.keyReleased(keyCode, scanCode, modifiers);
    }
 
    @Environment(EnvType.CLIENT)

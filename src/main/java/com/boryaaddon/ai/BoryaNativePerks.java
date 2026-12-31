@@ -4,25 +4,25 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.МешокБори;
 import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.task.ЗапасБлоков;
-import net.minecraft.class_1263;
-import net.minecraft.class_1303;
-import net.minecraft.class_1322;
-import net.minecraft.class_1324;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_2246;
-import net.minecraft.class_2248;
-import net.minecraft.class_2281;
-import net.minecraft.class_2338;
-import net.minecraft.class_2398;
-import net.minecraft.class_243;
-import net.minecraft.class_2680;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-import net.minecraft.class_3417;
-import net.minecraft.class_3419;
-import net.minecraft.class_5134;
-import net.minecraft.class_1322.class_1323;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 
 public final class BoryaNativePerks {
    public static final String AGILITY_5 = "ловк5";
@@ -32,8 +32,8 @@ public final class BoryaNativePerks {
    public static final String BAG_2 = "меш2";
    public static final String BAG_3 = "меш3";
    public static final String BAG_5 = "меш5";
-   private static final class_2960 MOD_STAMINA_HP = class_2960.method_60655("boryaaddon", "borya_stamina_hp");
-   private static final class_2960 MOD_AGILITY_SPEED = class_2960.method_60655("boryaaddon", "borya_agility_speed");
+   private static final Identifier MOD_STAMINA_HP = Identifier.fromNamespaceAndPath("boryaaddon", "borya_stamina_hp");
+   private static final Identifier MOD_AGILITY_SPEED = Identifier.fromNamespaceAndPath("boryaaddon", "borya_agility_speed");
 
    private BoryaNativePerks() {
    }
@@ -42,10 +42,10 @@ public final class BoryaNativePerks {
       return OpenSkills.открыт("borya", skillId);
    }
 
-   public static void tickSecond(BoryaEntity borya, class_3218 sl, AddonBoryaState.Data st, long now) {
+   public static void tickSecond(BoryaEntity borya, ServerLevel sl, AddonBoryaState.Data st, long now) {
       double bonusHp = has("вын5") ? 24.0 : (has("вын3") ? 14.0 : (has("вын1") ? 6.0 : 0.0));
-      applyModifier(borya.method_5996(class_5134.field_23716), MOD_STAMINA_HP, bonusHp, class_1323.field_6328);
-      applyModifier(borya.method_5996(class_5134.field_23719), MOD_AGILITY_SPEED, 0.0, class_1323.field_6331);
+      applyModifier(borya.getAttribute(Attributes.MAX_HEALTH), MOD_STAMINA_HP, bonusHp, Operation.ADD_VALUE);
+      applyModifier(borya.getAttribute(Attributes.MOVEMENT_SPEED), MOD_AGILITY_SPEED, 0.0, Operation.ADD_MULTIPLIED_TOTAL);
       compactReserveBlockSlots(borya);
       if (has("вын1")) {
          double ene = borya.meters().value("энергия");
@@ -54,17 +54,17 @@ public final class BoryaNativePerks {
          }
       }
 
-      if (has("вын3") && borya.method_6032() < borya.method_6063() && borya.field_6012 % 60 == 0) {
+      if (has("вын3") && borya.getHealth() < borya.getMaxHealth() && borya.tickCount % 60 == 0) {
          double sat = borya.meters().value("сытость");
          if (sat > 0.25) {
-            borya.method_6025(1.5F);
+            borya.heal(1.5F);
          }
       }
 
-      if (has("меш3") && borya.field_6012 % 160 == 0) {
-         class_1799 main = borya.method_6047();
-         if (main.method_7963() && main.method_7919() > 0 && sl.method_8409().method_43057() < 0.35F) {
-            main.method_7974(main.method_7919() - 1);
+      if (has("меш3") && borya.tickCount % 160 == 0) {
+         ItemStack main = borya.getMainHandItem();
+         if (main.isDamageableItem() && main.getDamageValue() > 0 && sl.getRandom().nextFloat() < 0.35F) {
+            main.setDamageValue(main.getDamageValue() - 1);
          }
 
          double sat = borya.meters().value("сытость");
@@ -73,16 +73,16 @@ public final class BoryaNativePerks {
          }
       }
 
-      if (has("меш5") && borya.field_6012 % 200 == 0 && !borya.method_6113() && AddonBoryaState.countOccupiedSlots(borya.bag()) >= 21) {
+      if (has("меш5") && borya.tickCount % 200 == 0 && !borya.isSleeping() && AddonBoryaState.countOccupiedSlots(borya.bag()) >= 21) {
          boolean reserveBlocksFull = borya.bag() instanceof МешокБори mb && mb.блоковВЯчейке() >= 128 && ЗапасБлоков.всего(borya) >= 128;
-         class_2338 store = AddonBoryaState.findNearestStorageWithSpace(sl, borya.method_24515(), 16);
+         BlockPos store = AddonBoryaState.findNearestStorageWithSpace(sl, borya.blockPosition(), 16);
          if (store != null) {
-            class_1263 cont = resolveContainer(sl, store);
+            Container cont = resolveContainer(sl, store);
             if (cont != null) {
                int moved = AddonBoryaState.depositMatchingToContainer(borya.bag(), cont, stack -> isOverflowMaterial(stack, reserveBlocksFull), 0);
                if (moved > 0) {
-                  sl.method_14199(
-                     class_2398.field_11214, store.method_10263() + 0.5, store.method_10264() + 0.9, store.method_10260() + 0.5, 6, 0.25, 0.2, 0.25, 0.05
+                  sl.sendParticles(
+                     ParticleTypes.PORTAL, store.getX() + 0.5, store.getY() + 0.9, store.getZ() + 0.5, 6, 0.25, 0.2, 0.25, 0.05
                   );
                }
             }
@@ -91,112 +91,112 @@ public final class BoryaNativePerks {
    }
 
    private static void compactReserveBlockSlots(BoryaEntity borya) {
-      if (borya.bag() instanceof МешокБори bag && bag.method_5439() > 36) {
-         class_1799 s35 = bag.method_5438(35);
-         class_1799 s36 = bag.method_5438(36);
-         if (!s35.method_7960() && !s36.method_7960()) {
-            if (class_1799.method_31577(s35, s36)) {
-               int space = s35.method_7914() - s35.method_7947();
+      if (borya.bag() instanceof МешокБори bag && bag.getContainerSize() > 36) {
+         ItemStack s35 = bag.getItem(35);
+         ItemStack s36 = bag.getItem(36);
+         if (!s35.isEmpty() && !s36.isEmpty()) {
+            if (ItemStack.isSameItemSameComponents(s35, s36)) {
+               int space = s35.getMaxStackSize() - s35.getCount();
                if (space > 0) {
-                  int move = Math.min(space, s36.method_7947());
-                  s35.method_7933(move);
-                  s36.method_7934(move);
-                  if (s36.method_7960()) {
-                     bag.method_5447(36, class_1799.field_8037);
+                  int move = Math.min(space, s36.getCount());
+                  s35.grow(move);
+                  s36.shrink(move);
+                  if (s36.isEmpty()) {
+                     bag.setItem(36, ItemStack.EMPTY);
                   }
 
-                  bag.method_5431();
+                  bag.setChanged();
                }
             }
          }
       }
    }
 
-   private static class_1263 resolveContainer(class_3218 sl, class_2338 pos) {
-      class_2680 bs = sl.method_8320(pos);
-      if (bs.method_26204() instanceof class_2281 cb) {
-         class_1263 c = class_2281.method_17458(cb, bs, sl, pos, true);
+   private static Container resolveContainer(ServerLevel sl, BlockPos pos) {
+      BlockState bs = sl.getBlockState(pos);
+      if (bs.getBlock() instanceof ChestBlock cb) {
+         Container c = ChestBlock.getContainer(cb, bs, sl, pos, true);
          if (c != null) {
             return c;
          }
       }
 
-      return sl.method_8321(pos) instanceof class_1263 cont ? cont : null;
+      return sl.getBlockEntity(pos) instanceof Container cont ? cont : null;
    }
 
-   public static void onBoryaMinedBlock(BoryaEntity borya, class_3218 sl, class_2338 pos, class_2680 minedState) {
+   public static void onBoryaMinedBlock(BoryaEntity borya, ServerLevel sl, BlockPos pos, BlockState minedState) {
       if (has("меш2") && borya != null && sl != null && pos != null && minedState != null) {
-         class_1799 bonus = bonusDropForOre(minedState.method_26204());
-         if (!bonus.method_7960()) {
-            if (sl.method_8409().method_43057() < 0.4F) {
-               class_1799 rem = borya.stow(bonus);
-               if (!rem.method_7960()) {
-                  class_2248.method_9577(sl, pos, rem);
+         ItemStack bonus = bonusDropForOre(minedState.getBlock());
+         if (!bonus.isEmpty()) {
+            if (sl.getRandom().nextFloat() < 0.4F) {
+               ItemStack rem = borya.stow(bonus);
+               if (!rem.isEmpty()) {
+                  Block.popResource(sl, pos, rem);
                }
 
-               class_1303.method_31493(sl, class_243.method_24953(pos), 2 + sl.method_8409().method_43048(3));
-               sl.method_14199(class_2398.field_11211, pos.method_10263() + 0.5, pos.method_10264() + 0.5, pos.method_10260() + 0.5, 7, 0.3, 0.3, 0.3, 0.05);
-               sl.method_8396(null, pos, class_3417.field_26980, class_3419.field_15245, 0.55F, 1.35F);
+               ExperienceOrb.award(sl, Vec3.atCenterOf(pos), 2 + sl.getRandom().nextInt(3));
+               sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 7, 0.3, 0.3, 0.3, 0.05);
+               sl.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.55F, 1.35F);
             }
          }
       }
    }
 
-   private static class_1799 bonusDropForOre(class_2248 b) {
-      if (b == class_2246.field_10418 || b == class_2246.field_29219) {
-         return new class_1799(class_1802.field_8713);
-      } else if (b == class_2246.field_10212 || b == class_2246.field_29027) {
-         return new class_1799(class_1802.field_33400);
-      } else if (b == class_2246.field_10571 || b == class_2246.field_29026) {
-         return new class_1799(class_1802.field_33402);
-      } else if (b == class_2246.field_27120 || b == class_2246.field_29221) {
-         return new class_1799(class_1802.field_33401);
-      } else if (b == class_2246.field_10442 || b == class_2246.field_29029) {
-         return new class_1799(class_1802.field_8477);
-      } else if (b == class_2246.field_10013 || b == class_2246.field_29220) {
-         return new class_1799(class_1802.field_8687);
-      } else if (b == class_2246.field_10090 || b == class_2246.field_29028) {
-         return new class_1799(class_1802.field_8759, 2);
-      } else if (b == class_2246.field_10080 || b == class_2246.field_29030) {
-         return new class_1799(class_1802.field_8725, 2);
-      } else if (b == class_2246.field_10213) {
-         return new class_1799(class_1802.field_8155);
+   private static ItemStack bonusDropForOre(Block b) {
+      if (b == Blocks.COAL_ORE || b == Blocks.DEEPSLATE_COAL_ORE) {
+         return new ItemStack(Items.COAL);
+      } else if (b == Blocks.IRON_ORE || b == Blocks.DEEPSLATE_IRON_ORE) {
+         return new ItemStack(Items.RAW_IRON);
+      } else if (b == Blocks.GOLD_ORE || b == Blocks.DEEPSLATE_GOLD_ORE) {
+         return new ItemStack(Items.RAW_GOLD);
+      } else if (b == Blocks.COPPER_ORE || b == Blocks.DEEPSLATE_COPPER_ORE) {
+         return new ItemStack(Items.RAW_COPPER);
+      } else if (b == Blocks.DIAMOND_ORE || b == Blocks.DEEPSLATE_DIAMOND_ORE) {
+         return new ItemStack(Items.DIAMOND);
+      } else if (b == Blocks.EMERALD_ORE || b == Blocks.DEEPSLATE_EMERALD_ORE) {
+         return new ItemStack(Items.EMERALD);
+      } else if (b == Blocks.LAPIS_ORE || b == Blocks.DEEPSLATE_LAPIS_ORE) {
+         return new ItemStack(Items.LAPIS_LAZULI, 2);
+      } else if (b == Blocks.REDSTONE_ORE || b == Blocks.DEEPSLATE_REDSTONE_ORE) {
+         return new ItemStack(Items.REDSTONE, 2);
+      } else if (b == Blocks.NETHER_QUARTZ_ORE) {
+         return new ItemStack(Items.QUARTZ);
       } else {
-         return b == class_2246.field_23077 ? new class_1799(class_1802.field_8397, 3) : class_1799.field_8037;
+         return b == Blocks.NETHER_GOLD_ORE ? new ItemStack(Items.GOLD_NUGGET, 3) : ItemStack.EMPTY;
       }
    }
 
-   private static boolean isOverflowMaterial(class_1799 st, boolean allowBuildingBlocks) {
-      if (st.method_7960() || st.method_7963()) {
+   private static boolean isOverflowMaterial(ItemStack st, boolean allowBuildingBlocks) {
+      if (st.isEmpty() || st.isDamageableItem()) {
          return false;
       } else {
          return МешокБори.блок(st)
             ? allowBuildingBlocks
-            : st.method_31574(class_1802.field_29025)
-               || st.method_31574(class_1802.field_8110)
-               || st.method_31574(class_1802.field_20407)
-               || st.method_31574(class_1802.field_20401)
-               || st.method_31574(class_1802.field_20394)
-               || st.method_31574(class_1802.field_27021)
-               || st.method_31574(class_1802.field_8328)
-               || st.method_31574(class_1802.field_33401)
-               || st.method_31574(class_1802.field_8511);
+            : st.is(Items.COBBLED_DEEPSLATE)
+               || st.is(Items.GRAVEL)
+               || st.is(Items.ANDESITE)
+               || st.is(Items.DIORITE)
+               || st.is(Items.GRANITE)
+               || st.is(Items.TUFF)
+               || st.is(Items.NETHERRACK)
+               || st.is(Items.RAW_COPPER)
+               || st.is(Items.ROTTEN_FLESH);
       }
    }
 
-   private static void applyModifier(class_1324 inst, class_2960 id, double value, class_1323 op) {
+   private static void applyModifier(AttributeInstance inst, Identifier id, double value, Operation op) {
       if (inst != null) {
-         class_1322 existing = inst.method_6199(id);
+         AttributeModifier existing = inst.getModifier(id);
          if (value <= 0.0) {
             if (existing != null) {
-               inst.method_6200(id);
+               inst.removeModifier(id);
             }
          } else if (existing == null || !(Math.abs(existing.comp_2449() - value) < 1.0E-4)) {
             if (existing != null) {
-               inst.method_6200(id);
+               inst.removeModifier(id);
             }
 
-            inst.method_26837(new class_1322(id, value, op));
+            inst.addPermanentModifier(new AttributeModifier(id, value, op));
          }
       }
    }

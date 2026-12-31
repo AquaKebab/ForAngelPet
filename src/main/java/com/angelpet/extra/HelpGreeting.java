@@ -3,8 +3,8 @@ package com.angelpet.extra;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.Join;
-import net.minecraft.class_2561;
-import net.minecraft.class_3222;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 
 public final class HelpGreeting implements ModInitializer {
    static final String[] LINES = new String[]{
@@ -29,10 +29,10 @@ public final class HelpGreeting implements ModInitializer {
 
    public void onInitialize() {
       ServerPlayConnectionEvents.JOIN.register((Join)(var0, var1, var2) -> {
-         class_3222 var3 = var0.method_32311();
+         ServerPlayer var3 = var0.getPlayer();
 
          for (String var7 : LINES) {
-            var3.method_43496(class_2561.method_43470(var7));
+            var3.sendSystemMessage(Component.literal(var7));
          }
       });
    }

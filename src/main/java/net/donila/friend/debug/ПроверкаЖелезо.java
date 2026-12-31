@@ -10,28 +10,28 @@ import net.donila.friend.box.Box;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.Placed;
 import net.donila.friend.skills.OpenSkills;
-import net.minecraft.class_1263;
-import net.minecraft.class_1268;
-import net.minecraft.class_1304;
-import net.minecraft.class_1542;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_2244;
-import net.minecraft.class_2246;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_2363;
-import net.minecraft.class_238;
-import net.minecraft.class_2609;
-import net.minecraft.class_2680;
-import net.minecraft.class_2742;
-import net.minecraft.class_3218;
-import net.minecraft.class_3829;
-import net.minecraft.class_5218;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.AbstractFurnaceBlock;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Clearable;
+import net.minecraft.world.level.storage.LevelResource;
 
 final class ПроверкаЖелезо {
-   static final class_2338 ДОМ = ПроверкаДерево.ДОМ;
+   static final BlockPos ДОМ = ПроверкаДерево.ДОМ;
    static final int R = 3;
    private static final String[][] ВСЕ = new String[][]{
       {"borya", "добыча"},
@@ -66,13 +66,13 @@ final class ПроверкаЖелезо {
          с -> дома(
             навыки(с, ИНСТРУМЕНТЫ),
             ПроверкаЖелезо.Печь.НЕТ,
-            List.of(вещь(class_1802.field_8583, 8), вещь(class_1802.field_33400, 11), вещь(class_1802.field_8713, 2)),
-            вещь(class_1802.field_8528),
-            вещь(class_1802.field_8387),
-            вещь(class_1802.field_8062),
-            вещь(class_1802.field_8776),
-            вещь(class_1802.field_8431),
-            вещь(class_1802.field_20412, 8)
+            List.of(вещь(Items.OAK_LOG, 8), вещь(Items.RAW_IRON, 11), вещь(Items.COAL, 2)),
+            вещь(Items.STONE_SWORD),
+            вещь(Items.STONE_PICKAXE),
+            вещь(Items.STONE_AXE),
+            вещь(Items.STONE_SHOVEL),
+            вещь(Items.STONE_HOE),
+            вещь(Items.COBBLESTONE, 8)
          )
       ),
       new Проверка.Пункт(
@@ -83,11 +83,11 @@ final class ПроверкаЖелезо {
             дома(
                навыки(с, МЕЧ_И_КИРКА),
                ПроверкаЖелезо.Печь.ЕГО,
-               List.of(вещь(class_1802.field_8583, 8)),
-               вещь(class_1802.field_8528),
-               вещь(class_1802.field_8387)
+               List.of(вещь(Items.OAK_LOG, 8)),
+               вещь(Items.STONE_SWORD),
+               вещь(Items.STONE_PICKAXE)
             ),
-            вещь(class_1802.field_8620, 5)
+            вещь(Items.IRON_INGOT, 5)
          )
       ),
       new Проверка.Пункт(
@@ -97,11 +97,11 @@ final class ПроверкаЖелезо {
          с -> дома(
             навыки(с, МЕЧ_И_КИРКА),
             ПроверкаЖелезо.Печь.ЕГО,
-            List.of(вещь(class_1802.field_8583, 8)),
-            вещь(class_1802.field_8528),
-            вещь(class_1802.field_8387),
-            вещь(class_1802.field_33400, 5),
-            вещь(class_1802.field_8713, 1)
+            List.of(вещь(Items.OAK_LOG, 8)),
+            вещь(Items.STONE_SWORD),
+            вещь(Items.STONE_PICKAXE),
+            вещь(Items.RAW_IRON, 5),
+            вещь(Items.COAL, 1)
          )
       ),
       new Проверка.Пункт(
@@ -111,11 +111,11 @@ final class ПроверкаЖелезо {
          с -> дома(
             навыки(с, МЕЧ_И_КИРКА),
             ПроверкаЖелезо.Печь.ЕГО,
-            List.of(вещь(class_1802.field_8583, 8)),
-            вещь(class_1802.field_8528),
-            вещь(class_1802.field_8387),
-            вещь(class_1802.field_33400, 5),
-            вещь(class_1802.field_8713, 1)
+            List.of(вещь(Items.OAK_LOG, 8)),
+            вещь(Items.STONE_SWORD),
+            вещь(Items.STONE_PICKAXE),
+            вещь(Items.RAW_IRON, 5),
+            вещь(Items.COAL, 1)
          )
       ),
       new Проверка.Пункт(
@@ -126,10 +126,10 @@ final class ПроверкаЖелезо {
             навыки(с, МЕЧ_И_КИРКА),
             ПроверкаЖелезо.Печь.ЕГО,
             List.of(),
-            вещь(class_1802.field_8528),
-            вещь(class_1802.field_8387),
-            вещь(class_1802.field_33400, 5),
-            вещь(class_1802.field_8583, 4)
+            вещь(Items.STONE_SWORD),
+            вещь(Items.STONE_PICKAXE),
+            вещь(Items.RAW_IRON, 5),
+            вещь(Items.OAK_LOG, 4)
          )
       ),
       new Проверка.Пункт(
@@ -140,13 +140,13 @@ final class ПроверкаЖелезо {
             дома(
                навыки(с, МЕЧ_И_КИРКА),
                ПроверкаЖелезо.Печь.ЕГО,
-               List.of(вещь(class_1802.field_8583, 8)),
-               вещь(class_1802.field_8528),
-               вещь(class_1802.field_8387),
-               вещь(class_1802.field_33400, 5),
-               вещь(class_1802.field_8713, 2)
+               List.of(вещь(Items.OAK_LOG, 8)),
+               вещь(Items.STONE_SWORD),
+               вещь(Items.STONE_PICKAXE),
+               вещь(Items.RAW_IRON, 5),
+               вещь(Items.COAL, 2)
             ),
-            вещь(class_1802.field_8403)
+            вещь(Items.IRON_PICKAXE)
          )
       ),
       new Проверка.Пункт(
@@ -157,9 +157,9 @@ final class ПроверкаЖелезо {
             навыки(с, "добыча", "б1", "б2", "щит"),
             ПроверкаЖелезо.Печь.ЕГО,
             List.of(),
-            вещь(class_1802.field_33400, 25),
-            вещь(class_1802.field_8713, 4),
-            вещь(class_1802.field_8583, 8)
+            вещь(Items.RAW_IRON, 25),
+            вещь(Items.COAL, 4),
+            вещь(Items.OAK_LOG, 8)
          )
       ),
       new Проверка.Пункт(
@@ -169,12 +169,12 @@ final class ПроверкаЖелезо {
          с -> дома(
             навыки(с, МЕЧ_И_КИРКА),
             ПроверкаЖелезо.Печь.ТВОЯ_ЗАНЯТА,
-            List.of(вещь(class_1802.field_8583, 8)),
-            вещь(class_1802.field_8528),
-            вещь(class_1802.field_8387),
-            вещь(class_1802.field_33400, 5),
-            вещь(class_1802.field_8713, 1),
-            вещь(class_1802.field_20412, 8)
+            List.of(вещь(Items.OAK_LOG, 8)),
+            вещь(Items.STONE_SWORD),
+            вещь(Items.STONE_PICKAXE),
+            вещь(Items.RAW_IRON, 5),
+            вещь(Items.COAL, 1),
+            вещь(Items.COBBLESTONE, 8)
          )
       ),
       new Проверка.Пункт(
@@ -185,13 +185,13 @@ final class ПроверкаЖелезо {
             дома(
                навыки(с, МЕЧ_И_КИРКА),
                ПроверкаЖелезо.Печь.ЕГО,
-               List.of(вещь(class_1802.field_8583, 8)),
-               вещь(class_1802.field_8528),
-               вещь(class_1802.field_8387),
-               вещь(class_1802.field_33400, 2),
-               вещь(class_1802.field_8713, 1)
+               List.of(вещь(Items.OAK_LOG, 8)),
+               вещь(Items.STONE_SWORD),
+               вещь(Items.STONE_PICKAXE),
+               вещь(Items.RAW_IRON, 2),
+               вещь(Items.COAL, 1)
             ),
-            вещь(class_1802.field_8620, 3)
+            вещь(Items.IRON_INGOT, 3)
          )
       ),
       new Проверка.Пункт(
@@ -203,15 +203,15 @@ final class ПроверкаЖелезо {
                дома(
                   навыки(с, МЕЧ_И_КИРКА),
                   ПроверкаЖелезо.Печь.НЕТ,
-                  List.of(вещь(class_1802.field_8583, 8)),
-                  вещь(class_1802.field_8528),
-                  вещь(class_1802.field_8387),
-                  вещь(class_1802.field_33400, 5),
-                  вещь(class_1802.field_8713, 1)
+                  List.of(вещь(Items.OAK_LOG, 8)),
+                  вещь(Items.STONE_SWORD),
+                  вещь(Items.STONE_PICKAXE),
+                  вещь(Items.RAW_IRON, 5),
+                  вещь(Items.COAL, 1)
                ),
-               вещь(class_1802.field_20412, 3)
+               вещь(Items.COBBLESTONE, 3)
             ),
-            вещь(class_1802.field_20412, 5)
+            вещь(Items.COBBLESTONE, 5)
          )
       ),
       new Проверка.Пункт(
@@ -222,10 +222,10 @@ final class ПроверкаЖелезо {
             навыки(с, МЕЧ_И_КИРКА),
             ПроверкаЖелезо.Печь.ЕГО,
             List.of(),
-            вещь(class_1802.field_8528),
-            вещь(class_1802.field_8387),
-            вещь(class_1802.field_33400, 5),
-            вещь(class_1802.field_8583, 1)
+            вещь(Items.STONE_SWORD),
+            вещь(Items.STONE_PICKAXE),
+            вещь(Items.RAW_IRON, 5),
+            вещь(Items.OAK_LOG, 1)
          )
       ),
       new Проверка.Пункт(
@@ -236,12 +236,12 @@ final class ПроверкаЖелезо {
             дома(
                навыки(с, МЕЧ_И_КИРКА),
                ПроверкаЖелезо.Печь.ЕГО,
-               List.of(вещь(class_1802.field_8583, 8)),
-               вещь(class_1802.field_8528),
-               вещь(class_1802.field_8387),
-               вещь(class_1802.field_8620, 3)
+               List.of(вещь(Items.OAK_LOG, 8)),
+               вещь(Items.STONE_SWORD),
+               вещь(Items.STONE_PICKAXE),
+               вещь(Items.IRON_INGOT, 3)
             ),
-            вещь(class_1802.field_8620, 3)
+            вещь(Items.IRON_INGOT, 3)
          )
       ),
       new Проверка.Пункт(
@@ -253,12 +253,12 @@ final class ПроверкаЖелезо {
             навыки(с, МЕЧ_И_КИРКА);
             ПроверкаКирки.мешок(б, 0, 10.0);
             б.запасЖелеза().сброс();
-            б.stow(вещь(class_1802.field_8528));
-            б.stow(вещь(class_1802.field_8387));
-            б.stow(вещь(class_1802.field_33400, 8));
-            б.stow(вещь(class_1802.field_8713, 3));
-            б.кирка().добыл(class_1802.field_33400, 8);
-            б.кирка().добыл(class_1802.field_8713, 3);
+            б.stow(вещь(Items.STONE_SWORD));
+            б.stow(вещь(Items.STONE_PICKAXE));
+            б.stow(вещь(Items.RAW_IRON, 8));
+            б.stow(вещь(Items.COAL, 3));
+            б.кирка().добыл(Items.RAW_IRON, 8);
+            б.кирка().добыл(Items.COAL, 3);
          })
       ),
       new Проверка.Пункт(
@@ -268,12 +268,12 @@ final class ПроверкаЖелезо {
          с -> дома(
             навыки(с, МЕЧ_И_КИРКА),
             ПроверкаЖелезо.Печь.НЕТ,
-            List.of(вещь(class_1802.field_8583, 8)),
-            вещь(class_1802.field_8528),
-            вещь(class_1802.field_8387),
-            вещь(class_1802.field_33400, 5),
-            вещь(class_1802.field_8713, 1),
-            вещь(class_1802.field_20412, 8)
+            List.of(вещь(Items.OAK_LOG, 8)),
+            вещь(Items.STONE_SWORD),
+            вещь(Items.STONE_PICKAXE),
+            вещь(Items.RAW_IRON, 5),
+            вещь(Items.COAL, 1),
+            вещь(Items.COBBLESTONE, 8)
          )
       ),
       new Проверка.Пункт(
@@ -283,11 +283,11 @@ final class ПроверкаЖелезо {
          с -> дома(
             навыки(с, МЕЧ_И_КИРКА),
             ПроверкаЖелезо.Печь.ЕГО,
-            List.of(вещь(class_1802.field_8583, 8)),
-            вещь(class_1802.field_8528),
-            вещь(class_1802.field_8387),
-            вещь(class_1802.field_33400, 5),
-            вещь(class_1802.field_8713, 1)
+            List.of(вещь(Items.OAK_LOG, 8)),
+            вещь(Items.STONE_SWORD),
+            вещь(Items.STONE_PICKAXE),
+            вещь(Items.RAW_IRON, 5),
+            вещь(Items.COAL, 1)
          )
       ),
       new Проверка.Пункт(
@@ -297,11 +297,11 @@ final class ПроверкаЖелезо {
          с -> дома(
             навыки(с, МЕЧ_И_КИРКА),
             ПроверкаЖелезо.Печь.ЕГО,
-            List.of(вещь(class_1802.field_8583, 8)),
-            вещь(class_1802.field_8528),
-            вещь(class_1802.field_8387),
-            вещь(class_1802.field_33400, 5),
-            вещь(class_1802.field_8713, 1)
+            List.of(вещь(Items.OAK_LOG, 8)),
+            вещь(Items.STONE_SWORD),
+            вещь(Items.STONE_PICKAXE),
+            вещь(Items.RAW_IRON, 5),
+            вещь(Items.COAL, 1)
          )
       ),
       new Проверка.Пункт(
@@ -311,11 +311,11 @@ final class ПроверкаЖелезо {
          с -> дома(
             навыки(с, МЕЧ_И_КИРКА),
             ПроверкаЖелезо.Печь.ЕГО,
-            List.of(вещь(class_1802.field_8583, 8)),
-            вещь(class_1802.field_8528),
-            вещь(class_1802.field_8387),
-            вещь(class_1802.field_33400, 5),
-            вещь(class_1802.field_8713, 1)
+            List.of(вещь(Items.OAK_LOG, 8)),
+            вещь(Items.STONE_SWORD),
+            вещь(Items.STONE_PICKAXE),
+            вещь(Items.RAW_IRON, 5),
+            вещь(Items.COAL, 1)
          )
       )
    );
@@ -323,7 +323,7 @@ final class ПроверкаЖелезо {
    private ПроверкаЖелезо() {
    }
 
-   static void безСледов(class_3218 мир) {
+   static void безСледов(ServerLevel мир) {
       Path файл = файлНавыков(мир);
       if (Files.exists(файл)) {
          try {
@@ -339,25 +339,25 @@ final class ПроверкаЖелезо {
             McFriend.LOGGER.warn("ПРОВЕРКА | железо: навыки не вернул", e);
          }
 
-         int x = ДОМ.method_10263();
-         int z = ДОМ.method_10260();
+         int x = ДОМ.getX();
+         int z = ДОМ.getZ();
          int y = ПроверкаДерево.рельеф(мир, x, z);
 
-         for (class_2338 p : class_2338.method_10094(x - 3 - 10, y - 3, z - 3 - 10, x + 3 + 10, y + 6, z + 3 + 10)) {
-            if (мир.method_8320(p).method_27852(class_2246.field_10181)) {
-               class_3829.method_16825(мир.method_8321(p));
-               мир.method_8652(p, class_2246.field_10124.method_9564(), 2);
+         for (BlockPos p : BlockPos.betweenClosed(x - 3 - 10, y - 3, z - 3 - 10, x + 3 + 10, y + 6, z + 3 + 10)) {
+            if (мир.getBlockState(p).is(Blocks.FURNACE)) {
+               Clearable.tryClear(мир.getBlockEntity(p));
+               мир.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
             }
          }
 
-         for (class_1542 e : мир.method_18467(class_1542.class, new class_238(x - 3 - 12, y - 6, z - 3 - 12, x + 3 + 12, y + 12, z + 3 + 12))) {
-            e.method_31472();
+         for (ItemEntity e : мир.getEntitiesOfClass(ItemEntity.class, new AABB(x - 3 - 12, y - 6, z - 3 - 12, x + 3 + 12, y + 12, z + 3 + 12))) {
+            e.discard();
          }
       }
    }
 
-   private static Path файлНавыков(class_3218 мир) {
-      return мир.method_8503().method_27050(class_5218.field_24188).resolve("железо-навыки.txt");
+   private static Path файлНавыков(ServerLevel мир) {
+      return мир.getServer().method_27050(LevelResource.ROOT).resolve("железо-навыки.txt");
    }
 
    private static Проверка.Сцена навыки(Проверка.Сцена с, String... ид) {
@@ -383,77 +383,77 @@ final class ПроверкаЖелезо {
       return с;
    }
 
-   static class_2338 печка(class_3218 мир) {
-      return new class_2338(ДОМ.method_10263() + 2, ПроверкаДерево.рельеф(мир, ДОМ.method_10263(), ДОМ.method_10260()), ДОМ.method_10260());
+   static BlockPos печка(ServerLevel мир) {
+      return new BlockPos(ДОМ.getX() + 2, ПроверкаДерево.рельеф(мир, ДОМ.getX(), ДОМ.getZ()), ДОМ.getZ());
    }
 
-   private static void инвентарь(BoryaEntity б, class_1799... вещи) {
-      б.bag().method_5448();
-      б.bag().method_5447(35, new class_1799(class_1802.field_8831, 64));
-      б.bag().method_5447(36, new class_1799(class_1802.field_8831, 64));
+   private static void инвентарь(BoryaEntity б, ItemStack... вещи) {
+      б.bag().clearContent();
+      б.bag().setItem(35, new ItemStack(Items.DIRT, 64));
+      б.bag().setItem(36, new ItemStack(Items.DIRT, 64));
 
-      for (class_1799 s : вещи) {
-         class_1799 остаток = б.stow(s);
-         if (!остаток.method_7960()) {
+      for (ItemStack s : вещи) {
+         ItemStack остаток = б.stow(s);
+         if (!остаток.isEmpty()) {
             McFriend.LOGGER.warn("ПРОВЕРКА | железо: в инвентарь не влезло {}", остаток);
          }
       }
 
-      б.method_6122(class_1268.field_5808, class_1799.field_8037);
+      б.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 
-      for (class_1304 место : new class_1304[]{
-         class_1304.field_6171, class_1304.field_6169, class_1304.field_6174, class_1304.field_6172, class_1304.field_6166
+      for (EquipmentSlot место : new EquipmentSlot[]{
+         EquipmentSlot.OFFHAND, EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
       }) {
-         б.method_5673(место, class_1799.field_8037);
+         б.setItemSlot(место, ItemStack.EMPTY);
       }
 
       б.flip("ходить за мной", false);
    }
 
-   private static Проверка.Сцена дома(Проверка.Сцена с, ПроверкаЖелезо.Печь печь, List<class_1799> вСундуке, class_1799... вещи) {
-      class_3218 мир = с.мир;
-      int x = ДОМ.method_10263();
-      int z = ДОМ.method_10260();
+   private static Проверка.Сцена дома(Проверка.Сцена с, ПроверкаЖелезо.Печь печь, List<ItemStack> вСундуке, ItemStack... вещи) {
+      ServerLevel мир = с.мир;
+      int x = ДОМ.getX();
+      int z = ДОМ.getZ();
       int y = ПроверкаДерево.рельеф(мир, x, z);
-      class_2338 сундук = new class_2338(x + 2, y, z - 2);
-      class_2338 гдеПечка = печка(мир);
+      BlockPos сундук = new BlockPos(x + 2, y, z - 2);
+      BlockPos гдеПечка = печка(мир);
       Placed.ставитНачал();
 
       try {
          с.домик(ДОМ, 3, true);
-         мир.method_8652(new class_2338(x, y + 1, z + 3), class_2246.field_10033.method_9564(), 2);
-         мир.method_8652(new class_2338(x, y, z + 3), class_2246.field_10161.method_9564(), 2);
-         мир.method_8652(new class_2338(x - 3, y + 1, z), class_2246.field_10124.method_9564(), 2);
-         мир.method_8652(new class_2338(x - 3, y, z), class_2246.field_10124.method_9564(), 2);
-         class_2680 кровать = (class_2680)class_2246.field_10069.method_9564().method_11657(class_2244.field_11177, class_2350.field_11043);
-         мир.method_8652(new class_2338(x - 2, y, z - 1), (class_2680)кровать.method_11657(class_2244.field_9967, class_2742.field_12557), 2);
-         мир.method_8652(new class_2338(x - 2, y, z - 2), (class_2680)кровать.method_11657(class_2244.field_9967, class_2742.field_12560), 2);
-         мир.method_8652(сундук, class_2246.field_10034.method_9564(), 2);
-         мир.method_8652(new class_2338(x + 2, y, z + 2), class_2246.field_9980.method_9564(), 2);
+         мир.setBlock(new BlockPos(x, y + 1, z + 3), Blocks.GLASS.defaultBlockState(), 2);
+         мир.setBlock(new BlockPos(x, y, z + 3), Blocks.OAK_PLANKS.defaultBlockState(), 2);
+         мир.setBlock(new BlockPos(x - 3, y + 1, z), Blocks.AIR.defaultBlockState(), 2);
+         мир.setBlock(new BlockPos(x - 3, y, z), Blocks.AIR.defaultBlockState(), 2);
+         BlockState кровать = (BlockState)Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.NORTH);
+         мир.setBlock(new BlockPos(x - 2, y, z - 1), (BlockState)кровать.setValue(BedBlock.PART, BedPart.FOOT), 2);
+         мир.setBlock(new BlockPos(x - 2, y, z - 2), (BlockState)кровать.setValue(BedBlock.PART, BedPart.HEAD), 2);
+         мир.setBlock(сундук, Blocks.CHEST.defaultBlockState(), 2);
+         мир.setBlock(new BlockPos(x + 2, y, z + 2), Blocks.CRAFTING_TABLE.defaultBlockState(), 2);
          if (печь != ПроверкаЖелезо.Печь.НЕТ) {
-            мир.method_8652(гдеПечка, (class_2680)class_2246.field_10181.method_9564().method_11657(class_2363.field_11104, class_2350.field_11039), 2);
+            мир.setBlock(гдеПечка, (BlockState)Blocks.FURNACE.defaultBlockState().setValue(AbstractFurnaceBlock.FACING, Direction.WEST), 2);
          }
       } finally {
          Placed.ставитКончил();
       }
 
-      if (печь == ПроверкаЖелезо.Печь.ТВОЯ_ЗАНЯТА && мир.method_8321(гдеПечка) instanceof class_2609 твоя) {
-         твоя.method_5447(0, new class_1799(class_1802.field_8046, 16));
-         твоя.method_5447(1, new class_1799(class_1802.field_8713, 4));
+      if (печь == ПроверкаЖелезо.Печь.ТВОЯ_ЗАНЯТА && мир.getBlockEntity(гдеПечка) instanceof AbstractFurnaceBlockEntity твоя) {
+         твоя.setItem(0, new ItemStack(Items.BEEF, 16));
+         твоя.setItem(1, new ItemStack(Items.COAL, 4));
       }
 
-      class_1263 ящик = Box.at(мир, сундук);
+      Container ящик = Box.at(мир, сундук);
       if (ящик != null) {
          for (int i = 0; i < вСундуке.size(); i++) {
-            ящик.method_5447(i, вСундуке.get(i).method_7972());
+            ящик.setItem(i, вСундуке.get(i).copy());
          }
       }
 
-      с.наМесте(new class_2338(x - 1, y, z + 1), -135.0F);
-      class_2338 кроватьБори = new class_2338(x - 2, y, z - 2);
+      с.наМесте(new BlockPos(x - 1, y, z + 1), -135.0F);
+      BlockPos кроватьБори = new BlockPos(x - 2, y, z - 2);
       return с.потом(б -> {
          инвентарь(б, вещи);
-         б.method_5859(x + 0.5, y, z + 0.5);
+         б.teleportTo(x + 0.5, y, z + 0.5);
          б.кровать().назначить(б, кроватьБори);
          б.запасЖелеза().сброс();
          if (печь == ПроверкаЖелезо.Печь.ЕГО) {
@@ -462,20 +462,20 @@ final class ПроверкаЖелезо {
       });
    }
 
-   private static class_1799 вещь(class_1792 что) {
-      return new class_1799(что);
+   private static ItemStack вещь(Item что) {
+      return new ItemStack(что);
    }
 
-   private static class_1799 вещь(class_1792 что, int сколько) {
-      return new class_1799(что, сколько);
+   private static ItemStack вещь(Item что, int сколько) {
+      return new ItemStack(что, сколько);
    }
 
-   private static Проверка.Сцена тебеВРуку(Проверка.Сцена с, class_1799 что) {
-      return с.через(1, б -> с.ты.method_31548().method_5447(с.ты.method_31548().field_7545, что.method_7972()));
+   private static Проверка.Сцена тебеВРуку(Проверка.Сцена с, ItemStack что) {
+      return с.через(1, б -> с.ты.getInventory().setItem(с.ты.getInventory().selected, что.copy()));
    }
 
-   private static Проверка.Сцена тебеВСоседнюю(Проверка.Сцена с, class_1799 что) {
-      return с.через(1, б -> с.ты.method_31548().method_5447((с.ты.method_31548().field_7545 + 1) % 9, что.method_7972()));
+   private static Проверка.Сцена тебеВСоседнюю(Проверка.Сцена с, ItemStack что) {
+      return с.через(1, б -> с.ты.getInventory().setItem((с.ты.getInventory().selected + 1) % 9, что.copy()));
    }
 
    private enum Печь {

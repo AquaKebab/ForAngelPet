@@ -9,11 +9,11 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
-import net.minecraft.class_1301;
-import net.minecraft.class_1657;
-import net.minecraft.class_243;
-import net.minecraft.class_2487;
-import net.minecraft.class_3218;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 
 public final class ДолгийБег {
    static final long ПЕРВАЯ = 2400L;
@@ -29,7 +29,7 @@ public final class ДолгийБег {
    private long стоим;
    private boolean второй;
    private int сказано;
-   private final ArrayDeque<class_243> тыБыл = new ArrayDeque<>();
+   private final ArrayDeque<Vec3> тыБыл = new ArrayDeque<>();
    private UUID чей;
    private long записан = -4611686018427387904L;
    private String ждёт = "";
@@ -58,19 +58,19 @@ public final class ДолгийБег {
    }
 
    public void tick(BoryaEntity who) {
-      if (who.field_6012 % 20 == 0 && who.method_37908() instanceof class_3218 мир) {
-         class_1657 ты = мир.method_8604(
-            who.method_23317(), who.method_23318(), who.method_23321(), -1.0, кто -> class_1301.field_6155.test(кто) && кто.method_5805()
+      if (who.tickCount % 20 == 0 && who.level() instanceof ServerLevel мир) {
+         Player ты = мир.getNearestPlayer(
+            who.getX(), who.getY(), who.getZ(), -1.0, кто -> EntitySelector.NO_SPECTATORS.test(кто) && кто.isAlive()
          );
          if (ты == null) {
             this.тыБыл.clear();
          } else {
             this.записать(мир, ты);
-            if (ты.method_6113()) {
+            if (ты.isSleeping()) {
                this.сначала("ты лёг");
             } else {
                HomeMemory.Дом дом = who.дом().дом();
-               if (дом != null && Math.hypot(ты.method_23317() - дом.x(), ты.method_23321() - дом.z()) <= 16.0) {
+               if (дом != null && Math.hypot(ты.getX() - дом.x(), ты.getZ() - дом.z()) <= 16.0) {
                   this.сначала("ты у дома");
                } else {
                   if (вместе(who, ты) && this.бежишь(мир, ты)) {
@@ -93,27 +93,27 @@ public final class ДолгийБег {
       }
    }
 
-   private void записать(class_3218 мир, class_1657 ты) {
-      long сейчас = мир.method_8510();
-      if (!ты.method_5667().equals(this.чей) || сейчас - this.записан > 25L) {
+   private void записать(ServerLevel мир, Player ты) {
+      long сейчас = мир.getGameTime();
+      if (!ты.getUUID().equals(this.чей) || сейчас - this.записан > 25L) {
          this.тыБыл.clear();
       }
 
-      this.чей = ты.method_5667();
+      this.чей = ты.getUUID();
       this.записан = сейчас;
-      this.тыБыл.addLast(ты.method_19538());
+      this.тыБыл.addLast(ты.position());
 
       while (this.тыБыл.size() > 11) {
          this.тыБыл.removeFirst();
       }
    }
 
-   static boolean вместе(BoryaEntity who, class_1657 ты) {
+   static boolean вместе(BoryaEntity who, Player ты) {
       Task дело = who.tasks().current();
-      return who.method_5739(ты) <= 60.0
+      return who.distanceTo(ты) <= 60.0
          && (дело == null || дело instanceof Follow || дело instanceof NothingToDo)
          && !who.ordered()
-         && !who.method_6113()
+         && !who.isSleeping()
          && !who.вОбмороке()
          && !who.уДома()
          && !who.шахта().нельзяЗаТобой()
@@ -121,30 +121,30 @@ public final class ДолгийБег {
          && who.былРядом();
    }
 
-   private boolean бежишь(class_3218 мир, class_1657 ты) {
-      if (ты.method_5624()
-         && !ты.method_5799()
-         && !ты.method_5765()
-         && !ты.method_6128()
-         && !ты.method_31549().field_7479
+   private boolean бежишь(ServerLevel мир, Player ты) {
+      if (ты.isSprinting()
+         && !ты.isInWater()
+         && !ты.isPassenger()
+         && !ты.isFallFlying()
+         && !ты.getAbilities().flying
          && this.тыБыл.size() > 10
-         && !Where.подЗемлёй(мир, ты.method_24515())) {
-         class_243 тогда = this.тыБыл.peekFirst();
-         class_243 сейчас = this.тыБыл.peekLast();
-         return Math.hypot(сейчас.field_1352 - тогда.field_1352, сейчас.field_1350 - тогда.field_1350) > 30.0;
+         && !Where.подЗемлёй(мир, ты.blockPosition())) {
+         Vec3 тогда = this.тыБыл.peekFirst();
+         Vec3 сейчас = this.тыБыл.peekLast();
+         return Math.hypot(сейчас.x - тогда.x, сейчас.z - тогда.z) > 30.0;
       } else {
          return false;
       }
    }
 
-   private void сказать(BoryaEntity who, class_3218 мир, class_1657 ты) {
-      long сейчас = мир.method_8510();
+   private void сказать(BoryaEntity who, ServerLevel мир, Player ты) {
+      long сейчас = мир.getGameTime();
       if (!вместе(who, ты)) {
          this.ждать(сейчас, "Боря занят своим или не рядом");
       } else if (who.bubble().говорит()) {
          this.ждать(сейчас, "Боря говорит другое");
       } else if (!who.злитсяМолчит(null) && !who.молчитБезТебя() && who.said().можно(Lines.ДОЛГИЙ_БЕГ, сейчас)) {
-         double было = who.method_5739(ты);
+         double было = who.distanceTo(ты);
          if (было > 10.0 && !Teleport.заСпину(who, ты, 10.0)) {
             this.ждать(сейчас, "до тебя дальше 10 блоков, а за спину не перенести: ты смотришь на него или места нет");
          } else {
@@ -158,7 +158,7 @@ public final class ДолгийБег {
                      new Object[]{
                         секунд,
                         this.второй ? " (снова)" : "",
-                        String.format(Locale.ROOT, "%.1f", who.method_5739(ты)),
+                        String.format(Locale.ROOT, "%.1f", who.distanceTo(ты)),
                         String.format(Locale.ROOT, "%.1f", было)
                      }
                   );
@@ -195,16 +195,16 @@ public final class ДолгийБег {
       this.второй = false;
    }
 
-   public void save(class_2487 tag) {
-      tag.method_10544("ДолгийБег", this.бег);
-      tag.method_10544("ДолгийБегСтоим", this.стоим);
-      tag.method_10556("ДолгийБегВторой", this.второй);
+   public void save(CompoundTag tag) {
+      tag.putLong("ДолгийБег", this.бег);
+      tag.putLong("ДолгийБегСтоим", this.стоим);
+      tag.putBoolean("ДолгийБегВторой", this.второй);
    }
 
-   public void load(class_2487 tag) {
-      this.бег = tag.method_10537("ДолгийБег");
-      this.стоим = tag.method_10537("ДолгийБегСтоим");
-      this.второй = tag.method_10577("ДолгийБегВторой");
+   public void load(CompoundTag tag) {
+      this.бег = tag.getLong("ДолгийБег");
+      this.стоим = tag.getLong("ДолгийБегСтоим");
+      this.второй = tag.getBoolean("ДолгийБегВторой");
       this.тыБыл.clear();
    }
 }

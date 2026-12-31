@@ -13,28 +13,28 @@ import net.donila.friend.entity.ModEntities;
 import net.donila.friend.task.Burrow;
 import net.donila.friend.task.Spots;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.minecraft.class_1297;
-import net.minecraft.class_1299;
-import net.minecraft.class_1304;
-import net.minecraft.class_1308;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_2168;
-import net.minecraft.class_2170;
-import net.minecraft.class_2321;
-import net.minecraft.class_2338;
-import net.minecraft.class_243;
-import net.minecraft.class_2487;
-import net.minecraft.class_2561;
-import net.minecraft.class_3138;
-import net.minecraft.class_3218;
-import net.minecraft.class_3532;
-import net.minecraft.class_5819;
-import net.minecraft.class_7733;
-import net.minecraft.class_7924;
-import net.minecraft.class_9300;
-import net.minecraft.class_9334;
-import net.minecraft.class_6880.class_6883;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.synchronization.SuggestionProviders;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.commands.SummonCommand;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.commands.arguments.ResourceArgument;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.component.Unbreakable;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.Holder.Reference;
 
 public final class BoryaCommand {
    private static final int ДАЛЬ_НЕ_БОЛЬШЕ = 64;
@@ -52,130 +52,130 @@ public final class BoryaCommand {
       CommandRegistrationCallback.EVENT
          .register(
             (CommandRegistrationCallback)(dispatcher, registry, environment) -> dispatcher.register(
-               (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)class_2170.method_9247("боря")
-                        .requires(кто -> ДЛЯ_РЕБЯТ || кто.method_9259(2)))
-                     .then(class_2170.method_9247("очнись").executes(c -> очнись((class_2168)c.getSource()))))
+               (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("боря")
+                        .requires(кто -> ДЛЯ_РЕБЯТ || кто.hasPermission(2)))
+                     .then(Commands.literal("очнись").executes(c -> очнись((CommandSourceStack)c.getSource()))))
                   .then(
-                     ((LiteralArgumentBuilder)class_2170.method_9247("моб").requires(кто -> кто.method_9259(2)))
+                     ((LiteralArgumentBuilder)Commands.literal("моб").requires(кто -> кто.hasPermission(2)))
                         .then(
                            ((RequiredArgumentBuilder)((RequiredArgumentBuilder)места(
-                                    class_2170.method_9244("кто", class_7733.method_45603(registry, class_7924.field_41266)).suggests(class_2321.field_10935),
+                                    Commands.argument("кто", ResourceArgument.resource(registry, Registries.ENTITY_TYPE)).suggests(SuggestionProviders.SUMMONABLE_ENTITIES),
                                     false
                                  ))
                                  .then(слово("дома", false, BoryaCommand.Где.ДОМА)))
-                              .then(места(class_2170.method_9244("блоков", IntegerArgumentType.integer(1, 64)), true))
+                              .then(места(Commands.argument("блоков", IntegerArgumentType.integer(1, 64)), true))
                         )
                   )
             )
          );
    }
 
-   private static <T extends ArgumentBuilder<class_2168, T>> T места(T узел, boolean сЧислом) {
+   private static <T extends ArgumentBuilder<CommandSourceStack, T>> T места(T узел, boolean сЧислом) {
       return (T)узел.executes(c -> моб(c, сЧислом, BoryaCommand.Где.ПЕРЕД, false))
-         .then(class_2170.method_9247("шлем").executes(c -> моб(c, сЧислом, BoryaCommand.Где.ПЕРЕД, true)))
+         .then(Commands.literal("шлем").executes(c -> моб(c, сЧислом, BoryaCommand.Где.ПЕРЕД, true)))
          .then(слово("сзади", сЧислом, BoryaCommand.Где.СЗАДИ))
-         .then(class_2170.method_9247("от").then(слово("тебя", сЧислом, BoryaCommand.Где.ОТ_ТЕБЯ)))
-         .then(class_2170.method_9247("за").then(слово("тобой", сЧислом, BoryaCommand.Где.ЗА_ТОБОЙ)))
-         .then(class_2170.method_9247("у").then(слово("тебя", сЧислом, BoryaCommand.Где.У_ТЕБЯ)));
+         .then(Commands.literal("от").then(слово("тебя", сЧислом, BoryaCommand.Где.ОТ_ТЕБЯ)))
+         .then(Commands.literal("за").then(слово("тобой", сЧислом, BoryaCommand.Где.ЗА_ТОБОЙ)))
+         .then(Commands.literal("у").then(слово("тебя", сЧислом, BoryaCommand.Где.У_ТЕБЯ)));
    }
 
-   private static LiteralArgumentBuilder<class_2168> слово(String слово, boolean сЧислом, BoryaCommand.Где где) {
-      return (LiteralArgumentBuilder<class_2168>)((LiteralArgumentBuilder)class_2170.method_9247(слово).executes(c -> моб(c, сЧислом, где, false)))
-         .then(class_2170.method_9247("шлем").executes(c -> моб(c, сЧислом, где, true)));
+   private static LiteralArgumentBuilder<CommandSourceStack> слово(String слово, boolean сЧислом, BoryaCommand.Где где) {
+      return (LiteralArgumentBuilder<CommandSourceStack>)((LiteralArgumentBuilder)Commands.literal(слово).executes(c -> моб(c, сЧислом, где, false)))
+         .then(Commands.literal("шлем").executes(c -> моб(c, сЧислом, где, true)));
    }
 
-   private static int очнись(class_2168 откуда) {
+   private static int очнись(CommandSourceStack откуда) {
       int сколько = 0;
 
-      for (class_3218 мир : откуда.method_9211().method_3738()) {
-         for (BoryaEntity боря : мир.method_18198(ModEntities.BORYA, BoryaEntity::погиб)) {
+      for (ServerLevel мир : откуда.getServer().method_3738()) {
+         for (BoryaEntity боря : мир.getEntities(ModEntities.BORYA, BoryaEntity::погиб)) {
             боря.очнуться();
             сколько++;
          }
       }
 
       int всего = сколько;
-      откуда.method_9226(() -> class_2561.method_43470(всего == 0 ? "Боря и так в сознании" : "Боря очнулся"), false);
+      откуда.sendSuccess(() -> Component.literal(всего == 0 ? "Боря и так в сознании" : "Боря очнулся"), false);
       return всего;
    }
 
-   private static int моб(CommandContext<class_2168> c, boolean сЧислом, BoryaCommand.Где где, boolean шлем) throws CommandSyntaxException {
-      class_2168 откуда = (class_2168)c.getSource();
-      class_6883<class_1299<?>> кто = class_7733.method_45610(c, "кто");
+   private static int моб(CommandContext<CommandSourceStack> c, boolean сЧислом, BoryaCommand.Где где, boolean шлем) throws CommandSyntaxException {
+      CommandSourceStack откуда = (CommandSourceStack)c.getSource();
+      Reference<EntityType<?>> кто = ResourceArgument.getSummonableEntityType(c, "кто");
       int блоков = сЧислом ? IntegerArgumentType.getInteger(c, "блоков") : где.даль;
-      class_3218 мир = откуда.method_9225();
-      class_243 я = откуда.method_9222();
+      ServerLevel мир = откуда.getLevel();
+      Vec3 я = откуда.getPosition();
       BoryaEntity боря = null;
 
-      for (BoryaEntity любой : мир.method_18198(ModEntities.BORYA, всякий -> true)) {
-         if (боря == null || любой.method_5707(я) < боря.method_5707(я)) {
+      for (BoryaEntity любой : мир.getEntities(ModEntities.BORYA, всякий -> true)) {
+         if (боря == null || любой.distanceToSqr(я) < боря.distanceToSqr(я)) {
             боря = любой;
          }
       }
 
       if (боря == null) {
-         откуда.method_9213(class_2561.method_43470("Бори в этом мире нет"));
+         откуда.sendFailure(Component.literal("Бори в этом мире нет"));
          return 0;
       }
 
       if (где == BoryaCommand.Где.ДОМА && боря.дом().дом() == null) {
-         откуда.method_9213(class_2561.method_43470("У Бори нет дома"));
+         откуда.sendFailure(Component.literal("У Бори нет дома"));
          return 0;
       }
 
-      double рост = ((class_1299)кто.comp_349()).method_18386().comp_2186();
-      class_5819 жребий = мир.method_8409();
-      class_2338 ноги = где == BoryaCommand.Где.ДОМА ? вДоме(мир, боря, рост, жребий) : снаружи(откуда, боря, где, блоков, рост, жребий);
+      double рост = ((EntityType)кто.comp_349()).getDimensions().comp_2186();
+      RandomSource жребий = мир.getRandom();
+      BlockPos ноги = где == BoryaCommand.Где.ДОМА ? вДоме(мир, боря, рост, жребий) : снаружи(откуда, боря, где, блоков, рост, жребий);
       if (ноги == null) {
-         откуда.method_9213(
-            class_2561.method_43470(где == BoryaCommand.Где.ДОМА ? "В доме Бори негде встать" : "Там негде встать: поверни Борю или поставь ближе")
+         откуда.sendFailure(
+            Component.literal(где == BoryaCommand.Где.ДОМА ? "В доме Бори негде встать" : "Там негде встать: поверни Борю или поставь ближе")
          );
          return 0;
       }
 
-      class_1297 моб = class_3138.method_48758(откуда, кто, class_243.method_24955(ноги), new class_2487(), true);
-      boolean вШлеме = шлем && моб instanceof class_1308;
+      Entity моб = SummonCommand.createEntity(откуда, кто, Vec3.atBottomCenterOf(ноги), new CompoundTag(), true);
+      boolean вШлеме = шлем && моб instanceof Mob;
       if (вШлеме) {
-         class_1799 каска = new class_1799(class_1802.field_8267);
-         каска.method_57379(class_9334.field_49630, new class_9300(false));
-         ((class_1308)моб).method_5673(class_1304.field_6169, каска);
-         ((class_1308)моб).method_5946(class_1304.field_6169, 0.0F);
+         ItemStack каска = new ItemStack(Items.LEATHER_HELMET);
+         каска.set(DataComponents.UNBREAKABLE, new Unbreakable(false));
+         ((Mob)моб).setItemSlot(EquipmentSlot.HEAD, каска);
+         ((Mob)моб).setDropChance(EquipmentSlot.HEAD, 0.0F);
       }
 
-      class_243 от = где.отТебя() ? я : боря.method_19538();
-      long вышло = Math.round(Math.hypot(моб.method_23317() - от.field_1352, моб.method_23321() - от.field_1350));
+      Vec3 от = где.отТебя() ? я : боря.position();
+      long вышло = Math.round(Math.hypot(моб.getX() - от.x, моб.getZ() - от.z));
       String сказать = (где == BoryaCommand.Где.ДОМА ? ", " : ", " + вышло + " бл. ") + где.словами + (вШлеме ? ", в шлеме" : "");
-      откуда.method_9226(() -> class_2561.method_43470("Поставил: ").method_10852(моб.method_5476()).method_27693(сказать), false);
+      откуда.sendSuccess(() -> Component.literal("Поставил: ").append(моб.getDisplayName()).append(сказать), false);
       return 1;
    }
 
-   private static class_2338 снаружи(class_2168 откуда, BoryaEntity боря, BoryaCommand.Где где, int блоков, double рост, class_5819 жребий) {
-      class_3218 мир = откуда.method_9225();
-      class_243 я = откуда.method_9222();
-      class_243 середина = где.отТебя() ? я : боря.method_19538();
+   private static BlockPos снаружи(CommandSourceStack откуда, BoryaEntity боря, BoryaCommand.Где где, int блоков, double рост, RandomSource жребий) {
+      ServerLevel мир = откуда.getLevel();
+      Vec3 я = откуда.getPosition();
+      Vec3 середина = где.отТебя() ? я : боря.position();
 
       float курс = switch (где) {
-         case СЗАДИ -> боря.field_6283 + 180.0F;
-         case ОТ_ТЕБЯ -> Math.hypot(боря.method_23317() - я.field_1352, боря.method_23321() - я.field_1350) < 0.5
-            ? боря.field_6283
-            : (float)Math.toDegrees(Math.atan2(-(боря.method_23317() - я.field_1352), боря.method_23321() - я.field_1350));
-         case ЗА_ТОБОЙ -> откуда.method_9210().field_1342 + 180.0F;
-         case У_ТЕБЯ -> жребий.method_43057() * 360.0F;
-         default -> боря.field_6283;
+         case СЗАДИ -> боря.yBodyRot + 180.0F;
+         case ОТ_ТЕБЯ -> Math.hypot(боря.getX() - я.x, боря.getZ() - я.z) < 0.5
+            ? боря.yBodyRot
+            : (float)Math.toDegrees(Math.atan2(-(боря.getX() - я.x), боря.getZ() - я.z));
+         case ЗА_ТОБОЙ -> откуда.getRotation().y + 180.0F;
+         case У_ТЕБЯ -> жребий.nextFloat() * 360.0F;
+         default -> боря.yBodyRot;
       };
       int разброс = Math.min(3, блоков / 3);
 
       for (int раз = 0; раз < 24; раз++) {
-         float угол = где == BoryaCommand.Где.У_ТЕБЯ ? жребий.method_43057() * 360.0F : курс + (жребий.method_43057() * 2.0F - 1.0F) * 30.0F;
-         int даль = Math.max(1, блоков + жребий.method_43048(2 * разброс + 1) - разброс);
-         class_2338 ноги = встать(мир, середина, угол, даль, рост);
+         float угол = где == BoryaCommand.Где.У_ТЕБЯ ? жребий.nextFloat() * 360.0F : курс + (жребий.nextFloat() * 2.0F - 1.0F) * 30.0F;
+         int даль = Math.max(1, блоков + жребий.nextInt(2 * разброс + 1) - разброс);
+         BlockPos ноги = встать(мир, середина, угол, даль, рост);
          if (ноги != null && неВплотную(ноги, боря, я)) {
             return ноги;
          }
       }
 
       for (int даль = блоков - 1; даль >= Math.max(1, (блоков + 1) / 2); даль--) {
-         class_2338 ноги = встать(мир, середина, курс, даль, рост);
+         BlockPos ноги = встать(мир, середина, курс, даль, рост);
          if (ноги != null && неВплотную(ноги, боря, я)) {
             return ноги;
          }
@@ -184,32 +184,32 @@ public final class BoryaCommand {
       return null;
    }
 
-   private static class_2338 встать(class_3218 мир, class_243 середина, float курс, int даль, double рост) {
+   private static BlockPos встать(ServerLevel мир, Vec3 середина, float курс, int даль, double рост) {
       float угол = курс * (float) (Math.PI / 180.0);
       return Spots.ground(
          мир,
-         class_3532.method_15357(середина.field_1352 - class_3532.method_15374(угол) * даль),
-         class_3532.method_15357(середина.field_1350 + class_3532.method_15362(угол) * даль),
-         class_3532.method_15357(середина.field_1351),
+         Mth.floor(середина.x - Mth.sin(угол) * даль),
+         Mth.floor(середина.z + Mth.cos(угол) * даль),
+         Mth.floor(середина.y),
          12,
          12,
          рост
       );
    }
 
-   private static boolean неВплотную(class_2338 ноги, BoryaEntity боря, class_243 я) {
-      class_243 тут = class_243.method_24955(ноги);
-      return Math.hypot(тут.field_1352 - боря.method_23317(), тут.field_1350 - боря.method_23321()) >= 1.5
-         && Math.hypot(тут.field_1352 - я.field_1352, тут.field_1350 - я.field_1350) >= 1.5;
+   private static boolean неВплотную(BlockPos ноги, BoryaEntity боря, Vec3 я) {
+      Vec3 тут = Vec3.atBottomCenterOf(ноги);
+      return Math.hypot(тут.x - боря.getX(), тут.z - боря.getZ()) >= 1.5
+         && Math.hypot(тут.x - я.x, тут.z - я.z) >= 1.5;
    }
 
-   private static class_2338 вДоме(class_3218 мир, BoryaEntity боря, double рост, class_5819 жребий) {
-      List<class_2338> места = new ArrayList<>(Burrow.местаДома(боря, мир, Double.MAX_VALUE));
+   private static BlockPos вДоме(ServerLevel мир, BoryaEntity боря, double рост, RandomSource жребий) {
+      List<BlockPos> места = new ArrayList<>(Burrow.местаДома(боря, мир, Double.MAX_VALUE));
       места.removeIf(
-         p -> Math.hypot(p.method_10263() + 0.5 - боря.method_23317(), p.method_10260() + 0.5 - боря.method_23321()) < 1.5
-            || Spots.ground(мир, p.method_10263(), p.method_10260(), p.method_10264(), 0, 0, рост) == null
+         p -> Math.hypot(p.getX() + 0.5 - боря.getX(), p.getZ() + 0.5 - боря.getZ()) < 1.5
+            || Spots.ground(мир, p.getX(), p.getZ(), p.getY(), 0, 0, рост) == null
       );
-      return места.isEmpty() ? null : места.get(жребий.method_43048(места.size()));
+      return места.isEmpty() ? null : места.get(жребий.nextInt(места.size()));
    }
 
    private enum Где {

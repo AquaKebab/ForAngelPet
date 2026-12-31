@@ -1,11 +1,11 @@
 package com.boryaaddon.mixin.client;
 
-import net.minecraft.class_310;
+import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
-@Mixin(value = class_310.class, remap = false)
+@Mixin(value = Minecraft.class, remap = false)
 public interface BoryaMinecraftPickInvoker {
-   @Invoker(value = "method_1511", remap = false)
+   @Invoker(value = "pickBlock", remap = false)
    void boryaaddon$invokePickBlock();
 }

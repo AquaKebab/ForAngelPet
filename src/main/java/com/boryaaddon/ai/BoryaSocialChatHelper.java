@@ -11,13 +11,13 @@ import java.util.UUID;
 import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentHashMap;
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_1297;
-import net.minecraft.class_2398;
-import net.minecraft.class_243;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3417;
-import net.minecraft.class_3419;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.server.MinecraftServer;
 
 public final class BoryaSocialChatHelper {
@@ -57,7 +57,7 @@ public final class BoryaSocialChatHelper {
       return var0 != null && var1 != null ? PAIR_GRUDGE.contains(makePairKey(var0, var1)) : false;
    }
 
-   public static void scheduleOneOffReply(class_3218 var0, UUID var1, UUID var2, String var3, String var4, int var5, int var6, boolean var7, long var8) {
+   public static void scheduleOneOffReply(ServerLevel var0, UUID var1, UUID var2, String var3, String var4, int var5, int var6, boolean var7, long var8) {
       if (var0 != null && var1 != null && var3 != null && !var3.isBlank()) {
          PENDING_ONE_OFFS.add(new BoryaSocialChatHelper.OneOffReply(var0, var1, var2, var3, var4, var5, var6, var7, var8));
       }
@@ -68,7 +68,7 @@ public final class BoryaSocialChatHelper {
          return false;
       }
 
-      UUID var1 = var0.method_5667();
+      UUID var1 = var0.getUUID();
 
       for (BoryaSocialChatHelper.ConvoSession var3 : ACTIVE_CONVOS.values()) {
          if (var1.equals(var3.boryaA) || var1.equals(var3.boryaB)) {
@@ -81,7 +81,7 @@ public final class BoryaSocialChatHelper {
 
    public static void cancelForBorya(BoryaEntity var0) {
       if (var0 != null) {
-         UUID var1 = var0.method_5667();
+         UUID var1 = var0.getUUID();
          ACTIVE_CONVOS.values().removeIf(var1x -> var1.equals(var1x.boryaA) || var1.equals(var1x.boryaB));
       }
    }
@@ -96,18 +96,18 @@ public final class BoryaSocialChatHelper {
          : false;
    }
 
-   public static boolean tryTriggerPairChatNow(class_3218 var0, class_3222 var1) {
+   public static boolean tryTriggerPairChatNow(ServerLevel var0, ServerPlayer var1) {
       if (var0 != null && var1 != null) {
-         List var2 = var0.method_8390(BoryaEntity.class, var1.method_5829().method_1014(18.0), var0x -> isAvailableForChat(var0x, false));
+         List var2 = var0.getEntitiesOfClass(BoryaEntity.class, var1.getBoundingBox().inflate(18.0), var0x -> isAvailableForChat(var0x, false));
          if (var2.size() < 2) {
             return false;
          }
 
          BoryaEntity var3 = (BoryaEntity)var2.get(0);
          BoryaEntity var4 = (BoryaEntity)var2.get(1);
-         String var5 = makePairKey(var3.method_5667(), var4.method_5667());
+         String var5 = makePairKey(var3.getUUID(), var4.getUUID());
          ACTIVE_CONVOS.remove(var5);
-         startConversation(var0.method_8503(), var0, var3, var4, var0.method_8510(), true);
+         startConversation(var0.getServer(), var0, var3, var4, var0.getGameTime(), true);
          return true;
       } else {
          return false;
@@ -124,9 +124,9 @@ public final class BoryaSocialChatHelper {
                   BoryaSocialChatHelper.OneOffReply var5 = (BoryaSocialChatHelper.OneOffReply)var4.next();
                   if (var1 >= var5.runAtTick()) {
                      var4.remove();
-                     if (var5.level().method_14190(var5.speakerUuid()) instanceof BoryaEntity var7 && var7.method_5805() && !var7.погиб() && !var7.вОбмороке()) {
-                        class_1297 var8 = var5.listenerUuid() != null ? var5.level().method_14190(var5.listenerUuid()) : null;
-                        class_243 var9 = var8 != null ? var8.method_33571() : var7.method_33571();
+                     if (var5.level().getEntity(var5.speakerUuid()) instanceof BoryaEntity var7 && var7.isAlive() && !var7.погиб() && !var7.вОбмороке()) {
+                        Entity var8 = var5.listenerUuid() != null ? var5.level().getEntity(var5.listenerUuid()) : null;
+                        Vec3 var9 = var8 != null ? var8.getEyePosition() : var7.getEyePosition();
                         if (var8 != null) {
                            PortalAndDimensionHelper.facePointSmoothly(var7, var9);
                         }
@@ -137,17 +137,17 @@ public final class BoryaSocialChatHelper {
 
                         if (var5.hearts()) {
                            var5.level()
-                              .method_14199(
-                                 class_2398.field_11201, var7.method_23317(), var7.method_23318() + 1.45, var7.method_23321(), 5, 0.35, 0.2, 0.35, 0.02
+                              .sendParticles(
+                                 ParticleTypes.HEART, var7.getX(), var7.getY() + 1.45, var7.getZ(), 5, 0.35, 0.2, 0.35, 0.02
                               );
                         }
 
                         var5.level()
-                           .method_8396(
+                           .playSound(
                               null,
-                              var7.method_24515(),
-                              var5.hearts() ? class_3417.field_14589 : class_3417.field_15051,
-                              class_3419.field_15254,
+                              var7.blockPosition(),
+                              var5.hearts() ? SoundEvents.CAT_PURREOW : SoundEvents.CAT_AMBIENT,
+                              SoundSource.NEUTRAL,
                               0.55F,
                               1.04F + RNG.nextFloat() * 0.14F
                            );
@@ -170,32 +170,32 @@ public final class BoryaSocialChatHelper {
 
             while (var22.hasNext()) {
                BoryaSocialChatHelper.ConvoSession var24 = (BoryaSocialChatHelper.ConvoSession)((Entry)var22.next()).getValue();
-               class_1297 var26 = var24.level.method_14190(var24.boryaA);
-               class_1297 var28 = var24.level.method_14190(var24.boryaB);
+               Entity var26 = var24.level.getEntity(var24.boryaA);
+               Entity var28 = var24.level.getEntity(var24.boryaB);
                if (var26 instanceof BoryaEntity var30
                   && var28 instanceof BoryaEntity var33
                   && isAvailableForChat(var30, true)
                   && isAvailableForChat(var33, true)
-                  && !(var30.method_5858(var33) > 144.0)) {
+                  && !(var30.distanceToSqr(var33) > 144.0)) {
                   if (var1 % 10L == 0L && var24.nextTurnIndex < var24.turns.size()) {
-                     double var36 = var30.method_5858(var33);
-                     if (var36 > 0.04 && var36 < 4.41 && var33.method_24828() && !var33.method_5765()) {
-                        class_243 var11 = var33.method_19538().method_1020(var30.method_19538());
-                        double var12 = Math.hypot(var11.field_1352, var11.field_1350);
+                     double var36 = var30.distanceToSqr(var33);
+                     if (var36 > 0.04 && var36 < 4.41 && var33.onGround() && !var33.isPassenger()) {
+                        Vec3 var11 = var33.position().subtract(var30.position());
+                        double var12 = Math.hypot(var11.x, var11.z);
                         if (var12 > 0.05) {
-                           double var10001 = var11.field_1352 / var12 * 0.14;
-                           double var10003 = var11.field_1350 / var12;
-                           var33.method_18800(var10001, var33.method_18798().field_1351, var10003 * 0.14);
-                           var33.field_6037 = true;
+                           double var10001 = var11.x / var12 * 0.14;
+                           double var10003 = var11.z / var12;
+                           var33.setDeltaMovement(var10001, var33.getDeltaMovement().y, var10003 * 0.14);
+                           var33.hurtMarked = true;
                         }
                      }
 
-                     PortalAndDimensionHelper.facePointSmoothly(var30, var33.method_33571());
-                     PortalAndDimensionHelper.facePointSmoothly(var33, var30.method_33571());
+                     PortalAndDimensionHelper.facePointSmoothly(var30, var33.getEyePosition());
+                     PortalAndDimensionHelper.facePointSmoothly(var33, var30.getEyePosition());
 
                      try {
-                        var30.eyes().смотреть(var33.method_33571(), true);
-                        var33.eyes().смотреть(var30.method_33571(), true);
+                        var30.eyes().смотреть(var33.getEyePosition(), true);
+                        var33.eyes().смотреть(var30.getEyePosition(), true);
                      } catch (Throwable var19) {
                      }
                   }
@@ -218,10 +218,10 @@ public final class BoryaSocialChatHelper {
                         BoryaEntity var39 = var37.speakerIsA() ? var30 : var33;
                         BoryaEntity var41 = var37.speakerIsA() ? var33 : var30;
                         var39.stop();
-                        var39.method_5942().method_6340();
+                        var39.getNavigation().stop();
                         if (var37.turnAwayAngry()) {
-                           class_243 var43 = var39.method_19538().method_1020(var41.method_19538());
-                           class_243 var13 = var39.method_33571().method_1031(var43.field_1352, 0.0, var43.field_1350);
+                           Vec3 var43 = var39.position().subtract(var41.position());
+                           Vec3 var13 = var39.getEyePosition().add(var43.x, 0.0, var43.z);
                            PortalAndDimensionHelper.facePointSmoothly(var39, var13);
 
                            try {
@@ -230,16 +230,16 @@ public final class BoryaSocialChatHelper {
                            }
 
                            var24.level
-                              .method_14199(
-                                 class_2398.field_11231, var39.method_23317(), var39.method_23318() + 1.5, var39.method_23321(), 3, 0.25, 0.15, 0.25, 0.02
+                              .sendParticles(
+                                 ParticleTypes.ANGRY_VILLAGER, var39.getX(), var39.getY() + 1.5, var39.getZ(), 3, 0.25, 0.15, 0.25, 0.02
                               );
                         } else {
-                           PortalAndDimensionHelper.facePointSmoothly(var39, var41.method_33571());
-                           PortalAndDimensionHelper.facePointSmoothly(var41, var39.method_33571());
+                           PortalAndDimensionHelper.facePointSmoothly(var39, var41.getEyePosition());
+                           PortalAndDimensionHelper.facePointSmoothly(var41, var39.getEyePosition());
 
                            try {
-                              var39.eyes().смотреть(var41.method_33571(), true);
-                              var41.eyes().смотреть(var39.method_33571(), true);
+                              var39.eyes().смотреть(var41.getEyePosition(), true);
+                              var41.eyes().смотреть(var39.getEyePosition(), true);
                            } catch (Throwable var17) {
                            }
                         }
@@ -250,11 +250,11 @@ public final class BoryaSocialChatHelper {
 
                         if (var37.hearts()) {
                            var24.level
-                              .method_14199(
-                                 class_2398.field_11201,
-                                 (var30.method_23317() + var33.method_23317()) * 0.5,
-                                 Math.max(var30.method_23318(), var33.method_23318()) + 1.45,
-                                 (var30.method_23321() + var33.method_23321()) * 0.5,
+                              .sendParticles(
+                                 ParticleTypes.HEART,
+                                 (var30.getX() + var33.getX()) * 0.5,
+                                 Math.max(var30.getY(), var33.getY()) + 1.45,
+                                 (var30.getZ() + var33.getZ()) * 0.5,
                                  4,
                                  0.35,
                                  0.2,
@@ -264,11 +264,11 @@ public final class BoryaSocialChatHelper {
                         }
 
                         var24.level
-                           .method_8396(
+                           .playSound(
                               null,
-                              var39.method_24515(),
-                              var37.turnAwayAngry() ? class_3417.field_14938 : (var37.hearts() ? class_3417.field_14589 : class_3417.field_15051),
-                              class_3419.field_15254,
+                              var39.blockPosition(),
+                              var37.turnAwayAngry() ? SoundEvents.CAT_HISS : (var37.hearts() ? SoundEvents.CAT_PURREOW : SoundEvents.CAT_AMBIENT),
+                              SoundSource.NEUTRAL,
                               0.5F,
                               1.0F + RNG.nextFloat() * 0.16F
                            );
@@ -280,7 +280,7 @@ public final class BoryaSocialChatHelper {
                         }
 
                         AddonSpeech.speakExact(
-                           var39, var37.text(), var37.mood(), var37.eyeTrick(), null, var37.turnAwayAngry() ? var39.method_33571() : var41.method_33571()
+                           var39, var37.text(), var37.mood(), var37.eyeTrick(), null, var37.turnAwayAngry() ? var39.getEyePosition() : var41.getEyePosition()
                         );
                         long var44 = Math.max(76L, Math.min(130L, 48L + (long)(var37.text().length() * 1.15)));
                         var24.nextTurnTick = var1 + (var24.nextTurnIndex >= var24.turns.size() ? Math.max(65L, var44 - 10L) : var44);
@@ -293,7 +293,7 @@ public final class BoryaSocialChatHelper {
          }
 
          if (var1 % 25L == 13L && CoreBugFixHooks.getLiveBoryaCount() >= 2) {
-            for (class_3218 var25 : var0.method_3738()) {
+            for (ServerLevel var25 : var0.method_3738()) {
                List var27 = CoreBugFixHooks.getLiveBoryasInLevel(var25);
                if (var27.size() >= 2) {
                   ArrayList var29 = new ArrayList(var27.size());
@@ -311,13 +311,13 @@ public final class BoryaSocialChatHelper {
                            for (int var38 = var32 + 1; var38 < var29.size(); var38++) {
                               BoryaEntity var40 = (BoryaEntity)var29.get(var38);
                               if (!isInConversation(var40)) {
-                                 double var42 = var35.method_5858(var40);
-                                 String var45 = makePairKey(var35.method_5667(), var40.method_5667());
+                                 double var42 = var35.distanceToSqr(var40);
+                                 String var45 = makePairKey(var35.getUUID(), var40.getUUID());
                                  if (var42 > 400.0) {
                                     PAIR_CHAT_STREAK.remove(var45);
                                  } else if (!(var42 > 72.25)
-                                    && !(Math.abs(var35.method_23318() - var40.method_23318()) > 3.0)
-                                    && var35.method_6057(var40)
+                                    && !(Math.abs(var35.getY() - var40.getY()) > 3.0)
+                                    && var35.hasLineOfSight(var40)
                                     && !PAIR_EXHAUSTED.contains(var45)) {
                                     long var14 = PAIR_NEXT_ALLOWED.getOrDefault(var45, 0L);
                                     if (var1 >= var14) {
@@ -337,11 +337,11 @@ public final class BoryaSocialChatHelper {
    }
 
    private static boolean isAvailableForChat(BoryaEntity var0, boolean var1) {
-      if (var0 == null || !var0.method_5805() || var0.method_31481() || var0.погиб() || var0.вОбмороке()) {
+      if (var0 == null || !var0.isAlive() || var0.isRemoved() || var0.погиб() || var0.вОбмороке()) {
          return false;
-      } else if (var0.method_6113() || var0.method_5765() || var0.method_5799() || var0.method_5968() != null) {
+      } else if (var0.isSleeping() || var0.isPassenger() || var0.isInWater() || var0.getTarget() != null) {
          return false;
-      } else if (!var1 && !var0.method_24828()) {
+      } else if (!var1 && !var0.onGround()) {
          return false;
       } else if (PortalAndDimensionHelper.isEnteringPortal(var0) || BoryaPortalAndSleepHelper.isSleepActive(var0)) {
          return false;
@@ -350,8 +350,8 @@ public final class BoryaSocialChatHelper {
       }
    }
 
-   private static void startConversation(MinecraftServer var0, class_3218 var1, BoryaEntity var2, BoryaEntity var3, long var4, boolean var6) {
-      String var7 = makePairKey(var2.method_5667(), var3.method_5667());
+   private static void startConversation(MinecraftServer var0, ServerLevel var1, BoryaEntity var2, BoryaEntity var3, long var4, boolean var6) {
+      String var7 = makePairKey(var2.getUUID(), var3.getUUID());
       int var8 = PAIR_CHAT_STREAK.getOrDefault(var7, 0) + 1;
       PAIR_CHAT_STREAK.put(var7, var8);
       long var9;
@@ -393,11 +393,11 @@ public final class BoryaSocialChatHelper {
 
          SESSION_MET_FALLBACK.add(var7);
          List var41 = buildFirstMeetScript(var27 == var28, var14, var15, var17, var18, var31, var32, var29, var30);
-         ACTIVE_CONVOS.put(var7, new BoryaSocialChatHelper.ConvoSession(var7, var1, var2.method_5667(), var3.method_5667(), var41, var4 + 4L, false, false));
+         ACTIVE_CONVOS.put(var7, new BoryaSocialChatHelper.ConvoSession(var7, var1, var2.getUUID(), var3.getUUID(), var41, var4 + 4L, false, false));
       } else if (PAIR_GRUDGE.contains(var7)) {
          int var40 = var16 ? RNG.nextInt(3) : RNG.nextInt(2);
          List var42 = buildReconcileScript(var40, var17, var18, var21, var22, var31, var32);
-         ACTIVE_CONVOS.put(var7, new BoryaSocialChatHelper.ConvoSession(var7, var1, var2.method_5667(), var3.method_5667(), var42, var4 + 4L, false, true));
+         ACTIVE_CONVOS.put(var7, new BoryaSocialChatHelper.ConvoSession(var7, var1, var2.getUUID(), var3.getUUID(), var42, var4 + 4L, false, true));
       } else {
          int[] var34 = new int[]{2, 6, 10, 14, 16, 17, 18, 24, 26, 29, 32, 33};
          List var35 = PAIR_SHUFFLE_BAG.get(var7);
@@ -440,7 +440,7 @@ public final class BoryaSocialChatHelper {
          int var46 = (Integer)var35.remove(var35.size() - 1);
          boolean var48 = var46 >= 29;
          List var50 = buildScript(var46, var17, var18, var19, var20, var21, var22, var23, var24, var25, var26, var31, var32);
-         ACTIVE_CONVOS.put(var7, new BoryaSocialChatHelper.ConvoSession(var7, var1, var2.method_5667(), var3.method_5667(), var50, var4 + 4L, var48, false));
+         ACTIVE_CONVOS.put(var7, new BoryaSocialChatHelper.ConvoSession(var7, var1, var2.getUUID(), var3.getUUID(), var50, var4 + 4L, var48, false));
       }
    }
 
@@ -727,7 +727,7 @@ public final class BoryaSocialChatHelper {
 
    private static final class ConvoSession {
       final String pairKey;
-      final class_3218 level;
+      final ServerLevel level;
       final UUID boryaA;
       final UUID boryaB;
       final List<BoryaSocialChatHelper.Turn> turns;
@@ -736,7 +736,7 @@ public final class BoryaSocialChatHelper {
       int nextTurnIndex;
       long nextTurnTick;
 
-      ConvoSession(String var1, class_3218 var2, UUID var3, UUID var4, List<BoryaSocialChatHelper.Turn> var5, long var6, boolean var8, boolean var9) {
+      ConvoSession(String var1, ServerLevel var2, UUID var3, UUID var4, List<BoryaSocialChatHelper.Turn> var5, long var6, boolean var8, boolean var9) {
          this.pairKey = var1;
          this.level = var2;
          this.boryaA = var3;
@@ -750,7 +750,7 @@ public final class BoryaSocialChatHelper {
    }
 
    private record OneOffReply(
-      class_3218 level, UUID speakerUuid, UUID listenerUuid, String text, String mood, int eyeTrick, int emoteId, boolean hearts, long runAtTick
+      ServerLevel level, UUID speakerUuid, UUID listenerUuid, String text, String mood, int eyeTrick, int emoteId, boolean hearts, long runAtTick
    ) {
    }
 

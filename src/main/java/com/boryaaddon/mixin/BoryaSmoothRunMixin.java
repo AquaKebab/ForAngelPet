@@ -6,7 +6,7 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.WalkerEntity;
 import net.donila.friend.move.Move;
 import net.donila.friend.move.Route;
-import net.minecraft.class_2338;
+import net.minecraft.core.BlockPos;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -33,10 +33,10 @@ public abstract class BoryaSmoothRunMixin {
    @Shadow(remap = false)
    private boolean fleeing;
    @Shadow(remap = false)
-   private class_2338 opened;
+   private BlockPos opened;
    @Shadow(remap = false)
    @Final
-   private List<class_2338> breaking;
+   private List<BlockPos> breaking;
 
    @Inject(method = "walk()V", at = @At("HEAD"), remap = false)
    private void boryaaddon$advancePassedFlatSteps(CallbackInfo var1) {
@@ -57,8 +57,8 @@ public abstract class BoryaSmoothRunMixin {
       }
    }
 
-   @Inject(target = @Desc(value = "reached", args = class_2338.class, ret = boolean.class), at = @At("HEAD"), cancellable = true, remap = false)
-   private void boryaaddon$flatReachedWithJumpTolerance(class_2338 var1, CallbackInfoReturnable<Boolean> var2) {
+   @Inject(target = @Desc(value = "reached", args = BlockPos.class, ret = boolean.class), at = @At("HEAD"), cancellable = true, remap = false)
+   private void boryaaddon$flatReachedWithJumpTolerance(BlockPos var1, CallbackInfoReturnable<Boolean> var2) {
       if (this instanceof BoryaEntity var3
          && !this.leaping
          && !this.laying

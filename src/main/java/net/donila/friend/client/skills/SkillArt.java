@@ -14,17 +14,17 @@ import java.util.Map;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_1011;
-import net.minecraft.class_286;
-import net.minecraft.class_287;
-import net.minecraft.class_289;
-import net.minecraft.class_290;
-import net.minecraft.class_2960;
-import net.minecraft.class_310;
-import net.minecraft.class_3298;
-import net.minecraft.class_757;
-import net.minecraft.class_1011.class_1012;
-import net.minecraft.class_293.class_5596;
+import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import net.minecraft.resources.Identifier;
+import net.minecraft.client.Minecraft;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.client.renderer.GameRenderer;
+import com.mojang.blaze3d.platform.NativeImage.Format;
+import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL30;
 
@@ -36,26 +36,26 @@ final class SkillArt implements AutoCloseable {
    private static final double КОС = Math.cos(0.17453292);
    private static final double СИН = Math.sin(0.17453292);
 
-   SkillArt.Картинка картинка(class_2960 где) {
+   SkillArt.Картинка картинка(Identifier где) {
       String ключ = где.toString();
       if (this.картинки.containsKey(ключ)) {
          return this.картинки.get(ключ);
       }
 
       SkillArt.Картинка к = null;
-      Optional<class_3298> r = class_310.method_1551().method_1478().method_14486(где);
+      Optional<Resource> r = Minecraft.getInstance().getResourceManager().getResource(где);
       if (r.isPresent()) {
-         try (InputStream in = r.get().method_14482()) {
-            class_1011 im = class_1011.method_4310(class_1012.field_4997, in);
+         try (InputStream in = r.get().open()) {
+            NativeImage im = NativeImage.read(Format.RGBA, in);
 
             try {
-               int w = im.method_4307();
-               int h = im.method_4323();
+               int w = im.getWidth();
+               int h = im.getHeight();
                int[] p = new int[w * h];
 
                for (int y = 0; y < h; y++) {
                   for (int x = 0; x < w; x++) {
-                     int c = im.method_4315(x, y);
+                     int c = im.getPixelABGR(x, y);
                      p[y * w + x] = c & -16711936 | (c & 0xFF) << 16 | c >>> 16 & 0xFF;
                   }
                }
@@ -123,7 +123,7 @@ final class SkillArt implements AutoCloseable {
    private void залить(int id, SkillArt.Картинка к, int крупно, int поле, boolean гладко) {
       int w = к.w() * крупно + 2 * поле;
       int h = к.h() * крупно + 2 * поле;
-      class_1011 im = new class_1011(w, h, true);
+      NativeImage im = new NativeImage(w, h, true);
 
       try {
          for (int y = 0; y < к.h(); y++) {
@@ -138,14 +138,14 @@ final class SkillArt implements AutoCloseable {
 
                   for (int j = 0; j < крупно; j++) {
                      for (int i = 0; i < крупно; i++) {
-                        im.method_4305(поле + x * крупно + i, поле + y * крупно + j, abgr);
+                        im.setPixelABGR(поле + x * крупно + i, поле + y * крупно + j, abgr);
                      }
                   }
                }
             }
          }
 
-         im.method_22619(0, 0, 0, 0, 0, w, h, гладко, true, гладко, false);
+         im.upload(0, 0, 0, 0, 0, w, h, гладко, true, гладко, false);
       } catch (Throwable var20) {
          try {
             im.close();
@@ -177,7 +177,7 @@ final class SkillArt implements AutoCloseable {
       x1 += пx;
       y0 -= пy;
       y1 += пy;
-      RenderSystem.setShader(class_757::method_34543);
+      RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
       RenderSystem.setShaderTexture(0, т.id());
       RenderSystem.enableBlend();
       if (смесь == 1) {
@@ -188,12 +188,12 @@ final class SkillArt implements AutoCloseable {
          RenderSystem.blendFunc(class_4535.ONE, class_4534.ONE_MINUS_SRC_ALPHA);
       }
 
-      class_287 bb = class_289.method_1348().method_60827(class_5596.field_27382, class_290.field_1575);
-      bb.method_22918(м, x0, y0, 0.0F).method_22913(0.0F, 0.0F).method_22915(r, g, b, a);
-      bb.method_22918(м, x0, y1, 0.0F).method_22913(0.0F, 1.0F).method_22915(r, g, b, a);
-      bb.method_22918(м, x1, y1, 0.0F).method_22913(1.0F, 1.0F).method_22915(r, g, b, a);
-      bb.method_22918(м, x1, y0, 0.0F).method_22913(1.0F, 0.0F).method_22915(r, g, b, a);
-      class_286.method_43433(bb.method_60800());
+      BufferBuilder bb = Tesselator.getInstance().begin(Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+      bb.addVertex(м, x0, y0, 0.0F).setUv(0.0F, 0.0F).setColor(r, g, b, a);
+      bb.addVertex(м, x0, y1, 0.0F).setUv(0.0F, 1.0F).setColor(r, g, b, a);
+      bb.addVertex(м, x1, y1, 0.0F).setUv(1.0F, 1.0F).setColor(r, g, b, a);
+      bb.addVertex(м, x1, y0, 0.0F).setUv(1.0F, 0.0F).setColor(r, g, b, a);
+      BufferUploader.drawWithShader(bb.buildOrThrow());
       RenderSystem.defaultBlendFunc();
    }
 

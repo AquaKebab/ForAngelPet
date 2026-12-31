@@ -6,10 +6,10 @@ import net.donila.friend.diary.Where;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.meter.Tiredness;
 import net.donila.friend.move.Route;
-import net.minecraft.class_2338;
-import net.minecraft.class_2382;
-import net.minecraft.class_243;
-import net.minecraft.class_3218;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.server.level.ServerLevel;
 
 public final class УВхода implements Task {
    static final int RANK = 0;
@@ -46,7 +46,7 @@ public final class УВхода implements Task {
 
    @Override
    public boolean claims(BoryaEntity who) {
-      return who.шахта().ждётУВхода(who) && !who.method_6113() && !who.вОбмороке();
+      return who.шахта().ждётУВхода(who) && !who.isSleeping() && !who.вОбмороке();
    }
 
    @Override
@@ -58,41 +58,41 @@ public final class УВхода implements Task {
       this.делает = "";
       this.строю = false;
       this.смерил = false;
-      McFriend.LOGGER.info("Боря: ты внизу — жду у входа {}", who.шахта().вход().method_23854());
+      McFriend.LOGGER.info("Боря: ты внизу — жду у входа {}", who.шахта().вход().toShortString());
    }
 
    @Override
    public void tick(BoryaEntity who) {
-      class_2338 вход = who.шахта().вход();
-      if (вход != null && who.method_37908() instanceof class_3218 мир) {
+      BlockPos вход = who.шахта().вход();
+      if (вход != null && who.level() instanceof ServerLevel мир) {
          boolean идёт = this.trip >= 0 && who.trip() == this.trip;
-         double отВхода = Math.hypot(who.method_23317() - вход.method_10263() - 0.5, who.method_23321() - вход.method_10260() - 0.5);
-         if (!(отВхода > 6.0) && !Where.вШахте(мир, who.method_24515())) {
+         double отВхода = Math.hypot(who.getX() - вход.getX() - 0.5, who.getZ() - вход.getZ() - 0.5);
+         if (!(отВхода > 6.0) && !Where.вШахте(мир, who.blockPosition())) {
             this.неВышло = 0;
             this.строю = false;
             if (!идёт) {
                this.делает = "ждёт";
                this.осмотр.tick(who);
-               if (мир.method_8510() >= this.стоитДо) {
+               if (мир.getGameTime() >= this.стоитДо) {
                   who.hurry(false);
                   who.вплавь(false);
                   who.строить(false);
-                  class_2338 куда = Spots.wander(мир, Spots.of(мир), who, class_243.method_24955(вход), 4.0, 12.0, 12.0, 16, 6);
-                  if (куда != null && мир.method_8510() >= this.идтиНеРаньше && !Where.вШахте(мир, куда) && who.sendTo(куда)) {
+                  BlockPos куда = Spots.wander(мир, Spots.of(мир), who, Vec3.atBottomCenterOf(вход), 4.0, 12.0, 12.0, 16, 6);
+                  if (куда != null && мир.getGameTime() >= this.идтиНеРаньше && !Where.вШахте(мир, куда) && who.sendTo(куда)) {
                      this.trip = who.trip();
                      this.осмотр.сброс(who);
                      this.делает = "бродит у входа";
-                     this.идтиНеРаньше = мир.method_8510() + 40L;
+                     this.идтиНеРаньше = мир.getGameTime() + 40L;
                   }
 
-                  this.стоитДо = мир.method_8510() + 100L + who.method_59922().method_43048(300);
+                  this.стоитДо = мир.getGameTime() + 100L + who.getRandom().nextInt(300);
                }
             }
-         } else if (мир.method_8510() % 20L == 0L && this.неВышло > 1 && Where.вШахте(мир, who.method_24515()) && Teleport.наверх(who, вход)) {
+         } else if (мир.getGameTime() % 20L == 0L && this.неВышло > 1 && Where.вШахте(мир, who.blockPosition()) && Teleport.наверх(who, вход)) {
             this.trip = -1;
             this.неВышло = 0;
          } else {
-            if (!идёт && мир.method_8510() >= this.идтиНеРаньше) {
+            if (!идёт && мир.getGameTime() >= this.идтиНеРаньше) {
                if (this.trip >= 0) {
                   this.неВышло++;
                }
@@ -106,7 +106,7 @@ public final class УВхода implements Task {
                   this.неВышло++;
                }
 
-               this.идтиНеРаньше = мир.method_8510() + (this.неВышло > 1 ? 200 : 40);
+               this.идтиНеРаньше = мир.getGameTime() + (this.неВышло > 1 ? 200 : 40);
                this.делает = this.неВышло > 1 ? "не может дойти ко входу" : "идёт ко входу";
             } else if (идёт && !this.смерил && !this.строю && !БЕЗ_СТРОЙКИ && !who.ищетДорогу()) {
                this.смерить(who, вход);
@@ -128,20 +128,20 @@ public final class УВхода implements Task {
       this.trip = -1;
    }
 
-   private void смерить(BoryaEntity who, class_2338 вход) {
+   private void смерить(BoryaEntity who, BlockPos вход) {
       Route дорога = who.getRoute();
       if (дорога != null && !дорога.isEmpty()) {
          this.смерил = true;
          if (who.естьЧемСтроить()) {
-            List<class_2338> клетки = дорога.positions();
+            List<BlockPos> клетки = дорога.positions();
             double пешком = 0.0;
 
             for (int i = 1; i < клетки.size(); i++) {
-               пешком += Math.sqrt(клетки.get(i).method_10262((class_2382)клетки.get(i - 1)));
+               пешком += Math.sqrt(клетки.get(i).distSqr((Vec3i)клетки.get(i - 1)));
             }
 
-            пешком += Math.sqrt(клетки.get(клетки.size() - 1).method_10262(вход));
-            double прямо = Math.sqrt(who.method_24515().method_10262(вход));
+            пешком += Math.sqrt(клетки.get(клетки.size() - 1).distSqr(вход));
+            double прямо = Math.sqrt(who.blockPosition().distSqr(вход));
             if (!(пешком <= прямо * 2.5 + 12.0)) {
                this.строю = true;
                who.строить(true);
@@ -149,7 +149,7 @@ public final class УВхода implements Task {
                McFriend.LOGGER
                   .info(
                      "Боря: ко входу {} пешком {} бл в обход, по прямой {} — лезу напрямик, блоки ставлю, как за тобой; я в {}",
-                     new Object[]{вход.method_23854(), Math.round(пешком), Math.round(прямо), who.method_24515().method_23854()}
+                     new Object[]{вход.toShortString(), Math.round(пешком), Math.round(прямо), who.blockPosition().toShortString()}
                   );
             }
          }

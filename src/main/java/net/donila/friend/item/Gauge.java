@@ -7,104 +7,104 @@ import net.donila.friend.debug.JumpTest;
 import net.donila.friend.debug.SpeedTest;
 import net.donila.friend.entity.WalkerEntity;
 import net.donila.friend.move.Terrain;
-import net.minecraft.class_1268;
-import net.minecraft.class_1269;
-import net.minecraft.class_1271;
-import net.minecraft.class_1657;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1838;
-import net.minecraft.class_1937;
-import net.minecraft.class_2338;
-import net.minecraft.class_2561;
-import net.minecraft.class_3222;
-import net.minecraft.class_1792.class_1793;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item.Properties;
 
-public class Gauge extends class_1792 {
-   private static final Map<UUID, class_2338> STARTS = new HashMap<>();
-   private static final Map<UUID, class_2338> FINISHES = new HashMap<>();
+public class Gauge extends Item {
+   private static final Map<UUID, BlockPos> STARTS = new HashMap<>();
+   private static final Map<UUID, BlockPos> FINISHES = new HashMap<>();
 
-   public Gauge(class_1793 properties) {
+   public Gauge(Properties properties) {
       super(properties);
    }
 
-   public class_1269 method_7884(class_1838 context) {
-      if (context.method_8045().field_9236) {
-         return class_1269.field_5812;
-      } else if (context.method_8036() instanceof class_3222 player) {
-         class_2338 var4 = Terrain.footing(context.method_8045(), context.method_8037().method_10093(context.method_8038()), 1.8);
-         return player.method_5715() ? this.begin(player) : this.mark(player, var4);
+   public InteractionResult useOn(UseOnContext context) {
+      if (context.getLevel().isClientSide) {
+         return InteractionResult.SUCCESS;
+      } else if (context.getPlayer() instanceof ServerPlayer player) {
+         BlockPos var4 = Terrain.footing(context.getLevel(), context.getClickedPos().relative(context.getClickedFace()), 1.8);
+         return player.isShiftKeyDown() ? this.begin(player) : this.mark(player, var4);
       } else {
-         return class_1269.field_5811;
+         return InteractionResult.PASS;
       }
    }
 
-   private class_1269 mark(class_1657 player, class_2338 spot) {
-      UUID id = player.method_5667();
+   private InteractionResult mark(Player player, BlockPos spot) {
+      UUID id = player.getUUID();
       if (STARTS.get(id) == null) {
          STARTS.put(id, spot);
          FINISHES.remove(id);
-         say(player, "Старт: " + spot.method_23854() + ". Теперь ткни в конец");
-         return class_1269.field_21466;
+         say(player, "Старт: " + spot.toShortString() + ". Теперь ткни в конец");
+         return InteractionResult.CONSUME;
       } else if (FINISHES.get(id) == null) {
          FINISHES.put(id, spot);
-         double length = Math.sqrt(STARTS.get(id).method_10262(spot));
-         say(player, "Финиш: " + spot.method_23854() + ", длина " + String.format("%.0f", length) + " бл. Шифт — поехали");
-         return class_1269.field_21466;
+         double length = Math.sqrt(STARTS.get(id).distSqr(spot));
+         say(player, "Финиш: " + spot.toShortString() + ", длина " + String.format("%.0f", length) + " бл. Шифт — поехали");
+         return InteractionResult.CONSUME;
       } else {
          STARTS.put(id, spot);
          FINISHES.remove(id);
-         say(player, "Начинаю заново. Старт: " + spot.method_23854());
-         return class_1269.field_21466;
+         say(player, "Начинаю заново. Старт: " + spot.toShortString());
+         return InteractionResult.CONSUME;
       }
    }
 
-   private class_1269 begin(class_3222 player) {
+   private InteractionResult begin(ServerPlayer player) {
       if (SpeedTest.running()) {
          SpeedTest.stop();
          say(player, "Прежний замер оборван");
-         return class_1269.field_21466;
+         return InteractionResult.CONSUME;
       } else {
-         class_2338 start = STARTS.get(player.method_5667());
-         class_2338 finish = FINISHES.get(player.method_5667());
+         BlockPos start = STARTS.get(player.getUUID());
+         BlockPos finish = FINISHES.get(player.getUUID());
          if (start != null && finish != null) {
             SpeedTest.start(player, start, finish);
-            return class_1269.field_21466;
+            return InteractionResult.CONSUME;
          } else {
             say(player, "Нужны обе точки: ткни в начало, потом в конец");
-            return class_1269.field_5814;
+            return InteractionResult.FAIL;
          }
       }
    }
 
-   public class_1271<class_1799> method_7836(class_1937 level, class_1657 player, class_1268 hand) {
-      class_1799 held = player.method_5998(hand);
-      if (!level.field_9236 && player instanceof class_3222 server) {
-         if (player.method_5715()) {
+   public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+      ItemStack held = player.getItemInHand(hand);
+      if (!level.isClientSide && player instanceof ServerPlayer server) {
+         if (player.isShiftKeyDown()) {
             WalkerEntity.tracing = !WalkerEntity.tracing;
             say(player, WalkerEntity.tracing ? "След включён — теперь каждый тик пишется в лог" : "След выключен");
-            return class_1271.method_22428(held);
+            return InteractionResultHolder.consume(held);
          } else if (JumpTest.running()) {
             JumpTest.stop();
             say(player, "Прежний замер прыжка оборван");
-            return class_1271.method_22428(held);
+            return InteractionResultHolder.consume(held);
          } else {
-            class_2338 start = STARTS.get(player.method_5667());
-            class_2338 line = FINISHES.get(player.method_5667());
+            BlockPos start = STARTS.get(player.getUUID());
+            BlockPos line = FINISHES.get(player.getUUID());
             if (start != null && line != null) {
                JumpTest.start(server, start, line);
-               return class_1271.method_22428(held);
+               return InteractionResultHolder.consume(held);
             } else {
                say(player, "Нужны обе точки: начало разбега и черта, с которой прыгать");
-               return class_1271.method_22431(held);
+               return InteractionResultHolder.fail(held);
             }
          }
       } else {
-         return class_1271.method_22427(held);
+         return InteractionResultHolder.success(held);
       }
    }
 
-   private static void say(class_1657 player, String text) {
-      player.method_7353(class_2561.method_43470("[мерка] " + text), true);
+   private static void say(Player player, String text) {
+      player.displayClientMessage(Component.literal("[мерка] " + text), true);
    }
 }

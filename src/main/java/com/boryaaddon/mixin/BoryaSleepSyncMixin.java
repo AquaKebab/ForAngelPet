@@ -3,7 +3,7 @@ package com.boryaaddon.mixin;
 import com.boryaaddon.ai.BoryaPortalAndSleepHelper;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.task.Sleep;
-import net.minecraft.class_3218;
+import net.minecraft.server.level.ServerLevel;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Desc;
@@ -14,9 +14,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class BoryaSleepSyncMixin {
    @Inject(method = "claims(Lnet/donila/friend/entity/BoryaEntity;)Z", at = @At("HEAD"), cancellable = true, remap = false)
    private void boryaaddon$blockUnsafeDimensionSleep(BoryaEntity var1, CallbackInfoReturnable<Boolean> var2) {
-      if (var1 != null && var1.method_37908() instanceof class_3218 var3 && !var3.method_8597().comp_648()) {
-         if (var1.method_6113()) {
-            var1.method_18400();
+      if (var1 != null && var1.level() instanceof ServerLevel var3 && !var3.dimensionType().comp_648()) {
+         if (var1.isSleeping()) {
+            var1.stopSleeping();
          }
 
          var2.setReturnValue(false);

@@ -11,29 +11,29 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 import net.donila.friend.entity.BoryaEntity;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.class_1263;
-import net.minecraft.class_1268;
-import net.minecraft.class_1297;
-import net.minecraft.class_1299;
-import net.minecraft.class_1308;
-import net.minecraft.class_1309;
-import net.minecraft.class_1569;
-import net.minecraft.class_1657;
-import net.minecraft.class_1743;
-import net.minecraft.class_1799;
-import net.minecraft.class_1829;
-import net.minecraft.class_2338;
-import net.minecraft.class_238;
-import net.minecraft.class_243;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3414;
-import net.minecraft.class_3417;
-import net.minecraft.class_3419;
-import net.minecraft.class_3486;
-import net.minecraft.class_3532;
-import net.minecraft.class_7923;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public final class BoryaTaczCompatHelper {
    private static final boolean TACZ_LOADED = FabricLoader.getInstance().isModLoaded("tacz");
@@ -102,7 +102,7 @@ public final class BoryaTaczCompatHelper {
 
       try {
          Class var0 = Class.forName("com.tacz.guns.api.entity.IGunOperator");
-         mFromLivingEntity = var0.getMethod("fromLivingEntity", class_1309.class);
+         mFromLivingEntity = var0.getMethod("fromLivingEntity", LivingEntity.class);
          mInitialData = var0.getMethod("initialData");
          mDraw = var0.getMethod("draw", Supplier.class);
          mAim = var0.getMethod("aim", boolean.class);
@@ -122,7 +122,7 @@ public final class BoryaTaczCompatHelper {
 
          try {
             Class var1 = Class.forName("com.tacz.guns.resource.modifier.AttachmentPropertyManager");
-            mPostChangeEvent = var1.getMethod("postChangeEvent", class_1309.class, class_1799.class);
+            mPostChangeEvent = var1.getMethod("postChangeEvent", LivingEntity.class, ItemStack.class);
          } catch (Throwable var11) {
          }
 
@@ -139,45 +139,45 @@ public final class BoryaTaczCompatHelper {
          }
 
          Class var16 = Class.forName("com.tacz.guns.api.item.IGun");
-         mGetIGunOrNull = var16.getMethod("getIGunOrNull", class_1799.class);
-         mGetCurrentAmmoCount = var16.getMethod("getCurrentAmmoCount", class_1799.class);
-         mSetCurrentAmmoCount = var16.getMethod("setCurrentAmmoCount", class_1799.class, int.class);
-         mHasBulletInBarrel = var16.getMethod("hasBulletInBarrel", class_1799.class);
-         mSetBulletInBarrel = var16.getMethod("setBulletInBarrel", class_1799.class, boolean.class);
+         mGetIGunOrNull = var16.getMethod("getIGunOrNull", ItemStack.class);
+         mGetCurrentAmmoCount = var16.getMethod("getCurrentAmmoCount", ItemStack.class);
+         mSetCurrentAmmoCount = var16.getMethod("setCurrentAmmoCount", ItemStack.class, int.class);
+         mHasBulletInBarrel = var16.getMethod("hasBulletInBarrel", ItemStack.class);
+         mSetBulletInBarrel = var16.getMethod("setBulletInBarrel", ItemStack.class, boolean.class);
 
          try {
-            mUseInventoryAmmo = var16.getMethod("useInventoryAmmo", class_1799.class);
+            mUseInventoryAmmo = var16.getMethod("useInventoryAmmo", ItemStack.class);
          } catch (Throwable var9) {
          }
 
-         mUseDummyAmmo = var16.getMethod("useDummyAmmo", class_1799.class);
-         mGetDummyAmmoAmount = var16.getMethod("getDummyAmmoAmount", class_1799.class);
-         mSetDummyAmmoAmount = var16.getMethod("setDummyAmmoAmount", class_1799.class, int.class);
-         mGetGunId = var16.getMethod("getGunId", class_1799.class);
-         mGetFireMode = var16.getMethod("getFireMode", class_1799.class);
+         mUseDummyAmmo = var16.getMethod("useDummyAmmo", ItemStack.class);
+         mGetDummyAmmoAmount = var16.getMethod("getDummyAmmoAmount", ItemStack.class);
+         mSetDummyAmmoAmount = var16.getMethod("setDummyAmmoAmount", ItemStack.class, int.class);
+         mGetGunId = var16.getMethod("getGunId", ItemStack.class);
+         mGetFireMode = var16.getMethod("getFireMode", ItemStack.class);
          Class var17 = Class.forName("com.tacz.guns.api.item.IAmmo");
-         mGetIAmmoOrNull = var17.getMethod("getIAmmoOrNull", class_1799.class);
-         mIsAmmoOfGun = var17.getMethod("isAmmoOfGun", class_1799.class, class_1799.class);
+         mGetIAmmoOrNull = var17.getMethod("getIAmmoOrNull", ItemStack.class);
+         mIsAmmoOfGun = var17.getMethod("isAmmoOfGun", ItemStack.class, ItemStack.class);
 
          try {
             cIAmmoBox = Class.forName("com.tacz.guns.api.item.IAmmoBox");
-            mIsAmmoBoxOfGun = cIAmmoBox.getMethod("isAmmoBoxOfGun", class_1799.class, class_1799.class);
-            mGetBoxAmmoCount = cIAmmoBox.getMethod("getAmmoCount", class_1799.class);
-            mSetBoxAmmoCount = cIAmmoBox.getMethod("setAmmoCount", class_1799.class, int.class);
-            mIsBoxCreative = cIAmmoBox.getMethod("isCreative", class_1799.class);
-            mIsBoxAllTypeCreative = cIAmmoBox.getMethod("isAllTypeCreative", class_1799.class);
+            mIsAmmoBoxOfGun = cIAmmoBox.getMethod("isAmmoBoxOfGun", ItemStack.class, ItemStack.class);
+            mGetBoxAmmoCount = cIAmmoBox.getMethod("getAmmoCount", ItemStack.class);
+            mSetBoxAmmoCount = cIAmmoBox.getMethod("setAmmoCount", ItemStack.class, int.class);
+            mIsBoxCreative = cIAmmoBox.getMethod("isCreative", ItemStack.class);
+            mIsBoxAllTypeCreative = cIAmmoBox.getMethod("isAllTypeCreative", ItemStack.class);
          } catch (Throwable var8) {
             cIAmmoBox = null;
          }
 
          try {
             Class var3 = Class.forName("com.tacz.guns.api.TimelessAPI");
-            mGetCommonGunIndex = var3.getMethod("getCommonGunIndex", class_2960.class);
+            mGetCommonGunIndex = var3.getMethod("getCommonGunIndex", Identifier.class);
             Class var4 = Class.forName("com.tacz.guns.resource.index.CommonGunIndex");
             mGetGunData = var4.getMethod("getGunData");
             Class var5 = Class.forName("com.tacz.guns.resource.pojo.data.gun.GunData");
             Class var6 = Class.forName("com.tacz.guns.util.AttachmentDataUtils");
-            mGetAmmoCountWithAttachment = var6.getMethod("getAmmoCountWithAttachment", class_1799.class, var5);
+            mGetAmmoCountWithAttachment = var6.getMethod("getAmmoCountWithAttachment", ItemStack.class, var5);
          } catch (Throwable var7) {
          }
 
@@ -200,8 +200,8 @@ public final class BoryaTaczCompatHelper {
       return reflectionReady;
    }
 
-   public static boolean isGun(class_1799 var0) {
-      if (var0 == null || var0.method_7960() || !TACZ_LOADED) {
+   public static boolean isGun(ItemStack var0) {
+      if (var0 == null || var0.isEmpty() || !TACZ_LOADED) {
          return false;
       }
 
@@ -212,11 +212,11 @@ public final class BoryaTaczCompatHelper {
          }
       }
 
-      class_2960 var1 = class_7923.field_41178.method_10221(var0.method_7909());
-      return var1 != null && "tacz".equals(var1.method_12836()) && var1.method_12832().contains("gun");
+      Identifier var1 = BuiltInRegistries.ITEM.getKey(var0.getItem());
+      return var1 != null && "tacz".equals(var1.getNamespace()) && var1.getPath().contains("gun");
    }
 
-   public static boolean isHeavyHipGun(class_1799 var0) {
+   public static boolean isHeavyHipGun(ItemStack var0) {
       if (!isGun(var0)) {
          return false;
       }
@@ -226,9 +226,9 @@ public final class BoryaTaczCompatHelper {
          try {
             Object var2 = mGetIGunOrNull.invoke(null, var0);
             if (var2 != null) {
-               class_2960 var3 = (class_2960)mGetGunId.invoke(var2, var0);
+               Identifier var3 = (Identifier)mGetGunId.invoke(var2, var0);
                if (var3 != null) {
-                  var1 = var3.method_12832().toLowerCase(Locale.ROOT);
+                  var1 = var3.getPath().toLowerCase(Locale.ROOT);
                }
             }
          } catch (Throwable var5) {
@@ -237,7 +237,7 @@ public final class BoryaTaczCompatHelper {
 
       if (var1.isEmpty()) {
          try {
-            var1 = var0.method_7964().getString().toLowerCase(Locale.ROOT);
+            var1 = var0.getHoverName().getString().toLowerCase(Locale.ROOT);
          } catch (Throwable var4) {
          }
       }
@@ -250,8 +250,8 @@ public final class BoryaTaczCompatHelper {
          || var1.contains("m320");
    }
 
-   public static boolean isTaczGear(class_1799 var0) {
-      if (var0 == null || var0.method_7960() || !TACZ_LOADED) {
+   public static boolean isTaczGear(ItemStack var0) {
+      if (var0 == null || var0.isEmpty() || !TACZ_LOADED) {
          return false;
       }
 
@@ -259,8 +259,8 @@ public final class BoryaTaczCompatHelper {
          return true;
       }
 
-      class_2960 var1 = class_7923.field_41178.method_10221(var0.method_7909());
-      if (var1 != null && "tacz".equals(var1.method_12836())) {
+      Identifier var1 = BuiltInRegistries.ITEM.getKey(var0.getItem());
+      if (var1 != null && "tacz".equals(var1.getNamespace())) {
          return true;
       }
 
@@ -270,7 +270,7 @@ public final class BoryaTaczCompatHelper {
                return true;
             }
 
-            if (cIAmmoBox != null && cIAmmoBox.isInstance(var0.method_7909())) {
+            if (cIAmmoBox != null && cIAmmoBox.isInstance(var0.getItem())) {
                return true;
             }
          } catch (Throwable var3) {
@@ -280,23 +280,23 @@ public final class BoryaTaczCompatHelper {
       return false;
    }
 
-   public static boolean isAmmoItem(class_1799 var0) {
-      if (var0 != null && !var0.method_7960() && TACZ_LOADED) {
+   public static boolean isAmmoItem(ItemStack var0) {
+      if (var0 != null && !var0.isEmpty() && TACZ_LOADED) {
          if (ensureReflection()) {
             try {
                if (mGetIAmmoOrNull.invoke(null, var0) != null) {
                   return true;
                }
 
-               if (cIAmmoBox != null && cIAmmoBox.isInstance(var0.method_7909())) {
+               if (cIAmmoBox != null && cIAmmoBox.isInstance(var0.getItem())) {
                   return true;
                }
             } catch (Throwable var2) {
             }
          }
 
-         class_2960 var1 = class_7923.field_41178.method_10221(var0.method_7909());
-         return var1 != null && "tacz".equals(var1.method_12836()) && var1.method_12832().contains("ammo");
+         Identifier var1 = BuiltInRegistries.ITEM.getKey(var0.getItem());
+         return var1 != null && "tacz".equals(var1.getNamespace()) && var1.getPath().contains("ammo");
       } else {
          return false;
       }
@@ -304,7 +304,7 @@ public final class BoryaTaczCompatHelper {
 
    public static boolean isHoldingReadyGun(BoryaEntity var0) {
       if (TACZ_LOADED && var0 != null && ensureReflection()) {
-         class_1799 var1 = var0.method_6047();
+         ItemStack var1 = var0.getMainHandItem();
          return isGun(var1) && hasAnyAmmoForGun(var0, var1);
       } else {
          return false;
@@ -317,15 +317,15 @@ public final class BoryaTaczCompatHelper {
             return true;
          }
 
-         class_1263 var1 = var0.bag();
+         Container var1 = var0.bag();
          if (var1 == null) {
             return false;
          }
 
-         int var2 = var1.method_5439();
+         int var2 = var1.getContainerSize();
 
          for (int var3 = 0; var3 < var2; var3++) {
-            class_1799 var4 = var1.method_5438(var3);
+            ItemStack var4 = var1.getItem(var3);
             if (isGun(var4) && hasAnyAmmoForGun(var0, var4)) {
                return true;
             }
@@ -339,13 +339,13 @@ public final class BoryaTaczCompatHelper {
 
    public static boolean isActivelyShootingGun(BoryaEntity var0) {
       if (TACZ_LOADED && var0 != null) {
-         BoryaTaczCompatHelper.GunState var1 = STATES.get(var0.method_5667());
-         if (var1 != null && var0.method_37908() != null) {
-            long var2 = var0.method_37908().method_8510();
+         BoryaTaczCompatHelper.GunState var1 = STATES.get(var0.getUUID());
+         if (var1 != null && var0.level() != null) {
+            long var2 = var0.level().getGameTime();
             boolean var4 = var2 - var1.lastActiveCombatTick <= 45L;
             boolean var5 = var1.testFireRemaining > 0;
             boolean var6 = var1.reloadDoneTick > var2;
-            return (var4 || var5 || var6) && (isGun(var0.method_6047()) || hasReadyGunInBagOrHand(var0));
+            return (var4 || var5 || var6) && (isGun(var0.getMainHandItem()) || hasReadyGunInBagOrHand(var0));
          } else {
             return false;
          }
@@ -354,7 +354,7 @@ public final class BoryaTaczCompatHelper {
       }
    }
 
-   public static boolean tryHandleChat(BoryaEntity var0, class_3218 var1, class_3222 var2, String var3, String[] var4) {
+   public static boolean tryHandleChat(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, String var3, String[] var4) {
       if (var0 != null && var1 != null && var2 != null && var3 != null) {
          boolean var5 = (var3.contains("садис") || var3.contains("сядь") || var3.contains("залез") || var3.contains("прыгай"))
             && (
@@ -371,12 +371,12 @@ public final class BoryaTaczCompatHelper {
             );
          if (var5) {
             if (tryBoardModdedVehicle(var0, var1, var2)) {
-               AddonSpeech.speakExact(var0, "Запрыгиваю! Погнали кататься!", "радость", 9, null, var2.method_33571());
+               AddonSpeech.speakExact(var0, "Запрыгиваю! Погнали кататься!", "радость", 9, null, var2.getEyePosition());
                return true;
             }
 
             if (var3.contains("танк") || var3.contains("вертол") || var3.contains("самолет") || var3.contains("машин") || var3.contains("техник")) {
-               AddonSpeech.speakExact(var0, "Не вижу рядом свободной техники — сядь в неё сам или подведи поближе!", "вопрос", 8, null, var2.method_33571());
+               AddonSpeech.speakExact(var0, "Не вижу рядом свободной техники — сядь в неё сам или подведи поближе!", "вопрос", 8, null, var2.getEyePosition());
                return true;
             }
          }
@@ -388,57 +388,57 @@ public final class BoryaTaczCompatHelper {
          boolean var6 = containsAny(var3, "пушк", "автомат", "пистолет", "винтовк", "дробовик", "снайперк", "ствол", "ружь", "калаш", "глок", "оружи", "tacz");
          boolean var7 = containsAny(var3, "возьми", "достан", "экипир", "в руку", "в лапу", "надевай", "бери");
          if (var6 && var7 && !var3.contains("убери") && !var3.contains("спряч")) {
-            if (isGun(var0.method_6047())) {
-               ensureDrawn(var0, var0.method_6047(), var1.method_8510());
-               AddonSpeech.speakExact(var0, "Уже держу ствол наготове! Покажи цель!", "радость", 9, null, var2.method_33571());
+            if (isGun(var0.getMainHandItem())) {
+               ensureDrawn(var0, var0.getMainHandItem(), var1.getGameTime());
+               AddonSpeech.speakExact(var0, "Уже держу ствол наготове! Покажи цель!", "радость", 9, null, var2.getEyePosition());
                return true;
             } else if (equipBestGunFromBag(var0, var1)) {
-               AddonSpeech.speakExact(var0, "Ого, достал пушку! Теперь мобам точно не поздоровится!", "радость", 9, null, var2.method_33571());
+               AddonSpeech.speakExact(var0, "Ого, достал пушку! Теперь мобам точно не поздоровится!", "радость", 9, null, var2.getEyePosition());
                return true;
             } else {
-               AddonSpeech.speakExact(var0, "У меня в мешке нет пушки — кинь мне или положи в мешок!", "вопрос", 8, null, var2.method_33571());
+               AddonSpeech.speakExact(var0, "У меня в мешке нет пушки — кинь мне или положи в мешок!", "вопрос", 8, null, var2.getEyePosition());
                return true;
             }
-         } else if ((var3.contains("перезаряд") || var3.contains("заряди")) && isGun(var0.method_6047())) {
-            class_1799 var12 = var0.method_6047();
+         } else if ((var3.contains("перезаряд") || var3.contains("заряди")) && isGun(var0.getMainHandItem())) {
+            ItemStack var12 = var0.getMainHandItem();
             if (canReloadGun(var0, var1, var12)) {
-               BoryaTaczCompatHelper.GunState var13 = STATES.computeIfAbsent(var0.method_5667(), var0x -> new BoryaTaczCompatHelper.GunState());
-               ensureDrawn(var0, var12, var1.method_8510());
-               startReloadSequence(var0, var1, var13, var1.method_8510(), true);
+               BoryaTaczCompatHelper.GunState var13 = STATES.computeIfAbsent(var0.getUUID(), var0x -> new BoryaTaczCompatHelper.GunState());
+               ensureDrawn(var0, var12, var1.getGameTime());
+               startReloadSequence(var0, var1, var13, var1.getGameTime(), true);
             } else {
-               AddonSpeech.speakExact(var0, "В мешке нет подходящих патронов для этого ствола!", "ворчит", 13, null, var2.method_33571());
+               AddonSpeech.speakExact(var0, "В мешке нет подходящих патронов для этого ствола!", "ворчит", 13, null, var2.getEyePosition());
             }
 
             return true;
          } else if (containsAny(var3, "стреляй", "огонь", "постреляй", "пали", "открой огонь")) {
-            class_1799 var8 = var0.method_6047();
+            ItemStack var8 = var0.getMainHandItem();
             if (!isGun(var8)) {
                if (!equipBestGunFromBag(var0, var1)) {
-                  AddonSpeech.speakExact(var0, "У меня нет пушки в мешке — дай мне ствол!", "вопрос", 8, null, var2.method_33571());
+                  AddonSpeech.speakExact(var0, "У меня нет пушки в мешке — дай мне ствол!", "вопрос", 8, null, var2.getEyePosition());
                   return true;
                }
 
-               var8 = var0.method_6047();
+               var8 = var0.getMainHandItem();
             }
 
-            BoryaTaczCompatHelper.GunState var9 = STATES.computeIfAbsent(var0.method_5667(), var0x -> new BoryaTaczCompatHelper.GunState());
-            ensureDrawn(var0, var8, var1.method_8510());
+            BoryaTaczCompatHelper.GunState var9 = STATES.computeIfAbsent(var0.getUUID(), var0x -> new BoryaTaczCompatHelper.GunState());
+            ensureDrawn(var0, var8, var1.getGameTime());
             if (getMagAndBarrelAmmo(var8) <= 0) {
                if (!canReloadGun(var0, var1, var8)) {
-                  AddonSpeech.speakExact(var0, "Магазин пустой, дай патроны в мешок!", "ворчит", 13, null, var2.method_33571());
+                  AddonSpeech.speakExact(var0, "Магазин пустой, дай патроны в мешок!", "ворчит", 13, null, var2.getEyePosition());
                   return true;
                }
 
-               startReloadSequence(var0, var1, var9, var1.method_8510(), true);
+               startReloadSequence(var0, var1, var9, var1.getGameTime(), true);
             }
 
-            class_1308 var10 = resolveCombatTarget(var0, var1);
+            Mob var10 = resolveCombatTarget(var0, var1);
             if (var10 != null) {
-               var0.method_5980(var10);
-               AddonSpeech.speakExact(var0, "Открываю огонь по цели!", "злой", 11, null, var10.method_33571());
+               var0.setTarget(var10);
+               AddonSpeech.speakExact(var0, "Открываю огонь по цели!", "злой", 11, null, var10.getEyePosition());
             } else {
-               class_243 var11 = var2.method_5720().method_1029();
-               var9.testFireAimPoint = var2.method_33571().method_1019(var11.method_1021(22.0));
+               Vec3 var11 = var2.getLookAngle().normalize();
+               var9.testFireAimPoint = var2.getEyePosition().add(var11.scale(22.0));
                var9.testFireRemaining = isHeavyHipGun(var8) ? 10 : 6;
                AddonSpeech.speakExact(var0, "Огонь! Даю очередь!", "радость", 9, null, var9.testFireAimPoint);
             }
@@ -452,38 +452,38 @@ public final class BoryaTaczCompatHelper {
       }
    }
 
-   public static boolean tryBoardModdedVehicle(BoryaEntity var0, class_3218 var1, class_3222 var2) {
+   public static boolean tryBoardModdedVehicle(BoryaEntity var0, ServerLevel var1, ServerPlayer var2) {
       if (var0 != null && var1 != null && var2 != null) {
-         class_1297 var3 = var2.method_5854();
-         if (var3 != null && var3 != var0 && !(var3 instanceof class_1657)) {
-            if (var0.method_5854() == var3) {
+         Entity var3 = var2.getVehicle();
+         if (var3 != null && var3 != var0 && !(var3 instanceof Player)) {
+            if (var0.getVehicle() == var3) {
                return true;
             }
 
             var0.stop();
-            var0.method_5942().method_6340();
-            if (var0.method_5873(var3, false)) {
+            var0.getNavigation().stop();
+            if (var0.startRiding(var3, false)) {
                return true;
             }
          }
 
-         class_238 var4 = var0.method_5829().method_1014(10.0);
-         List var5 = var1.method_8333(
+         AABB var4 = var0.getBoundingBox().inflate(10.0);
+         List var5 = var1.getEntities(
             var0,
             var4,
             var0x -> var0x != null
-               && var0x.method_5805()
-               && !(var0x instanceof class_1309)
-               && var0x.method_5864() != class_1299.field_6052
-               && var0x.method_17681() >= 0.9F
+               && var0x.isAlive()
+               && !(var0x instanceof LivingEntity)
+               && var0x.getType() != EntityType.ITEM
+               && var0x.getBbWidth() >= 0.9F
          );
-         class_1297 var6 = null;
+         Entity var6 = null;
          double var7 = Double.MAX_VALUE;
 
-         for (class_1297 var10 : var5) {
-            class_2960 var11 = class_7923.field_41177.method_10221(var10.method_5864());
-            if (var11 != null && !"minecraft".equals(var11.method_12836())) {
-               double var12 = var10.method_5858(var2);
+         for (Entity var10 : var5) {
+            Identifier var11 = BuiltInRegistries.ENTITY_TYPE.getKey(var10.getType());
+            if (var11 != null && !"minecraft".equals(var11.getNamespace())) {
+               double var12 = var10.distanceToSqr(var2);
                if (var12 < var7) {
                   var7 = var12;
                   var6 = var10;
@@ -493,8 +493,8 @@ public final class BoryaTaczCompatHelper {
 
          if (var6 != null) {
             var0.stop();
-            var0.method_5942().method_6340();
-            return var0.method_5873(var6, false);
+            var0.getNavigation().stop();
+            return var0.startRiding(var6, false);
          } else {
             return false;
          }
@@ -503,13 +503,13 @@ public final class BoryaTaczCompatHelper {
       }
    }
 
-   public static void tickTaczCombat(BoryaEntity var0, class_3218 var1) {
+   public static void tickTaczCombat(BoryaEntity var0, ServerLevel var1) {
       if (TACZ_LOADED && var0 != null && var1 != null && ensureReflection()) {
          try {
             tickTaczCombatInternal(var0, var1);
          } catch (Throwable var6) {
-            BoryaTaczCompatHelper.GunState var3 = STATES.computeIfAbsent(var0.method_5667(), var0x -> new BoryaTaczCompatHelper.GunState());
-            long var4 = var1.method_8510();
+            BoryaTaczCompatHelper.GunState var3 = STATES.computeIfAbsent(var0.getUUID(), var0x -> new BoryaTaczCompatHelper.GunState());
+            long var4 = var1.getGameTime();
             if (var4 - var3.lastDiagLogTick >= 100L) {
                var3.lastDiagLogTick = var4;
                System.out.println("[BoryaTaCZ] tickTaczCombat exception: " + var6);
@@ -518,21 +518,21 @@ public final class BoryaTaczCompatHelper {
       }
    }
 
-   private static void tickTaczCombatInternal(BoryaEntity var0, class_3218 var1) {
-      if (var0.method_5805()
+   private static void tickTaczCombatInternal(BoryaEntity var0, ServerLevel var1) {
+      if (var0.isAlive()
          && !var0.погиб()
          && !var0.вОбмороке()
-         && !var0.method_6113()
+         && !var0.isSleeping()
          && !ElytraFlightHelper.isFlying(var0)
          && !BoryaPetHelper.isAnyPetSessionActive(var0)
          && !BoryaFriendAnimHelper.isActive(var0)
          && !BoryaCareOfferHelper.isActive(var0)) {
-         long var2 = var1.method_8510();
-         BoryaTaczCompatHelper.GunState var4 = STATES.computeIfAbsent(var0.method_5667(), var0x -> new BoryaTaczCompatHelper.GunState());
-         class_1799 var5 = var0.method_6047();
+         long var2 = var1.getGameTime();
+         BoryaTaczCompatHelper.GunState var4 = STATES.computeIfAbsent(var0.getUUID(), var0x -> new BoryaTaczCompatHelper.GunState());
+         ItemStack var5 = var0.getMainHandItem();
          boolean var6 = isGun(var5);
          if (!var6) {
-            if (var0.method_5968() == null && (var0.field_6012 + var0.method_5628()) % 4 != 0) {
+            if (var0.getTarget() == null && (var0.tickCount + var0.getId()) % 4 != 0) {
                return;
             }
 
@@ -547,10 +547,10 @@ public final class BoryaTaczCompatHelper {
             if (var2 < var4.reloadDoneTick) {
                if (!var4.reloadMidClickPlayed && var2 >= var4.reloadDoneTick - 14L) {
                   var4.reloadMidClickPlayed = true;
-                  var1.method_8396(null, var0.method_24515(), class_3417.field_14611, class_3419.field_15254, 0.55F, 1.65F);
+                  var1.playSound(null, var0.blockPosition(), SoundEvents.DISPENSER_DISPENSE, SoundSource.NEUTRAL, 0.55F, 1.65F);
                }
 
-               class_1308 var32 = resolveCombatTarget(var0, var1);
+               Mob var32 = resolveCombatTarget(var0, var1);
                if (var32 != null) {
                   faceTarget(var0, var32);
                   maintainTacticalDistance(var0, var1, var32, var4, var2, true);
@@ -576,22 +576,22 @@ public final class BoryaTaczCompatHelper {
                } else {
                   var4.testFireRemaining = 0;
                   var4.testFireAimPoint = null;
-                  AddonSpeech.speakExact(var0, "Патроны кончились!", "ворчит", 13, null, var0.method_33571());
+                  AddonSpeech.speakExact(var0, "Патроны кончились!", "ворчит", 13, null, var0.getEyePosition());
                }
             } else {
                if (var2 >= var4.drawReadyTick && var2 >= var4.nextShotTick) {
-                  class_243 var31 = var4.testFireAimPoint.method_1020(var0.method_33571());
-                  double var36 = Math.sqrt(var31.field_1352 * var31.field_1352 + var31.field_1350 * var31.field_1350);
-                  float var39 = (float)(class_3532.method_15349(var31.field_1350, var31.field_1352) * (180.0 / Math.PI))
+                  Vec3 var31 = var4.testFireAimPoint.subtract(var0.getEyePosition());
+                  double var36 = Math.sqrt(var31.x * var31.x + var31.z * var31.z);
+                  float var39 = (float)(Mth.atan2(var31.z, var31.x) * (180.0 / Math.PI))
                      - 90.0F
-                     + (var1.method_8409().method_43057() - 0.5F) * 2.0F;
-                  float var11 = (float)(-(class_3532.method_15349(var31.field_1351, Math.max(0.01, var36)) * (180.0 / Math.PI)))
-                     + (var1.method_8409().method_43057() - 0.5F) * 1.5F;
-                  var0.method_5728(false);
-                  var0.method_36456(var39);
-                  var0.field_6241 = var39;
-                  var0.field_6283 = var39;
-                  var0.method_36457(var11);
+                     + (var1.getRandom().nextFloat() - 0.5F) * 2.0F;
+                  float var11 = (float)(-(Mth.atan2(var31.y, Math.max(0.01, var36)) * (180.0 / Math.PI)))
+                     + (var1.getRandom().nextFloat() - 0.5F) * 1.5F;
+                  var0.setSprinting(false);
+                  var0.setYRot(var39);
+                  var0.yHeadRot = var39;
+                  var0.yBodyRot = var39;
+                  var0.setXRot(var11);
 
                   try {
                      Object var41 = mFromLivingEntity.invoke(null, var0);
@@ -600,7 +600,7 @@ public final class BoryaTaczCompatHelper {
                         Object var43 = mShoot2.invoke(var41, (Supplier<Float>)() -> var11, (Supplier<Float>)() -> var39);
                         String var45 = var43 != null ? var43.toString() : "";
                         if ("SUCCESS".equals(var45)) {
-                           var0.method_6104(class_1268.field_5808);
+                           var0.swing(InteractionHand.MAIN_HAND);
                            var4.testFireRemaining--;
                            var4.nextShotTick = var2 + (isHeavyHipGun(var5) ? 1L : 3L);
                         } else if ("NEED_BOLT".equals(var45)) {
@@ -613,7 +613,7 @@ public final class BoryaTaczCompatHelper {
                               var4.testFireRemaining = 0;
                            }
                         } else if ("NOT_DRAW".equals(var45)) {
-                           var4.lastDrawnRef = class_1799.field_8037;
+                           var4.lastDrawnRef = ItemStack.EMPTY;
                            ensureDrawn(var0, var5, var2);
                         } else if ("IS_SPRINTING".equals(var45) || "IS_RELOADING".equals(var45)) {
                            clearBlockingOperatorStates(var0, var41);
@@ -636,7 +636,7 @@ public final class BoryaTaczCompatHelper {
                }
             }
          } else {
-            class_1308 var30 = resolveCombatTarget(var0, var1);
+            Mob var30 = resolveCombatTarget(var0, var1);
             if (var30 == null) {
                if (var4.aiming) {
                   setAiming(var0, false);
@@ -658,7 +658,7 @@ public final class BoryaTaczCompatHelper {
                      return;
                   }
 
-                  var5 = var0.method_6047();
+                  var5 = var0.getMainHandItem();
                   if (!isGun(var5)) {
                      return;
                   }
@@ -666,8 +666,8 @@ public final class BoryaTaczCompatHelper {
 
                ensureDrawn(var0, var5, var2);
                var4.lastActiveCombatTick = var2;
-               var0.method_5980(var30);
-               var0.method_5728(false);
+               var0.setTarget(var30);
+               var0.setSprinting(false);
                if (var0.tasks() != null && var0.tasks().current() != null) {
                   String var8 = var0.tasks().current().name();
                   if ("nothing to do".equals(var8) || "враг атакует".equals(var8) || "дерётся".equals(var8)) {
@@ -675,17 +675,17 @@ public final class BoryaTaczCompatHelper {
                   }
                }
 
-               if (!var30.method_5667().equals(var4.lastBattleCryTarget) && var2 - var4.lastBattleCryTick >= 200L) {
-                  var4.lastBattleCryTarget = var30.method_5667();
+               if (!var30.getUUID().equals(var4.lastBattleCryTarget) && var2 - var4.lastBattleCryTick >= 200L) {
+                  var4.lastBattleCryTarget = var30.getUUID();
                   var4.lastBattleCryTick = var2;
-                  String var33 = BATTLE_CRIES[var1.method_8409().method_43048(BATTLE_CRIES.length)];
-                  AddonSpeech.speakExact(var0, var33, "злой", 11, null, var30.method_33571());
+                  String var33 = BATTLE_CRIES[var1.getRandom().nextInt(BATTLE_CRIES.length)];
+                  AddonSpeech.speakExact(var0, var33, "злой", 11, null, var30.getEyePosition());
                   System.out
                      .println(
                         "[BoryaTaCZ] Engaging "
-                           + var30.method_5864()
+                           + var30.getType()
                            + " dist="
-                           + String.format(Locale.ROOT, "%.1f", Math.sqrt(var0.method_5858(var30)))
+                           + String.format(Locale.ROOT, "%.1f", Math.sqrt(var0.distanceToSqr(var30)))
                            + " mag="
                            + getMagAndBarrelAmmo(var5)
                            + " invFed="
@@ -696,38 +696,38 @@ public final class BoryaTaczCompatHelper {
                int var34 = getMagAndBarrelAmmo(var5);
                if (var34 > 0) {
                   faceTarget(var0, var30);
-                  boolean var9 = var0.method_6057(var30);
-                  double var10 = var0.method_5858(var30);
+                  boolean var9 = var0.hasLineOfSight(var30);
+                  double var10 = var0.distanceToSqr(var30);
                   maintainTacticalDistance(var0, var1, var30, var4, var2, !var9);
                   if (var2 >= var4.drawReadyTick && var9 && !(var10 > 1600.0)) {
                      setAiming(var0, true);
                      if (var2 >= var4.nextShotTick && var2 >= var4.burstPauseUntilTick) {
                         if (isAllyInLineOfFire(var0, var1, var30)) {
-                           class_243 var40 = var30.method_19538().method_1020(var0.method_19538());
-                           class_243 var42 = new class_243(-var40.field_1350, 0.0, var40.field_1352).method_1029().method_1021(var4.strafeSign * 2.8);
-                           class_2338 var44 = class_2338.method_49637(
-                              var0.method_23317() + var42.field_1352, var0.method_23318(), var0.method_23321() + var42.field_1350
+                           Vec3 var40 = var30.position().subtract(var0.position());
+                           Vec3 var42 = new Vec3(-var40.z, 0.0, var40.x).normalize().scale(var4.strafeSign * 2.8);
+                           BlockPos var44 = BlockPos.containing(
+                              var0.getX() + var42.x, var0.getY(), var0.getZ() + var42.z
                            );
                            if (!CoreBugFixHooks.isOverEndVoid(var1, var44)) {
-                              var0.method_5942().method_6337(var44.method_10263() + 0.5, var44.method_10264(), var44.method_10260() + 0.5, 1.22);
+                              var0.getNavigation().moveTo(var44.getX() + 0.5, var44.getY(), var44.getZ() + 0.5, 1.22);
                            }
                         } else {
-                           class_243 var12 = var0.method_33571();
-                           class_243 var13 = new class_243(
-                              var30.method_23317() + var30.method_18798().field_1352 * 1.8,
-                              var30.method_23318() + var30.method_17682() * 0.68,
-                              var30.method_23321() + var30.method_18798().field_1350 * 1.8
+                           Vec3 var12 = var0.getEyePosition();
+                           Vec3 var13 = new Vec3(
+                              var30.getX() + var30.getDeltaMovement().x * 1.8,
+                              var30.getY() + var30.getBbHeight() * 0.68,
+                              var30.getZ() + var30.getDeltaMovement().z * 1.8
                            );
-                           class_243 var14 = var13.method_1020(var12);
-                           double var15 = Math.sqrt(var14.field_1352 * var14.field_1352 + var14.field_1350 * var14.field_1350);
-                           float var17 = (var1.method_8409().method_43057() - 0.5F) * 1.4F;
-                           float var18 = (var1.method_8409().method_43057() - 0.5F) * 1.1F;
-                           float var19 = (float)(class_3532.method_15349(var14.field_1350, var14.field_1352) * (180.0 / Math.PI)) - 90.0F + var17;
-                           float var20 = (float)(-(class_3532.method_15349(var14.field_1351, Math.max(0.01, var15)) * (180.0 / Math.PI))) + var18;
-                           var0.method_36456(var19);
-                           var0.field_6241 = var19;
-                           var0.field_6283 = var19;
-                           var0.method_36457(var20);
+                           Vec3 var14 = var13.subtract(var12);
+                           double var15 = Math.sqrt(var14.x * var14.x + var14.z * var14.z);
+                           float var17 = (var1.getRandom().nextFloat() - 0.5F) * 1.4F;
+                           float var18 = (var1.getRandom().nextFloat() - 0.5F) * 1.1F;
+                           float var19 = (float)(Mth.atan2(var14.z, var14.x) * (180.0 / Math.PI)) - 90.0F + var17;
+                           float var20 = (float)(-(Mth.atan2(var14.y, Math.max(0.01, var15)) * (180.0 / Math.PI))) + var18;
+                           var0.setYRot(var19);
+                           var0.yHeadRot = var19;
+                           var0.yBodyRot = var19;
+                           var0.setXRot(var20);
 
                            try {
                               Object var21 = mFromLivingEntity.invoke(null, var0);
@@ -740,7 +740,7 @@ public final class BoryaTaczCompatHelper {
                               String var23 = var22 != null ? var22.toString() : "UNKNOWN_FAIL";
                               switch (var23) {
                                  case "SUCCESS":
-                                    var0.method_6104(class_1268.field_5808);
+                                    var0.swing(InteractionHand.MAIN_HAND);
                                     boolean var26 = isHeavyHipGun(var5);
                                     String var27 = getFireModeName(var5);
                                     if (var26) {
@@ -764,7 +764,7 @@ public final class BoryaTaczCompatHelper {
                                     }
                                     break;
                                  case "NOT_DRAW":
-                                    var4.lastDrawnRef = class_1799.field_8037;
+                                    var4.lastDrawnRef = ItemStack.EMPTY;
                                     ensureDrawn(var0, var5, var2);
                                     break;
                                  case "NEED_BOLT":
@@ -816,8 +816,8 @@ public final class BoryaTaczCompatHelper {
       }
    }
 
-   private static void prepareOperatorForShot(BoryaEntity var0, class_1799 var1, Object var2) {
-      var0.method_5728(false);
+   private static void prepareOperatorForShot(BoryaEntity var0, ItemStack var1, Object var2) {
+      var0.setSprinting(false);
 
       try {
          if (mGetCacheProperty != null && mPostChangeEvent != null && mGetCacheProperty.invoke(var2) == null) {
@@ -843,7 +843,7 @@ public final class BoryaTaczCompatHelper {
                }
 
                if (fCurrentGunItem != null && fCurrentGunItem.get(var3) == null) {
-                  mDraw.invoke(var2, var0::method_6047);
+                  mDraw.invoke(var2, var0::getMainHandItem);
                }
             }
          }
@@ -852,7 +852,7 @@ public final class BoryaTaczCompatHelper {
    }
 
    private static void clearBlockingOperatorStates(BoryaEntity var0, Object var1) {
-      var0.method_5728(false);
+      var0.setSprinting(false);
 
       try {
          if (mCancelReload != null) {
@@ -883,19 +883,19 @@ public final class BoryaTaczCompatHelper {
       }
    }
 
-   private static void logUnexpectedShootResult(BoryaTaczCompatHelper.GunState var0, long var1, String var3, class_1799 var4) {
+   private static void logUnexpectedShootResult(BoryaTaczCompatHelper.GunState var0, long var1, String var3, ItemStack var4) {
       if (var1 - var0.lastDiagLogTick >= 100L) {
          var0.lastDiagLogTick = var1;
          System.out
             .println(
-               "[BoryaTaCZ] shoot result=" + var3 + " gun=" + var4.method_7909() + " mag=" + getMagAndBarrelAmmo(var4) + " invAmmo=" + isInventoryAmmoGun(var4)
+               "[BoryaTaCZ] shoot result=" + var3 + " gun=" + var4.getItem() + " mag=" + getMagAndBarrelAmmo(var4) + " invAmmo=" + isInventoryAmmoGun(var4)
             );
       }
    }
 
-   private static void ensureDrawn(BoryaEntity var0, class_1799 var1, long var2) {
+   private static void ensureDrawn(BoryaEntity var0, ItemStack var1, long var2) {
       if (ensureReflection() && var0 != null && isGun(var1)) {
-         BoryaTaczCompatHelper.GunState var4 = STATES.computeIfAbsent(var0.method_5667(), var0x -> new BoryaTaczCompatHelper.GunState());
+         BoryaTaczCompatHelper.GunState var4 = STATES.computeIfAbsent(var0.getUUID(), var0x -> new BoryaTaczCompatHelper.GunState());
          if (var4.lastDrawnRef != var1) {
             try {
                Object var5 = mFromLivingEntity.invoke(null, var0);
@@ -904,7 +904,7 @@ public final class BoryaTaczCompatHelper {
                }
 
                mInitialData.invoke(var5);
-               mDraw.invoke(var5, var0::method_6047);
+               mDraw.invoke(var5, var0::getMainHandItem);
                if (mPostChangeEvent != null) {
                   mPostChangeEvent.invoke(null, var0, var1);
                }
@@ -920,7 +920,7 @@ public final class BoryaTaczCompatHelper {
 
    private static void setAiming(BoryaEntity var0, boolean var1) {
       if (ensureReflection() && var0 != null) {
-         BoryaTaczCompatHelper.GunState var2 = STATES.get(var0.method_5667());
+         BoryaTaczCompatHelper.GunState var2 = STATES.get(var0.getUUID());
          if (var2 == null || var2.aiming != var1) {
             try {
                Object var3 = mFromLivingEntity.invoke(null, var0);
@@ -937,7 +937,7 @@ public final class BoryaTaczCompatHelper {
       }
    }
 
-   private static void startReloadSequence(BoryaEntity var0, class_3218 var1, BoryaTaczCompatHelper.GunState var2, long var3, boolean var5) {
+   private static void startReloadSequence(BoryaEntity var0, ServerLevel var1, BoryaTaczCompatHelper.GunState var2, long var3, boolean var5) {
       setAiming(var0, false);
       var2.reloadDoneTick = var3 + 26L;
       var2.reloadMidClickPlayed = false;
@@ -952,81 +952,81 @@ public final class BoryaTaczCompatHelper {
       } catch (Throwable var7) {
       }
 
-      var1.method_8396(null, var0.method_24515(), class_3417.field_15082, class_3419.field_15254, 0.55F, 1.45F);
+      var1.playSound(null, var0.blockPosition(), SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.NEUTRAL, 0.55F, 1.45F);
       if (var5 || var3 - var2.lastReloadSpeakTick >= 240L) {
          var2.lastReloadSpeakTick = var3;
-         AddonSpeech.speakExact(var0, "Перезаряжаюсь!", "испуг", 10, null, var0.method_33571());
+         AddonSpeech.speakExact(var0, "Перезаряжаюсь!", "испуг", 10, null, var0.getEyePosition());
       }
    }
 
-   private static void handleOutOfAmmoFallback(BoryaEntity var0, class_3218 var1, BoryaTaczCompatHelper.GunState var2, long var3) {
+   private static void handleOutOfAmmoFallback(BoryaEntity var0, ServerLevel var1, BoryaTaczCompatHelper.GunState var2, long var3) {
       setAiming(var0, false);
       var2.reloadDoneTick = 0L;
       if (var3 - var2.lastNoAmmoSpeakTick >= 600L) {
          var2.lastNoAmmoSpeakTick = var3;
-         AddonSpeech.speakExact(var0, "Патроны кончились! Перехожу в ближний бой!", "ворчит", 13, null, var0.method_33571());
+         AddonSpeech.speakExact(var0, "Патроны кончились! Перехожу в ближний бой!", "ворчит", 13, null, var0.getEyePosition());
       }
 
-      class_1263 var5 = var0.bag();
-      class_1799 var6 = var0.method_6047();
+      Container var5 = var0.bag();
+      ItemStack var6 = var0.getMainHandItem();
       if (var5 != null && isGun(var6)) {
          int var7 = -1;
          int var8 = -1;
-         int var9 = var5.method_5439();
+         int var9 = var5.getContainerSize();
 
          for (int var10 = 0; var10 < var9; var10++) {
-            class_1799 var11 = var5.method_5438(var10);
-            if (var11.method_7960() && var8 < 0) {
+            ItemStack var11 = var5.getItem(var10);
+            if (var11.isEmpty() && var8 < 0) {
                var8 = var10;
-            } else if (var7 < 0 && (var11.method_7909() instanceof class_1829 || var11.method_7909() instanceof class_1743)) {
+            } else if (var7 < 0 && (var11.getItem() instanceof SwordItem || var11.getItem() instanceof AxeItem)) {
                var7 = var10;
             }
          }
 
          if (var7 >= 0) {
-            class_1799 var12 = var5.method_5438(var7).method_7972();
-            var5.method_5447(var7, var6.method_7972());
-            var0.method_6122(class_1268.field_5808, var12);
-            var2.lastDrawnRef = class_1799.field_8037;
+            ItemStack var12 = var5.getItem(var7).copy();
+            var5.setItem(var7, var6.copy());
+            var0.setItemInHand(InteractionHand.MAIN_HAND, var12);
+            var2.lastDrawnRef = ItemStack.EMPTY;
          } else if (var8 >= 0) {
-            var5.method_5447(var8, var6.method_7972());
-            var0.method_6122(class_1268.field_5808, class_1799.field_8037);
-            var2.lastDrawnRef = class_1799.field_8037;
+            var5.setItem(var8, var6.copy());
+            var0.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            var2.lastDrawnRef = ItemStack.EMPTY;
          }
       }
    }
 
-   private static class_1308 resolveCombatTarget(BoryaEntity var0, class_3218 var1) {
-      if (var0.method_6065() instanceof class_1308 var3 && isValidGunTarget(var0, var3) && var0.method_5858(var3) <= 1296.0) {
+   private static Mob resolveCombatTarget(BoryaEntity var0, ServerLevel var1) {
+      if (var0.getLastHurtByMob() instanceof Mob var3 && isValidGunTarget(var0, var3) && var0.distanceToSqr(var3) <= 1296.0) {
          return var3;
       } else {
-         class_1309 var18 = var0.method_5968();
-         if (var18 instanceof class_1308 var4 && isValidGunTarget(var0, var4)) {
+         LivingEntity var18 = var0.getTarget();
+         if (var18 instanceof Mob var4 && isValidGunTarget(var0, var4)) {
             return var4;
          } else {
-            if (var18 != null && (!(var18 instanceof class_1308) || !isValidGunTarget(var0, (class_1308)var18))) {
-               var0.method_5980(null);
+            if (var18 != null && (!(var18 instanceof Mob) || !isValidGunTarget(var0, (Mob)var18))) {
+               var0.setTarget(null);
             }
 
-            if ((var0.field_6012 + var0.method_5628()) % 2 != 0) {
+            if ((var0.tickCount + var0.getId()) % 2 != 0) {
                return null;
             }
 
-            class_238 var19 = var0.method_5829().method_1009(36.0, 14.0, 36.0);
-            List var5 = var1.method_8390(class_1308.class, var19, var1x -> isValidGunTarget(var0, var1x));
-            class_1308 var6 = null;
+            AABB var19 = var0.getBoundingBox().inflate(36.0, 14.0, 36.0);
+            List var5 = var1.getEntitiesOfClass(Mob.class, var19, var1x -> isValidGunTarget(var0, var1x));
+            Mob var6 = null;
             double var7 = Double.MAX_VALUE;
-            class_1308 var9 = null;
+            Mob var9 = null;
             double var10 = Double.MAX_VALUE;
 
-            for (class_1308 var13 : var5) {
-               double var14 = var0.method_5858(var13);
+            for (Mob var13 : var5) {
+               double var14 = var0.distanceToSqr(var13);
                double var16 = var14;
-               if (var13.method_5968() instanceof class_1657 || var13.method_5968() == var0) {
+               if (var13.getTarget() instanceof Player || var13.getTarget() == var0) {
                   var16 *= 0.55;
                }
 
-               if (var0.method_6057(var13)) {
+               if (var0.hasLineOfSight(var13)) {
                   if (var16 < var7) {
                      var7 = var16;
                      var6 = var13;
@@ -1042,83 +1042,83 @@ public final class BoryaTaczCompatHelper {
       }
    }
 
-   private static boolean isValidGunTarget(BoryaEntity var0, class_1308 var1) {
-      if (var1 == null || !var1.method_5805() || var1 == var0 || var1 instanceof BoryaEntity) {
+   private static boolean isValidGunTarget(BoryaEntity var0, Mob var1) {
+      if (var1 == null || !var1.isAlive() || var1 == var0 || var1 instanceof BoryaEntity) {
          return false;
-      } else if (!(var1 instanceof class_1569)) {
+      } else if (!(var1 instanceof Enemy)) {
          return false;
       } else {
-         return CoreBugFixHooks.isProtectedNonHostileMob(var0, var1) ? false : !(var0.method_5858(var1) > 1600.0);
+         return CoreBugFixHooks.isProtectedNonHostileMob(var0, var1) ? false : !(var0.distanceToSqr(var1) > 1600.0);
       }
    }
 
-   private static void faceTarget(BoryaEntity var0, class_1308 var1) {
-      var0.method_5988().method_6230(var1.method_23317(), var1.method_23318() + var1.method_17682() * 0.68, var1.method_23321(), 70.0F, 70.0F);
+   private static void faceTarget(BoryaEntity var0, Mob var1) {
+      var0.getLookControl().setLookAt(var1.getX(), var1.getY() + var1.getBbHeight() * 0.68, var1.getZ(), 70.0F, 70.0F);
    }
 
    private static void maintainTacticalDistance(
-      BoryaEntity var0, class_3218 var1, class_1308 var2, BoryaTaczCompatHelper.GunState var3, long var4, boolean var6
+      BoryaEntity var0, ServerLevel var1, Mob var2, BoryaTaczCompatHelper.GunState var3, long var4, boolean var6
    ) {
-      if (!var0.method_5765()) {
-         double var7 = var0.method_5858(var2);
+      if (!var0.isPassenger()) {
+         double var7 = var0.distanceToSqr(var2);
          if (var4 >= var3.nextStrafeFlipTick) {
-            var3.strafeSign = var1.method_8409().method_43056() ? 1 : -1;
-            var3.nextStrafeFlipTick = var4 + 24L + var1.method_8409().method_43048(24);
+            var3.strafeSign = var1.getRandom().nextBoolean() ? 1 : -1;
+            var3.nextStrafeFlipTick = var4 + 24L + var1.getRandom().nextInt(24);
          }
 
          if (var6 || var7 > 324.0) {
-            var0.method_5942().method_6335(var2, 1.22);
+            var0.getNavigation().moveTo(var2, 1.22);
          } else if (var7 < 30.25) {
-            class_243 var9 = var0.method_19538().method_1020(var2.method_19538());
-            double var10 = Math.sqrt(var9.field_1352 * var9.field_1352 + var9.field_1350 * var9.field_1350);
+            Vec3 var9 = var0.position().subtract(var2.position());
+            double var10 = Math.sqrt(var9.x * var9.x + var9.z * var9.z);
             if (var10 > 0.05) {
-               double var12 = var9.field_1352 / var10;
-               double var14 = var9.field_1350 / var10;
-               double var16 = var0.method_23317() + var12 * 4.5 - var14 * var3.strafeSign * 2.5;
-               double var18 = var0.method_23321() + var14 * 4.5 + var12 * var3.strafeSign * 2.5;
-               class_2338 var20 = class_2338.method_49637(var16, var0.method_23318(), var18);
-               if (!CoreBugFixHooks.isOverEndVoid(var1, var20) && !var1.method_8316(var20.method_10074()).method_15767(class_3486.field_15518)) {
-                  var0.method_5942().method_6337(var16, var0.method_23318(), var18, 1.2);
+               double var12 = var9.x / var10;
+               double var14 = var9.z / var10;
+               double var16 = var0.getX() + var12 * 4.5 - var14 * var3.strafeSign * 2.5;
+               double var18 = var0.getZ() + var14 * 4.5 + var12 * var3.strafeSign * 2.5;
+               BlockPos var20 = BlockPos.containing(var16, var0.getY(), var18);
+               if (!CoreBugFixHooks.isOverEndVoid(var1, var20) && !var1.getFluidState(var20.below()).is(FluidTags.LAVA)) {
+                  var0.getNavigation().moveTo(var16, var0.getY(), var18, 1.2);
                }
             }
-         } else if (var0.field_6012 % 12 == 0) {
-            class_243 var21 = var2.method_19538().method_1020(var0.method_19538());
-            double var22 = Math.sqrt(var21.field_1352 * var21.field_1352 + var21.field_1350 * var21.field_1350);
+         } else if (var0.tickCount % 12 == 0) {
+            Vec3 var21 = var2.position().subtract(var0.position());
+            double var22 = Math.sqrt(var21.x * var21.x + var21.z * var21.z);
             if (var22 > 0.5) {
-               double var23 = -var21.field_1350 / var22 * var3.strafeSign * 3.0;
-               double var24 = var21.field_1352 / var22 * var3.strafeSign * 3.0;
-               double var25 = var0.method_23317() + var23;
-               double var26 = var0.method_23321() + var24;
-               class_2338 var27 = class_2338.method_49637(var25, var0.method_23318(), var26);
-               if (!CoreBugFixHooks.isOverEndVoid(var1, var27) && !var1.method_8316(var27.method_10074()).method_15767(class_3486.field_15518)) {
-                  var0.method_5942().method_6337(var25, var0.method_23318(), var26, 1.08);
+               double var23 = -var21.z / var22 * var3.strafeSign * 3.0;
+               double var24 = var21.x / var22 * var3.strafeSign * 3.0;
+               double var25 = var0.getX() + var23;
+               double var26 = var0.getZ() + var24;
+               BlockPos var27 = BlockPos.containing(var25, var0.getY(), var26);
+               if (!CoreBugFixHooks.isOverEndVoid(var1, var27) && !var1.getFluidState(var27.below()).is(FluidTags.LAVA)) {
+                  var0.getNavigation().moveTo(var25, var0.getY(), var26, 1.08);
                }
             }
          }
       }
    }
 
-   private static boolean isAllyInLineOfFire(BoryaEntity var0, class_3218 var1, class_1308 var2) {
-      class_243 var3 = var0.method_33571();
-      class_243 var4 = var2.method_33571();
-      class_243 var5 = var4.method_1020(var3);
-      double var6 = var5.method_1027();
+   private static boolean isAllyInLineOfFire(BoryaEntity var0, ServerLevel var1, Mob var2) {
+      Vec3 var3 = var0.getEyePosition();
+      Vec3 var4 = var2.getEyePosition();
+      Vec3 var5 = var4.subtract(var3);
+      double var6 = var5.lengthSqr();
       if (var6 < 1.0) {
          return false;
       }
 
-      class_238 var8 = new class_238(var3, var4).method_1014(1.5);
+      AABB var8 = new AABB(var3, var4).inflate(1.5);
 
-      for (class_1309 var11 : var1.method_8390(
-         class_1309.class,
+      for (LivingEntity var11 : var1.getEntitiesOfClass(
+         LivingEntity.class,
          var8,
-         var1x -> var1x != null && var1x.method_5805() && var1x != var0 && (var1x instanceof class_1657 || var1x instanceof BoryaEntity)
+         var1x -> var1x != null && var1x.isAlive() && var1x != var0 && (var1x instanceof Player || var1x instanceof BoryaEntity)
       )) {
-         class_243 var12 = var11.method_33571().method_1020(var3);
-         double var13 = class_3532.method_15350(var12.method_1026(var5) / var6, 0.0, 1.0);
+         Vec3 var12 = var11.getEyePosition().subtract(var3);
+         double var13 = Mth.clamp(var12.dot(var5) / var6, 0.0, 1.0);
          if (!(var13 <= 0.02) && !(var13 >= 0.98)) {
-            class_243 var15 = var3.method_1019(var5.method_1021(var13));
-            if (var15.method_1025(var11.method_33571()) < 2.1) {
+            Vec3 var15 = var3.add(var5.scale(var13));
+            if (var15.distanceToSqr(var11.getEyePosition()) < 2.1) {
                return true;
             }
          }
@@ -1127,19 +1127,19 @@ public final class BoryaTaczCompatHelper {
       return false;
    }
 
-   public static boolean equipBestGunFromBag(BoryaEntity var0, class_3218 var1) {
+   public static boolean equipBestGunFromBag(BoryaEntity var0, ServerLevel var1) {
       if (TACZ_LOADED && var0 != null && ensureReflection()) {
-         class_1263 var2 = var0.bag();
+         Container var2 = var0.bag();
          if (var2 == null) {
             return false;
          }
 
          int var3 = -1;
          int var4 = -1;
-         int var5 = var2.method_5439();
+         int var5 = var2.getContainerSize();
 
          for (int var6 = 0; var6 < var5; var6++) {
-            class_1799 var7 = var2.method_5438(var6);
+            ItemStack var7 = var2.getItem(var6);
             if (isGun(var7)) {
                int var8 = 1;
                int var9 = getMagAndBarrelAmmo(var7);
@@ -1162,18 +1162,18 @@ public final class BoryaTaczCompatHelper {
             return false;
          }
 
-         class_1799 var10 = var2.method_5438(var3).method_7972();
-         class_1799 var11 = var0.method_6047().method_7972();
-         var2.method_5447(var3, var11);
-         var0.method_6122(class_1268.field_5808, var10);
-         ensureDrawn(var0, var10, var1.method_8510());
+         ItemStack var10 = var2.getItem(var3).copy();
+         ItemStack var11 = var0.getMainHandItem().copy();
+         var2.setItem(var3, var11);
+         var0.setItemInHand(InteractionHand.MAIN_HAND, var10);
+         ensureDrawn(var0, var10, var1.getGameTime());
          return true;
       } else {
          return false;
       }
    }
 
-   private static boolean isInventoryAmmoGun(class_1799 var0) {
+   private static boolean isInventoryAmmoGun(ItemStack var0) {
       if (ensureReflection() && mUseInventoryAmmo != null && isGun(var0)) {
          try {
             Object var1 = mGetIGunOrNull.invoke(null, var0);
@@ -1186,11 +1186,11 @@ public final class BoryaTaczCompatHelper {
       }
    }
 
-   private static int getEffectiveMagCapacity(class_1799 var0) {
+   private static int getEffectiveMagCapacity(ItemStack var0) {
       return isInventoryAmmoGun(var0) ? 80 : getMaxMagCapacity(var0);
    }
 
-   private static int getMagAndBarrelAmmo(class_1799 var0) {
+   private static int getMagAndBarrelAmmo(ItemStack var0) {
       if (ensureReflection() && isGun(var0)) {
          try {
             Object var1 = mGetIGunOrNull.invoke(null, var0);
@@ -1217,7 +1217,7 @@ public final class BoryaTaczCompatHelper {
       }
    }
 
-   private static int getMaxMagCapacity(class_1799 var0) {
+   private static int getMaxMagCapacity(ItemStack var0) {
       if (ensureReflection() && mGetCommonGunIndex != null && mGetGunData != null && mGetAmmoCountWithAttachment != null) {
          try {
             Object var1 = mGetIGunOrNull.invoke(null, var0);
@@ -1225,7 +1225,7 @@ public final class BoryaTaczCompatHelper {
                return 30;
             }
 
-            class_2960 var2 = (class_2960)mGetGunId.invoke(var1, var0);
+            Identifier var2 = (Identifier)mGetGunId.invoke(var1, var0);
             if (var2 == null) {
                return 30;
             }
@@ -1250,7 +1250,7 @@ public final class BoryaTaczCompatHelper {
       }
    }
 
-   private static String getFireModeName(class_1799 var0) {
+   private static String getFireModeName(ItemStack var0) {
       if (ensureReflection() && isGun(var0)) {
          try {
             Object var1 = mGetIGunOrNull.invoke(null, var0);
@@ -1268,40 +1268,40 @@ public final class BoryaTaczCompatHelper {
       }
    }
 
-   private static boolean isOwnerCreative(BoryaEntity var0, class_3218 var1) {
+   private static boolean isOwnerCreative(BoryaEntity var0, ServerLevel var1) {
       if (var0 != null && var1 != null) {
-         class_1657 var2 = var1.method_18460(var0, 96.0);
-         return var2 != null && var2.method_7337();
+         Player var2 = var1.getNearestPlayer(var0, 96.0);
+         return var2 != null && var2.isCreative();
       } else {
          return false;
       }
    }
 
-   private static boolean canReloadGun(BoryaEntity var0, class_3218 var1, class_1799 var2) {
+   private static boolean canReloadGun(BoryaEntity var0, ServerLevel var1, ItemStack var2) {
       return !isGun(var2) ? false : hasMatchingAmmoInBag(var0, var2) || isOwnerCreative(var0, var1);
    }
 
-   private static boolean hasAnyAmmoForGun(BoryaEntity var0, class_1799 var1) {
+   private static boolean hasAnyAmmoForGun(BoryaEntity var0, ItemStack var1) {
       if (getMagAndBarrelAmmo(var1) <= 0 && !hasMatchingAmmoInBag(var0, var1)) {
-         return var0 != null && var0.method_37908() instanceof class_3218 var2 ? isOwnerCreative(var0, var2) : false;
+         return var0 != null && var0.level() instanceof ServerLevel var2 ? isOwnerCreative(var0, var2) : false;
       } else {
          return true;
       }
    }
 
-   private static boolean stackMatchesGunAmmo(class_1799 var0, class_1799 var1) {
-      if (var1 != null && !var1.method_7960()) {
+   private static boolean stackMatchesGunAmmo(ItemStack var0, ItemStack var1) {
+      if (var1 != null && !var1.isEmpty()) {
          try {
             Object var2 = mGetIAmmoOrNull.invoke(null, var1);
             if (var2 != null && (Boolean)mIsAmmoOfGun.invoke(var2, var0, var1)) {
                return true;
             }
 
-            if (cIAmmoBox != null && cIAmmoBox.isInstance(var1.method_7909())) {
-               boolean var3 = (Boolean)mIsBoxAllTypeCreative.invoke(var1.method_7909(), var1);
-               boolean var4 = (Boolean)mIsBoxCreative.invoke(var1.method_7909(), var1);
-               boolean var5 = var3 || (Boolean)mIsAmmoBoxOfGun.invoke(var1.method_7909(), var0, var1);
-               if (var5 && (var3 || var4 || (Integer)mGetBoxAmmoCount.invoke(var1.method_7909(), var1) > 0)) {
+            if (cIAmmoBox != null && cIAmmoBox.isInstance(var1.getItem())) {
+               boolean var3 = (Boolean)mIsBoxAllTypeCreative.invoke(var1.getItem(), var1);
+               boolean var4 = (Boolean)mIsBoxCreative.invoke(var1.getItem(), var1);
+               boolean var5 = var3 || (Boolean)mIsAmmoBoxOfGun.invoke(var1.getItem(), var0, var1);
+               if (var5 && (var3 || var4 || (Integer)mGetBoxAmmoCount.invoke(var1.getItem(), var1) > 0)) {
                   return true;
                }
             }
@@ -1314,21 +1314,21 @@ public final class BoryaTaczCompatHelper {
       }
    }
 
-   private static boolean hasMatchingAmmoInBag(BoryaEntity var0, class_1799 var1) {
+   private static boolean hasMatchingAmmoInBag(BoryaEntity var0, ItemStack var1) {
       if (ensureReflection() && var0 != null && isGun(var1)) {
-         if (stackMatchesGunAmmo(var1, var0.method_6079())) {
+         if (stackMatchesGunAmmo(var1, var0.getOffhandItem())) {
             return true;
          }
 
-         class_1263 var2 = var0.bag();
+         Container var2 = var0.bag();
          if (var2 == null) {
             return false;
          }
 
-         int var3 = var2.method_5439();
+         int var3 = var2.getContainerSize();
 
          for (int var4 = 0; var4 < var3; var4++) {
-            if (stackMatchesGunAmmo(var1, var2.method_5438(var4))) {
+            if (stackMatchesGunAmmo(var1, var2.getItem(var4))) {
                return true;
             }
          }
@@ -1339,22 +1339,22 @@ public final class BoryaTaczCompatHelper {
       }
    }
 
-   private static int pullAmmoFromStack(class_1799 var0, class_1799 var1, int var2) {
-      if (var1 != null && !var1.method_7960() && var2 > 0) {
+   private static int pullAmmoFromStack(ItemStack var0, ItemStack var1, int var2) {
+      if (var1 != null && !var1.isEmpty() && var2 > 0) {
          try {
-            if (cIAmmoBox != null && cIAmmoBox.isInstance(var1.method_7909())) {
-               boolean var9 = (Boolean)mIsBoxAllTypeCreative.invoke(var1.method_7909(), var1);
-               boolean var10 = (Boolean)mIsBoxCreative.invoke(var1.method_7909(), var1);
-               boolean var5 = var9 || (Boolean)mIsAmmoBoxOfGun.invoke(var1.method_7909(), var0, var1);
+            if (cIAmmoBox != null && cIAmmoBox.isInstance(var1.getItem())) {
+               boolean var9 = (Boolean)mIsBoxAllTypeCreative.invoke(var1.getItem(), var1);
+               boolean var10 = (Boolean)mIsBoxCreative.invoke(var1.getItem(), var1);
+               boolean var5 = var9 || (Boolean)mIsAmmoBoxOfGun.invoke(var1.getItem(), var0, var1);
                if (var5) {
                   if (var9 || var10) {
                      return var2;
                   }
 
-                  int var6 = (Integer)mGetBoxAmmoCount.invoke(var1.method_7909(), var1);
+                  int var6 = (Integer)mGetBoxAmmoCount.invoke(var1.getItem(), var1);
                   if (var6 > 0) {
                      int var7 = Math.min(var6, var2);
-                     mSetBoxAmmoCount.invoke(var1.method_7909(), var1, var6 - var7);
+                     mSetBoxAmmoCount.invoke(var1.getItem(), var1, var6 - var7);
                      return var7;
                   }
                }
@@ -1364,8 +1364,8 @@ public final class BoryaTaczCompatHelper {
 
             Object var3 = mGetIAmmoOrNull.invoke(null, var1);
             if (var3 != null && (Boolean)mIsAmmoOfGun.invoke(var3, var0, var1)) {
-               int var4 = Math.min(var1.method_7947(), var2);
-               var1.method_7934(var4);
+               int var4 = Math.min(var1.getCount(), var2);
+               var1.shrink(var4);
                return var4;
             }
          } catch (Throwable var8) {
@@ -1377,7 +1377,7 @@ public final class BoryaTaczCompatHelper {
       }
    }
 
-   private static int reloadGunFromBagNow(BoryaEntity var0, class_3218 var1, class_1799 var2) {
+   private static int reloadGunFromBagNow(BoryaEntity var0, ServerLevel var1, ItemStack var2) {
       if (ensureReflection() && var0 != null && isGun(var2)) {
          try {
             Object var3 = mGetIGunOrNull.invoke(null, var2);
@@ -1396,32 +1396,32 @@ public final class BoryaTaczCompatHelper {
             }
 
             int var8 = 0;
-            class_1799 var9 = var0.method_6079();
-            if (!var9.method_7960()) {
+            ItemStack var9 = var0.getOffhandItem();
+            if (!var9.isEmpty()) {
                int var10 = pullAmmoFromStack(var2, var9, var7 - var8);
                if (var10 > 0) {
                   var8 += var10;
-                  if (var9.method_7960()) {
-                     var0.method_6122(class_1268.field_5810, class_1799.field_8037);
+                  if (var9.isEmpty()) {
+                     var0.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
                   }
                }
             }
 
-            class_1263 var17 = var0.bag();
+            Container var17 = var0.bag();
             if (var17 != null) {
-               int var11 = var17.method_5439();
+               int var11 = var17.getContainerSize();
 
                for (int var12 = 0; var12 < var11 && var8 < var7; var12++) {
-                  class_1799 var13 = var17.method_5438(var12);
-                  if (!var13.method_7960()) {
+                  ItemStack var13 = var17.getItem(var12);
+                  if (!var13.isEmpty()) {
                      int var14 = pullAmmoFromStack(var2, var13, var7 - var8);
                      if (var14 > 0) {
                         var8 += var14;
-                        if (var13.method_7960()) {
-                           var17.method_5447(var12, class_1799.field_8037);
+                        if (var13.isEmpty()) {
+                           var17.setItem(var12, ItemStack.EMPTY);
                         }
 
-                        var17.method_5431();
+                        var17.setChanged();
                      }
                   }
                }
@@ -1449,7 +1449,7 @@ public final class BoryaTaczCompatHelper {
                }
 
                System.out.println("[BoryaTaCZ] Reloaded " + mGetGunId.invoke(var3, var2) + " +" + var8 + " -> " + var18 + " (invFed=" + var4 + ")");
-               var1.method_8396(null, var0.method_24515(), (class_3414)class_3417.field_14862.comp_349(), class_3419.field_15254, 0.7F, 1.3F);
+               var1.playSound(null, var0.blockPosition(), (SoundEvent)SoundEvents.ARMOR_EQUIP_IRON.comp_349(), SoundSource.NEUTRAL, 0.7F, 1.3F);
                return var18;
             }
          } catch (Throwable var16) {
@@ -1475,7 +1475,7 @@ public final class BoryaTaczCompatHelper {
    }
 
    private static final class GunState {
-      class_1799 lastDrawnRef = class_1799.field_8037;
+      ItemStack lastDrawnRef = ItemStack.EMPTY;
       long drawReadyTick = 0L;
       long reloadDoneTick = 0L;
       boolean reloadMidClickPlayed = false;
@@ -1483,7 +1483,7 @@ public final class BoryaTaczCompatHelper {
       int burstCount = 0;
       long burstPauseUntilTick = 0L;
       int testFireRemaining = 0;
-      class_243 testFireAimPoint = null;
+      Vec3 testFireAimPoint = null;
       long lastNoAmmoSpeakTick = -9999L;
       long lastReloadSpeakTick = -9999L;
       long lastBattleCryTick = -9999L;

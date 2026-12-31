@@ -1,33 +1,33 @@
 package net.donila.friend.face;
 
 import java.util.List;
-import net.minecraft.class_1282;
-import net.minecraft.class_1299;
-import net.minecraft.class_1314;
-import net.minecraft.class_1347;
-import net.minecraft.class_1937;
-import net.minecraft.class_2487;
-import net.minecraft.class_2561;
-import net.minecraft.class_2940;
-import net.minecraft.class_2943;
-import net.minecraft.class_2945;
-import net.minecraft.class_5134;
-import net.minecraft.class_2945.class_7834;
-import net.minecraft.class_2945.class_9222;
-import net.minecraft.class_5132.class_5133;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.level.Level;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.network.syncher.SynchedEntityData.DataValue;
+import net.minecraft.network.syncher.SynchedEntityData.Builder;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder;
 
-public class Peeper extends class_1314 implements Faced {
-   private static final class_2940<class_2487> FACE = class_2945.method_12791(Peeper.class, class_2943.field_13318);
+public class Peeper extends PathfinderMob implements Faced {
+   private static final EntityDataAccessor<CompoundTag> FACE = SynchedEntityData.defineId(Peeper.class, EntityDataSerializers.COMPOUND_TAG);
    private final Eyes eyes = new Eyes(this, FACE);
 
-   public Peeper(class_1299<? extends class_1314> type, class_1937 level) {
+   public Peeper(EntityType<? extends PathfinderMob> type, Level level) {
       super(type, level);
-      this.method_5665(class_2561.method_43470("Лупоглазыч"));
-      this.method_5880(true);
+      this.setCustomName(Component.literal("Лупоглазыч"));
+      this.setCustomNameVisible(true);
    }
 
-   public static class_5133 createAttributes() {
-      return class_1314.method_26828().method_26868(class_5134.field_23716, 20.0).method_26868(class_5134.field_23719, 0.0);
+   public static Builder createAttributes() {
+      return PathfinderMob.createMobAttributes().add(Attributes.MAX_HEALTH, 20.0).add(Attributes.MOVEMENT_SPEED, 0.0);
    }
 
    @Override
@@ -35,52 +35,52 @@ public class Peeper extends class_1314 implements Faced {
       return this.eyes;
    }
 
-   protected void method_5693(class_9222 builder) {
-      super.method_5693(builder);
-      builder.method_56912(FACE, Eyes.начало());
+   protected void defineSynchedData(Builder builder) {
+      super.defineSynchedData(builder);
+      builder.define(FACE, Eyes.начало());
    }
 
-   protected void method_5959() {
-      this.field_6201.method_6277(0, new class_1347(this));
+   protected void registerGoals() {
+      this.goalSelector.addGoal(0, new FloatGoal(this));
    }
 
-   public void method_5773() {
-      super.method_5773();
+   public void tick() {
+      super.tick();
       this.eyes.tick();
    }
 
-   public boolean method_5643(class_1282 откуда, float сколько) {
-      boolean больно = super.method_5643(откуда, сколько);
-      if (больно && !this.method_37908().field_9236) {
+   public boolean hurtClient(DamageSource откуда, float сколько) {
+      boolean больно = super.hurtClient(откуда, сколько);
+      if (больно && !this.level().isClientSide) {
          this.eyes.ударили(откуда);
       }
 
       return больно;
    }
 
-   public int method_20240() {
+   public int getHeadRotSpeed() {
       return this.eyes.getHeadRotSpeed();
    }
 
-   public int method_5986() {
+   public int getMaxHeadYRot() {
       return this.eyes.getMaxHeadYRot();
    }
 
-   public void method_5674(class_2940<?> ключ) {
-      super.method_5674(ключ);
+   public void onSyncedDataUpdated(EntityDataAccessor<?> ключ) {
+      super.onSyncedDataUpdated(ключ);
       if (this.eyes != null) {
          this.eyes.число(ключ);
       }
    }
 
-   public void method_48850(List<class_7834<?>> список) {
-      super.method_48850(список);
+   public void onSyncedDataUpdated(List<DataValue<?>> список) {
+      super.onSyncedDataUpdated(список);
       if (this.eyes != null) {
          this.eyes.числа(список);
       }
    }
 
-   public boolean method_5810() {
+   public boolean isPushable() {
       return false;
    }
 }

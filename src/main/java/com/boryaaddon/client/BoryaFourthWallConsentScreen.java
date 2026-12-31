@@ -1,45 +1,45 @@
 package com.boryaaddon.client;
 
-import net.minecraft.class_1109;
-import net.minecraft.class_2561;
-import net.minecraft.class_332;
-import net.minecraft.class_3414;
-import net.minecraft.class_3417;
-import net.minecraft.class_4185;
-import net.minecraft.class_437;
-import net.minecraft.class_5481;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.Component;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.util.FormattedCharSequence;
 
-public final class BoryaFourthWallConsentScreen extends class_437 {
+public final class BoryaFourthWallConsentScreen extends Screen {
    private static final int PANEL_W = 328;
    private static final int PANEL_H = 196;
-   private final class_437 parent;
+   private final Screen parent;
    private boolean decided = false;
 
    public BoryaFourthWallConsentScreen() {
       this(null);
    }
 
-   public BoryaFourthWallConsentScreen(class_437 var1) {
-      super(class_2561.method_43470("4-я стена Бори — согласие"));
+   public BoryaFourthWallConsentScreen(Screen var1) {
+      super(Component.literal("4-я стена Бори — согласие"));
       this.parent = var1;
    }
 
-   protected void method_25426() {
-      super.method_25426();
-      int var1 = (this.field_22789 - 328) / 2;
-      int var2 = (this.field_22790 - 196) / 2;
+   protected void init() {
+      super.init();
+      int var1 = (this.width - 328) / 2;
+      int var2 = (this.height - 196) / 2;
       short var3 = 144;
       byte var4 = 22;
       int var5 = var2 + 196 - 36;
-      this.method_37063(
-         class_4185.method_46430(class_2561.method_43470("§a✔ Разрешить 4-ю стену"), var1x -> this.applyChoice(true))
-            .method_46434(var1 + 14, var5, var3, var4)
-            .method_46431()
+      this.addRenderableWidget(
+         Button.builder(Component.literal("§a✔ Разрешить 4-ю стену"), var1x -> this.applyChoice(true))
+            .bounds(var1 + 14, var5, var3, var4)
+            .build()
       );
-      this.method_37063(
-         class_4185.method_46430(class_2561.method_43470("§7✖ Не включать"), var1x -> this.applyChoice(false))
-            .method_46434(var1 + 328 - 14 - var3, var5, var3, var4)
-            .method_46431()
+      this.addRenderableWidget(
+         Button.builder(Component.literal("§7✖ Не включать"), var1x -> this.applyChoice(false))
+            .bounds(var1 + 328 - 14 - var3, var5, var3, var4)
+            .build()
       );
    }
 
@@ -47,17 +47,17 @@ public final class BoryaFourthWallConsentScreen extends class_437 {
       if (!this.decided) {
          this.decided = true;
          BoryaFourthWallConfig.setChoice(var1);
-         if (this.field_22787 != null && this.field_22787.method_1483() != null) {
-            this.field_22787
-               .method_1483()
-               .method_4873(class_1109.method_4758(var1 ? class_3417.field_14627 : (class_3414)class_3417.field_15015.comp_349(), 1.0F));
+         if (this.minecraft != null && this.minecraft.getSoundManager() != null) {
+            this.minecraft
+               .getSoundManager()
+               .play(SimpleSoundInstance.forUI(var1 ? SoundEvents.EXPERIENCE_ORB_PICKUP : (SoundEvent)SoundEvents.UI_BUTTON_CLICK.comp_349(), 1.0F));
          }
 
-         if (this.field_22787 != null && this.field_22787.field_1724 != null) {
-            this.field_22787
-               .field_1724
-               .method_7353(
-                  class_2561.method_43470(
+         if (this.minecraft != null && this.minecraft.player != null) {
+            this.minecraft
+               .player
+               .displayClientMessage(
+                  Component.literal(
                      var1
                         ? "§e[Боря]§r 4-я стена §aвключена§r! Выключить можно в любой момент командой /borya4thwall off или через ModMenu."
                         : "§e[Боря]§r Хорошо, 4-я стена §7выключена§r. Я смотрю только на мир игры."
@@ -67,32 +67,32 @@ public final class BoryaFourthWallConsentScreen extends class_437 {
          }
       }
 
-      if (this.field_22787 != null) {
-         this.field_22787.method_1507(this.parent);
+      if (this.minecraft != null) {
+         this.minecraft.setScreen(this.parent);
       }
    }
 
-   public void method_25419() {
+   public void onClose() {
       this.applyChoice(false);
    }
 
-   public void method_25420(class_332 var1, int var2, int var3, float var4) {
-      var1.method_25294(0, 0, this.field_22789, this.field_22790, -1677195762);
-      int var5 = (this.field_22789 - 328) / 2;
-      int var6 = (this.field_22790 - 196) / 2;
-      var1.method_25294(var5 - 2, var6 - 2, var5 + 328 + 2, var6 + 196 + 2, -16777216);
-      var1.method_25294(var5, var6, var5 + 328, var6 + 196, -233565925);
-      var1.method_25294(var5, var6, var5 + 328, var6 + 2, -1660875);
-      var1.method_25294(var5, var6 + 196 - 2, var5 + 328, var6 + 196, -1660875);
+   public void renderBackground(GuiGraphics var1, int var2, int var3, float var4) {
+      var1.fill(0, 0, this.width, this.height, -1677195762);
+      int var5 = (this.width - 328) / 2;
+      int var6 = (this.height - 196) / 2;
+      var1.fill(var5 - 2, var6 - 2, var5 + 328 + 2, var6 + 196 + 2, -16777216);
+      var1.fill(var5, var6, var5 + 328, var6 + 196, -233565925);
+      var1.fill(var5, var6, var5 + 328, var6 + 2, -1660875);
+      var1.fill(var5, var6 + 196 - 2, var5 + 328, var6 + 196, -1660875);
       int var7 = var5 + 328 - 28;
       int var8 = var6 + 10;
-      var1.method_25294(var7 + 1, var8, var7 + 4, var8 + 4, -14738138);
-      var1.method_25294(var7 + 12, var8, var7 + 15, var8 + 4, -14738138);
-      var1.method_25294(var7 + 2, var8 + 3, var7 + 14, var8 + 15, -14738138);
-      var1.method_25294(var7 + 4, var8 + 7, var7 + 6, var8 + 10, -10163);
-      var1.method_25294(var7 + 10, var8 + 7, var7 + 12, var8 + 10, -10163);
-      var1.method_25294(var7 + 7, var8 + 11, var7 + 9, var8 + 12, -881790);
-      var1.method_25300(this.field_22793, "§e✦ 4-я стена Бори (по желанию)", var5 + 164 - 8, var6 + 12, -10163);
+      var1.fill(var7 + 1, var8, var7 + 4, var8 + 4, -14738138);
+      var1.fill(var7 + 12, var8, var7 + 15, var8 + 4, -14738138);
+      var1.fill(var7 + 2, var8 + 3, var7 + 14, var8 + 15, -14738138);
+      var1.fill(var7 + 4, var8 + 7, var7 + 6, var8 + 10, -10163);
+      var1.fill(var7 + 10, var8 + 7, var7 + 12, var8 + 10, -10163);
+      var1.fill(var7 + 7, var8 + 11, var7 + 9, var8 + 12, -881790);
+      var1.drawCenteredString(this.font, "§e✦ 4-я стена Бори (по желанию)", var5 + 164 - 8, var6 + 12, -10163);
       int var9 = var6 + 34;
       var9 = this.drawWrapped(var1, "§fЕсли разрешишь, Боря сможет реагировать на живую атмосферу вокруг игры:", var5 + 16, var9, 296, -1118482);
       var9 += 4;
@@ -114,20 +114,20 @@ public final class BoryaFourthWallConsentScreen extends class_437 {
       );
    }
 
-   public void method_25394(class_332 var1, int var2, int var3, float var4) {
-      super.method_25394(var1, var2, var3, var4);
+   public void render(GuiGraphics var1, int var2, int var3, float var4) {
+      super.render(var1, var2, var3, var4);
    }
 
-   private int drawWrapped(class_332 var1, String var2, int var3, int var4, int var5, int var6) {
-      for (class_5481 var8 : this.field_22793.method_1728(class_2561.method_43470(var2), var5)) {
-         var1.method_51430(this.field_22793, var8, var3, var4, var6, false);
+   private int drawWrapped(GuiGraphics var1, String var2, int var3, int var4, int var5, int var6) {
+      for (FormattedCharSequence var8 : this.font.split(Component.literal(var2), var5)) {
+         var1.drawString(this.font, var8, var3, var4, var6, false);
          var4 += 11;
       }
 
       return var4;
    }
 
-   public boolean method_25421() {
+   public boolean isPauseScreen() {
       return false;
    }
 }

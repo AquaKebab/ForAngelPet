@@ -4,9 +4,9 @@ import net.donila.friend.McFriend;
 import net.donila.friend.entity.WalkerEntity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_1297;
-import net.minecraft.class_243;
-import net.minecraft.class_310;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.client.Minecraft;
 
 @Environment(EnvType.CLIENT)
 public final class WalkerWatch {
@@ -15,7 +15,7 @@ public final class WalkerWatch {
    private static final double MOVING = 0.02;
    private static final int MEMORY = 10;
    private static final double[] recent = new double[10];
-   private static class_243 previous;
+   private static Vec3 previous;
    private static int filled;
    private static int at;
    private static int hiccups;
@@ -24,13 +24,13 @@ public final class WalkerWatch {
    private WalkerWatch() {
    }
 
-   public static void tick(class_310 client) {
-      if (client.field_1687 == null) {
+   public static void tick(Minecraft client) {
+      if (client.level == null) {
          previous = null;
       } else {
          WalkerEntity walker = null;
 
-         for (class_1297 entity : client.field_1687.method_18112()) {
+         for (Entity entity : client.level.entitiesForRendering()) {
             if (entity instanceof WalkerEntity found) {
                walker = found;
                break;
@@ -40,14 +40,14 @@ public final class WalkerWatch {
          if (walker == null) {
             previous = null;
          } else {
-            class_243 now = walker.method_19538();
+            Vec3 now = walker.position();
             if (previous == null) {
                previous = now;
                windowBegan = System.nanoTime();
             } else {
                double step = Math.sqrt(
-                  (now.field_1352 - previous.field_1352) * (now.field_1352 - previous.field_1352)
-                     + (now.field_1350 - previous.field_1350) * (now.field_1350 - previous.field_1350)
+                  (now.x - previous.x) * (now.x - previous.x)
+                     + (now.z - previous.z) * (now.z - previous.z)
                );
                previous = now;
                double sum = 0.0;

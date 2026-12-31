@@ -4,14 +4,14 @@ import java.util.List;
 import java.util.Set;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.task.Task;
-import net.minecraft.class_1308;
-import net.minecraft.class_1309;
-import net.minecraft.class_1548;
-import net.minecraft.class_1569;
-import net.minecraft.class_1588;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_4836;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.monster.piglin.Piglin;
 
 public final class BoryaOrderController {
    private static final Set<String> CRITICAL_SURVIVAL_SIMPLE_NAMES = Set.of("Fallen", "Faint", "Тушится", "Boom", "Замурован");
@@ -134,7 +134,7 @@ public final class BoryaOrderController {
          return false;
       }
 
-      long var1 = var0.method_37908() instanceof class_3218 var3 ? var3.method_8510() : 0L;
+      long var1 = var0.level() instanceof ServerLevel var3 ? var3.getGameTime() : 0L;
       return var0.ordered()
          || var0.switched("ходить за мной")
          || var0.вПутиДомой()
@@ -174,7 +174,7 @@ public final class BoryaOrderController {
             if ("Fight".equals(var2) || "Foe".equals(var2)) {
                return hasCloseRangeThreat(var0);
             } else {
-               return "Поесть".equals(var2) ? var0.method_6032() <= 8.0F : false;
+               return "Поесть".equals(var2) ? var0.getHealth() <= 8.0F : false;
             }
          } else if (!var0.вПутиДомой()
             && !BoryaSmartBrain.isExplicitStayMode(var0)
@@ -187,12 +187,12 @@ public final class BoryaOrderController {
             return !BoryaSmartBrain.hasPendingBoatBoard(var0)
                   && !GhastAndCommandFixes.isWalkingToComeHereSpot(var0)
                   && !RainWaterHelper.isFollowingIntoWater(var0)
-               ? var0.method_5669() < 120
+               ? var0.getAirSupply() < 120
                : false;
          } else if ("Fight".equals(var2) || "Foe".equals(var2)) {
             return hasCloseRangeThreat(var0);
          } else if ("Поесть".equals(var2)) {
-            return var0.method_6032() <= 10.0F;
+            return var0.getHealth() <= 10.0F;
          } else if (PLAYER_ORDER_TASK_SIMPLE_NAMES.contains(var2)) {
             return true;
          } else {
@@ -204,11 +204,11 @@ public final class BoryaOrderController {
    }
 
    private static boolean hasPlayerWithin(BoryaEntity var0, double var1) {
-      if (var0.method_37908() instanceof class_3218 var3) {
+      if (var0.level() instanceof ServerLevel var3) {
          double var8 = var1 * var1;
 
-         for (class_3222 var7 : var3.method_18456()) {
-            if (var7 != null && var7.method_5805() && !var7.method_7325() && var0.method_5858(var7) <= var8) {
+         for (ServerPlayer var7 : var3.players()) {
+            if (var7 != null && var7.isAlive() && !var7.isSpectator() && var0.distanceToSqr(var7) <= var8) {
                return true;
             }
          }
@@ -220,34 +220,34 @@ public final class BoryaOrderController {
    }
 
    private static boolean hasCloseRangeThreat(BoryaEntity var0) {
-      if (!(var0.method_37908() instanceof class_3218 var1)) {
+      if (!(var0.level() instanceof ServerLevel var1)) {
          return false;
       } else {
-         class_1309 var6 = var0.method_5968();
-         if (!(var6 instanceof class_1588) && !(var6 instanceof class_1569)
-            || !var6.method_5805()
-            || !(var0.method_5858(var6) <= 400.0)
-            || var6 instanceof class_4836 && PiglinBarterHelper.isBarteringActive(var0)) {
-            if (var0.method_6065() instanceof class_1308 var4
-               && var4.method_5805()
-               && var0.method_5858(var4) <= 49.0
-               && (!(var4 instanceof class_4836) || !PiglinBarterHelper.isBarteringActive(var0))
+         LivingEntity var6 = var0.getTarget();
+         if (!(var6 instanceof Monster) && !(var6 instanceof Enemy)
+            || !var6.isAlive()
+            || !(var0.distanceToSqr(var6) <= 400.0)
+            || var6 instanceof Piglin && PiglinBarterHelper.isBarteringActive(var0)) {
+            if (var0.getLastHurtByMob() instanceof Mob var4
+               && var4.isAlive()
+               && var0.distanceToSqr(var4) <= 49.0
+               && (!(var4 instanceof Piglin) || !PiglinBarterHelper.isBarteringActive(var0))
                && !BoryaPingHelper.isAttackingEntity(var0, var4)
                && !CoopHuntHelper.isHuntingEntity(var0, var4)) {
                return true;
             } else {
-               List var7 = var1.method_8390(
-                  class_1588.class,
-                  var0.method_5829().method_1014(6.0),
-                  var1x -> var1x.method_5805()
-                     && (!(var1x instanceof class_4836) || !PiglinBarterHelper.isBarteringActive(var0))
-                     && (var1x.method_5968() == var0 || var1x.method_5968() instanceof class_3222 || var0.method_5858(var1x) <= 20.0)
+               List var7 = var1.getEntitiesOfClass(
+                  Monster.class,
+                  var0.getBoundingBox().inflate(6.0),
+                  var1x -> var1x.isAlive()
+                     && (!(var1x instanceof Piglin) || !PiglinBarterHelper.isBarteringActive(var0))
+                     && (var1x.getTarget() == var0 || var1x.getTarget() instanceof ServerPlayer || var0.distanceToSqr(var1x) <= 20.0)
                );
                if (!var7.isEmpty()) {
                   return true;
                }
 
-               List var5 = var1.method_8390(class_1548.class, var0.method_5829().method_1014(6.5), var0x -> var0x.method_5805());
+               List var5 = var1.getEntitiesOfClass(Creeper.class, var0.getBoundingBox().inflate(6.5), var0x -> var0x.isAlive());
                return !var5.isEmpty();
             }
          } else {

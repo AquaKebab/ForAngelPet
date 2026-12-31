@@ -13,13 +13,13 @@ import net.donila.friend.entity.BoryaEntity;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.class_2540;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_8710;
-import net.minecraft.class_9139;
-import net.minecraft.class_8710.class_9154;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
 import net.minecraft.server.MinecraftServer;
 
 public final class BoryaUpdate28Network {
@@ -77,7 +77,7 @@ public final class BoryaUpdate28Network {
       if (!serverRegistered) {
          serverRegistered = true;
          ServerPlayNetworking.registerGlobalReceiver(BoryaUpdate28Network.FourthWallEventPayload.TYPE, (var0, var1) -> {
-            class_3222 var2 = var1.player();
+            ServerPlayer var2 = var1.player();
             String var3 = var0.eventKey();
             var1.server().execute(() -> handleFourthWallEvent(var2, var3));
          });
@@ -92,7 +92,7 @@ public final class BoryaUpdate28Network {
 
                BoryaUpdate28Network.WardrobeExtraSyncPayload var3 = new BoryaUpdate28Network.WardrobeExtraSyncPayload(var2);
 
-               for (class_3222 var5 : PlayerLookup.all(var1.server())) {
+               for (ServerPlayer var5 : PlayerLookup.all(var1.server())) {
                   if (ServerPlayNetworking.canSend(var5, BoryaUpdate28Network.WardrobeExtraSyncPayload.TYPE)) {
                      ServerPlayNetworking.send(var5, var3);
                   }
@@ -100,11 +100,11 @@ public final class BoryaUpdate28Network {
             });
          });
          ServerPlayNetworking.registerGlobalReceiver(BoryaUpdate28Network.RequestSkillsSyncPayload.TYPE, (var0, var1) -> {
-            class_3222 var2 = var1.player();
+            ServerPlayer var2 = var1.player();
             MinecraftServer var3 = var1.server();
             if (var2 != null && var3 != null) {
                var3.execute(() -> {
-                  if (!var2.method_14239()) {
+                  if (!var2.hasDisconnected()) {
                      BoryaPetNetwork.tickServerMainBranchProgress(var3);
                      BoryaPetNetwork.forceSendWorldSkillsTo(var2, var3);
 
@@ -122,9 +122,9 @@ public final class BoryaUpdate28Network {
       }
    }
 
-   public static void sendWardrobeExtraTo(class_3222 var0) {
+   public static void sendWardrobeExtraTo(ServerPlayer var0) {
       if (var0 != null && ServerPlayNetworking.canSend(var0, BoryaUpdate28Network.WardrobeExtraSyncPayload.TYPE)) {
-         BoryaDiaryData var1 = var0.method_5682() != null ? BoryaDiaryData.get(var0.method_5682()) : null;
+         BoryaDiaryData var1 = var0.getServer() != null ? BoryaDiaryData.get(var0.getServer()) : null;
          if (var1 != null && var1.hasSavedExtraOutfit()) {
             serverExtraMask = var1.getExtraOutfitMask();
             ServerPlayNetworking.send(var0, new BoryaUpdate28Network.WardrobeExtraSyncPayload(serverExtraMask));
@@ -134,14 +134,14 @@ public final class BoryaUpdate28Network {
       }
    }
 
-   public static void sendControlTo(class_3222 var0, String var1) {
+   public static void sendControlTo(ServerPlayer var0, String var1) {
       if (var0 != null && ServerPlayNetworking.canSend(var0, BoryaUpdate28Network.FourthWallControlPayload.TYPE)) {
          ServerPlayNetworking.send(var0, new BoryaUpdate28Network.FourthWallControlPayload(var1));
       }
    }
 
-   private static void handleFourthWallEvent(class_3222 var0, String var1) {
-      if (var0 != null && var0.method_5805() && !var0.method_7325() && var1 != null) {
+   private static void handleFourthWallEvent(ServerPlayer var0, String var1) {
+      if (var0 != null && var0.isAlive() && !var0.isSpectator() && var1 != null) {
          String[] var2 = switch (var1) {
             case "obs_running" -> OBS_LINES;
             case "discord_running" -> DISCORD_LINES;
@@ -155,23 +155,23 @@ public final class BoryaUpdate28Network {
          };
          if (var2 != null && var2.length != 0) {
             long var11 = System.currentTimeMillis();
-            Long var5 = LAST_SERVER_LINE_MS.get(var0.method_5667());
+            Long var5 = LAST_SERVER_LINE_MS.get(var0.getUUID());
             if (var5 == null || var11 - var5 >= 60000L) {
-               if (var0.method_37908() instanceof class_3218 var6) {
+               if (var0.level() instanceof ServerLevel var6) {
                   BoryaEntity var12 = BoryaMultiplayerHelper.findOwnedBorya(var6, var0, 24.0);
                   if (var12 != null
-                     && var12.method_5805()
+                     && var12.isAlive()
                      && !var12.погиб()
                      && !var12.вОбмороке()
-                     && !var12.method_6113()
-                     && var12.method_5968() == null
+                     && !var12.isSleeping()
+                     && var12.getTarget() == null
                      && !var12.неДоРазговоров()) {
-                     LAST_SERVER_LINE_MS.put(var0.method_5667(), var11);
+                     LAST_SERVER_LINE_MS.put(var0.getUUID(), var11);
                      String var8 = var2[RNG.nextInt(var2.length)];
                      String var9 = "late_night".equals(var1) ? "спокойно" : ("returned_from_alttab".equals(var1) ? "радость" : "удивление");
                      int var10 = "late_night".equals(var1) ? 3 : ("returned_from_alttab".equals(var1) ? 9 : 6);
-                     PortalAndDimensionHelper.facePointSmoothly(var12, var0.method_33571());
-                     AddonSpeech.speakExact(var12, var8, var9, var10, null, var0.method_33571());
+                     PortalAndDimensionHelper.facePointSmoothly(var12, var0.getEyePosition());
+                     AddonSpeech.speakExact(var12, var8, var9, var10, null, var0.getEyePosition());
                   }
                }
             }
@@ -179,56 +179,56 @@ public final class BoryaUpdate28Network {
       }
    }
 
-   public record FourthWallControlPayload(String action) implements class_8710 {
-      public static final class_9154<BoryaUpdate28Network.FourthWallControlPayload> TYPE = new class_9154(
-         class_2960.method_60655("boryaaddon", "fourth_wall_control")
+   public record FourthWallControlPayload(String action) implements CustomPacketPayload {
+      public static final Type<BoryaUpdate28Network.FourthWallControlPayload> TYPE = new Type(
+         Identifier.fromNamespaceAndPath("boryaaddon", "fourth_wall_control")
       );
-      public static final class_9139<class_2540, BoryaUpdate28Network.FourthWallControlPayload> CODEC = class_9139.method_56437(
-         (var0, var1) -> var0.method_10788(var1.action == null ? "" : var1.action, 32),
-         var0 -> new BoryaUpdate28Network.FourthWallControlPayload(var0.method_10800(32))
+      public static final StreamCodec<FriendlyByteBuf, BoryaUpdate28Network.FourthWallControlPayload> CODEC = StreamCodec.of(
+         (var0, var1) -> var0.writeUtf(var1.action == null ? "" : var1.action, 32),
+         var0 -> new BoryaUpdate28Network.FourthWallControlPayload(var0.readUtf(32))
       );
 
-      public class_9154<? extends class_8710> method_56479() {
+      public Type<? extends CustomPacketPayload> type() {
          return TYPE;
       }
    }
 
-   public record FourthWallEventPayload(String eventKey) implements class_8710 {
-      public static final class_9154<BoryaUpdate28Network.FourthWallEventPayload> TYPE = new class_9154(
-         class_2960.method_60655("boryaaddon", "fourth_wall_event")
+   public record FourthWallEventPayload(String eventKey) implements CustomPacketPayload {
+      public static final Type<BoryaUpdate28Network.FourthWallEventPayload> TYPE = new Type(
+         Identifier.fromNamespaceAndPath("boryaaddon", "fourth_wall_event")
       );
-      public static final class_9139<class_2540, BoryaUpdate28Network.FourthWallEventPayload> CODEC = class_9139.method_56437(
-         (var0, var1) -> var0.method_10788(var1.eventKey == null ? "" : var1.eventKey, 32),
-         var0 -> new BoryaUpdate28Network.FourthWallEventPayload(var0.method_10800(32))
+      public static final StreamCodec<FriendlyByteBuf, BoryaUpdate28Network.FourthWallEventPayload> CODEC = StreamCodec.of(
+         (var0, var1) -> var0.writeUtf(var1.eventKey == null ? "" : var1.eventKey, 32),
+         var0 -> new BoryaUpdate28Network.FourthWallEventPayload(var0.readUtf(32))
       );
 
-      public class_9154<? extends class_8710> method_56479() {
+      public Type<? extends CustomPacketPayload> type() {
          return TYPE;
       }
    }
 
-   public record RequestSkillsSyncPayload() implements class_8710 {
-      public static final class_9154<BoryaUpdate28Network.RequestSkillsSyncPayload> TYPE = new class_9154(
-         class_2960.method_60655("boryaaddon", "request_skills_sync")
+   public record RequestSkillsSyncPayload() implements CustomPacketPayload {
+      public static final Type<BoryaUpdate28Network.RequestSkillsSyncPayload> TYPE = new Type(
+         Identifier.fromNamespaceAndPath("boryaaddon", "request_skills_sync")
       );
-      public static final class_9139<class_2540, BoryaUpdate28Network.RequestSkillsSyncPayload> CODEC = class_9139.method_56437(
+      public static final StreamCodec<FriendlyByteBuf, BoryaUpdate28Network.RequestSkillsSyncPayload> CODEC = StreamCodec.of(
          (var0, var1) -> {}, var0 -> new BoryaUpdate28Network.RequestSkillsSyncPayload()
       );
 
-      public class_9154<? extends class_8710> method_56479() {
+      public Type<? extends CustomPacketPayload> type() {
          return TYPE;
       }
    }
 
-   public record WardrobeExtraSyncPayload(int extraMask) implements class_8710 {
-      public static final class_9154<BoryaUpdate28Network.WardrobeExtraSyncPayload> TYPE = new class_9154(
-         class_2960.method_60655("boryaaddon", "wardrobe_extra_sync")
+   public record WardrobeExtraSyncPayload(int extraMask) implements CustomPacketPayload {
+      public static final Type<BoryaUpdate28Network.WardrobeExtraSyncPayload> TYPE = new Type(
+         Identifier.fromNamespaceAndPath("boryaaddon", "wardrobe_extra_sync")
       );
-      public static final class_9139<class_2540, BoryaUpdate28Network.WardrobeExtraSyncPayload> CODEC = class_9139.method_56437(
-         (var0, var1) -> var0.method_10804(var1.extraMask()), var0 -> new BoryaUpdate28Network.WardrobeExtraSyncPayload(var0.method_10816())
+      public static final StreamCodec<FriendlyByteBuf, BoryaUpdate28Network.WardrobeExtraSyncPayload> CODEC = StreamCodec.of(
+         (var0, var1) -> var0.writeVarInt(var1.extraMask()), var0 -> new BoryaUpdate28Network.WardrobeExtraSyncPayload(var0.readVarInt())
       );
 
-      public class_9154<? extends class_8710> method_56479() {
+      public Type<? extends CustomPacketPayload> type() {
          return TYPE;
       }
    }

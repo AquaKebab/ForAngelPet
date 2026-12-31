@@ -6,24 +6,24 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
-import net.minecraft.class_1109;
-import net.minecraft.class_156;
-import net.minecraft.class_2561;
-import net.minecraft.class_2960;
-import net.minecraft.class_310;
-import net.minecraft.class_327;
-import net.minecraft.class_332;
-import net.minecraft.class_339;
-import net.minecraft.class_3414;
-import net.minecraft.class_3417;
-import net.minecraft.class_3532;
-import net.minecraft.class_364;
-import net.minecraft.class_442;
-import net.minecraft.class_4587;
-import net.minecraft.class_7833;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.util.Util;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.TitleScreen;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 
 public final class BoryaTitleEasterEggClient {
-   private static final class_2960 BORYA_BLACK_SKIN = class_2960.method_60655("mcfriend", "textures/entity/borya2.png");
+   private static final Identifier BORYA_BLACK_SKIN = Identifier.fromNamespaceAndPath("mcfriend", "textures/entity/borya2.png");
    private static final Random RNG = new Random();
    private static final int MODE_AUTO = 0;
    private static final int MODE_NIGHT = 1;
@@ -108,7 +108,7 @@ public final class BoryaTitleEasterEggClient {
    }
 
    public static void onTitleInit() {
-      long var0 = class_156.method_658();
+      long var0 = Util.getMillis();
       ensureMotesInitialized();
       if (initMs <= 0L || var0 - lastFrameMs > 600L) {
          initMs = var0;
@@ -162,7 +162,7 @@ public final class BoryaTitleEasterEggClient {
          return 13;
       }
 
-      long var0 = class_156.method_658();
+      long var0 = Util.getMillis();
       if (cachedLocalHour < 0 || var0 - lastHourCheckMs >= 10000L) {
          cachedLocalHour = LocalTime.now().getHour();
          lastHourCheckMs = var0;
@@ -180,9 +180,9 @@ public final class BoryaTitleEasterEggClient {
    }
 
    private static float headCenterY(float var0, long var1, boolean var3, boolean var4) {
-      float var5 = (float)Math.sin(var1 * (var3 ? 0.0014 : 0.0023)) * (var3 ? 0.55F : 0.42F) * class_3532.method_15363(var0, 0.0F, 1.0F);
-      float var6 = var4 ? Math.abs((float)Math.sin((var1 - singleHoverStartMs) * 0.0055)) * 1.15F * class_3532.method_15363(var0, 0.0F, 1.0F) : 0.0F;
-      float var7 = class_3532.method_16439(var0, 44.5F, 24.5F);
+      float var5 = (float)Math.sin(var1 * (var3 ? 0.0014 : 0.0023)) * (var3 ? 0.55F : 0.42F) * Mth.clamp(var0, 0.0F, 1.0F);
+      float var6 = var4 ? Math.abs((float)Math.sin((var1 - singleHoverStartMs) * 0.0055)) * 1.15F * Mth.clamp(var0, 0.0F, 1.0F) : 0.0F;
+      float var7 = Mth.lerp(var0, 44.5F, 24.5F);
       if (var3 && var0 > 0.5F) {
          var7 += 1.8F;
       }
@@ -196,14 +196,14 @@ public final class BoryaTitleEasterEggClient {
 
    private static void ensureLocalizedLabels() {
       if (cachedSingleLabel == null) {
-         cachedSingleLabel = class_2561.method_43471("menu.singleplayer").getString();
-         cachedQuitLabel = class_2561.method_43471("menu.quit").getString();
+         cachedSingleLabel = Component.translatable("menu.singleplayer").getString();
+         cachedQuitLabel = Component.translatable("menu.quit").getString();
       }
    }
 
-   private static int classifyWidget(class_442 var0, class_339 var1) {
+   private static int classifyWidget(TitleScreen var0, AbstractWidget var1) {
       ensureLocalizedLabels();
-      String var2 = var1.method_25369() != null ? var1.method_25369().getString() : "";
+      String var2 = var1.getMessage() != null ? var1.getMessage().getString() : "";
       if (!var2.isEmpty()) {
          if (var2.equals(cachedSingleLabel)) {
             return 1;
@@ -214,18 +214,18 @@ public final class BoryaTitleEasterEggClient {
          }
       }
 
-      int var3 = var0.field_22790 / 4 + 48;
-      if (var1.method_25368() >= 180 && Math.abs(var1.method_46427() - var3) <= 6) {
+      int var3 = var0.height / 4 + 48;
+      if (var1.getWidth() >= 180 && Math.abs(var1.getY() - var3) <= 6) {
          return 1;
       } else {
-         return var1.method_25368() >= 80 && var1.method_25368() <= 110 && var1.method_46426() >= var0.field_22789 / 2 && var1.method_46427() >= var3 + 72
+         return var1.getWidth() >= 80 && var1.getWidth() <= 110 && var1.getX() >= var0.width / 2 && var1.getY() >= var3 + 72
             ? 3
             : 0;
       }
    }
 
-   private static BoryaTitleEasterEggClient.CardLayout inspectMenuCard(class_442 var0, int var1, int var2) {
-      long var3 = class_156.method_658();
+   private static BoryaTitleEasterEggClient.CardLayout inspectMenuCard(TitleScreen var0, int var1, int var2) {
+      long var3 = Util.getMillis();
       if (lastCardScanMs == var3 && lastCardMouseX == var1 && lastCardMouseY == var2) {
          return SHARED_CARD;
       }
@@ -241,16 +241,16 @@ public final class BoryaTitleEasterEggClient {
       int var8 = Integer.MIN_VALUE;
       int var9 = Integer.MIN_VALUE;
       if (var0 != null) {
-         int var10 = var0.field_22789 / 2 - 165;
-         int var11 = var0.field_22789 / 2 + 165;
+         int var10 = var0.width / 2 - 165;
+         int var11 = var0.width / 2 + 165;
 
-         for (class_364 var14 : var0.method_25396()) {
-            if (var14 instanceof class_339 var15 && var15.field_22764) {
-               int var16 = var15.method_46426();
-               int var17 = var15.method_46427();
-               int var18 = var15.method_25368();
-               int var19 = var15.method_25364();
-               if (var18 >= 16 && var19 >= 14 && var17 < var0.field_22790 - 25 && var16 >= var10 && var16 + var18 <= var11) {
+         for (GuiEventListener var14 : var0.children()) {
+            if (var14 instanceof AbstractWidget var15 && var15.visible) {
+               int var16 = var15.getX();
+               int var17 = var15.getY();
+               int var18 = var15.getWidth();
+               int var19 = var15.getHeight();
+               if (var18 >= 16 && var19 >= 14 && var17 < var0.height - 25 && var16 >= var10 && var16 + var18 <= var11) {
                   var6 = Math.min(var6, var16);
                   var7 = Math.min(var7, var17);
                   var8 = Math.max(var8, var16 + var18);
@@ -270,8 +270,8 @@ public final class BoryaTitleEasterEggClient {
       }
 
       if (var6 == Integer.MAX_VALUE) {
-         int var22 = var0 != null ? var0.field_22790 / 4 + 48 : 108;
-         int var24 = var0 != null ? var0.field_22789 : 400;
+         int var22 = var0 != null ? var0.height / 4 + 48 : 108;
+         int var24 = var0 != null ? var0.width : 400;
          var6 = var24 / 2 - 124;
          var8 = var24 / 2 + 124;
          var7 = var22;
@@ -292,10 +292,10 @@ public final class BoryaTitleEasterEggClient {
       return var1 >= var0.pillX - 1 && var1 <= var0.pillX + 13 && var3 >= var0.pillY - 1 && var3 <= var0.pillY + 11;
    }
 
-   public static void renderBehindWidgets(class_442 var0, class_332 var1, int var2, int var3, float var4) {
-      if (var0 != null && var1 != null && isSupportedLayout(var0.field_22789, var0.field_22790, var4)) {
-         long var5 = class_156.method_658();
-         float var7 = lastFrameMs > 0L ? class_3532.method_15363((float)(var5 - lastFrameMs) / 1000.0F, 0.001F, 0.05F) : 0.016F;
+   public static void renderBehindWidgets(TitleScreen var0, GuiGraphics var1, int var2, int var3, float var4) {
+      if (var0 != null && var1 != null && isSupportedLayout(var0.width, var0.height, var4)) {
+         long var5 = Util.getMillis();
+         float var7 = lastFrameMs > 0L ? Mth.clamp((float)(var5 - lastFrameMs) / 1000.0F, 0.001F, 0.05F) : 0.016F;
          ensureMotesInitialized();
          int var8 = getEffectiveHour();
          boolean var9 = isNightHour(var8);
@@ -317,10 +317,10 @@ public final class BoryaTitleEasterEggClient {
             var13 = argb(872942098, var4);
          }
 
-         var1.method_25296(0, 0, var0.field_22789, Math.min(95, var0.field_22790 / 3), var12, argb(0, var4));
-         var1.method_25296(0, Math.max(0, var0.field_22790 - 95), var0.field_22789, var0.field_22790, argb(0, var4), var13);
-         float var14 = ((float)var2 / var0.field_22789 - 0.5F) * -10.0F;
-         float var15 = ((float)var3 / var0.field_22790 - 0.5F) * -6.0F;
+         var1.fillGradient(0, 0, var0.width, Math.min(95, var0.height / 3), var12, argb(0, var4));
+         var1.fillGradient(0, Math.max(0, var0.height - 95), var0.width, var0.height, argb(0, var4), var13);
+         float var14 = ((float)var2 / var0.width - 0.5F) * -10.0F;
+         float var15 = ((float)var3 / var0.height - 0.5F) * -6.0F;
          BoryaUiThemeConfig.UiTheme var16 = BoryaUiThemeConfig.getTheme();
          boolean var17 = var16 == BoryaUiThemeConfig.UiTheme.WINTER || var16 == BoryaUiThemeConfig.UiTheme.SAKURA;
 
@@ -364,10 +364,10 @@ public final class BoryaTitleEasterEggClient {
             }
 
             int var25 = argb(var24, var23);
-            int var26 = Math.round(var19.nx * var0.field_22789 + var14 * (0.6F + 0.4F * var19.size));
-            int var27 = Math.round(var19.ny * var0.field_22790 + var15 * (0.6F + 0.4F * var19.size));
+            int var26 = Math.round(var19.nx * var0.width + var14 * (0.6F + 0.4F * var19.size));
+            int var27 = Math.round(var19.ny * var0.height + var15 * (0.6F + 0.4F * var19.size));
             int var28 = var16 == BoryaUiThemeConfig.UiTheme.WINTER ? var19.size + 1 : var19.size;
-            var1.method_25294(var26, var27, var26 + var28, var27 + var28, var25);
+            var1.fill(var26, var27, var26 + var28, var27 + var28, var25);
          }
 
          BoryaTitleEasterEggClient.CardLayout var29 = inspectMenuCard(var0, var2, var3);
@@ -377,35 +377,35 @@ public final class BoryaTitleEasterEggClient {
       }
    }
 
-   private static void drawMenuGlassCard(class_332 var0, BoryaTitleEasterEggClient.CardLayout var1, long var2, float var4, boolean var5) {
+   private static void drawMenuGlassCard(GuiGraphics var0, BoryaTitleEasterEggClient.CardLayout var1, long var2, float var4, boolean var5) {
       int var6 = var1.left;
       int var7 = var1.top;
       int var8 = var1.right;
       int var9 = var1.bottom;
-      var0.method_25294(var6 + 2, var7 + 2, var8 + 2, var9 + 3, argb(905969664, var4));
+      var0.fill(var6 + 2, var7 + 2, var8 + 2, var9 + 3, argb(905969664, var4));
       int var10 = argb(var5 ? 1644694036 : 1410010388, var4);
-      var0.method_25294(var6 + 2, var7, var8 - 2, var7 + 1, var10);
-      var0.method_25294(var6 + 1, var7 + 1, var8 - 1, var7 + 2, var10);
-      var0.method_25294(var6, var7 + 2, var8, var9 - 2, var10);
-      var0.method_25294(var6 + 1, var9 - 2, var8 - 1, var9 - 1, var10);
-      var0.method_25294(var6 + 2, var9 - 1, var8 - 2, var9, var10);
+      var0.fill(var6 + 2, var7, var8 - 2, var7 + 1, var10);
+      var0.fill(var6 + 1, var7 + 1, var8 - 1, var7 + 2, var10);
+      var0.fill(var6, var7 + 2, var8, var9 - 2, var10);
+      var0.fill(var6 + 1, var9 - 2, var8 - 1, var9 - 1, var10);
+      var0.fill(var6 + 2, var9 - 1, var8 - 2, var9, var10);
       BoryaUiThemeConfig.UiTheme var11 = BoryaUiThemeConfig.getTheme();
       int var12 = argb(var11 == BoryaUiThemeConfig.UiTheme.WINTER ? 1218177279 : 687865855, var4);
       int var13 = var11 == BoryaUiThemeConfig.UiTheme.CLASSIC ? 16767050 : var11.accentA;
       int var14 = withAlpha(var13, var4 * 0.45F);
-      var0.method_25294(var6 + 2, var7, var8 - 2, var7 + 1, var14);
-      var0.method_25294(var6 + 2, var9 - 1, var8 - 2, var9, var12);
-      var0.method_25294(var6, var7 + 2, var6 + 1, var9 - 2, var12);
-      var0.method_25294(var8 - 1, var7 + 2, var8, var9 - 2, var12);
+      var0.fill(var6 + 2, var7, var8 - 2, var7 + 1, var14);
+      var0.fill(var6 + 2, var9 - 1, var8 - 2, var9, var12);
+      var0.fill(var6, var7 + 2, var6 + 1, var9 - 2, var12);
+      var0.fill(var8 - 1, var7 + 2, var8, var9 - 2, var12);
       int var15 = withAlpha(var13, var4 * 0.62F);
-      var0.method_25294(var6 + 1, var7 + 1, var6 + 5, var7 + 2, var15);
-      var0.method_25294(var6 + 1, var7 + 2, var6 + 2, var7 + 5, var15);
-      var0.method_25294(var8 - 5, var7 + 1, var8 - 1, var7 + 2, var15);
-      var0.method_25294(var8 - 2, var7 + 2, var8 - 1, var7 + 5, var15);
-      var0.method_25294(var6 + 1, var9 - 2, var6 + 5, var9 - 1, var15);
-      var0.method_25294(var6 + 1, var9 - 5, var6 + 2, var9 - 2, var15);
-      var0.method_25294(var8 - 5, var9 - 2, var8 - 1, var9 - 1, var15);
-      var0.method_25294(var8 - 2, var9 - 5, var8 - 1, var9 - 2, var15);
+      var0.fill(var6 + 1, var7 + 1, var6 + 5, var7 + 2, var15);
+      var0.fill(var6 + 1, var7 + 2, var6 + 2, var7 + 5, var15);
+      var0.fill(var8 - 5, var7 + 1, var8 - 1, var7 + 2, var15);
+      var0.fill(var8 - 2, var7 + 2, var8 - 1, var7 + 5, var15);
+      var0.fill(var6 + 1, var9 - 2, var6 + 5, var9 - 1, var15);
+      var0.fill(var6 + 1, var9 - 5, var6 + 2, var9 - 2, var15);
+      var0.fill(var8 - 5, var9 - 2, var8 - 1, var9 - 1, var15);
+      var0.fill(var8 - 2, var9 - 5, var8 - 1, var9 - 2, var15);
       if (var11 == BoryaUiThemeConfig.UiTheme.WINTER) {
          BoryaButtonHoverClient.drawSnowCapStrip(var0, var6 + 4, var7 - 1, var8 - var6 - 8, var4 * 0.95F);
          int[] var16 = new int[]{16733542, 16767050, 5436061, 6740223};
@@ -414,8 +414,8 @@ public final class BoryaTitleEasterEggClient {
          for (int var18 = var6 + 14; var18 < var8 - 22; var17++) {
             float var19 = 0.5F + 0.5F * (float)Math.sin(var2 * 0.0045 + var17 * 1.2);
             int var20 = var16[var17 % var16.length];
-            var0.method_25294(var18 - 1, var7 + 1, var18 + 3, var7 + 4, withAlpha(var20, var4 * var19 * 0.35F));
-            var0.method_25294(var18, var7 + 1, var18 + 2, var7 + 3, withAlpha(var20, var4 * var19 * 0.92F));
+            var0.fill(var18 - 1, var7 + 1, var18 + 3, var7 + 4, withAlpha(var20, var4 * var19 * 0.35F));
+            var0.fill(var18, var7 + 1, var18 + 2, var7 + 3, withAlpha(var20, var4 * var19 * 0.92F));
             var18 += 20;
          }
       }
@@ -426,75 +426,75 @@ public final class BoryaTitleEasterEggClient {
          int var24 = Math.max(16, var8 - var6 - 24);
          int var25 = var6 + 4 + Math.round(var23 * var24);
          byte var21 = 20;
-         var0.method_25294(var25, var7, Math.min(var8 - 2, var25 + var21), var7 + 1, argb(-654314582, var4));
+         var0.fill(var25, var7, Math.min(var8 - 2, var25 + var21), var7 + 1, argb(-654314582, var4));
       }
    }
 
-   private static void drawTimeModePillIcon(class_332 var0, BoryaTitleEasterEggClient.CardLayout var1, boolean var2, boolean var3, float var4) {
+   private static void drawTimeModePillIcon(GuiGraphics var0, BoryaTitleEasterEggClient.CardLayout var1, boolean var2, boolean var3, float var4) {
       int var5 = var1.pillX;
       int var6 = var1.pillY;
       int var7 = argb(var3 ? -1877467864 : 1443893784, var4);
       int var8 = argb(var3 ? -1426073526 : 1157627903, var4);
-      var0.method_25294(var5, var6, var5 + 12, var6 + 10, var7);
-      var0.method_25294(var5, var6, var5 + 12, var6 + 1, var8);
-      var0.method_25294(var5, var6 + 9, var5 + 12, var6 + 10, var8);
-      var0.method_25294(var5, var6 + 1, var5 + 1, var6 + 9, var8);
-      var0.method_25294(var5 + 11, var6 + 1, var5 + 12, var6 + 9, var8);
+      var0.fill(var5, var6, var5 + 12, var6 + 10, var7);
+      var0.fill(var5, var6, var5 + 12, var6 + 1, var8);
+      var0.fill(var5, var6 + 9, var5 + 12, var6 + 10, var8);
+      var0.fill(var5, var6 + 1, var5 + 1, var6 + 9, var8);
+      var0.fill(var5 + 11, var6 + 1, var5 + 12, var6 + 9, var8);
       if (var2) {
          int var9 = argb(-5712641, var4);
-         var0.method_25294(var5 + 4, var6 + 2, var5 + 8, var6 + 3, var9);
-         var0.method_25294(var5 + 3, var6 + 3, var5 + 6, var6 + 7, var9);
-         var0.method_25294(var5 + 4, var6 + 7, var5 + 8, var6 + 8, var9);
-         var0.method_25294(var5 + 8, var6 + 3, var5 + 9, var6 + 4, argb(-4455, var4));
+         var0.fill(var5 + 4, var6 + 2, var5 + 8, var6 + 3, var9);
+         var0.fill(var5 + 3, var6 + 3, var5 + 6, var6 + 7, var9);
+         var0.fill(var5 + 4, var6 + 7, var5 + 8, var6 + 8, var9);
+         var0.fill(var5 + 8, var6 + 3, var5 + 9, var6 + 4, argb(-4455, var4));
       } else {
          int var11 = argb(-10166, var4);
          int var10 = argb(-2646, var4);
-         var0.method_25294(var5 + 4, var6 + 3, var5 + 8, var6 + 7, var11);
-         var0.method_25294(var5 + 5, var6 + 4, var5 + 7, var6 + 6, var10);
-         var0.method_25294(var5 + 5, var6 + 2, var5 + 7, var6 + 3, var11);
-         var0.method_25294(var5 + 5, var6 + 7, var5 + 7, var6 + 8, var11);
-         var0.method_25294(var5 + 3, var6 + 4, var5 + 4, var6 + 6, var11);
-         var0.method_25294(var5 + 8, var6 + 4, var5 + 9, var6 + 6, var11);
+         var0.fill(var5 + 4, var6 + 3, var5 + 8, var6 + 7, var11);
+         var0.fill(var5 + 5, var6 + 4, var5 + 7, var6 + 6, var10);
+         var0.fill(var5 + 5, var6 + 2, var5 + 7, var6 + 3, var11);
+         var0.fill(var5 + 5, var6 + 7, var5 + 7, var6 + 8, var11);
+         var0.fill(var5 + 3, var6 + 4, var5 + 4, var6 + 6, var11);
+         var0.fill(var5 + 8, var6 + 4, var5 + 9, var6 + 6, var11);
       }
 
       if (manualTimeMode != 0) {
-         var0.method_25294(var5 + 9, var6 + 7, var5 + 11, var6 + 9, argb(-10166, var4));
+         var0.fill(var5 + 9, var6 + 7, var5 + 11, var6 + 9, argb(-10166, var4));
       }
    }
 
-   private static void drawTimeModeTooltip(class_332 var0, BoryaTitleEasterEggClient.CardLayout var1, boolean var2, float var3) {
-      class_310 var4 = class_310.method_1551();
-      class_327 var5 = var4 != null ? var4.field_1772 : null;
+   private static void drawTimeModeTooltip(GuiGraphics var0, BoryaTitleEasterEggClient.CardLayout var1, boolean var2, float var3) {
+      Minecraft var4 = Minecraft.getInstance();
+      Font var5 = var4 != null ? var4.font : null;
       if (var5 != null) {
          String var6 = switch (manualTimeMode) {
             case 1 -> "Ночь (сонный Боря)";
             case 2 -> "День (режим)";
             default -> var2 ? "Время: авто (ночь)" : "Время: авто";
          };
-         int var7 = var5.method_1727(var6);
+         int var7 = var5.width(var6);
          int var8 = Math.max(6, Math.min(var1.pillX + 12 - var7 - 8, var1.right - var7 - 8));
          int var9 = var1.pillY - 14;
          int var10 = argb(-657931, var3);
          if ((var10 >>> 24 & 0xFF) >= 8) {
-            var0.method_25294(var8, var9, var8 + var7 + 8, var9 + 12, argb(-871362024, var3));
-            var0.method_25294(var8, var9, var8 + var7 + 8, var9 + 1, argb(-1996498870, var3));
-            var0.method_51433(var5, var6, var8 + 4, var9 + 2, var10, true);
+            var0.fill(var8, var9, var8 + var7 + 8, var9 + 12, argb(-871362024, var3));
+            var0.fill(var8, var9, var8 + var7 + 8, var9 + 1, argb(-1996498870, var3));
+            var0.drawString(var5, var6, var8 + 4, var9 + 2, var10, true);
          }
       }
    }
 
-   private static void updateCatsState(class_442 var0, int var1, int var2, float var3, long var4) {
+   private static void updateCatsState(TitleScreen var0, int var1, int var2, float var3, long var4) {
       if (initMs <= 0L) {
          onTitleInit();
       }
 
-      float var6 = lastFrameMs > 0L ? class_3532.method_15363((float)(var4 - lastFrameMs) / 1000.0F, 0.001F, 0.05F) : 0.016F;
+      float var6 = lastFrameMs > 0L ? Mth.clamp((float)(var4 - lastFrameMs) / 1000.0F, 0.001F, 0.05F) : 0.016F;
       lastFrameMs = var4;
       lastFadeAlpha = var3;
       BoryaTitleEasterEggClient.CardLayout var7 = inspectMenuCard(var0, var1, var2);
       int var8 = getEffectiveHour();
       boolean var9 = isNightHour(var8);
-      float var10 = blackAnchorX(var0.field_22789);
+      float var10 = blackAnchorX(var0.width);
       if (var7.singleHovered) {
          if (!wasSingleHovered) {
             singleHoverStartMs = var4;
@@ -539,7 +539,7 @@ public final class BoryaTitleEasterEggClient {
       }
 
       float var17 = 1.0F - (float)Math.exp(-9.0 * var6);
-      peekAmount = class_3532.method_16439(var17, peekAmount, var16);
+      peekAmount = Mth.lerp(var17, peekAmount, var16);
       float var18 = var1 - var10;
       float var19 = var2 - var14;
       float var20;
@@ -548,8 +548,8 @@ public final class BoryaTitleEasterEggClient {
          var20 = (float)Math.sin(var4 * 0.0012) * 0.4F;
          var21 = 0.85F;
       } else {
-         var20 = class_3532.method_15363(var18 / 95.0F, -1.0F, 1.0F) * (var15 ? 1.0F : 1.5F);
-         var21 = class_3532.method_15363(var19 / 80.0F, -0.75F, 1.0F) * 1.1F;
+         var20 = Mth.clamp(var18 / 95.0F, -1.0F, 1.0F) * (var15 ? 1.0F : 1.5F);
+         var21 = Mth.clamp(var19 / 80.0F, -0.75F, 1.0F) * 1.1F;
       }
 
       if (var12) {
@@ -558,16 +558,16 @@ public final class BoryaTitleEasterEggClient {
       }
 
       float var22 = 1.0F - (float)Math.exp(-15.0 * var6);
-      pupilOx = class_3532.method_16439(var22, pupilOx, var20);
-      pupilOy = class_3532.method_16439(var22, pupilOy, var21);
+      pupilOx = Mth.lerp(var22, pupilOx, var20);
+      pupilOy = Mth.lerp(var22, pupilOy, var21);
       float var23 = var12
          ? 0.0F
-         : (var13 && !var15 ? -3.2F + (float)Math.sin(var4 * 0.0014) * 1.4F : class_3532.method_15363(var18 / 170.0F, -1.0F, 1.0F) * 4.5F);
+         : (var13 && !var15 ? -3.2F + (float)Math.sin(var4 * 0.0014) * 1.4F : Mth.clamp(var18 / 170.0F, -1.0F, 1.0F) * 4.5F);
       if (var11) {
          var23 += (float)Math.sin((var4 - (purrUntilMs - 1850L)) * 0.017) * 5.0F;
       }
 
-      headTiltDeg = class_3532.method_16439(1.0F - (float)Math.exp(-11.0 * var6), headTiltDeg, var23);
+      headTiltDeg = Mth.lerp(1.0F - (float)Math.exp(-11.0 * var6), headTiltDeg, var23);
       if (blinkStartMs < 0L && var4 >= nextBlinkMs) {
          blinkStartMs = var4;
          if (!pendingDoubleBlink && RNG.nextInt(5) == 0) {
@@ -641,9 +641,9 @@ public final class BoryaTitleEasterEggClient {
       }
    }
 
-   public static void renderBehindLogo(class_442 var0, class_332 var1, int var2, int var3, float var4) {
-      if (var0 != null && var1 != null && isSupportedLayout(var0.field_22789, var0.field_22790, var4)) {
-         long var5 = class_156.method_658();
+   public static void renderBehindLogo(TitleScreen var0, GuiGraphics var1, int var2, int var3, float var4) {
+      if (var0 != null && var1 != null && isSupportedLayout(var0.width, var0.height, var4)) {
+         long var5 = Util.getMillis();
          updateCatsState(var0, var2, var3, var4, var5);
          int var7 = getEffectiveHour();
          boolean var8 = isNightHour(var7);
@@ -652,16 +652,16 @@ public final class BoryaTitleEasterEggClient {
          boolean var11 = var5 < hideUntilMs;
          boolean var12 = var8 && var5 >= wakeUntilMs && !var10 && !var11 && !var9.singleHovered;
          if (peekAmount > 0.02F) {
-            float var13 = blackAnchorX(var0.field_22789);
+            float var13 = blackAnchorX(var0.width);
             float var14 = headCenterY(peekAmount, var5, var12, var9.singleHovered);
             boolean var15 = isHoveredCat(var13, var14, var2, var3);
             boolean var16 = !var10 && !var12 && var5 - quitHoverMs < 350L;
             boolean var17 = var12 && !var15 && yawnStartMs >= 0L && var5 - yawnStartMs <= 1100L;
-            float var18 = blinkStartMs >= 0L ? (float)Math.sin(class_3532.method_15363((float)(var5 - blinkStartMs) / 190.0F, 0.0F, 1.0F) * Math.PI) : 0.0F;
+            float var18 = blinkStartMs >= 0L ? (float)Math.sin(Mth.clamp((float)(var5 - blinkStartMs) / 190.0F, 0.0F, 1.0F) * Math.PI) : 0.0F;
             int var19 = 0;
             int var20 = 0;
             if (twitchStartMs >= 0L) {
-               int var21 = Math.round((float)Math.sin(class_3532.method_15363((float)(var5 - twitchStartMs) / 180.0F, 0.0F, 1.0F) * Math.PI) * 1.4F);
+               int var21 = Math.round((float)Math.sin(Mth.clamp((float)(var5 - twitchStartMs) / 180.0F, 0.0F, 1.0F) * Math.PI) * 1.4F);
                if (twitchRightEar) {
                   var20 = var21;
                } else {
@@ -677,7 +677,7 @@ public final class BoryaTitleEasterEggClient {
    }
 
    private static void drawSingleCatHead(
-      class_332 var0,
+      GuiGraphics var0,
       float var1,
       float var2,
       float var3,
@@ -693,27 +693,27 @@ public final class BoryaTitleEasterEggClient {
       int var13,
       float var14
    ) {
-      class_4587 var15 = var0.method_51448();
-      var15.method_22903();
+      PoseStack var15 = var0.pose();
+      var15.pushPose();
 
       try {
-         var15.method_46416(var1, var2, 0.0F);
-         var15.method_22907(class_7833.field_40718.rotationDegrees(var3));
-         var0.method_25294(-13, -13, 13, 12, argb(905969664, var14));
+         var15.translate(var1, var2, 0.0F);
+         var15.mulPose(Axis.ZP.rotationDegrees(var3));
+         var0.fill(-13, -13, 13, 12, argb(905969664, var14));
          int var16 = !var6 && !var7 ? (var9 ? 1 : 0) : -1;
          drawCatEar(var0, -12, -12 + var16 + var12, false, var14);
          drawCatEar(var0, 4, -12 + var16 + var13, true, var14);
          RenderSystem.enableBlend();
-         var0.method_51422(1.0F, 1.0F, 1.0F, var14);
-         var0.method_25294(-12, -12, 12, -3, argb(-16119286, var14));
-         var0.method_25294(-11, -12, 11, -11, argb(-15329770, var14));
-         var0.method_25293(BORYA_BLACK_SKIN, -12, -3, 24, 15, 8.0F, 11.0F, 8, 5, 64, 64);
-         var0.method_25293(BORYA_BLACK_SKIN, -12, -3, 24, 15, 40.0F, 11.0F, 8, 5, 64, 64);
-         var0.method_51422(1.0F, 1.0F, 1.0F, 1.0F);
+         var0.setColor(1.0F, 1.0F, 1.0F, var14);
+         var0.fill(-12, -12, 12, -3, argb(-16119286, var14));
+         var0.fill(-11, -12, 11, -11, argb(-15329770, var14));
+         var0.blit(BORYA_BLACK_SKIN, -12, -3, 24, 15, 8.0F, 11.0F, 8, 5, 64, 64);
+         var0.blit(BORYA_BLACK_SKIN, -12, -3, 24, 15, 40.0F, 11.0F, 8, 5, 64, 64);
+         var0.setColor(1.0F, 1.0F, 1.0F, 1.0F);
          drawCatEyes(var0, var4, var5, var6, var7, var8, var9, var10, var11, var14);
          if (var10) {
-            var0.method_25294(-2, 4, 2, 7, argb(-12971492, var14));
-            var0.method_25294(-1, 5, 1, 7, argb(-34150, var14));
+            var0.fill(-2, 4, 2, 7, argb(-12971492, var14));
+            var0.fill(-1, 5, 1, 7, argb(-34150, var14));
          }
 
          if (BoryaUiThemeConfig.getTheme() == BoryaUiThemeConfig.UiTheme.WINTER) {
@@ -721,45 +721,45 @@ public final class BoryaTitleEasterEggClient {
             int var18 = argb(-45730, var14);
             int var19 = argb(-656641, var14);
             int var20 = argb(-3283211, var14);
-            var0.method_25294(-11, -13, 11, -10, var19);
-            var0.method_25294(-10, -11, 10, -10, var20);
-            var0.method_25294(-8, -16, 8, -13, var17);
-            var0.method_25294(-5, -18, 6, -16, var17);
-            var0.method_25294(-2, -19, 4, -18, var18);
-            var0.method_25294(-6, -15, -3, -13, var18);
-            var0.method_25294(6, -17, 10, -14, var17);
-            var0.method_25294(9, -15, 12, -12, var19);
+            var0.fill(-11, -13, 11, -10, var19);
+            var0.fill(-10, -11, 10, -10, var20);
+            var0.fill(-8, -16, 8, -13, var17);
+            var0.fill(-5, -18, 6, -16, var17);
+            var0.fill(-2, -19, 4, -18, var18);
+            var0.fill(-6, -15, -3, -13, var18);
+            var0.fill(6, -17, 10, -14, var17);
+            var0.fill(9, -15, 12, -12, var19);
          }
       } finally {
-         var0.method_51422(1.0F, 1.0F, 1.0F, 1.0F);
-         var15.method_22909();
+         var0.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+         var15.popPose();
       }
    }
 
-   private static void drawCatEar(class_332 var0, int var1, int var2, boolean var3, float var4) {
+   private static void drawCatEar(GuiGraphics var0, int var1, int var2, boolean var3, float var4) {
       int var5 = argb(-16119286, var4);
       int var6 = argb(-15329770, var4);
       int var7 = argb(-12639958, var4);
       int var8 = argb(-12245203, var4);
       int var9 = var3 ? var1 + 4 : var1 + 1;
-      var0.method_25294(var1 - 1, var2 - 3, var1 + 9, var2 + 1, argb(671088640, var4));
-      var0.method_25294(var1, var2 - 2, var1 + 8, var2, var5);
-      var0.method_25294(var1 + 1, var2 - 4, var1 + 7, var2 - 2, var5);
-      var0.method_25294(var9, var2 - 5, var9 + 3, var2 - 4, var6);
-      var0.method_25294(var3 ? var1 + 6 : var1 + 1, var2 - 3, var3 ? var1 + 7 : var1 + 2, var2 - 1, var6);
-      var0.method_25294(var1 + 2, var2 - 2, var1 + 6, var2, var7);
-      var0.method_25294(var1 + 3, var2 - 3, var1 + 5, var2 - 1, var8);
+      var0.fill(var1 - 1, var2 - 3, var1 + 9, var2 + 1, argb(671088640, var4));
+      var0.fill(var1, var2 - 2, var1 + 8, var2, var5);
+      var0.fill(var1 + 1, var2 - 4, var1 + 7, var2 - 2, var5);
+      var0.fill(var9, var2 - 5, var9 + 3, var2 - 4, var6);
+      var0.fill(var3 ? var1 + 6 : var1 + 1, var2 - 3, var3 ? var1 + 7 : var1 + 2, var2 - 1, var6);
+      var0.fill(var1 + 2, var2 - 2, var1 + 6, var2, var7);
+      var0.fill(var1 + 3, var2 - 3, var1 + 5, var2 - 1, var8);
    }
 
    private static void drawCatEyes(
-      class_332 var0, float var1, float var2, boolean var3, boolean var4, boolean var5, boolean var6, boolean var7, float var8, float var9
+      GuiGraphics var0, float var1, float var2, boolean var3, boolean var4, boolean var5, boolean var6, boolean var7, float var8, float var9
    ) {
       drawSingleEye(var0, -9, -2, true, var1, var2, var3, var4, var5, var6, var7, var8, var9);
       drawSingleEye(var0, 3, -2, false, var1, var2, var3, var4, var5, var6, var7, var8, var9);
    }
 
    private static void drawSingleEye(
-      class_332 var0,
+      GuiGraphics var0,
       int var1,
       int var2,
       boolean var3,
@@ -780,54 +780,54 @@ public final class BoryaTitleEasterEggClient {
       int var17 = argb(-15790321, var12);
       int var18 = argb(-544, var12);
       if (var10) {
-         var0.method_25294(var1, var2, var1 + 6, var2 + 6, var13);
-         var0.method_25294(var1 + 1, var2 + 4, var1 + 5, var2 + 5, var16);
+         var0.fill(var1, var2, var1 + 6, var2 + 6, var13);
+         var0.fill(var1 + 1, var2 + 4, var1 + 5, var2 + 5, var16);
       } else {
-         var0.method_25294(var1, var2, var1 + 6, var2 + 6, var15);
-         var0.method_25294(var1, var2, var1 + 6, var2 + 2, var14);
-         var0.method_25294(var1, var2 + 5, var1 + 6, var2 + 6, var16);
+         var0.fill(var1, var2, var1 + 6, var2 + 6, var15);
+         var0.fill(var1, var2, var1 + 6, var2 + 2, var14);
+         var0.fill(var1, var2 + 5, var1 + 6, var2 + 6, var16);
          int var19 = !var6 && !var7 ? 2 : 3;
          byte var20 = 4;
          float var21 = 6.0F - var19;
-         int var22 = var1 + Math.round(class_3532.method_15363((6.0F - var19) * 0.5F + var4, 0.0F, var21));
-         int var23 = var2 + Math.round(class_3532.method_15363(1.0F + var5, 0.0F, 2.0F));
-         var0.method_25294(var22, var23, var22 + var19, var23 + var20, var17);
-         var0.method_25294(var22, var23, var22 + 1, var23 + 1, var18);
+         int var22 = var1 + Math.round(Mth.clamp((6.0F - var19) * 0.5F + var4, 0.0F, var21));
+         int var23 = var2 + Math.round(Mth.clamp(1.0F + var5, 0.0F, 2.0F));
+         var0.fill(var22, var23, var22 + var19, var23 + var20, var17);
+         var0.fill(var22, var23, var22 + 1, var23 + 1, var18);
          if (var7) {
             int var24 = var3 ? var1 - 1 : var1 + 5;
-            var0.method_25294(var24, var2 + 6, var24 + 2, var2 + 7, argb(1728019098, var12));
+            var0.fill(var24, var2 + 6, var24 + 2, var2 + 7, argb(1728019098, var12));
          }
 
          if (var9) {
-            var0.method_25294(var1, var2, var1 + 6, var2 + 4, var13);
-            var0.method_25294(var1, var2 + 5, var1 + 6, var2 + 6, argb(-16119286, var12 * 0.35F));
+            var0.fill(var1, var2, var1 + 6, var2 + 4, var13);
+            var0.fill(var1, var2 + 5, var1 + 6, var2 + 6, argb(-16119286, var12 * 0.35F));
          } else if (var8 && !var7) {
             if (var3) {
-               var0.method_25294(var1, var2, var1 + 3, var2 + 2, var13);
-               var0.method_25294(var1 + 3, var2, var1 + 5, var2 + 1, var13);
+               var0.fill(var1, var2, var1 + 3, var2 + 2, var13);
+               var0.fill(var1 + 3, var2, var1 + 5, var2 + 1, var13);
             } else {
-               var0.method_25294(var1 + 3, var2, var1 + 6, var2 + 2, var13);
-               var0.method_25294(var1 + 1, var2, var1 + 3, var2 + 1, var13);
+               var0.fill(var1 + 3, var2, var1 + 6, var2 + 2, var13);
+               var0.fill(var1 + 1, var2, var1 + 3, var2 + 1, var13);
             }
          }
 
          if (var11 > 0.04F) {
-            int var25 = class_3532.method_15340(Math.round(var11 * 6.0F), 1, 6);
-            var0.method_25294(var1, var2, var1 + 6, var2 + var25, var13);
+            int var25 = Mth.clamp(Math.round(var11 * 6.0F), 1, 6);
+            var0.fill(var1, var2, var1 + 6, var2 + var25, var13);
             if (var25 >= 5 && var25 < 6) {
-               var0.method_25294(var1 + 1, var2 + 5, var1 + 5, var2 + 6, var16);
+               var0.fill(var1 + 1, var2 + 5, var1 + 5, var2 + 6, var16);
             }
          }
       }
    }
 
-   public static void renderInFrontOfLogo(class_442 var0, class_332 var1, int var2, int var3, float var4) {
-      if (var0 != null && var1 != null && isSupportedLayout(var0.field_22789, var0.field_22790, var4)) {
-         long var5 = class_156.method_658();
-         float var7 = blackAnchorX(var0.field_22789);
+   public static void renderInFrontOfLogo(TitleScreen var0, GuiGraphics var1, int var2, int var3, float var4) {
+      if (var0 != null && var1 != null && isSupportedLayout(var0.width, var0.height, var4)) {
+         long var5 = Util.getMillis();
+         float var7 = blackAnchorX(var0.width);
          if (peekAmount > 0.08F) {
             boolean var8 = var5 < purrUntilMs;
-            float var9 = class_3532.method_15363((peekAmount - 0.08F) / 0.25F, 0.0F, 1.0F) * var4;
+            float var9 = Mth.clamp((peekAmount - 0.08F) / 0.25F, 0.0F, 1.0F) * var4;
             int var10 = peekAmount < 0.35F ? 1 : 0;
             int var11 = var8 ? (int)(var5 / 210L & 1L) : -1;
             drawGrippingPaw(var1, Math.round(var7) - 18, 28 + var10 + (var11 == 0 ? -1 : 0), var9);
@@ -836,7 +836,7 @@ public final class BoryaTitleEasterEggClient {
 
          if (!PARTICLES.isEmpty()) {
             for (BoryaTitleEasterEggClient.FloatingParticle var18 : PARTICLES) {
-               float var20 = class_3532.method_15363((float)(var5 - var18.startMs) / (float)var18.lifeMs, 0.0F, 1.0F);
+               float var20 = Mth.clamp((float)(var5 - var18.startMs) / (float)var18.lifeMs, 0.0F, 1.0F);
                float var22 = (var20 < 0.2F ? var20 / 0.2F : 1.0F - (var20 - 0.2F) / 0.8F) * var4;
                if (!(var22 <= 0.04F)) {
                   int var12 = Math.round(var18.x);
@@ -855,11 +855,11 @@ public final class BoryaTitleEasterEggClient {
          if (bubbleText != null && !bubbleText.isEmpty() && var5 < bubbleUntilMs) {
             long var16 = var5 - bubbleStartMs;
             long var21 = bubbleUntilMs - var5;
-            float var23 = class_3532.method_15363((float)var16 / 180.0F, 0.0F, 1.0F);
-            float var24 = class_3532.method_15363((float)var21 / 420.0F, 0.0F, 1.0F);
+            float var23 = Mth.clamp((float)var16 / 180.0F, 0.0F, 1.0F);
+            float var24 = Mth.clamp((float)var21 / 420.0F, 0.0F, 1.0F);
             float var14 = Math.min(var23, var24) * var4;
             if (var14 > 0.04F) {
-               drawMiniSpeechBubble(var1, var0.field_22789, var7, var14);
+               drawMiniSpeechBubble(var1, var0.width, var7, var14);
             }
          } else if (var5 >= bubbleUntilMs) {
             bubbleText = null;
@@ -875,7 +875,7 @@ public final class BoryaTitleEasterEggClient {
       }
    }
 
-   private static void drawTopCornerButtons(class_442 var0, class_332 var1, int var2, int var3, long var4, float var6) {
+   private static void drawTopCornerButtons(TitleScreen var0, GuiGraphics var1, int var2, int var3, long var4, float var6) {
       changelogBtnX = 8;
       changelogBtnY = 7;
       changelogBtnW = 68;
@@ -891,105 +891,105 @@ public final class BoryaTitleEasterEggClient {
       return var6 > 0 && var7 > 0 && var0 >= var4 && var0 < var4 + var6 && var2 >= var5 && var2 < var5 + var7;
    }
 
-   private static void drawGrippingPaw(class_332 var0, int var1, int var2, float var3) {
+   private static void drawGrippingPaw(GuiGraphics var0, int var1, int var2, float var3) {
       if (!(var3 <= 0.04F)) {
-         var0.method_25294(var1, var2 + 4, var1 + 7, var2 + 6, argb(1426063360, var3));
+         var0.fill(var1, var2 + 4, var1 + 7, var2 + 6, argb(1426063360, var3));
          int var4 = argb(-16119286, var3);
          int var5 = argb(-15329770, var3);
          int var6 = argb(-16579837, var3);
-         var0.method_25294(var1 + 1, var2, var1 + 6, var2 + 1, var5);
-         var0.method_25294(var1, var2 + 1, var1 + 7, var2 + 4, var4);
-         var0.method_25294(var1 + 1, var2 + 4, var1 + 6, var2 + 5, var4);
-         var0.method_25294(var1 + 2, var2 + 3, var1 + 3, var2 + 5, var6);
-         var0.method_25294(var1 + 4, var2 + 3, var1 + 5, var2 + 5, var6);
+         var0.fill(var1 + 1, var2, var1 + 6, var2 + 1, var5);
+         var0.fill(var1, var2 + 1, var1 + 7, var2 + 4, var4);
+         var0.fill(var1 + 1, var2 + 4, var1 + 6, var2 + 5, var4);
+         var0.fill(var1 + 2, var2 + 3, var1 + 3, var2 + 5, var6);
+         var0.fill(var1 + 4, var2 + 3, var1 + 5, var2 + 5, var6);
       }
    }
 
-   private static void drawMiniHeart(class_332 var0, int var1, int var2, float var3) {
+   private static void drawMiniHeart(GuiGraphics var0, int var1, int var2, float var3) {
       int var4 = argb(-38006, var3);
       int var5 = argb(-19514, var3);
-      var0.method_25294(var1 - 2, var2 - 1, var1, var2 + 1, var4);
-      var0.method_25294(var1 + 1, var2 - 1, var1 + 3, var2 + 1, var4);
-      var0.method_25294(var1 - 1, var2, var1 + 2, var2 + 2, var4);
-      var0.method_25294(var1, var2 + 2, var1 + 1, var2 + 3, var4);
-      var0.method_25294(var1 - 1, var2 - 1, var1, var2, var5);
+      var0.fill(var1 - 2, var2 - 1, var1, var2 + 1, var4);
+      var0.fill(var1 + 1, var2 - 1, var1 + 3, var2 + 1, var4);
+      var0.fill(var1 - 1, var2, var1 + 2, var2 + 2, var4);
+      var0.fill(var1, var2 + 2, var1 + 1, var2 + 3, var4);
+      var0.fill(var1 - 1, var2 - 1, var1, var2, var5);
    }
 
-   private static void drawMiniSparkle(class_332 var0, int var1, int var2, int var3, float var4) {
+   private static void drawMiniSparkle(GuiGraphics var0, int var1, int var2, int var3, float var4) {
       int var5 = argb(var3, var4);
       int var6 = argb(-1844, var4);
-      var0.method_25294(var1 - 1, var2, var1 + 2, var2 + 1, var5);
-      var0.method_25294(var1, var2 - 1, var1 + 1, var2 + 2, var5);
-      var0.method_25294(var1, var2, var1 + 1, var2 + 1, var6);
+      var0.fill(var1 - 1, var2, var1 + 2, var2 + 1, var5);
+      var0.fill(var1, var2 - 1, var1 + 1, var2 + 2, var5);
+      var0.fill(var1, var2, var1 + 1, var2 + 1, var6);
    }
 
-   private static void drawMiniZzz(class_332 var0, int var1, int var2, boolean var3, int var4, float var5) {
+   private static void drawMiniZzz(GuiGraphics var0, int var1, int var2, boolean var3, int var4, float var5) {
       int var6 = argb(var4, var5);
       if (var3) {
-         var0.method_25294(var1, var2, var1 + 4, var2 + 1, var6);
-         var0.method_25294(var1 + 3, var2 + 1, var1 + 4, var2 + 2, var6);
-         var0.method_25294(var1 + 2, var2 + 2, var1 + 3, var2 + 3, var6);
-         var0.method_25294(var1 + 1, var2 + 3, var1 + 2, var2 + 4, var6);
-         var0.method_25294(var1, var2 + 4, var1 + 4, var2 + 5, var6);
+         var0.fill(var1, var2, var1 + 4, var2 + 1, var6);
+         var0.fill(var1 + 3, var2 + 1, var1 + 4, var2 + 2, var6);
+         var0.fill(var1 + 2, var2 + 2, var1 + 3, var2 + 3, var6);
+         var0.fill(var1 + 1, var2 + 3, var1 + 2, var2 + 4, var6);
+         var0.fill(var1, var2 + 4, var1 + 4, var2 + 5, var6);
       } else {
-         var0.method_25294(var1, var2, var1 + 3, var2 + 1, var6);
-         var0.method_25294(var1 + 1, var2 + 1, var1 + 2, var2 + 2, var6);
-         var0.method_25294(var1, var2 + 2, var1 + 3, var2 + 3, var6);
+         var0.fill(var1, var2, var1 + 3, var2 + 1, var6);
+         var0.fill(var1 + 1, var2 + 1, var1 + 2, var2 + 2, var6);
+         var0.fill(var1, var2 + 2, var1 + 3, var2 + 3, var6);
       }
    }
 
-   private static void drawMiniSpeechBubble(class_332 var0, int var1, float var2, float var3) {
-      class_310 var4 = class_310.method_1551();
-      class_327 var5 = var4 != null ? var4.field_1772 : null;
+   private static void drawMiniSpeechBubble(GuiGraphics var0, int var1, float var2, float var3) {
+      Minecraft var4 = Minecraft.getInstance();
+      Font var5 = var4 != null ? var4.font : null;
       if (var5 != null) {
          int var6 = argb(-657931, var3);
          if ((var6 >>> 24 & 0xFF) >= 8) {
-            int var7 = var5.method_1727(bubbleText);
+            int var7 = var5.width(bubbleText);
             int var8 = var7 + 12;
             byte var9 = 14;
             int var10 = Math.round(var2 + 18.0F);
-            int var11 = class_3532.method_15340(var10, 8, Math.max(8, var1 - var8 - 8));
+            int var11 = Mth.clamp(var10, 8, Math.max(8, var1 - var8 - 8));
             byte var12 = 7;
             int var13 = argb(-972025836, var3);
             int var14 = argb(-10166, var3);
             int var15 = withAlpha(-10166, var3 * 0.36F);
-            var0.method_25294(var11, var12, var11 + var8, var12 + var9, var13);
-            var0.method_25294(var11, var12, var11 + 2, var12 + var9, var14);
-            var0.method_25294(var11 + 2, var12, var11 + var8, var12 + 1, var15);
-            var0.method_25294(var11 + 2, var12 + var9 - 1, var11 + var8, var12 + var9, var15);
-            var0.method_25294(var11 + var8 - 1, var12 + 1, var11 + var8, var12 + var9 - 1, var15);
-            var0.method_51433(var5, bubbleText, var11 + 7, var12 + 3, var6, true);
+            var0.fill(var11, var12, var11 + var8, var12 + var9, var13);
+            var0.fill(var11, var12, var11 + 2, var12 + var9, var14);
+            var0.fill(var11 + 2, var12, var11 + var8, var12 + 1, var15);
+            var0.fill(var11 + 2, var12 + var9 - 1, var11 + var8, var12 + var9, var15);
+            var0.fill(var11 + var8 - 1, var12 + 1, var11 + var8, var12 + var9 - 1, var15);
+            var0.drawString(var5, bubbleText, var11 + 7, var12 + 3, var6, true);
          }
       }
    }
 
-   public static boolean handleClick(class_442 var0, double var1, double var3, int var5) {
-      if (var0 != null && (var5 == 0 || var5 == 1) && isSupportedLayout(var0.field_22789, var0.field_22790, lastFadeAlpha)) {
-         long var6 = class_156.method_658();
-         class_310 var8 = class_310.method_1551();
+   public static boolean handleClick(TitleScreen var0, double var1, double var3, int var5) {
+      if (var0 != null && (var5 == 0 || var5 == 1) && isSupportedLayout(var0.width, var0.height, lastFadeAlpha)) {
+         long var6 = Util.getMillis();
+         Minecraft var8 = Minecraft.getInstance();
          if (var5 == 0 && isInRect(var1, var3, changelogBtnX, changelogBtnY, changelogBtnW, changelogBtnH)) {
-            if (var8 != null && var8.method_1483() != null) {
-               var8.method_1483().method_4873(class_1109.method_47978(class_3417.field_15015, 1.12F));
+            if (var8 != null && var8.getSoundManager() != null) {
+               var8.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.12F));
             }
 
             if (var8 != null) {
-               var8.method_1507(new ReleaseNotes(var0));
+               var8.setScreen(new ReleaseNotes(var0));
             }
 
             return true;
          } else if (isInRect(var1, var3, styleBtnX, styleBtnY, styleBtnW, styleBtnH)) {
             if (var5 == 1) {
                BoryaUiThemeConfig.cycleTheme();
-               if (var8 != null && var8.method_1483() != null) {
-                  var8.method_1483().method_4873(class_1109.method_4757(class_3417.field_26980, 1.25F, 0.55F));
+               if (var8 != null && var8.getSoundManager() != null) {
+                  var8.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.25F, 0.55F));
                }
             } else {
-               if (var8 != null && var8.method_1483() != null) {
-                  var8.method_1483().method_4873(class_1109.method_47978(class_3417.field_15015, 1.1F));
+               if (var8 != null && var8.getSoundManager() != null) {
+                  var8.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.1F));
                }
 
                if (var8 != null) {
-                  var8.method_1507(new SettingsHub(var0));
+                  var8.setScreen(new SettingsHub(var0));
                }
             }
 
@@ -1008,8 +1008,8 @@ public final class BoryaTitleEasterEggClient {
                   nextZzzMs = var6 + 450L;
                }
 
-               if (var8 != null && var8.method_1483() != null) {
-                  var8.method_1483().method_4873(class_1109.method_47978(class_3417.field_15015, 1.15F));
+               if (var8 != null && var8.getSoundManager() != null) {
+                  var8.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.15F));
                }
 
                return true;
@@ -1021,7 +1021,7 @@ public final class BoryaTitleEasterEggClient {
                int var10 = getEffectiveHour();
                boolean var11 = isNightHour(var10);
                boolean var12 = var11 && var6 >= wakeUntilMs;
-               float var13 = blackAnchorX(var0.field_22789);
+               float var13 = blackAnchorX(var0.width);
                float var14 = headCenterY(peekAmount, var6, var12, false);
                if (!isHoveredCat(var13, var14, var1, var3)) {
                   return false;
@@ -1067,10 +1067,10 @@ public final class BoryaTitleEasterEggClient {
                bubbleUntilMs = var6 + 3300L;
                nextIdleDuckMs = var6 + 22000L + RNG.nextInt(12000);
                spawnClickBurst(var13, var14, -10166, var6);
-               if (var8 != null && var8.method_1483() != null) {
-                  class_3414 var18 = var15 ? class_3417.field_15051 : (totalClicks % 3 == 1 ? class_3417.field_14741 : class_3417.field_14589);
+               if (var8 != null && var8.getSoundManager() != null) {
+                  SoundEvent var18 = var15 ? SoundEvents.CAT_AMBIENT : (totalClicks % 3 == 1 ? SoundEvents.CAT_PURR : SoundEvents.CAT_PURREOW);
                   float var17 = 0.96F + RNG.nextFloat() * 0.14F;
-                  var8.method_1483().method_4873(class_1109.method_4757(var18, var17, 0.45F));
+                  var8.getSoundManager().play(SimpleSoundInstance.forUI(var18, var17, 0.45F));
                }
 
                return true;
@@ -1102,12 +1102,12 @@ public final class BoryaTitleEasterEggClient {
 
    private static int argb(int var0, float var1) {
       int var2 = var0 >>> 24 & 0xFF;
-      int var3 = class_3532.method_15340(Math.round(var2 * class_3532.method_15363(var1, 0.0F, 1.0F)), 0, 255);
+      int var3 = Mth.clamp(Math.round(var2 * Mth.clamp(var1, 0.0F, 1.0F)), 0, 255);
       return var3 << 24 | var0 & 16777215;
    }
 
    private static int withAlpha(int var0, float var1) {
-      int var2 = class_3532.method_15340(Math.round(255.0F * class_3532.method_15363(var1, 0.0F, 1.0F)), 0, 255);
+      int var2 = Mth.clamp(Math.round(255.0F * Mth.clamp(var1, 0.0F, 1.0F)), 0, 255);
       return var2 << 24 | var0 & 16777215;
    }
 

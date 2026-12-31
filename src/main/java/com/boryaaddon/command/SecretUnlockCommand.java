@@ -9,9 +9,9 @@ import net.donila.friend.skills.FightProgress;
 import net.donila.friend.skills.MineProgress;
 import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.skills.SkillTiers;
-import net.minecraft.class_2168;
-import net.minecraft.class_2170;
-import net.minecraft.class_2561;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 
 public final class SecretUnlockCommand {
@@ -28,15 +28,15 @@ public final class SecretUnlockCommand {
    private SecretUnlockCommand() {
    }
 
-   public static void register(CommandDispatcher<class_2168> var0) {
+   public static void register(CommandDispatcher<CommandSourceStack> var0) {
       var0.register(
-         (LiteralArgumentBuilder)((LiteralArgumentBuilder)class_2170.method_9247("x7k_borya_unlock").requires(var0x -> var0x.method_9259(2)))
-            .executes(var0x -> execute((class_2168)var0x.getSource()))
+         (LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("x7k_borya_unlock").requires(var0x -> var0x.hasPermission(2)))
+            .executes(var0x -> execute((CommandSourceStack)var0x.getSource()))
       );
    }
 
-   private static int execute(class_2168 var0) {
-      MinecraftServer var1 = var0.method_9211();
+   private static int execute(CommandSourceStack var0) {
+      MinecraftServer var1 = var0.getServer();
 
       for (String var3 : BORYA_NODES) {
          OpenSkills.открыть("borya", var3);
@@ -79,8 +79,8 @@ public final class SecretUnlockCommand {
          var12.markTierSeen(var1, var7, 5);
       }
 
-      var0.method_9226(
-         () -> class_2561.method_43470("§a[Боря] Открыты ВСЕ навыки и ветки прокачки (Боря, Бой, Шахта, Стадо, Огород, Дружба, Рыбалка, Ад, Энд)!"), true
+      var0.sendSuccess(
+         () -> Component.literal("§a[Боря] Открыты ВСЕ навыки и ветки прокачки (Боря, Бой, Шахта, Стадо, Огород, Дружба, Рыбалка, Ад, Энд)!"), true
       );
       return 1;
    }

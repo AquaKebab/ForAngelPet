@@ -53,29 +53,29 @@ import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents.AllowChatMessage;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.Join;
-import net.minecraft.class_1269;
-import net.minecraft.class_1297;
-import net.minecraft.class_1799;
-import net.minecraft.class_1928;
-import net.minecraft.class_2168;
-import net.minecraft.class_2170;
-import net.minecraft.class_2246;
-import net.minecraft.class_2561;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_7471;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.server.MinecraftServer;
 
 public final class BoryaPhase8Entry implements ModInitializer {
-   private static String extractMessageText(class_7471 var0) {
+   private static String extractMessageText(PlayerChatMessage var0) {
       if (var0 == null) {
          return null;
       }
 
-      String var1 = var0.method_44862();
+      String var1 = var0.signedContent();
       if (var1 == null || var1.isBlank()) {
          try {
-            var1 = var0.method_46291().getString();
+            var1 = var0.decoratedContent().getString();
          } catch (Throwable var3) {
          }
       }
@@ -83,9 +83,9 @@ public final class BoryaPhase8Entry implements ModInitializer {
       return var1;
    }
 
-   private static void suppressAllLegacyChat(class_3218 var0, class_3222 var1, double var2, long var4) {
+   private static void suppressAllLegacyChat(ServerLevel var0, ServerPlayer var1, double var2, long var4) {
       if (var0 != null && var1 != null) {
-         for (BoryaEntity var7 : var0.method_8390(BoryaEntity.class, var1.method_5829().method_1014(var2), var0x -> var0x != null && var0x.method_5805())) {
+         for (BoryaEntity var7 : var0.getEntitiesOfClass(BoryaEntity.class, var1.getBoundingBox().inflate(var2), var0x -> var0x != null && var0x.isAlive())) {
             BoryaCookingHelper.suppressLegacyFoodChat(var7, var4);
 
             try {
@@ -99,13 +99,13 @@ public final class BoryaPhase8Entry implements ModInitializer {
       }
    }
 
-   private static boolean isPlayerStillValid(class_3222 var0, class_3218 var1) {
-      return var0 != null && var0.method_5805() && !var0.method_14239() && var0.method_51469() == var1;
+   private static boolean isPlayerStillValid(ServerPlayer var0, ServerLevel var1) {
+      return var0 != null && var0.isAlive() && !var0.hasDisconnected() && var0.level() == var1;
    }
 
-   private static boolean isClaimedByAiChat(class_3218 var0, class_3222 var1, long var2) {
+   private static boolean isClaimedByAiChat(ServerLevel var0, ServerPlayer var1, long var2) {
       if (var0 != null && var1 != null) {
-         for (BoryaEntity var5 : var0.method_8390(BoryaEntity.class, var1.method_5829().method_1014(32.0), var0x -> var0x != null && var0x.method_5805())) {
+         for (BoryaEntity var5 : var0.getEntitiesOfClass(BoryaEntity.class, var1.getBoundingBox().inflate(32.0), var0x -> var0x != null && var0x.isAlive())) {
             try {
                AddonBoryaState.Data var6 = AddonBoryaState.of(var5);
                if (var6 != null && var6.nextChatTriggerTick > var2 + 40L) {
@@ -125,8 +125,8 @@ public final class BoryaPhase8Entry implements ModInitializer {
       CoreBugFixHooks.disableRandomSlitPupilWeight();
       BoryaPetNetwork.registerCommon();
       ServerPlayConnectionEvents.JOIN.register((Join)(var0, var1, var2) -> {
-         if (var0 != null && var0.method_32311() != null) {
-            class_3222 var3 = var0.method_32311();
+         if (var0 != null && var0.getPlayer() != null) {
+            ServerPlayer var3 = var0.getPlayer();
             BoryaMultiplayerHelper.onPlayerJoin(var3, var2);
             BoryaPetNetwork.sendLockedChestsTo(var3);
             BoryaPetNetwork.sendWorldSkillsTo(var3, var2);
@@ -135,7 +135,7 @@ public final class BoryaPhase8Entry implements ModInitializer {
             if (var4 != null) {
                var4.ensureFirstMeetDay(var2);
                BoryaDiaryData.sendSyncTo(var3, false);
-               if (!var4.isBetaPrompted() && (!var2.method_3816() || var3.method_5687(2))) {
+               if (!var4.isBetaPrompted() && (!var2.method_3816() || var3.hasPermissions(2))) {
                   BoryaPetNetwork.sendBetaPromptTo(var3);
                }
             }
@@ -145,9 +145,9 @@ public final class BoryaPhase8Entry implements ModInitializer {
          .register(
             (CommandRegistrationCallback)(var0, var1, var2) -> {
                var0.register(
-                  (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)class_2170.method_9247("boryamode")
+                  (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("boryamode")
                               .executes(var0x -> {
-                                 if (((class_2168)var0x.getSource()).method_9228() instanceof class_3222 var1x) {
+                                 if (((CommandSourceStack)var0x.getSource()).getEntity() instanceof ServerPlayer var1x) {
                                     BoryaPetNetwork.sendBetaPromptTo(var1x);
                                     return 1;
                                  } else {
@@ -155,21 +155,21 @@ public final class BoryaPhase8Entry implements ModInitializer {
                                  }
                               }))
                            .then(
-                              class_2170.method_9247("full")
+                              Commands.literal("full")
                                  .executes(
                                     var0x -> {
-                                       BoryaDiaryData var1x = BoryaDiaryData.get(((class_2168)var0x.getSource()).method_9211());
+                                       BoryaDiaryData var1x = BoryaDiaryData.get(((CommandSourceStack)var0x.getSource()).getServer());
                                        if (var1x != null) {
                                           var1x.setBetaChoice(true);
 
-                                          for (class_3222 var3 : ((class_2168)var0x.getSource()).method_9211().method_3760().method_14571()) {
+                                          for (ServerPlayer var3 : ((CommandSourceStack)var0x.getSource()).getServer().method_3760().getPlayers()) {
                                              BoryaDiaryData.sendSyncTo(var3, false);
                                           }
                                        }
 
-                                       ((class_2168)var0x.getSource())
-                                          .method_9226(
-                                             () -> class_2561.method_43470(
+                                       ((CommandSourceStack)var0x.getSource())
+                                          .sendSuccess(
+                                             () -> Component.literal(
                                                 "§6✦ §eБоря · Живой Мир §8» §aПолный режим включён! §fДневник и 3D-примерочная доступны в §eR§f, §e/boryadiary §fи §e/boryawardrobe§7."
                                              ),
                                              false
@@ -179,21 +179,21 @@ public final class BoryaPhase8Entry implements ModInitializer {
                                  )
                            ))
                         .then(
-                           class_2170.method_9247("classic")
+                           Commands.literal("classic")
                               .executes(
                                  var0x -> {
-                                    BoryaDiaryData var1x = BoryaDiaryData.get(((class_2168)var0x.getSource()).method_9211());
+                                    BoryaDiaryData var1x = BoryaDiaryData.get(((CommandSourceStack)var0x.getSource()).getServer());
                                     if (var1x != null) {
                                        var1x.setBetaChoice(false);
 
-                                       for (class_3222 var3 : ((class_2168)var0x.getSource()).method_9211().method_3760().method_14571()) {
+                                       for (ServerPlayer var3 : ((CommandSourceStack)var0x.getSource()).getServer().method_3760().getPlayers()) {
                                           BoryaDiaryData.sendSyncTo(var3, false);
                                        }
                                     }
 
-                                    ((class_2168)var0x.getSource())
-                                       .method_9226(
-                                          () -> class_2561.method_43470(
+                                    ((CommandSourceStack)var0x.getSource())
+                                       .sendSuccess(
+                                          () -> Component.literal(
                                              "§6✦ §eБоря §8» §fВключён классический режим (3D-примерочная всё равно доступна в §eR§f и §e/boryawardrobe§7)."
                                           ),
                                           false
@@ -203,13 +203,13 @@ public final class BoryaPhase8Entry implements ModInitializer {
                               )
                         ))
                      .then(
-                        class_2170.method_9247("status")
+                        Commands.literal("status")
                            .executes(
                               var0x -> {
-                                 boolean var1x = BoryaDiaryData.isBetaEnabled(((class_2168)var0x.getSource()).method_9211());
-                                 ((class_2168)var0x.getSource())
-                                    .method_9226(
-                                       () -> class_2561.method_43470(
+                                 boolean var1x = BoryaDiaryData.isBetaEnabled(((CommandSourceStack)var0x.getSource()).getServer());
+                                 ((CommandSourceStack)var0x.getSource())
+                                    .sendSuccess(
+                                       () -> Component.literal(
                                           var1x
                                              ? "§6✦ §eБоря · Живой Мир §8» §aПОЛНЫЙ §7(Дневник и 3D-примерочная доступны в R и /boryadiary)"
                                              : "§6✦ §eБоря §8» §7Классический режим. Включить полный: §e/boryamode full"
@@ -222,9 +222,9 @@ public final class BoryaPhase8Entry implements ModInitializer {
                      )
                );
                var0.register(
-                  (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)class_2170.method_9247("boryabeta")
+                  (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("boryabeta")
                               .executes(var0x -> {
-                                 if (((class_2168)var0x.getSource()).method_9228() instanceof class_3222 var1x) {
+                                 if (((CommandSourceStack)var0x.getSource()).getEntity() instanceof ServerPlayer var1x) {
                                     BoryaPetNetwork.sendBetaPromptTo(var1x);
                                     return 1;
                                  } else {
@@ -232,21 +232,21 @@ public final class BoryaPhase8Entry implements ModInitializer {
                                  }
                               }))
                            .then(
-                              class_2170.method_9247("on")
+                              Commands.literal("on")
                                  .executes(
                                     var0x -> {
-                                       BoryaDiaryData var1x = BoryaDiaryData.get(((class_2168)var0x.getSource()).method_9211());
+                                       BoryaDiaryData var1x = BoryaDiaryData.get(((CommandSourceStack)var0x.getSource()).getServer());
                                        if (var1x != null) {
                                           var1x.setBetaChoice(true);
 
-                                          for (class_3222 var3 : ((class_2168)var0x.getSource()).method_9211().method_3760().method_14571()) {
+                                          for (ServerPlayer var3 : ((CommandSourceStack)var0x.getSource()).getServer().method_3760().getPlayers()) {
                                              BoryaDiaryData.sendSyncTo(var3, false);
                                           }
                                        }
 
-                                       ((class_2168)var0x.getSource())
-                                          .method_9226(
-                                             () -> class_2561.method_43470(
+                                       ((CommandSourceStack)var0x.getSource())
+                                          .sendSuccess(
+                                             () -> Component.literal(
                                                 "§6✦ §eБоря · Живой Мир §8» §aПолный режим включён! §fДневник и 3D-примерочная доступны в §eR§f, §e/boryadiary §fи §e/boryawardrobe§7."
                                              ),
                                              false
@@ -255,27 +255,27 @@ public final class BoryaPhase8Entry implements ModInitializer {
                                     }
                                  )
                            ))
-                        .then(class_2170.method_9247("off").executes(var0x -> {
-                           BoryaDiaryData var1x = BoryaDiaryData.get(((class_2168)var0x.getSource()).method_9211());
+                        .then(Commands.literal("off").executes(var0x -> {
+                           BoryaDiaryData var1x = BoryaDiaryData.get(((CommandSourceStack)var0x.getSource()).getServer());
                            if (var1x != null) {
                               var1x.setBetaChoice(false);
 
-                              for (class_3222 var3 : ((class_2168)var0x.getSource()).method_9211().method_3760().method_14571()) {
+                              for (ServerPlayer var3 : ((CommandSourceStack)var0x.getSource()).getServer().method_3760().getPlayers()) {
                                  BoryaDiaryData.sendSyncTo(var3, false);
                               }
                            }
 
-                           ((class_2168)var0x.getSource()).method_9226(() -> class_2561.method_43470("§6✦ §eБоря §8» §fВключён классический режим."), false);
+                           ((CommandSourceStack)var0x.getSource()).sendSuccess(() -> Component.literal("§6✦ §eБоря §8» §fВключён классический режим."), false);
                            return 1;
                         })))
                      .then(
-                        class_2170.method_9247("status")
+                        Commands.literal("status")
                            .executes(
                               var0x -> {
-                                 boolean var1x = BoryaDiaryData.isBetaEnabled(((class_2168)var0x.getSource()).method_9211());
-                                 ((class_2168)var0x.getSource())
-                                    .method_9226(
-                                       () -> class_2561.method_43470(
+                                 boolean var1x = BoryaDiaryData.isBetaEnabled(((CommandSourceStack)var0x.getSource()).getServer());
+                                 ((CommandSourceStack)var0x.getSource())
+                                    .sendSuccess(
+                                       () -> Component.literal(
                                           var1x
                                              ? "§6✦ §eБоря · Живой Мир §8» §aПОЛНЫЙ §7(Дневник доступен в R и /boryadiary)"
                                              : "§6✦ §eБоря §8» §7Классический режим. Включить полный: §e/boryamode full"
@@ -288,13 +288,13 @@ public final class BoryaPhase8Entry implements ModInitializer {
                      )
                );
                var0.register(
-                  (LiteralArgumentBuilder)class_2170.method_9247("boryadiary")
+                  (LiteralArgumentBuilder)Commands.literal("boryadiary")
                      .executes(
                         var0x -> {
-                           if (((class_2168)var0x.getSource()).method_9228() instanceof class_3222 var1x) {
-                              if (!BoryaDiaryData.isBetaEnabled(((class_2168)var0x.getSource()).method_9211())) {
-                                 var1x.method_43496(
-                                    class_2561.method_43470("§6✦ §eДневник Бори §8» §7Доступен в режиме «Живой Мир». Включи его командой §e/boryamode full§7.")
+                           if (((CommandSourceStack)var0x.getSource()).getEntity() instanceof ServerPlayer var1x) {
+                              if (!BoryaDiaryData.isBetaEnabled(((CommandSourceStack)var0x.getSource()).getServer())) {
+                                 var1x.sendSystemMessage(
+                                    Component.literal("§6✦ §eДневник Бори §8» §7Доступен в режиме «Живой Мир». Включи его командой §e/boryamode full§7.")
                                  );
                                  return 0;
                               } else {
@@ -307,16 +307,16 @@ public final class BoryaPhase8Entry implements ModInitializer {
                         }
                      )
                );
-               var0.register((LiteralArgumentBuilder)class_2170.method_9247("boryaoutfit").executes(var0x -> {
-                  if (((class_2168)var0x.getSource()).method_9228() instanceof class_3222 var1x) {
+               var0.register((LiteralArgumentBuilder)Commands.literal("boryaoutfit").executes(var0x -> {
+                  if (((CommandSourceStack)var0x.getSource()).getEntity() instanceof ServerPlayer var1x) {
                      BoryaDiaryData.sendOutfitSyncTo(var1x, true);
                      return 1;
                   } else {
                      return 0;
                   }
                }));
-               var0.register((LiteralArgumentBuilder)class_2170.method_9247("boryawardrobe").executes(var0x -> {
-                  if (((class_2168)var0x.getSource()).method_9228() instanceof class_3222 var1x) {
+               var0.register((LiteralArgumentBuilder)Commands.literal("boryawardrobe").executes(var0x -> {
+                  if (((CommandSourceStack)var0x.getSource()).getEntity() instanceof ServerPlayer var1x) {
                      BoryaDiaryData.sendOutfitSyncTo(var1x, true);
                      return 1;
                   } else {
@@ -324,35 +324,35 @@ public final class BoryaPhase8Entry implements ModInitializer {
                   }
                }));
                var0.register(
-                  (LiteralArgumentBuilder)class_2170.method_9247("boryareturn")
+                  (LiteralArgumentBuilder)Commands.literal("boryareturn")
                      .executes(
-                        var0x -> ((class_2168)var0x.getSource()).method_9228() instanceof class_3222 var1x
+                        var0x -> ((CommandSourceStack)var0x.getSource()).getEntity() instanceof ServerPlayer var1x
                            ? BoryaPortalAndSleepHelper.recoverOrRespawnBorya(var1x)
                            : 0
                      )
                );
                var0.register(
-                  (LiteralArgumentBuilder)class_2170.method_9247("борявернуть")
+                  (LiteralArgumentBuilder)Commands.literal("борявернуть")
                      .executes(
-                        var0x -> ((class_2168)var0x.getSource()).method_9228() instanceof class_3222 var1x
+                        var0x -> ((CommandSourceStack)var0x.getSource()).getEntity() instanceof ServerPlayer var1x
                            ? BoryaPortalAndSleepHelper.recoverOrRespawnBorya(var1x)
                            : 0
                      )
                );
                var0.register(
-                  (LiteralArgumentBuilder)((LiteralArgumentBuilder)class_2170.method_9247("boryaskills")
+                  (LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("boryaskills")
                         .executes(
                            var0x -> {
-                              MinecraftServer var1x = ((class_2168)var0x.getSource()).method_9211();
-                              class_3218 var2x = var1x != null ? var1x.method_30002() : null;
+                              MinecraftServer var1x = ((CommandSourceStack)var0x.getSource()).getServer();
+                              ServerLevel var2x = var1x != null ? var1x.method_30002() : null;
                               if (var2x != null && CoreBugFixHooks.getLiveBoryaCount() > 0) {
                                  BoryaProgress.боряЕсть(var2x);
                               }
 
                               WorldSkills var3 = WorldSkills.get();
                               long var4 = var3 instanceof WorldSkillsAccessor var6 ? var6.boryaaddon$getProzhito() : -1L;
-                              boolean var9 = var2x == null || var2x.method_8450().method_8355(class_1928.field_19396);
-                              if (((class_2168)var0x.getSource()).method_9228() instanceof class_3222 var10) {
+                              boolean var9 = var2x == null || var2x.getGameRules().getBoolean(GameRules.ADVANCE_TIME);
+                              if (((CommandSourceStack)var0x.getSource()).getEntity() instanceof ServerPlayer var10) {
                                  BoryaPetNetwork.sendWorldSkillsTo(var10, var1x);
                                  AddonSkillsData var11 = AddonSkillsData.get(var1x);
                                  if (var11 != null) {
@@ -360,9 +360,9 @@ public final class BoryaPhase8Entry implements ModInitializer {
                                  }
                               }
 
-                              ((class_2168)var0x.getSource())
-                                 .method_9226(
-                                    () -> class_2561.method_43470(
+                              ((CommandSourceStack)var0x.getSource())
+                                 .sendSuccess(
+                                    () -> Component.literal(
                                        "§6✦ §eНавыки Бори §8» §7тики="
                                           + var4
                                           + ", заработано очков="
@@ -378,22 +378,22 @@ public final class BoryaPhase8Entry implements ModInitializer {
                            }
                         ))
                      .then(
-                        class_2170.method_9247("sync")
+                        Commands.literal("sync")
                            .executes(
                               var0x -> {
-                                 MinecraftServer var1x = ((class_2168)var0x.getSource()).method_9211();
+                                 MinecraftServer var1x = ((CommandSourceStack)var0x.getSource()).getServer();
                                  BoryaPetNetwork.clearServerSyncCache();
                                  BoryaPetNetwork.tickWorldSkillsSync(var1x, true);
                                  AddonSkillsData var2x = AddonSkillsData.get(var1x);
                                  if (var2x != null && var1x != null) {
-                                    for (class_3222 var4 : var1x.method_3760().method_14571()) {
+                                    for (ServerPlayer var4 : var1x.method_3760().getPlayers()) {
                                        AddonNetworking.syncTo(var4, var2x);
                                     }
                                  }
 
-                                 ((class_2168)var0x.getSource())
-                                    .method_9226(
-                                       () -> class_2561.method_43470("§6✦ §eНавыки Бори §8» §aПринудительная синхронизация всем игрокам выполнена!"), false
+                                 ((CommandSourceStack)var0x.getSource())
+                                    .sendSuccess(
+                                       () -> Component.literal("§6✦ §eНавыки Бори §8» §aПринудительная синхронизация всем игрокам выполнена!"), false
                                     );
                                  return 1;
                               }
@@ -409,21 +409,21 @@ public final class BoryaPhase8Entry implements ModInitializer {
          BoryaPetNetwork.tickWorldSkillsSync(var0);
       });
       PlayerBlockBreakEvents.AFTER.register((After)(var0, var1, var2, var3, var4) -> {
-         if (var0 instanceof class_3218 var5) {
+         if (var0 instanceof ServerLevel var5) {
             CreeperRepairHelper.recordPlayerBrokeBlock(var5, var2);
             BoryaSmartChestHelper.onBlockBroken(var5, var2);
             CoreBugFixHooks.recordPlayerBlockBreak(var5, var1, var2);
             BoryaSmartMineHelper.onPlayerBrokeBlock(var5, var1, var2, var3);
-            if (var3 != null && (var3.method_27852(class_2246.field_10442) || var3.method_27852(class_2246.field_29029)) && var1 instanceof class_3222 var6) {
+            if (var3 != null && (var3.is(Blocks.DIAMOND_ORE) || var3.is(Blocks.DEEPSLATE_DIAMOND_ORE)) && var1 instanceof ServerPlayer var6) {
                BoryaDiaryData.onDiamondFound(var5, var6);
             }
          }
       });
       UseEntityCallback.EVENT
          .register(
-            (UseEntityCallback)(var0, var1, var2, var3, var4) -> var1 instanceof class_3218 var5
+            (UseEntityCallback)(var0, var1, var2, var3, var4) -> var1 instanceof ServerLevel var5
                ? BoryaCoopSocialHelper.handleNameTagUse(var0, var5, var2, var3)
-               : class_1269.field_5811
+               : InteractionResult.PASS
          );
       ServerMessageEvents.ALLOW_CHAT_MESSAGE
          .register(
@@ -432,68 +432,68 @@ public final class BoryaPhase8Entry implements ModInitializer {
                   String var3 = extractMessageText(var0);
                   if (var3 != null && !var3.isBlank()) {
                      String var4 = var3.toLowerCase(Locale.ROOT).replace('ё', 'е').replaceAll("[!?,.;:«»\"'()]", " ").replaceAll("\\s+", " ").trim();
-                     class_3218 var5 = var1.method_51469();
+                     ServerLevel var5 = var1.level();
                      if (var5 != null) {
-                        long var6 = var5.method_8510();
+                        long var6 = var5.getGameTime();
                         if (BoryaHuntConfirmHelper.isPendingChatReply(var5, var1, var4)) {
                            suppressAllLegacyChat(var5, var1, 32.0, var6);
-                           var5.method_8503().execute(() -> {
+                           var5.getServer().execute(() -> {
                               if (isPlayerStillValid(var1, var5)) {
                                  BoryaHuntConfirmHelper.tryHandleChatReply(var5, var1, var4);
                               }
                            });
                         } else if (BoryaPortalAndSleepHelper.shouldInterceptFarRecall(var5, var1, var4)) {
                            suppressAllLegacyChat(var5, var1, 32.0, var6);
-                           var5.method_8503().execute(() -> {
+                           var5.getServer().execute(() -> {
                               if (isPlayerStillValid(var1, var5)) {
                                  BoryaPortalAndSleepHelper.tryHandleFarRecallChat(var5, var1, var4);
                               }
                            });
                         } else if (BoryaCoopSocialHelper.isCoopChatCommand(var4)) {
                            suppressAllLegacyChat(var5, var1, 32.0, var6);
-                           var5.method_8503().execute(() -> {
+                           var5.getServer().execute(() -> {
                               if (isPlayerStillValid(var1, var5)) {
                                  BoryaCoopSocialHelper.tryHandleChat(var5, var1, var4);
                               }
                            });
                         } else if (!isClaimedByAiChat(var5, var1, var6) && BoryaMultiplayerHelper.isMultiplayerChatCommand(var4)) {
                            suppressAllLegacyChat(var5, var1, 32.0, var6);
-                           var5.method_8503().execute(() -> {
+                           var5.getServer().execute(() -> {
                               if (isPlayerStillValid(var1, var5)) {
                                  BoryaMultiplayerHelper.tryHandleChat(var5, var1, var4);
                               }
                            });
                         } else if (BoryaSocialChatHelper.isPromptTalkCommand(var4)) {
                            suppressAllLegacyChat(var5, var1, 32.0, var6);
-                           var5.method_8503().execute(() -> {
+                           var5.getServer().execute(() -> {
                               if (isPlayerStillValid(var1, var5)) {
                                  BoryaSocialChatHelper.tryTriggerPairChatNow(var5, var1);
                               }
                            });
                         } else if (!isClaimedByAiChat(var5, var1, var6) && BoryaCookingHelper.isCookingChatCommand(var4)) {
                            suppressAllLegacyChat(var5, var1, 32.0, var6);
-                           var5.method_8503().execute(() -> {
+                           var5.getServer().execute(() -> {
                               if (isPlayerStillValid(var1, var5)) {
                                  BoryaCookingHelper.tryHandleChat(var5, var1, var4);
                               }
                            });
                         } else if (!isClaimedByAiChat(var5, var1, var6) && BoryaSmartChestHelper.isSmartChestChatCommand(var4)) {
                            suppressAllLegacyChat(var5, var1, 32.0, var6);
-                           var5.method_8503().execute(() -> {
+                           var5.getServer().execute(() -> {
                               if (isPlayerStillValid(var1, var5)) {
                                  BoryaSmartChestHelper.tryHandleChat(var5, var1, var4);
                               }
                            });
                         } else if (!isClaimedByAiChat(var5, var1, var6) && BoryaFollowHelper.isStopFollowChatCommand(var4)) {
                            suppressAllLegacyChat(var5, var1, 32.0, var6);
-                           var5.method_8503().execute(() -> {
+                           var5.getServer().execute(() -> {
                               if (isPlayerStillValid(var1, var5)) {
                                  BoryaFollowHelper.tryHandleChat(var5, var1, var4);
                               }
                            });
                         } else if (BoryaVehicleHelper.isMinecartChatCommand(var4)) {
                            suppressAllLegacyChat(var5, var1, 32.0, var6);
-                           var5.method_8503().execute(() -> {
+                           var5.getServer().execute(() -> {
                               if (isPlayerStillValid(var1, var5)) {
                                  BoryaVehicleHelper.tryHandleChat(var5, var1, var4);
                               }
@@ -502,7 +502,7 @@ public final class BoryaPhase8Entry implements ModInitializer {
                            BoryaEntity var8 = BoryaCookingHelper.findNearestBorya(var5, var1, 28.0);
                            if (var8 != null && BoryaVehicleHelper.isRidingMinecart(var8)) {
                               suppressAllLegacyChat(var5, var1, 32.0, var6);
-                              var5.method_8503().execute(() -> {
+                              var5.getServer().execute(() -> {
                                  if (isPlayerStillValid(var1, var5)) {
                                     BoryaVehicleHelper.tryHandleChat(var5, var1, var4);
                                  }
@@ -510,57 +510,57 @@ public final class BoryaPhase8Entry implements ModInitializer {
                            }
                         } else if (BoryaPetHelper.isPetChatCommand(var4)) {
                            suppressAllLegacyChat(var5, var1, 32.0, var6);
-                           var5.method_8503().execute(() -> {
+                           var5.getServer().execute(() -> {
                               if (isPlayerStillValid(var1, var5)) {
                                  BoryaPetHelper.tryHandleChat(var5, var1, var4);
                               }
                            });
                         } else if (BoryaCareOfferHelper.isCareChatCommand(var4)) {
                            suppressAllLegacyChat(var5, var1, 32.0, var6);
-                           var5.method_8503().execute(() -> {
+                           var5.getServer().execute(() -> {
                               if (isPlayerStillValid(var1, var5)) {
                                  BoryaCareOfferHelper.tryHandleChat(var5, var1, var4);
                               }
                            });
                         } else if (!isClaimedByAiChat(var5, var1, var6) && BoryaFriendAnimHelper.isFriendAnimChatCommand(var4)) {
                            suppressAllLegacyChat(var5, var1, 32.0, var6);
-                           var5.method_8503().execute(() -> {
+                           var5.getServer().execute(() -> {
                               if (isPlayerStillValid(var1, var5)) {
                                  BoryaFriendAnimHelper.tryHandleChat(var5, var1, var4);
                               }
                            });
                         } else if (!isClaimedByAiChat(var5, var1, var6) && BoryaHumanBehaviorHelper.isMoodChat(var4)) {
                            suppressAllLegacyChat(var5, var1, 32.0, var6);
-                           var5.method_8503().execute(() -> {
+                           var5.getServer().execute(() -> {
                               if (isPlayerStillValid(var1, var5)) {
                                  BoryaHumanBehaviorHelper.tryHandleMoodChat(var5, var1, var4);
                               }
                            });
                         } else if (!isClaimedByAiChat(var5, var1, var6) && BoryaCampHelper.isCampChatCommand(var4)) {
                            suppressAllLegacyChat(var5, var1, 32.0, var6);
-                           var5.method_8503().execute(() -> {
+                           var5.getServer().execute(() -> {
                               if (isPlayerStillValid(var1, var5)) {
                                  BoryaCampHelper.tryHandleChat(var5, var1, var4);
                               }
                            });
                         } else if (BoryaChunkLoadingHelper.isChunkChatCommand(var4)) {
                            suppressAllLegacyChat(var5, var1, 32.0, var6);
-                           var5.method_8503().execute(() -> {
+                           var5.getServer().execute(() -> {
                               if (isPlayerStillValid(var1, var5)) {
                                  BoryaChunkLoadingHelper.tryHandleChat(var5, var1, var4);
                               }
                            });
                         } else if (var4.equals("дневник бори") || var4.equals("открой дневник") || var4.equals("дневник")) {
                            suppressAllLegacyChat(var5, var1, 32.0, var6);
-                           var5.method_8503()
+                           var5.getServer()
                               .execute(
                                  () -> {
                                     if (isPlayerStillValid(var1, var5)) {
-                                       if (BoryaDiaryData.isBetaEnabled(var5.method_8503())) {
+                                       if (BoryaDiaryData.isBetaEnabled(var5.getServer())) {
                                           BoryaDiaryData.sendSyncTo(var1, true);
                                        } else {
-                                          var1.method_43496(
-                                             class_2561.method_43470(
+                                          var1.sendSystemMessage(
+                                             Component.literal(
                                                 "§6✦ §eДневник Бори §8» §7Доступен в режиме «Живой Мир». Включи командой §e/boryamode full§7."
                                              )
                                           );
@@ -570,7 +570,7 @@ public final class BoryaPhase8Entry implements ModInitializer {
                               );
                         } else if (!isClaimedByAiChat(var5, var1, var6) && BoryaReactionAnimHelper.isSocialOrEmoteChat(var4)) {
                            suppressAllLegacyChat(var5, var1, 32.0, var6);
-                           var5.method_8503().execute(() -> {
+                           var5.getServer().execute(() -> {
                               if (isPlayerStillValid(var1, var5)) {
                                  BoryaReactionAnimHelper.tryHandleSocialChat(var5, var1, var4);
                               }
@@ -585,9 +585,9 @@ public final class BoryaPhase8Entry implements ModInitializer {
          );
       ServerLifecycleEvents.SERVER_STOPPING.register((ServerStopping)var0 -> {
          if (var0 != null) {
-            for (class_3218 var2 : var0.method_3738()) {
+            for (ServerLevel var2 : var0.method_3738()) {
                if (var2 != null) {
-                  for (class_1297 var4 : var2.method_27909()) {
+                  for (Entity var4 : var2.getAllEntities()) {
                      if (var4 instanceof BoryaEntity var5) {
                         try {
                            var5.stop();
@@ -600,9 +600,9 @@ public final class BoryaPhase8Entry implements ModInitializer {
                         ElytraFlightHelper.forceLandIfFlying(var5);
                         AddonBoryaState.Data var6 = AddonBoryaState.of(var5);
                         if (var6 != null && var6.targetedMineCollected != null && !var6.targetedMineCollected.isEmpty()) {
-                           for (class_1799 var8 : var6.targetedMineCollected) {
-                              if (var8 != null && !var8.method_7960()) {
-                                 AddonBoryaState.stowOrDrop(var5, var8.method_7972());
+                           for (ItemStack var8 : var6.targetedMineCollected) {
+                              if (var8 != null && !var8.isEmpty()) {
+                                 AddonBoryaState.stowOrDrop(var5, var8.copy());
                               }
                            }
 

@@ -8,29 +8,29 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.move.Moves;
-import net.minecraft.class_1263;
-import net.minecraft.class_1268;
-import net.minecraft.class_1297;
-import net.minecraft.class_1690;
-import net.minecraft.class_1747;
-import net.minecraft.class_1799;
-import net.minecraft.class_1810;
-import net.minecraft.class_2246;
-import net.minecraft.class_2248;
-import net.minecraft.class_2323;
-import net.minecraft.class_2338;
-import net.minecraft.class_2388;
-import net.minecraft.class_2398;
-import net.minecraft.class_243;
-import net.minecraft.class_2498;
-import net.minecraft.class_2680;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3419;
-import net.minecraft.class_3489;
-import net.minecraft.class_3532;
-import net.minecraft.class_7923;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.vehicle.boat.Boat;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.PickaxeItem;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.util.Mth;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public final class BoryaSmartBrain {
    private static final Random RNG = new Random();
@@ -144,26 +144,26 @@ public final class BoryaSmartBrain {
       DragonCrystalChainHelper.clearAll();
    }
 
-   public static void forceVisibleSwing(BoryaEntity var0, class_3218 var1, boolean var2) {
-      if (var0 != null && var1 != null && var0.method_5805()) {
-         long var3 = var1.method_8510();
-         long var5 = LAST_SWING_TICK.getOrDefault(var0.method_5667(), -100L);
+   public static void forceVisibleSwing(BoryaEntity var0, ServerLevel var1, boolean var2) {
+      if (var0 != null && var1 != null && var0.isAlive()) {
+         long var3 = var1.getGameTime();
+         long var5 = LAST_SWING_TICK.getOrDefault(var0.getUUID(), -100L);
          if (var2 || var3 - var5 >= 5L) {
-            LAST_SWING_TICK.put(var0.method_5667(), var3);
-            var0.field_6252 = false;
-            var0.field_6279 = 0;
-            var0.method_6104(class_1268.field_5808);
+            LAST_SWING_TICK.put(var0.getUUID(), var3);
+            var0.swinging = false;
+            var0.swingTime = 0;
+            var0.swing(InteractionHand.MAIN_HAND);
          }
       }
    }
 
-   public static boolean isValidBuildingBlockStack(class_1799 var0) {
-      if (var0 != null && !var0.method_7960()) {
-         if (!(var0.method_7909() instanceof class_1747 var2)) {
+   public static boolean isValidBuildingBlockStack(ItemStack var0) {
+      if (var0 != null && !var0.isEmpty()) {
+         if (!(var0.getItem() instanceof BlockItem var2)) {
             return false;
          } else {
-            class_2248 var3 = var2.method_7711();
-            String var4 = class_7923.field_41175.method_10221(var3).method_12832();
+            Block var3 = var2.getBlock();
+            String var4 = BuiltInRegistries.BLOCK.getKey(var3).getPath();
             if (!FORBIDDEN_BUILDING_PATHS.contains(var4)
                && !var4.contains("bed")
                && !var4.contains("door")
@@ -184,8 +184,8 @@ public final class BoryaSmartBrain {
                && !var4.contains("glass")
                && !var4.contains("rail")
                && !var4.contains("leaves")) {
-               class_2680 var5 = var3.method_9564();
-               return !var5.method_26215() && var5.method_26227().method_15769();
+               BlockState var5 = var3.defaultBlockState();
+               return !var5.isAir() && var5.getFluidState().isEmpty();
             } else {
                return false;
             }
@@ -201,17 +201,17 @@ public final class BoryaSmartBrain {
       }
 
       int var1 = 0;
-      class_1799 var2 = var0.method_6047();
+      ItemStack var2 = var0.getMainHandItem();
       if (isValidBuildingBlockStack(var2)) {
-         var1 += var2.method_7947();
+         var1 += var2.getCount();
       }
 
-      class_1263 var3 = var0.bag();
+      Container var3 = var0.bag();
       if (var3 != null) {
-         for (int var4 = 0; var4 < var3.method_5439(); var4++) {
-            class_1799 var5 = var3.method_5438(var4);
+         for (int var4 = 0; var4 < var3.getContainerSize(); var4++) {
+            ItemStack var5 = var3.getItem(var4);
             if (isValidBuildingBlockStack(var5)) {
-               var1 += var5.method_7947();
+               var1 += var5.getCount();
             }
          }
       }
@@ -219,27 +219,27 @@ public final class BoryaSmartBrain {
       return var1;
    }
 
-   public static class_2680 consumeRealBuildingBlock(BoryaEntity var0) {
+   public static BlockState consumeRealBuildingBlock(BoryaEntity var0) {
       if (var0 == null) {
          return null;
       }
 
-      class_1799 var1 = var0.method_6047();
+      ItemStack var1 = var0.getMainHandItem();
       if (isValidBuildingBlockStack(var1)) {
-         class_2680 var9 = ((class_1747)var1.method_7909()).method_7711().method_9564();
-         var1.method_7934(1);
+         BlockState var9 = ((BlockItem)var1.getItem()).getBlock().defaultBlockState();
+         var1.shrink(1);
          return var9;
       }
 
-      class_1263 var2 = var0.bag();
+      Container var2 = var0.bag();
       if (var2 != null) {
          int var3 = -1;
          byte var4 = -1;
 
-         for (int var5 = 0; var5 < var2.method_5439(); var5++) {
-            class_1799 var6 = var2.method_5438(var5);
+         for (int var5 = 0; var5 < var2.getContainerSize(); var5++) {
+            ItemStack var6 = var2.getItem(var5);
             if (isValidBuildingBlockStack(var6)) {
-               String var7 = class_7923.field_41175.method_10221(((class_1747)var6.method_7909()).method_7711()).method_12832();
+               String var7 = BuiltInRegistries.BLOCK.getKey(((BlockItem)var6.getItem()).getBlock()).getPath();
                byte var8 = 15;
                if (var7.equals("dirt")
                   || var7.equals("coarse_dirt")
@@ -272,14 +272,14 @@ public final class BoryaSmartBrain {
          }
 
          if (var3 >= 0) {
-            class_1799 var10 = var2.method_5438(var3);
-            class_2680 var11 = ((class_1747)var10.method_7909()).method_7711().method_9564();
-            var10.method_7934(1);
-            if (var10.method_7960()) {
-               var2.method_5447(var3, class_1799.field_8037);
+            ItemStack var10 = var2.getItem(var3);
+            BlockState var11 = ((BlockItem)var10.getItem()).getBlock().defaultBlockState();
+            var10.shrink(1);
+            if (var10.isEmpty()) {
+               var2.setItem(var3, ItemStack.EMPTY);
             }
 
-            var2.method_5431();
+            var2.setChanged();
             return var11;
          }
       }
@@ -287,24 +287,24 @@ public final class BoryaSmartBrain {
       return null;
    }
 
-   public static class_1799 pickBestScaffoldStack(BoryaEntity var0, boolean var1) {
+   public static ItemStack pickBestScaffoldStack(BoryaEntity var0, boolean var1) {
       if (var0 == null) {
-         return class_1799.field_8037;
+         return ItemStack.EMPTY;
       }
 
-      class_1263 var2 = var0.bag();
+      Container var2 = var0.bag();
       if (var2 == null) {
-         return class_1799.field_8037;
+         return ItemStack.EMPTY;
       }
 
-      class_1799 var3 = class_1799.field_8037;
+      ItemStack var3 = ItemStack.EMPTY;
       int var4 = Integer.MIN_VALUE;
 
-      for (int var5 = 0; var5 < var2.method_5439(); var5++) {
-         class_1799 var6 = var2.method_5438(var5);
-         if (var6 != null && !var6.method_7960()) {
-            boolean var7 = var6.method_31573(class_3489.field_15539);
-            if ((var7 ? var1 : Moves.canLayWith(var6)) && var6.method_7909() instanceof class_1747) {
+      for (int var5 = 0; var5 < var2.getContainerSize(); var5++) {
+         ItemStack var6 = var2.getItem(var5);
+         if (var6 != null && !var6.isEmpty()) {
+            boolean var7 = var6.is(ItemTags.LOGS);
+            if ((var7 ? var1 : Moves.canLayWith(var6)) && var6.getItem() instanceof BlockItem) {
                int var8 = scoreScaffoldBlock(var6, var7);
                if (var8 > var4) {
                   var4 = var8;
@@ -317,12 +317,12 @@ public final class BoryaSmartBrain {
       return var3;
    }
 
-   public static int scoreScaffoldBlock(class_1799 var0, boolean var1) {
+   public static int scoreScaffoldBlock(ItemStack var0, boolean var1) {
       if (var1) {
          return 5;
       } else {
-         class_2960 var2 = class_7923.field_41178.method_10221(var0.method_7909());
-         String var3 = var2 != null ? var2.method_12832() : "";
+         Identifier var2 = BuiltInRegistries.ITEM.getKey(var0.getItem());
+         String var3 = var2 != null ? var2.getPath() : "";
          if (var3.equals("dirt")) {
             return 120;
          } else if (var3.equals("coarse_dirt")) {
@@ -385,12 +385,12 @@ public final class BoryaSmartBrain {
       }
    }
 
-   public static void warnNoBlocks(BoryaEntity var0, class_3218 var1, String var2) {
+   public static void warnNoBlocks(BoryaEntity var0, ServerLevel var1, String var2) {
       if (var0 != null && var1 != null) {
-         long var3 = var1.method_8510();
-         long var5 = LAST_NO_BLOCKS_MSG.getOrDefault(var0.method_5667(), 0L);
+         long var3 = var1.getGameTime();
+         long var5 = LAST_NO_BLOCKS_MSG.getOrDefault(var0.getUUID(), 0L);
          if (var3 >= var5) {
-            LAST_NO_BLOCKS_MSG.put(var0.method_5667(), var3 + 260L);
+            LAST_NO_BLOCKS_MSG.put(var0.getUUID(), var3 + 260L);
             AddonSpeech.speakExact(var0, var2, "вопрос", 6, null, null);
          }
       }
@@ -401,14 +401,14 @@ public final class BoryaSmartBrain {
          return false;
       }
 
-      if (var0.method_6047().method_7909() instanceof class_1810) {
+      if (var0.getMainHandItem().getItem() instanceof PickaxeItem) {
          return true;
       }
 
-      class_1263 var1 = var0.bag();
+      Container var1 = var0.bag();
       if (var1 != null) {
-         for (int var2 = 0; var2 < var1.method_5439(); var2++) {
-            if (var1.method_5438(var2).method_7909() instanceof class_1810) {
+         for (int var2 = 0; var2 < var1.getContainerSize(); var2++) {
+            if (var1.getItem(var2).getItem() instanceof PickaxeItem) {
                return true;
             }
          }
@@ -424,12 +424,12 @@ public final class BoryaSmartBrain {
    public static void setExplicitStayMode(BoryaEntity var0, boolean var1) {
       if (var0 != null) {
          if (var1) {
-            EXPLICIT_STAY_MODE.put(var0.method_5667(), Boolean.TRUE);
-            if (Boolean.TRUE.equals(PENDING_BOAT_AUTO.get(var0.method_5667()))) {
+            EXPLICIT_STAY_MODE.put(var0.getUUID(), Boolean.TRUE);
+            if (Boolean.TRUE.equals(PENDING_BOAT_AUTO.get(var0.getUUID()))) {
                cancelPendingBoat(var0);
             }
          } else {
-            EXPLICIT_STAY_MODE.remove(var0.method_5667());
+            EXPLICIT_STAY_MODE.remove(var0.getUUID());
          }
       }
    }
@@ -438,15 +438,15 @@ public final class BoryaSmartBrain {
       if (var0 == null) {
          return false;
       } else if (var0.switched("ходить за мной")) {
-         EXPLICIT_STAY_MODE.remove(var0.method_5667());
+         EXPLICIT_STAY_MODE.remove(var0.getUUID());
          return false;
       } else {
-         return Boolean.TRUE.equals(EXPLICIT_STAY_MODE.get(var0.method_5667()));
+         return Boolean.TRUE.equals(EXPLICIT_STAY_MODE.get(var0.getUUID()));
       }
    }
 
    public static boolean isInBoat(BoryaEntity var0) {
-      return var0 != null && var0.method_5765() && var0.method_5854() instanceof class_1690;
+      return var0 != null && var0.isPassenger() && var0.getVehicle() instanceof Boat;
    }
 
    public static boolean isRidingWithPlayer(BoryaEntity var0) {
@@ -454,13 +454,13 @@ public final class BoryaSmartBrain {
          return false;
       }
 
-      class_1297 var1 = var0.method_5854();
+      Entity var1 = var0.getVehicle();
       if (var1 == null) {
          return false;
       }
 
-      for (class_1297 var3 : var1.method_5685()) {
-         if (var3 instanceof class_3222) {
+      for (Entity var3 : var1.getPassengers()) {
+         if (var3 instanceof ServerPlayer) {
             return true;
          }
       }
@@ -469,21 +469,21 @@ public final class BoryaSmartBrain {
    }
 
    public static boolean isBoatCooldownActive(BoryaEntity var0) {
-      if (var0 != null && var0.method_37908() instanceof class_3218 var1) {
-         long var4 = BOAT_NO_REBOARD_UNTIL.getOrDefault(var0.method_5667(), 0L);
-         return var1.method_8510() < var4;
+      if (var0 != null && var0.level() instanceof ServerLevel var1) {
+         long var4 = BOAT_NO_REBOARD_UNTIL.getOrDefault(var0.getUUID(), 0L);
+         return var1.getGameTime() < var4;
       } else {
          return false;
       }
    }
 
    public static boolean hasPendingBoatBoard(BoryaEntity var0) {
-      return var0 != null && PENDING_BOAT_ID.containsKey(var0.method_5667());
+      return var0 != null && PENDING_BOAT_ID.containsKey(var0.getUUID());
    }
 
    public static void cancelPendingBoat(BoryaEntity var0) {
       if (var0 != null) {
-         UUID var1 = var0.method_5667();
+         UUID var1 = var0.getUUID();
          PENDING_BOAT_ID.remove(var1);
          PENDING_BOAT_UNTIL.remove(var1);
          PENDING_BOAT_AUTO.remove(var1);
@@ -494,63 +494,63 @@ public final class BoryaSmartBrain {
       return Boolean.TRUE.equals(INTENTIONAL_BOARD.get());
    }
 
-   public static boolean toggleBoatCommand(BoryaEntity var0, class_3218 var1, class_3222 var2) {
+   public static boolean toggleBoatCommand(BoryaEntity var0, ServerLevel var1, ServerPlayer var2) {
       if (BoryaVehicleHelper.isRidingMinecart(var0)) {
          return BoryaVehicleHelper.requestDismountMinecart(var0, var1, var2);
       } else if (var0 == null || var1 == null) {
          return false;
       } else {
-         return var0.method_5765() ? requestDismountBoat(var0, var1, var2) : requestBoardBoat(var0, var1, var2);
+         return var0.isPassenger() ? requestDismountBoat(var0, var1, var2) : requestBoardBoat(var0, var1, var2);
       }
    }
 
-   public static boolean requestDismountBoat(BoryaEntity var0, class_3218 var1, class_3222 var2) {
+   public static boolean requestDismountBoat(BoryaEntity var0, ServerLevel var1, ServerPlayer var2) {
       return performDismountBoat(var0, var1, var2, false);
    }
 
-   private static boolean performDismountBoat(BoryaEntity var0, class_3218 var1, class_3222 var2, boolean var3) {
+   private static boolean performDismountBoat(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, boolean var3) {
       if (var0 != null && var1 != null) {
-         UUID var4 = var0.method_5667();
+         UUID var4 = var0.getUUID();
          cancelPendingBoat(var0);
          SHARED_BOAT_ID.remove(var4);
          SHARED_BOAT_PLAYER.remove(var4);
-         long var5 = var1.method_8510();
+         long var5 = var1.getGameTime();
          BOAT_NO_REBOARD_UNTIL.put(var4, var5 + (var3 ? 120L : 200L));
-         if (!var0.method_5765()) {
+         if (!var0.isPassenger()) {
             if (!var3) {
-               AddonSpeech.speakExact(var0, "Я и так уже на своих лапах, не в лодке!", "спокойно", 3, null, var2 != null ? var2.method_33571() : null);
+               AddonSpeech.speakExact(var0, "Я и так уже на своих лапах, не в лодке!", "спокойно", 3, null, var2 != null ? var2.getEyePosition() : null);
             }
 
             return true;
          } else {
-            class_1297 var7 = var0.method_5854();
-            if (!var3 && var7 instanceof class_1690) {
-               for (class_1297 var9 : var7.method_5685()) {
-                  if (var9 instanceof class_3222) {
-                     MANUAL_DECLINED_BOAT_ID.put(var4, var7.method_5667());
+            Entity var7 = var0.getVehicle();
+            if (!var3 && var7 instanceof Boat) {
+               for (Entity var9 : var7.getPassengers()) {
+                  if (var9 instanceof ServerPlayer) {
+                     MANUAL_DECLINED_BOAT_ID.put(var4, var7.getUUID());
                      break;
                   }
                }
             }
 
-            class_2338 var10 = var7 != null ? var7.method_24515() : var0.method_24515();
-            var0.method_5848();
-            var0.method_5942().method_6340();
-            class_2338 var11 = findDryDismountSpot(var1, var10);
+            BlockPos var10 = var7 != null ? var7.blockPosition() : var0.blockPosition();
+            var0.stopRiding();
+            var0.getNavigation().stop();
+            BlockPos var11 = findDryDismountSpot(var1, var10);
             if (var11 != null) {
-               var0.method_5814(var11.method_10263() + 0.5, var11.method_10264(), var11.method_10260() + 0.5);
-               var0.method_18800(0.0, 0.08, 0.0);
+               var0.setPos(var11.getX() + 0.5, var11.getY(), var11.getZ() + 0.5);
+               var0.setDeltaMovement(0.0, 0.08, 0.0);
             } else if (var7 != null) {
-               var0.method_5814(var7.method_23317() + 1.4, var7.method_23318() + 0.4, var7.method_23321() + 1.4);
+               var0.setPos(var7.getX() + 1.4, var7.getY() + 0.4, var7.getZ() + 1.4);
             }
 
-            var0.field_6037 = true;
+            var0.hurtMarked = true;
             if (var2 != null) {
-               PortalAndDimensionHelper.facePointSmoothly(var0, var2.method_33571());
+               PortalAndDimensionHelper.facePointSmoothly(var0, var2.getEyePosition());
             }
 
             if (!var3) {
-               AddonSpeech.speakExact(var0, "Вылез из лодки! Разминаю лапки!", "радость", 9, null, var2 != null ? var2.method_33571() : null);
+               AddonSpeech.speakExact(var0, "Вылез из лодки! Разминаю лапки!", "радость", 9, null, var2 != null ? var2.getEyePosition() : null);
             }
 
             return true;
@@ -560,20 +560,20 @@ public final class BoryaSmartBrain {
       }
    }
 
-   public static boolean requestBoardBoat(BoryaEntity var0, class_3218 var1, class_3222 var2) {
+   public static boolean requestBoardBoat(BoryaEntity var0, ServerLevel var1, ServerPlayer var2) {
       CoreBugFixHooks.cancelAllPhase8Tasks(var0);
       if (var0 != null && var1 != null) {
-         UUID var3 = var0.method_5667();
+         UUID var3 = var0.getUUID();
          EXPLICIT_STAY_MODE.remove(var3);
          MANUAL_DECLINED_BOAT_ID.remove(var3);
          if (isInBoat(var0)) {
-            AddonSpeech.speakExact(var0, "Я уже сижу в лодке, поплыли!", "радость", 9, null, var2 != null ? var2.method_33571() : null);
+            AddonSpeech.speakExact(var0, "Я уже сижу в лодке, поплыли!", "радость", 9, null, var2 != null ? var2.getEyePosition() : null);
             return true;
          }
 
-         class_1690 var4 = findBestAvailableBoat(var1, var0, var2, 18.0);
+         Boat var4 = findBestAvailableBoat(var1, var0, var2, 18.0);
          if (var4 == null) {
-            AddonSpeech.speakExact(var0, "Рядом нет свободной лодки! Поставь лодку поближе!", "вопрос", 6, null, var2 != null ? var2.method_33571() : null);
+            AddonSpeech.speakExact(var0, "Рядом нет свободной лодки! Поставь лодку поближе!", "вопрос", 6, null, var2 != null ? var2.getEyePosition() : null);
             return true;
          }
 
@@ -582,45 +582,45 @@ public final class BoryaSmartBrain {
          DragonFightHelper.stopManualFocus(var0);
          PortalAndDimensionHelper.interruptCompetingTasks(var0);
          BOAT_NO_REBOARD_UNTIL.remove(var3);
-         if (var0.method_5858(var4) <= 10.24 && tryEnterBoatNow(var0, var4, var2, false)) {
+         if (var0.distanceToSqr(var4) <= 10.24 && tryEnterBoatNow(var0, var4, var2, false)) {
             return true;
          }
 
-         long var5 = var1.method_8510();
-         PENDING_BOAT_ID.put(var3, var4.method_5667());
+         long var5 = var1.getGameTime();
+         PENDING_BOAT_ID.put(var3, var4.getUUID());
          PENDING_BOAT_UNTIL.put(var3, var5 + 240L);
          PENDING_BOAT_AUTO.remove(var3);
-         var0.method_5942().method_6335(var4, 1.3);
-         PortalAndDimensionHelper.facePointSmoothly(var0, var4.method_19538());
-         AddonSpeech.speakExact(var0, "Бегу к лодке, сейчас залезу!", "радость", 9, null, var4.method_19538());
+         var0.getNavigation().moveTo(var4, 1.3);
+         PortalAndDimensionHelper.facePointSmoothly(var0, var4.position());
+         AddonSpeech.speakExact(var0, "Бегу к лодке, сейчас залезу!", "радость", 9, null, var4.position());
          return true;
       } else {
          return false;
       }
    }
 
-   private static boolean tryEnterBoatNow(BoryaEntity var0, class_1690 var1, class_3222 var2, boolean var3) {
-      if (var1 != null && var1.method_5805() && var1.method_5685().size() < 2) {
+   private static boolean tryEnterBoatNow(BoryaEntity var0, Boat var1, ServerPlayer var2, boolean var3) {
+      if (var1 != null && var1.isAlive() && var1.getPassengers().size() < 2) {
          cancelPendingBoat(var0);
-         var0.method_5942().method_6340();
+         var0.getNavigation().stop();
          INTENTIONAL_BOARD.set(Boolean.TRUE);
 
          boolean var4;
          try {
-            var4 = var0.method_5873(var1, true);
+            var4 = var0.startRiding(var1, true);
          } finally {
             INTENTIONAL_BOARD.set(Boolean.FALSE);
          }
 
          if (var4) {
-            class_3222 var5 = findPlayerInBoat(var1);
+            ServerPlayer var5 = findPlayerInBoat(var1);
             if (var5 != null) {
-               SHARED_BOAT_ID.put(var0.method_5667(), var1.method_5667());
-               SHARED_BOAT_PLAYER.put(var0.method_5667(), var5.method_5667());
+               SHARED_BOAT_ID.put(var0.getUUID(), var1.getUUID());
+               SHARED_BOAT_PLAYER.put(var0.getUUID(), var5.getUUID());
             }
 
             if (!var3) {
-               AddonSpeech.speakExact(var0, "Запрыгнул в лодку! Поплыли!", "радость", 9, null, var2 != null ? var2.method_33571() : null);
+               AddonSpeech.speakExact(var0, "Запрыгнул в лодку! Поплыли!", "радость", 9, null, var2 != null ? var2.getEyePosition() : null);
             }
          }
 
@@ -630,13 +630,13 @@ public final class BoryaSmartBrain {
       }
    }
 
-   private static class_3222 findPlayerInBoat(class_1690 var0) {
+   private static ServerPlayer findPlayerInBoat(Boat var0) {
       if (var0 == null) {
          return null;
       }
 
-      for (class_1297 var2 : var0.method_5685()) {
-         if (var2 instanceof class_3222 var3 && var3.method_5805() && !var3.method_7325()) {
+      for (Entity var2 : var0.getPassengers()) {
+         if (var2 instanceof ServerPlayer var3 && var3.isAlive() && !var3.isSpectator()) {
             return var3;
          }
       }
@@ -644,29 +644,29 @@ public final class BoryaSmartBrain {
       return null;
    }
 
-   public static void tickBoatBoarding(BoryaEntity var0, class_3218 var1, long var2) {
+   public static void tickBoatBoarding(BoryaEntity var0, ServerLevel var1, long var2) {
       if (!CoreBugFixHooks.isPhase8ExclusiveActive(var0)) {
          if (!BoryaCombatHelper.isUnavailable(var0) && var1 != null) {
-            UUID var4 = var0.method_5667();
+            UUID var4 = var0.getUUID();
             UUID var5 = MANUAL_DECLINED_BOAT_ID.get(var4);
             if (var5 != null
                && var2 % 10L == 0L
-               && !(var1.method_14190(var5) instanceof class_1690 var7 && var7.method_5805() && findPlayerInBoat(var7) != null)) {
+               && !(var1.getEntity(var5) instanceof Boat var7 && var7.isAlive() && findPlayerInBoat(var7) != null)) {
                MANUAL_DECLINED_BOAT_ID.remove(var4);
             }
 
-            if (var0.method_5765() && var0.method_5854() instanceof class_1690 var17) {
+            if (var0.isPassenger() && var0.getVehicle() instanceof Boat var17) {
                cancelPendingBoat(var0);
-               class_3222 var21 = findPlayerInBoat(var17);
+               ServerPlayer var21 = findPlayerInBoat(var17);
                if (var21 != null) {
-                  SHARED_BOAT_ID.put(var4, var17.method_5667());
-                  SHARED_BOAT_PLAYER.put(var4, var21.method_5667());
+                  SHARED_BOAT_ID.put(var4, var17.getUUID());
+                  SHARED_BOAT_PLAYER.put(var4, var21.getUUID());
                   MANUAL_DECLINED_BOAT_ID.remove(var4);
                } else {
                   UUID var23 = SHARED_BOAT_ID.get(var4);
-                  if (var23 != null && var23.equals(var17.method_5667())) {
+                  if (var23 != null && var23.equals(var17.getUUID())) {
                      UUID var24 = SHARED_BOAT_PLAYER.get(var4);
-                     class_3222 var25 = var24 != null && var1.method_14190(var24) instanceof class_3222 var27 ? var27 : null;
+                     ServerPlayer var25 = var24 != null && var1.getEntity(var24) instanceof ServerPlayer var27 ? var27 : null;
                      performDismountBoat(var0, var1, var25, true);
                   }
                }
@@ -682,44 +682,44 @@ public final class BoryaSmartBrain {
                      if (!var20) {
                         AddonSpeech.speakExact(var0, "Не смог добраться до лодки — подгони её чуть поближе!", "вопрос", 6, null, null);
                      }
-                  } else if (!(var1.method_14190(var16) instanceof class_1690 var26 && var26.method_5805() && var26.method_5685().size() < 2)) {
+                  } else if (!(var1.getEntity(var16) instanceof Boat var26 && var26.isAlive() && var26.getPassengers().size() < 2)) {
                      cancelPendingBoat(var0);
                      if (!var20) {
                         AddonSpeech.speakExact(var0, "Лодка уже занята или пропала!", "вопрос", 6, null, null);
                      }
                   } else if (!var20 || findPlayerInBoat(var26) != null && !isExplicitStayMode(var0)) {
-                     double var28 = var0.method_5858(var26);
+                     double var28 = var0.distanceToSqr(var26);
                      if (var28 <= 10.24) {
                         tryEnterBoatNow(var0, var26, findPlayerInBoat(var26), var20);
                      } else {
-                        if (var2 % 10L == 0L || var0.method_5942().method_6357()) {
-                           var0.method_5942().method_6335(var26, 1.08);
+                        if (var2 % 10L == 0L || var0.getNavigation().isDone()) {
+                           var0.getNavigation().moveTo(var26, 1.08);
                         }
                      }
                   } else {
                      cancelPendingBoat(var0);
-                     var0.method_5942().method_6340();
+                     var0.getNavigation().stop();
                   }
-               } else if (var2 % 8L == 0L && !var0.method_5765() && !isBoatCooldownActive(var0) && !isExplicitStayMode(var0)) {
+               } else if (var2 % 8L == 0L && !var0.isPassenger() && !isBoatCooldownActive(var0) && !isExplicitStayMode(var0)) {
                   if (!ElytraFlightHelper.isFlying(var0)
                      && !PortalAndDimensionHelper.isGuidingToPortal(var0)
                      && !PortalAndDimensionHelper.isEnteringPortal(var0)
                      && !PiglinBarterHelper.isBarteringActive(var0)
                      && !DragonFightHelper.isControllingBorya(var0)
-                     && var0.method_5968() == null) {
-                     class_3222 var19 = null;
-                     class_1690 var8 = null;
+                     && var0.getTarget() == null) {
+                     ServerPlayer var19 = null;
+                     Boat var8 = null;
                      double var9 = 196.0;
 
-                     for (class_3222 var12 : var1.method_18456()) {
-                        if (var12.method_5805()
-                           && !var12.method_7325()
-                           && var12.method_5765()
-                           && var12.method_5854() instanceof class_1690 var13
-                           && var13.method_5805()
-                           && var13.method_5685().size() < 2
-                           && (var5 == null || !var5.equals(var13.method_5667()))) {
-                           double var30 = var0.method_5858(var13);
+                     for (ServerPlayer var12 : var1.players()) {
+                        if (var12.isAlive()
+                           && !var12.isSpectator()
+                           && var12.isPassenger()
+                           && var12.getVehicle() instanceof Boat var13
+                           && var13.isAlive()
+                           && var13.getPassengers().size() < 2
+                           && (var5 == null || !var5.equals(var13.getUUID()))) {
+                           double var30 = var0.distanceToSqr(var13);
                            if (var30 <= var9) {
                               var9 = var30;
                               var19 = var12;
@@ -732,10 +732,10 @@ public final class BoryaSmartBrain {
                         if (var9 <= 10.24) {
                            tryEnterBoatNow(var0, var8, var19, true);
                         } else {
-                           PENDING_BOAT_ID.put(var4, var8.method_5667());
+                           PENDING_BOAT_ID.put(var4, var8.getUUID());
                            PENDING_BOAT_UNTIL.put(var4, var2 + 220L);
                            PENDING_BOAT_AUTO.put(var4, Boolean.TRUE);
-                           var0.method_5942().method_6335(var8, 1.08);
+                           var0.getNavigation().moveTo(var8, 1.08);
                         }
                      }
                   }
@@ -745,22 +745,22 @@ public final class BoryaSmartBrain {
       }
    }
 
-   private static class_1690 findBestAvailableBoat(class_3218 var0, BoryaEntity var1, class_3222 var2, double var3) {
+   private static Boat findBestAvailableBoat(ServerLevel var0, BoryaEntity var1, ServerPlayer var2, double var3) {
       if (var2 != null
-         && var2.method_5765()
-         && var2.method_5854() instanceof class_1690 var5
-         && var5.method_5805()
-         && var5.method_5685().size() < 2
-         && var1.method_5858(var5) <= var3 * var3) {
+         && var2.isPassenger()
+         && var2.getVehicle() instanceof Boat var5
+         && var5.isAlive()
+         && var5.getPassengers().size() < 2
+         && var1.distanceToSqr(var5) <= var3 * var3) {
          return var5;
       }
 
-      List var13 = var0.method_8390(class_1690.class, var1.method_5829().method_1014(var3), var0x -> var0x.method_5805() && var0x.method_5685().size() < 2);
-      class_1690 var14 = null;
+      List var13 = var0.getEntitiesOfClass(Boat.class, var1.getBoundingBox().inflate(var3), var0x -> var0x.isAlive() && var0x.getPassengers().size() < 2);
+      Boat var14 = null;
       double var7 = Double.MAX_VALUE;
 
-      for (class_1690 var10 : var13) {
-         double var11 = var1.method_5858(var10);
+      for (Boat var10 : var13) {
+         double var11 = var1.distanceToSqr(var10);
          if (var11 < var7) {
             var7 = var11;
             var14 = var10;
@@ -770,21 +770,21 @@ public final class BoryaSmartBrain {
       return var14;
    }
 
-   private static class_2338 findDryDismountSpot(class_3218 var0, class_2338 var1) {
+   private static BlockPos findDryDismountSpot(ServerLevel var0, BlockPos var1) {
       for (int var2 = 1; var2 <= 3; var2++) {
          for (int var3 = -var2; var3 <= var2; var3++) {
             for (int var4 = -var2; var4 <= var2; var4++) {
                if (Math.max(Math.abs(var3), Math.abs(var4)) == var2) {
                   for (int var5 = 1; var5 >= -1; var5--) {
-                     class_2338 var6 = var1.method_10069(var3, var5, var4);
-                     class_2680 var7 = var0.method_8320(var6.method_10074());
-                     class_2680 var8 = var0.method_8320(var6);
-                     class_2680 var9 = var0.method_8320(var6.method_10084());
-                     if (!var7.method_26220(var0, var6.method_10074()).method_1110()
-                        && var8.method_26220(var0, var6).method_1110()
-                        && var9.method_26220(var0, var6.method_10084()).method_1110()
-                        && var8.method_26227().method_15769()
-                        && var9.method_26227().method_15769()) {
+                     BlockPos var6 = var1.offset(var3, var5, var4);
+                     BlockState var7 = var0.getBlockState(var6.below());
+                     BlockState var8 = var0.getBlockState(var6);
+                     BlockState var9 = var0.getBlockState(var6.above());
+                     if (!var7.getCollisionShape(var0, var6.below()).isEmpty()
+                        && var8.getCollisionShape(var0, var6).isEmpty()
+                        && var9.getCollisionShape(var0, var6.above()).isEmpty()
+                        && var8.getFluidState().isEmpty()
+                        && var9.getFluidState().isEmpty()) {
                         return var6;
                      }
                   }
@@ -796,13 +796,13 @@ public final class BoryaSmartBrain {
       return null;
    }
 
-   public static void tickStuckRecovery(BoryaEntity var0, class_3218 var1, long var2) {
+   public static void tickStuckRecovery(BoryaEntity var0, ServerLevel var1, long var2) {
       if (!CoreBugFixHooks.shouldSkipStuckRecovery(var0)) {
          if (!BoryaCombatHelper.isUnavailable(var0) && var1 != null) {
             if (!ElytraFlightHelper.isFlying(var0) && !DragonFightHelper.isControllingBorya(var0) && !isRidingWithPlayer(var0)) {
-               class_243 var4 = resolveGoalTarget(var0, var1);
-               boolean var5 = var4 != null && var4.method_1025(var0.method_19538()) > 12.96;
-               boolean var6 = !var0.method_5942().method_6357();
+               Vec3 var4 = resolveGoalTarget(var0, var1);
+               boolean var5 = var4 != null && var4.distanceToSqr(var0.position()) > 12.96;
+               boolean var6 = !var0.getNavigation().isDone();
                String var7 = var0.tasks() != null && var0.tasks().current() != null ? BoryaOrderController.simpleTaskName(var0.tasks().current()) : "";
                boolean var8 = "Wood".equals(var7)
                   || "Добывает".equals(var7)
@@ -827,28 +827,28 @@ public final class BoryaSmartBrain {
                   tryOpenNearbyDoorOrGate(var0, var1);
                }
 
-               BoryaSmartBrain.StuckState var11 = STUCK_STATES.computeIfAbsent(var0.method_5667(), var3 -> {
+               BoryaSmartBrain.StuckState var11 = STUCK_STATES.computeIfAbsent(var0.getUUID(), var3 -> {
                   BoryaSmartBrain.StuckState var4x = new BoryaSmartBrain.StuckState();
-                  var4x.lastX = var0.method_23317();
-                  var4x.lastY = var0.method_23318();
-                  var4x.lastZ = var0.method_23321();
+                  var4x.lastX = var0.getX();
+                  var4x.lastY = var0.getY();
+                  var4x.lastZ = var0.getZ();
                   var4x.lastProgressTick = var2;
                   return var4x;
                });
-               boolean var12 = var0.field_6252
+               boolean var12 = var0.swinging
                   || CoopHuntHelper.isCalmlyPausingOrInMelee(var0, var1)
                   || BoryaPingHelper.isInCloseCombat(var0, var1)
                   || var8 && !var6
                   || "Wood".equals(var7) && !var5
                   || "Добывает".equals(var7) && !var5;
-               if (var10 && !var12 && var0.method_5968() == null) {
-                  double var13 = (var0.method_23317() - var11.lastX) * (var0.method_23317() - var11.lastX)
-                     + (var0.method_23321() - var11.lastZ) * (var0.method_23321() - var11.lastZ)
-                     + (var0.method_23318() - var11.lastY) * (var0.method_23318() - var11.lastY);
+               if (var10 && !var12 && var0.getTarget() == null) {
+                  double var13 = (var0.getX() - var11.lastX) * (var0.getX() - var11.lastX)
+                     + (var0.getZ() - var11.lastZ) * (var0.getZ() - var11.lastZ)
+                     + (var0.getY() - var11.lastY) * (var0.getY() - var11.lastY);
                   if (var13 >= 0.45) {
-                     var11.lastX = var0.method_23317();
-                     var11.lastY = var0.method_23318();
-                     var11.lastZ = var0.method_23321();
+                     var11.lastX = var0.getX();
+                     var11.lastY = var0.getY();
+                     var11.lastZ = var0.getZ();
                      var11.lastProgressTick = var2;
                      var11.recoveryStage = 0;
                   } else {
@@ -865,19 +865,19 @@ public final class BoryaSmartBrain {
                            double var19;
                            double var21;
                            if (var4 != null) {
-                              double var23 = var4.field_1352 - var0.method_23317();
-                              double var25 = var4.field_1350 - var0.method_23321();
+                              double var23 = var4.x - var0.getX();
+                              double var25 = var4.z - var0.getZ();
                               double var27 = Math.sqrt(var23 * var23 + var25 * var25);
                               if (var27 > 0.1) {
                                  var19 = var23 / var27;
                                  var21 = var25 / var27;
                               } else {
-                                 double var29 = Math.toRadians(var0.method_36454());
+                                 double var29 = Math.toRadians(var0.getYRot());
                                  var19 = -Math.sin(var29);
                                  var21 = Math.cos(var29);
                               }
                            } else {
-                              double var31 = Math.toRadians(var0.method_36454());
+                              double var31 = Math.toRadians(var0.getYRot());
                               var19 = -Math.sin(var31);
                               var21 = Math.cos(var31);
                            }
@@ -887,44 +887,44 @@ public final class BoryaSmartBrain {
                            if (tryOpenNearbyDoorOrGate(var0, var1)) {
                               var11.lastProgressTick = var2;
                            } else if (var11.recoveryStage == 1) {
-                              if (var0.method_5799()) {
-                                 var0.method_18800(var19 * 0.24, 0.22, var21 * 0.24);
-                                 var0.field_6037 = true;
-                              } else if (var0.method_24828()) {
-                                 var0.method_18800(var32 * 0.28 + var19 * 0.16, 0.42, var33 * 0.28 + var21 * 0.16);
-                                 var0.field_6037 = true;
+                              if (var0.isInWater()) {
+                                 var0.setDeltaMovement(var19 * 0.24, 0.22, var21 * 0.24);
+                                 var0.hurtMarked = true;
+                              } else if (var0.onGround()) {
+                                 var0.setDeltaMovement(var32 * 0.28 + var19 * 0.16, 0.42, var33 * 0.28 + var21 * 0.16);
+                                 var0.hurtMarked = true;
                               }
 
                               if (var4 != null) {
-                                 var0.method_5942().method_6337(var4.field_1352, var4.field_1351, var4.field_1350, 1.08);
+                                 var0.getNavigation().moveTo(var4.x, var4.y, var4.z, 1.08);
                               } else {
-                                 var0.method_5942()
-                                    .method_6337(
-                                       var0.method_23317() + var32 * 2.5 + var19 * 1.5,
-                                       var0.method_23318(),
-                                       var0.method_23321() + var33 * 2.5 + var21 * 1.5,
+                                 var0.getNavigation()
+                                    .moveTo(
+                                       var0.getX() + var32 * 2.5 + var19 * 1.5,
+                                       var0.getY(),
+                                       var0.getZ() + var33 * 2.5 + var21 * 1.5,
                                        1.08
                                     );
                               }
                            } else if (var11.recoveryStage == 2) {
-                              if (isTrappedInSmallPit(var1, var0.method_24515())) {
-                                 class_2680 var37 = consumeRealBuildingBlock(var0);
+                              if (isTrappedInSmallPit(var1, var0.blockPosition())) {
+                                 BlockState var37 = consumeRealBuildingBlock(var0);
                                  if (var37 != null) {
-                                    class_2338 var28 = var0.method_24515();
-                                    if (var1.method_8320(var28.method_10084().method_10084())
-                                       .method_26220(var1, var28.method_10084().method_10084())
-                                       .method_1110()) {
-                                       var0.method_5814(var28.method_10263() + 0.5, var28.method_10264() + 1.05, var28.method_10260() + 0.5);
-                                       var0.method_18800(0.0, 0.22, 0.0);
-                                       var1.method_8652(var28, var37, 3);
+                                    BlockPos var28 = var0.blockPosition();
+                                    if (var1.getBlockState(var28.above().above())
+                                       .getCollisionShape(var1, var28.above().above())
+                                       .isEmpty()) {
+                                       var0.setPos(var28.getX() + 0.5, var28.getY() + 1.05, var28.getZ() + 0.5);
+                                       var0.setDeltaMovement(0.0, 0.22, 0.0);
+                                       var1.setBlock(var28, var37, 3);
                                        forceVisibleSwing(var0, var1, true);
-                                       class_2498 var40 = var37.method_26231();
-                                       var1.method_8396(null, var28, var40.method_10598(), class_3419.field_15245, 0.75F, 1.0F);
+                                       SoundType var40 = var37.getSoundType();
+                                       var1.playSound(null, var28, var40.getPlaceSound(), SoundSource.BLOCKS, 0.75F, 1.0F);
                                        var11.lastProgressTick = var2;
                                        return;
                                     }
 
-                                    AddonBoryaState.stowOrDrop(var0, new class_1799(var37.method_26204(), 1));
+                                    AddonBoryaState.stowOrDrop(var0, new ItemStack(var37.getBlock(), 1));
                                  }
                               }
 
@@ -932,30 +932,30 @@ public final class BoryaSmartBrain {
                                  var11.lastProgressTick = var2;
                               } else {
                                  var11.sideDir = -var11.sideDir;
-                                 if (var0.method_24828()) {
-                                    var0.method_18800(-var32 * 0.34, 0.42, -var33 * 0.34);
-                                    var0.field_6037 = true;
+                                 if (var0.onGround()) {
+                                    var0.setDeltaMovement(-var32 * 0.34, 0.42, -var33 * 0.34);
+                                    var0.hurtMarked = true;
                                  }
                               }
                            } else if (var11.recoveryStage == 3) {
                               var11.sideDir = -var11.sideDir;
-                              double var36 = var0.method_23317() + -var21 * var11.sideDir * 4.2 + var19 * 1.2;
-                              double var39 = var0.method_23321() + var19 * var11.sideDir * 4.2 + var21 * 1.2;
-                              var0.method_5942().method_6337(var36, var0.method_23318(), var39, 1.28);
-                              if (var0.method_24828()) {
-                                 var0.method_18800(-var21 * var11.sideDir * 0.3, 0.42, var19 * var11.sideDir * 0.3);
-                                 var0.field_6037 = true;
+                              double var36 = var0.getX() + -var21 * var11.sideDir * 4.2 + var19 * 1.2;
+                              double var39 = var0.getZ() + var19 * var11.sideDir * 4.2 + var21 * 1.2;
+                              var0.getNavigation().moveTo(var36, var0.getY(), var39, 1.28);
+                              if (var0.onGround()) {
+                                 var0.setDeltaMovement(-var21 * var11.sideDir * 0.3, 0.42, var19 * var11.sideDir * 0.3);
+                                 var0.hurtMarked = true;
                               }
                            } else if (var11.recoveryStage == 4 && var4 != null) {
-                              double var35 = var4.field_1352 + -var21 * var11.sideDir * 2.4;
-                              double var38 = var4.field_1350 + var19 * var11.sideDir * 2.4;
-                              var0.method_5942().method_6337(var35, var4.field_1351, var38, 1.08);
-                              if (var0.method_24828()) {
-                                 var0.method_18800(0.0, 0.42, 0.0);
-                                 var0.field_6037 = true;
+                              double var35 = var4.x + -var21 * var11.sideDir * 2.4;
+                              double var38 = var4.z + var19 * var11.sideDir * 2.4;
+                              var0.getNavigation().moveTo(var35, var4.y, var38, 1.08);
+                              if (var0.onGround()) {
+                                 var0.setDeltaMovement(0.0, 0.42, 0.0);
+                                 var0.hurtMarked = true;
                               }
                            } else {
-                              var0.method_5942().method_6340();
+                              var0.getNavigation().stop();
                               String var34 = diagnosePhysicalBlocker(var0, var1, var19, var21);
                               if (hasPendingBoatBoard(var0)) {
                                  cancelPendingBoat(var0);
@@ -1009,9 +1009,9 @@ public final class BoryaSmartBrain {
                      }
                   }
                } else {
-                  var11.lastX = var0.method_23317();
-                  var11.lastY = var0.method_23318();
-                  var11.lastZ = var0.method_23321();
+                  var11.lastX = var0.getX();
+                  var11.lastY = var0.getY();
+                  var11.lastZ = var0.getZ();
                   var11.lastProgressTick = var2;
                   var11.recoveryStage = 0;
                }
@@ -1020,44 +1020,44 @@ public final class BoryaSmartBrain {
       }
    }
 
-   private static class_243 resolveGoalTarget(BoryaEntity var0, class_3218 var1) {
-      class_243 var2 = BoryaSmeltHelper.getFoodDeliveryTarget(var0, var1);
+   private static Vec3 resolveGoalTarget(BoryaEntity var0, ServerLevel var1) {
+      Vec3 var2 = BoryaSmeltHelper.getFoodDeliveryTarget(var0, var1);
       if (var2 != null) {
          return var2;
       }
 
-      class_243 var3 = BoryaXpShareHelper.getXpDeliveryTarget(var0, var1);
+      Vec3 var3 = BoryaXpShareHelper.getXpDeliveryTarget(var0, var1);
       if (var3 != null) {
          return var3;
       }
 
-      class_243 var4 = BoryaPingHelper.getActivePingTargetVec(var0, var1);
+      Vec3 var4 = BoryaPingHelper.getActivePingTargetVec(var0, var1);
       if (var4 != null) {
          return var4;
       }
 
-      class_243 var5 = CoopHuntHelper.getActiveHuntTargetVec(var0, var1);
+      Vec3 var5 = CoopHuntHelper.getActiveHuntTargetVec(var0, var1);
       if (var5 != null) {
          return var5;
       }
 
-      class_243 var6 = BoryaSmeltHelper.getActiveSmeltTarget(var0);
+      Vec3 var6 = BoryaSmeltHelper.getActiveSmeltTarget(var0);
       if (var6 != null) {
          return var6;
       }
 
-      class_243 var7 = GhastAndCommandFixes.getComeHereSpotTarget(var0);
+      Vec3 var7 = GhastAndCommandFixes.getComeHereSpotTarget(var0);
       if (var7 != null) {
          return var7;
       }
 
       if (var0.switched("ходить за мной")) {
-         class_3222 var8 = null;
+         ServerPlayer var8 = null;
          double var9 = 2304.0;
 
-         for (class_3222 var12 : var1.method_18456()) {
-            if (var12.method_5805() && !var12.method_7325()) {
-               double var13 = var0.method_5858(var12);
+         for (ServerPlayer var12 : var1.players()) {
+            if (var12.isAlive() && !var12.isSpectator()) {
+               double var13 = var0.distanceToSqr(var12);
                if (var13 > 30.25 && var13 <= var9) {
                   var9 = var13;
                   var8 = var12;
@@ -1066,33 +1066,33 @@ public final class BoryaSmartBrain {
          }
 
          if (var8 != null) {
-            return var8.method_19538();
+            return var8.position();
          }
       }
 
       return null;
    }
 
-   public static void tickBuddyProximity(BoryaEntity var0, class_3218 var1, long var2) {
+   public static void tickBuddyProximity(BoryaEntity var0, ServerLevel var1, long var2) {
       if (!CoreBugFixHooks.isPhase8ExclusiveActive(var0)) {
          if (!BoryaCombatHelper.isUnavailable(var0) && var1 != null) {
             if (var2 % 10L == 0L) {
                if (!isExplicitStayMode(var0)
                   && !var0.switched("ходить за мной")
                   && !var0.вПутиДомой()
-                  && !var0.method_5765()
-                  && var0.method_5968() == null
+                  && !var0.isPassenger()
+                  && var0.getTarget() == null
                   && !ElytraFlightHelper.isFlying(var0)
                   && !BoryaOrderController.hasActivePlayerOrder(var0)) {
                   if (var0.tasks() == null || var0.tasks().current() == null || BoryaOrderController.isIdleOrPassiveTask(var0.tasks().current())) {
                      AddonBoryaState.Data var4 = AddonBoryaState.of(var0);
                      if (var4.craftAskUntilTick <= var2 || var4.craftAskReply != null) {
-                        class_3222 var5 = null;
+                        ServerPlayer var5 = null;
                         double var6 = 4096.0;
 
-                        for (class_3222 var9 : var1.method_18456()) {
-                           if (var9 != null && var9.method_5805() && !var9.method_7325()) {
-                              double var10 = var0.method_5858(var9);
+                        for (ServerPlayer var9 : var1.players()) {
+                           if (var9 != null && var9.isAlive() && !var9.isSpectator()) {
+                              double var10 = var0.distanceToSqr(var9);
                               if (var10 < var6) {
                                  var6 = var10;
                                  var5 = var9;
@@ -1104,8 +1104,8 @@ public final class BoryaSmartBrain {
                            if (!(var6 <= 30.25)) {
                               if (var6 > 110.25) {
                                  double var12 = var6 > 400.0 ? 1.12 : 1.04;
-                                 var0.method_5942().method_6335(var5, var12);
-                                 PortalAndDimensionHelper.facePointSmoothly(var0, var5.method_33571());
+                                 var0.getNavigation().moveTo(var5, var12);
+                                 PortalAndDimensionHelper.facePointSmoothly(var0, var5.getEyePosition());
                               }
                            }
                         }
@@ -1117,34 +1117,34 @@ public final class BoryaSmartBrain {
       }
    }
 
-   private static boolean tryOpenNearbyDoorOrGate(BoryaEntity var0, class_3218 var1) {
+   private static boolean tryOpenNearbyDoorOrGate(BoryaEntity var0, ServerLevel var1) {
       return CoreBugFixHooks.safeTryOpenNearbyDoorOrGate(var0, var1);
    }
 
-   private static String diagnosePhysicalBlocker(BoryaEntity var0, class_3218 var1, double var2, double var4) {
-      class_2338 var6 = var0.method_24515();
+   private static String diagnosePhysicalBlocker(BoryaEntity var0, ServerLevel var1, double var2, double var4) {
+      BlockPos var6 = var0.blockPosition();
       if (isTrappedInSmallPit(var1, var6) && countRealBuildingBlocks(var0) == 0) {
          return "Застрял в яме, а блоков в мешке нет, чтобы подстроиться! Кинь пару любых блоков или вытащи меня!";
       }
 
-      class_2338 var7 = new class_2338(
-         class_3532.method_15357(var0.method_23317() + var2 * 1.35),
-         class_3532.method_15357(var0.method_23318()),
-         class_3532.method_15357(var0.method_23321() + var4 * 1.35)
+      BlockPos var7 = new BlockPos(
+         Mth.floor(var0.getX() + var2 * 1.35),
+         Mth.floor(var0.getY()),
+         Mth.floor(var0.getZ() + var4 * 1.35)
       );
 
       for (int var8 = 0; var8 >= -2; var8--) {
-         class_2680 var9 = var1.method_8320(var7.method_10069(0, var8, 0));
-         if (var9.method_26204() == class_2246.field_10164) {
+         BlockState var9 = var1.getBlockState(var7.offset(0, var8, 0));
+         if (var9.getBlock() == Blocks.LAVA) {
             return "Впереди лава — я не могу безопасно пройти! Покажи обход или перекрой её!";
          }
       }
 
-      class_2680 var13 = var1.method_8320(var7);
-      class_2680 var14 = var1.method_8320(var7.method_10084());
-      class_2248 var10 = !var13.method_26215() ? var13.method_26204() : var14.method_26204();
-      String var11 = class_7923.field_41175.method_10221(var10).method_12832();
-      if (var10 instanceof class_2323 var12 && !var12.method_51169().comp_1471()) {
+      BlockState var13 = var1.getBlockState(var7);
+      BlockState var14 = var1.getBlockState(var7.above());
+      Block var10 = !var13.isAir() ? var13.getBlock() : var14.getBlock();
+      String var11 = BuiltInRegistries.BLOCK.getKey(var10).getPath();
+      if (var10 instanceof DoorBlock var12 && !var12.type().comp_1471()) {
          return "Впереди железная дверь, я её руками не открою! Открой проход или позови с другой стороны!";
       } else if (!var11.contains("planks")
          && !var11.contains("fence")
@@ -1163,38 +1163,38 @@ public final class BoryaSmartBrain {
       }
    }
 
-   private static boolean isTrappedInSmallPit(class_3218 var0, class_2338 var1) {
+   private static boolean isTrappedInSmallPit(ServerLevel var0, BlockPos var1) {
       return CoreBugFixHooks.isTrappedInSmallPitSafe(var0, var1);
    }
 
-   private static boolean tryDigSoftObstacleAhead(BoryaEntity var0, class_3218 var1, double var2, double var4) {
-      class_2338 var6 = new class_2338(
-         class_3532.method_15357(var0.method_23317() + var2 * 1.15),
-         class_3532.method_15357(var0.method_23318()),
-         class_3532.method_15357(var0.method_23321() + var4 * 1.15)
+   private static boolean tryDigSoftObstacleAhead(BoryaEntity var0, ServerLevel var1, double var2, double var4) {
+      BlockPos var6 = new BlockPos(
+         Mth.floor(var0.getX() + var2 * 1.15),
+         Mth.floor(var0.getY()),
+         Mth.floor(var0.getZ() + var4 * 1.15)
       );
-      class_2338[] var7 = new class_2338[]{var6.method_10084(), var6};
+      BlockPos[] var7 = new BlockPos[]{var6.above(), var6};
       boolean var8 = false;
 
-      for (class_2338 var12 : var7) {
-         class_2680 var13 = var1.method_8320(var12);
-         if (!var13.method_26215() && !var13.method_26220(var1, var12).method_1110()) {
-            String var14 = class_7923.field_41175.method_10221(var13.method_26204()).method_12832();
+      for (BlockPos var12 : var7) {
+         BlockState var13 = var1.getBlockState(var12);
+         if (!var13.isAir() && !var13.getCollisionShape(var1, var12).isEmpty()) {
+            String var14 = BuiltInRegistries.BLOCK.getKey(var13.getBlock()).getPath();
             if (SOFT_NATURAL_DIG_PATHS.contains(var14)) {
-               PortalAndDimensionHelper.facePointSmoothly(var0, class_243.method_24953(var12));
+               PortalAndDimensionHelper.facePointSmoothly(var0, Vec3.atCenterOf(var12));
                forceVisibleSwing(var0, var1, true);
-               var1.method_14199(
-                  new class_2388(class_2398.field_11217, var13),
-                  var12.method_10263() + 0.5,
-                  var12.method_10264() + 0.5,
-                  var12.method_10260() + 0.5,
+               var1.sendParticles(
+                  new BlockParticleOption(ParticleTypes.BLOCK, var13),
+                  var12.getX() + 0.5,
+                  var12.getY() + 0.5,
+                  var12.getZ() + 0.5,
                   6,
                   0.25,
                   0.25,
                   0.25,
                   0.05
                );
-               var1.method_8651(var12, true, var0);
+               var1.destroyBlock(var12, true, var0);
                var8 = true;
             }
          }

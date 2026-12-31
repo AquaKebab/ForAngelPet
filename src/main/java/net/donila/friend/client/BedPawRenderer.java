@@ -5,25 +5,25 @@ import net.donila.friend.home.BoryaBeds;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.minecraft.class_1921;
-import net.minecraft.class_2244;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_243;
-import net.minecraft.class_2680;
-import net.minecraft.class_2742;
-import net.minecraft.class_2960;
-import net.minecraft.class_4587;
-import net.minecraft.class_4588;
-import net.minecraft.class_4597;
-import net.minecraft.class_4608;
-import net.minecraft.class_638;
-import net.minecraft.class_761;
-import net.minecraft.class_4587.class_4665;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.resources.Identifier;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.LevelRenderer;
+import com.mojang.blaze3d.vertex.PoseStack.Pose;
 
 @Environment(EnvType.CLIENT)
 public final class BedPawRenderer {
-   private static final class_2960 ЛАПКА = McFriend.id("textures/block/borya_paw.png");
+   private static final Identifier ЛАПКА = McFriend.id("textures/block/borya_paw.png");
    private static final float ПИКСЕЛЬ = 0.015625F;
    static final float ШИРЕ = 0.375F;
    static final float ДЛИНЕ = 0.328125F;
@@ -43,9 +43,9 @@ public final class BedPawRenderer {
       кровати = new long[0];
    }
 
-   static float[][] углы(class_2350 смотрит) {
-      float кИзголовьюX = смотрит.method_10148();
-      float кИзголовьюZ = смотрит.method_10165();
+   static float[][] углы(Direction смотрит) {
+      float кИзголовьюX = смотрит.getStepX();
+      float кИзголовьюZ = смотрит.getStepZ();
       float поперёкX = -кИзголовьюZ;
       float поперёкZ = кИзголовьюX;
       float[][] текстура = new float[][]{{0.0F, 0.0F}, {1.0F, 0.0F}, {1.0F, 1.0F}, {0.0F, 1.0F}};
@@ -64,37 +64,37 @@ public final class BedPawRenderer {
 
    public static void render(WorldRenderContext context) {
       if (кровати.length != 0) {
-         class_638 мир = context.world();
-         class_4597 буферы = context.consumers();
+         ClientLevel мир = context.world();
+         MultiBufferSource буферы = context.consumers();
          if (мир != null && буферы != null) {
-            class_243 камера = context.camera().method_19326();
-            class_4587 стопка = context.matrixStack();
-            class_4588 кисть = null;
+            Vec3 камера = context.camera().getPosition();
+            PoseStack стопка = context.matrixStack();
+            VertexConsumer кисть = null;
 
             for (long к : кровати) {
-               class_2338 где = class_2338.method_10092(к);
-               if (!(где.method_19770(камера) > 2304.0)) {
-                  class_2680 s = мир.method_8320(где);
-                  if (s.method_26204() instanceof class_2244 && s.method_11654(class_2244.field_9967) == class_2742.field_12560) {
+               BlockPos где = BlockPos.of(к);
+               if (!(где.distToCenterSqr(камера) > 2304.0)) {
+                  BlockState s = мир.getBlockState(где);
+                  if (s.getBlock() instanceof BedBlock && s.getValue(BedBlock.PART) == BedPart.HEAD) {
                      if (кисть == null) {
-                        кисть = буферы.getBuffer(class_1921.method_23578(ЛАПКА));
+                        кисть = буферы.getBuffer(RenderType.entityCutoutNoCull(ЛАПКА));
                      }
 
-                     int свет = class_761.method_23794(мир, где);
-                     стопка.method_22903();
-                     стопка.method_22904(где.method_10263() - камера.field_1352, где.method_10264() - камера.field_1351, где.method_10260() - камера.field_1350);
-                     class_4665 поза = стопка.method_23760();
+                     int свет = LevelRenderer.getLightColor(мир, где);
+                     стопка.pushPose();
+                     стопка.translate(где.getX() - камера.x, где.getY() - камера.y, где.getZ() - камера.z);
+                     Pose поза = стопка.last();
 
-                     for (float[] у : углы((class_2350)s.method_11654(class_2244.field_11177))) {
-                        кисть.method_56824(поза, у[0], 0.5665F, у[1])
-                           .method_1336(255, 255, 255, 255)
-                           .method_22913(у[2], у[3])
-                           .method_22922(class_4608.field_21444)
-                           .method_60803(свет)
-                           .method_60831(поза, 0.0F, 1.0F, 0.0F);
+                     for (float[] у : углы((Direction)s.getValue(BedBlock.FACING))) {
+                        кисть.addVertex(поза, у[0], 0.5665F, у[1])
+                           .setColor(255, 255, 255, 255)
+                           .setUv(у[2], у[3])
+                           .setOverlay(OverlayTexture.NO_OVERLAY)
+                           .setLight(свет)
+                           .setNormal(поза, 0.0F, 1.0F, 0.0F);
                      }
 
-                     стопка.method_22909();
+                     стопка.popPose();
                   }
                }
             }

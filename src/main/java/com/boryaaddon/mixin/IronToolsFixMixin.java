@@ -21,7 +21,7 @@ public final class IronToolsFixMixin {
       if (var0 != null
          && var1 != null
          && ToolCheckHelper.hasWorkingItem(
-            var0, var1x -> var1x != null && !var1x.method_7960() && var1.этоОна(var1x) && ToolCheckHelper.toolTierRank(var1x) >= 3
+            var0, var1x -> var1x != null && !var1x.isEmpty() && var1.этоОна(var1x) && ToolCheckHelper.toolTierRank(var1x) >= 3
          )) {
          var2.setReturnValue(false);
       }

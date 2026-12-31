@@ -12,12 +12,12 @@ import net.donila.friend.home.HomeMemory;
 import net.donila.friend.meter.Meter;
 import net.donila.friend.talk.Bubble;
 import net.donila.friend.task.Threat;
-import net.minecraft.class_1297;
-import net.minecraft.class_1308;
-import net.minecraft.class_1309;
-import net.minecraft.class_1799;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.MinecraftServer;
 
 public final class Отметка {
@@ -32,28 +32,28 @@ public final class Отметка {
    }
 
    public static void снимок(MinecraftServer сервер, int номер) {
-      for (class_3222 игрок : сервер.method_3760().method_14571()) {
-         class_3218 мир = игрок.method_51469();
+      for (ServerPlayer игрок : сервер.method_3760().getPlayers()) {
+         ServerLevel мир = игрок.level();
          строка(
             номер,
             String.format(
                Locale.ROOT,
                "ты: %s, %s, здоровье %.1f, режим %s; день %d, время %d, %s",
                место(игрок),
-               мир.method_27983().method_29177(),
-               игрок.method_6032(),
-               игрок.field_13974.method_14257().method_8381(),
-               мир.method_8532() / 24000L,
-               мир.method_8532() % 24000L,
-               мир.method_8546() ? "гроза" : (мир.method_8419() ? "дождь" : "ясно")
+               мир.dimension().identifier(),
+               игрок.getHealth(),
+               игрок.gameMode.getGameModeForPlayer().getName(),
+               мир.getDayTime() / 24000L,
+               мир.getDayTime() % 24000L,
+               мир.isThundering() ? "гроза" : (мир.isRaining() ? "дождь" : "ясно")
             )
          );
       }
 
       int борь = 0;
 
-      for (class_3218 мир : сервер.method_3738()) {
-         for (BoryaEntity боря : мир.method_18198(ModEntities.BORYA, кто -> true)) {
+      for (ServerLevel мир : сервер.method_3738()) {
+         for (BoryaEntity боря : мир.getEntities(ModEntities.BORYA, кто -> true)) {
             борь++;
             боря(номер, мир, боря);
          }
@@ -71,7 +71,7 @@ public final class Отметка {
       строка(номер, слова.isEmpty() ? "окно закрыто без слов" : "написал: " + слова);
    }
 
-   private static void боря(int номер, class_3218 мир, BoryaEntity боря) {
+   private static void боря(int номер, ServerLevel мир, BoryaEntity боря) {
       HomeMemory.Дом дом = боря.дом().дом();
       StringBuilder показатели = new StringBuilder();
 
@@ -85,9 +85,9 @@ public final class Отметка {
             Locale.ROOT,
             "Боря: %s, %s, дело «%s», здоровье %.1f,%s",
             место(боря),
-            мир.method_27983().method_29177(),
+            мир.dimension().identifier(),
             боря.tasks().now(),
-            боря.method_6032(),
+            боря.getHealth(),
             показатели
          )
       );
@@ -101,7 +101,7 @@ public final class Отметка {
             боря.проводить(),
             боря.ordered(),
             боря.getRoute().moves().size(),
-            имя(боря.method_6065()),
+            имя(боря.getLastHurtByMob()),
             мешок(боря)
          )
       );
@@ -113,7 +113,7 @@ public final class Отметка {
          фразы.append(фразы.isEmpty() ? "" : "; ")
             .append(
                String.format(
-                  Locale.ROOT, "«%s» %d с назад%s", ф.текст(), (мир.method_8510() - ф.когда()) / 20L, ф.место() == null ? "" : " (" + ф.место() + ")"
+                  Locale.ROOT, "«%s» %d с назад%s", ф.текст(), (мир.getGameTime() - ф.когда()) / 20L, ф.место() == null ? "" : " (" + ф.место() + ")"
                )
             );
       }
@@ -121,17 +121,17 @@ public final class Отметка {
       строка(номер, String.format(Locale.ROOT, "Боря: молчит %d с; последние фразы: %s", молчит, фразы.isEmpty() ? "нет" : фразы));
       строка(номер, "Боря: " + боря.роща().дляОтметки(мир, боря));
       строка(номер, ЛогБеты.строка(мир, боря));
-      List<class_1308> злые = мир.method_8390(class_1308.class, боря.method_5829().method_1014(40.0), м -> м.method_5805() && м != боря && Threat.угроза(м));
+      List<Mob> злые = мир.getEntitiesOfClass(Mob.class, боря.getBoundingBox().inflate(40.0), м -> м.isAlive() && м != боря && Threat.угроза(м));
 
-      for (class_1308 злой : злые) {
+      for (Mob злой : злые) {
          строка(
             номер,
             String.format(
                Locale.ROOT,
                "злой: %s%s в %.1f бл от Бори, %s, идёт на: %s",
                имя(злой),
-               злой.method_6109() ? " (мелкий)" : "",
-               злой.method_5739(боря),
+               злой.isBaby() ? " (мелкий)" : "",
+               злой.distanceTo(боря),
                место(злой),
                имя(Threat.наКого(злой))
             )
@@ -143,9 +143,9 @@ public final class Отметка {
       }
    }
 
-   private static String дом(class_3218 мир, BoryaEntity боря) {
-      class_3222 ты = мир.method_18460(боря, 512.0) instanceof class_3222 игрок ? игрок : null;
-      List<HomeGuess.Оценка> все = HomeGuess.оценить(мир, ты != null ? ты.method_24515() : боря.method_24515(), 48, ты);
+   private static String дом(ServerLevel мир, BoryaEntity боря) {
+      ServerPlayer ты = мир.getNearestPlayer(боря, 512.0) instanceof ServerPlayer игрок ? игрок : null;
+      List<HomeGuess.Оценка> все = HomeGuess.оценить(мир, ты != null ? ты.blockPosition() : боря.blockPosition(), 48, ты);
       HomeEvents события = боря.событияДома();
       String было = события.пункт() == null ? "событий дома не было" : "последнее событие дома: «" + события.пункт().name() + "»";
       if (все.isEmpty()) {
@@ -168,22 +168,22 @@ public final class Отметка {
    private static String мешок(BoryaEntity боря) {
       StringBuilder что = new StringBuilder();
 
-      for (int i = 0; i < боря.bag().method_5439(); i++) {
-         class_1799 вещь = боря.bag().method_5438(i);
-         if (!вещь.method_7960()) {
-            что.append(что.isEmpty() ? "" : ", ").append(вещь.method_7964().getString()).append(" ").append(вещь.method_7947());
+      for (int i = 0; i < боря.bag().getContainerSize(); i++) {
+         ItemStack вещь = боря.bag().getItem(i);
+         if (!вещь.isEmpty()) {
+            что.append(что.isEmpty() ? "" : ", ").append(вещь.getHoverName().getString()).append(" ").append(вещь.getCount());
          }
       }
 
       return что.isEmpty() ? "пусто" : что.toString();
    }
 
-   private static String место(class_1297 кто) {
-      return String.format(Locale.ROOT, "%.1f %.1f %.1f", кто.method_23317(), кто.method_23318(), кто.method_23321());
+   private static String место(Entity кто) {
+      return String.format(Locale.ROOT, "%.1f %.1f %.1f", кто.getX(), кто.getY(), кто.getZ());
    }
 
-   private static String имя(class_1309 кто) {
-      return кто == null ? "никто" : кто.method_5477().getString();
+   private static String имя(LivingEntity кто) {
+      return кто == null ? "никто" : кто.getName().getString();
    }
 
    private static void строка(int номер, String что) {

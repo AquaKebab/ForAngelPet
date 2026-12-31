@@ -38,35 +38,35 @@ import java.util.function.Predicate;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.skills.OpenSkills;
-import net.minecraft.class_1263;
-import net.minecraft.class_1268;
-import net.minecraft.class_1309;
-import net.minecraft.class_1569;
-import net.minecraft.class_1690;
-import net.minecraft.class_1747;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_2246;
-import net.minecraft.class_2248;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_238;
-import net.minecraft.class_243;
-import net.minecraft.class_2680;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3417;
-import net.minecraft.class_3419;
-import net.minecraft.class_3481;
-import net.minecraft.class_3489;
-import net.minecraft.class_7923;
-import net.minecraft.class_2338.class_2339;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.vehicle.boat.Boat;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.BlockPos.MutableBlockPos;
 
 public final class BoryaAddonBridge {
    private static volatile Field cachedLastChatCmdField;
    private static volatile boolean lastChatCmdChecked;
-   private static final Map<UUID, class_2350> LAST_DIG_DIR = new ConcurrentHashMap<>();
+   private static final Map<UUID, Direction> LAST_DIG_DIR = new ConcurrentHashMap<>();
    private static final Map<UUID, String> LAST_DIG_MODE = new ConcurrentHashMap<>();
 
    private BoryaAddonBridge() {
@@ -91,11 +91,11 @@ public final class BoryaAddonBridge {
       return null;
    }
 
-   public static BoryaEntity findOwnedBorya(class_3218 var0, class_3222 var1, double var2) {
+   public static BoryaEntity findOwnedBorya(ServerLevel var0, ServerPlayer var1, double var2) {
       return BoryaMultiplayerHelper.findOwnedBorya(var0, var1, var2);
    }
 
-   public static boolean isPendingHuntConfirm(class_3218 var0, class_3222 var1, String var2) {
+   public static boolean isPendingHuntConfirm(ServerLevel var0, ServerPlayer var1, String var2) {
       return BoryaHuntConfirmHelper.isPendingChatReply(var0, var1, var2);
    }
 
@@ -112,7 +112,7 @@ public final class BoryaAddonBridge {
 
       Map var6 = getGhastChatCmdMap();
       if (var6 != null) {
-         var6.put(var0.method_5667(), var1);
+         var6.put(var0.getUUID(), var1);
       }
    }
 
@@ -131,11 +131,11 @@ public final class BoryaAddonBridge {
 
       Map var2 = getGhastChatCmdMap();
       if (var2 != null) {
-         var2.remove(var0.method_5667());
+         var2.remove(var0.getUUID());
       }
    }
 
-   public static void fallbackToAddonChat(class_3222 var0, String var1) {
+   public static void fallbackToAddonChat(ServerPlayer var0, String var1) {
       BoryaChatTriggers.onPlayerChat(var0, var1);
    }
 
@@ -143,7 +143,7 @@ public final class BoryaAddonBridge {
       CoreBugFixHooks.setAiChatMuteScriptedSpeech(var0);
    }
 
-   public static void speak(BoryaEntity var0, String var1, String var2, int var3, class_243 var4) {
+   public static void speak(BoryaEntity var0, String var1, String var2, int var3, Vec3 var4) {
       CoreBugFixHooks.runWithAiSpeechAllowed(() -> AddonSpeech.speakExact(var0, var1, var2, var3, null, var4));
    }
 
@@ -154,17 +154,17 @@ public final class BoryaAddonBridge {
       }
    }
 
-   public static void playMoodEmote(BoryaEntity var0, class_3218 var1, String var2, String var3, String var4) {
-      if (var0 != null && var1 != null && !var0.method_6113() && !var0.method_5765() && var0.method_5968() == null) {
+   public static void playMoodEmote(BoryaEntity var0, ServerLevel var1, String var2, String var3, String var4) {
+      if (var0 != null && var1 != null && !var0.isSleeping() && !var0.isPassenger() && var0.getTarget() == null) {
          if (!BoryaFriendAnimHelper.isActive(var0) && !BoryaPetHelper.isAnyPetSessionActive(var0)) {
             if (!"dance".equals(var3) && !"emote".equals(var3) && !"hug".equals(var3) && !"highfive".equals(var3) && !"pet".equals(var3)) {
                try {
                   if (var3 != null && !var3.isBlank() && !"none".equals(var3) && !"stay".equals(var3) && !"stop".equals(var3)) {
-                     var0.method_6104(class_1268.field_5808);
+                     var0.swing(InteractionHand.MAIN_HAND);
                      if (("follow".equals(var3) || "come".equals(var3) || "wood".equals(var3) || "mine".equals(var3))
-                        && var0.method_24828()
-                        && var1.method_8409().method_43048(3) == 0) {
-                        var0.method_5993().method_6233();
+                        && var0.onGround()
+                        && var1.getRandom().nextInt(3) == 0) {
+                        var0.getJumpControl().jump();
                      }
                   }
 
@@ -176,9 +176,9 @@ public final class BoryaAddonBridge {
                         || var5.startsWith("ку ")
                         || var5.equals("ку")
                         || var5.contains("доброе утро")) {
-                        var0.method_6104(class_1268.field_5808);
-                        if (var0.method_24828()) {
-                           var0.method_5993().method_6233();
+                        var0.swing(InteractionHand.MAIN_HAND);
+                        if (var0.onGround()) {
+                           var0.getJumpControl().jump();
                         }
 
                         BoryaReactionAnimHelper.playEmote(var0, var1, 6, 38);
@@ -192,8 +192,8 @@ public final class BoryaAddonBridge {
 
                   switch (var2) {
                      case "радость":
-                        if (var0.method_24828() && var1.method_8409().method_43048(3) == 0) {
-                           var0.method_5993().method_6233();
+                        if (var0.onGround() && var1.getRandom().nextInt(3) == 0) {
+                           var0.getJumpControl().jump();
                         }
 
                         BoryaReactionAnimHelper.playEmote(var0, var1, 15, 32);
@@ -285,8 +285,8 @@ public final class BoryaAddonBridge {
             return "Дом ещё не задан. ";
          }
 
-         double var2 = var0.method_23317() - var1.x();
-         double var4 = var0.method_23321() - var1.z();
+         double var2 = var0.getX() - var1.x();
+         double var4 = var0.getZ() - var1.z();
          int var6 = (int)Math.round(Math.hypot(var2, var4));
          return var6 <= 18 ? "Боря сейчас дома. " : "До дома " + var6 + " блоков. ";
       } catch (Throwable var7) {
@@ -294,18 +294,18 @@ public final class BoryaAddonBridge {
       }
    }
 
-   public static String ruDirName(class_2350 var0) {
+   public static String ruDirName(Direction var0) {
       if (var0 == null) {
          return "неизвестно";
       }
 
       return switch (var0) {
-         case field_11043 -> "север (-Z)";
-         case field_11035 -> "юг (+Z)";
-         case field_11039 -> "запад (-X)";
-         case field_11034 -> "восток (+X)";
-         case field_11036 -> "вверх";
-         case field_11033 -> "вниз";
+         case NORTH -> "север (-Z)";
+         case SOUTH -> "юг (+Z)";
+         case WEST -> "запад (-X)";
+         case EAST -> "восток (+X)";
+         case UP -> "вверх";
+         case DOWN -> "вниз";
          default -> throw new MatchException(null, null);
       };
    }
@@ -315,47 +315,47 @@ public final class BoryaAddonBridge {
          return "";
       }
 
-      class_2350 var1 = LAST_DIG_DIR.get(var0.method_5667());
+      Direction var1 = LAST_DIG_DIR.get(var0.getUUID());
       if (var1 == null) {
          return "";
       }
 
-      String var2 = LAST_DIG_MODE.get(var0.method_5667());
+      String var2 = LAST_DIG_MODE.get(var0.getUUID());
       boolean var3 = AddonBoryaState.isOrderActive(var0, AddonBoryaState.Order.MINE_TARGET);
       String var4 = var3 ? "Сейчас копает в сторону: " : "Прошлое направление копки: ";
       return var4 + ruDirName(var1) + (var2 != null && !var2.isBlank() ? " (" + var2 + ")" : "") + ". ";
    }
 
-   public static String describeNearbyHazardsAndStations(class_3218 var0, BoryaEntity var1) {
+   public static String describeNearbyHazardsAndStations(ServerLevel var0, BoryaEntity var1) {
       if (var0 != null && var1 != null) {
-         class_2338 var2 = var1.method_24515();
+         BlockPos var2 = var1.blockPosition();
          boolean var3 = false;
          boolean var4 = false;
          boolean var5 = false;
          boolean var6 = false;
          boolean var7 = false;
          boolean var8 = false;
-         class_2339 var9 = new class_2339();
+         MutableBlockPos var9 = new MutableBlockPos();
 
          for (int var10 = -6; var10 <= 6; var10++) {
             for (int var11 = -3; var11 <= 3; var11++) {
                for (int var12 = -6; var12 <= 6; var12++) {
-                  var9.method_10103(var2.method_10263() + var10, var2.method_10264() + var11, var2.method_10260() + var12);
-                  if (var0.method_8477(var9)) {
-                     class_2680 var13 = var0.method_8320(var9);
-                     if (!var13.method_26215()) {
-                        class_2248 var14 = var13.method_26204();
-                        if (var14 == class_2246.field_10164) {
+                  var9.set(var2.getX() + var10, var2.getY() + var11, var2.getZ() + var12);
+                  if (var0.isLoaded(var9)) {
+                     BlockState var13 = var0.getBlockState(var9);
+                     if (!var13.isAir()) {
+                        Block var14 = var13.getBlock();
+                        if (var14 == Blocks.LAVA) {
                            var3 = true;
-                        } else if (var14 == class_2246.field_10382) {
+                        } else if (var14 == Blocks.WATER) {
                            var4 = true;
-                        } else if (var14 == class_2246.field_9980) {
+                        } else if (var14 == Blocks.CRAFTING_TABLE) {
                            var7 = true;
                         } else {
-                           String var15 = class_7923.field_41175.method_10221(var14).method_12832();
+                           String var15 = BuiltInRegistries.BLOCK.getKey(var14).getPath();
                            if (var15.contains("chest") || var15.contains("barrel") || var15.contains("shulker")) {
                               var5 = true;
-                           } else if (var15.contains("furnace") || var14 == class_2246.field_16334) {
+                           } else if (var15.contains("furnace") || var14 == Blocks.SMOKER) {
                               var6 = true;
                            } else if (var15.endsWith("_bed")) {
                               var8 = true;
@@ -436,16 +436,16 @@ public final class BoryaAddonBridge {
       AddonBoryaState.stopOrder(var0);
    }
 
-   private static void queueBlocksToBreak(BoryaEntity var0, class_3222 var1, List<class_2338> var2, String var3) {
+   private static void queueBlocksToBreak(BoryaEntity var0, ServerPlayer var1, List<BlockPos> var2, String var3) {
       stopCurrentTasks(var0);
       var0.flip("ходить за мной", false);
       BoryaFollowHelper.onSentHome(var0);
       BoryaFollowHelper.onClearedStayMode(var0);
       AddonBoryaState.Data var4 = AddonBoryaState.of(var0);
       if (!var4.targetedMineCollected.isEmpty()) {
-         for (class_1799 var6 : var4.targetedMineCollected) {
-            if (var6 != null && !var6.method_7960()) {
-               AddonBoryaState.stowOrDrop(var0, var6.method_7972());
+         for (ItemStack var6 : var4.targetedMineCollected) {
+            if (var6 != null && !var6.isEmpty()) {
+               AddonBoryaState.stowOrDrop(var0, var6.copy());
             }
          }
 
@@ -455,15 +455,15 @@ public final class BoryaAddonBridge {
       var4.targetedMineQueue.clear();
       var4.targetedMineQueue.addAll(var2);
       var4.targetedMineLabel = var3;
-      var4.targetedMineDeliverTo = var1.method_5667();
+      var4.targetedMineDeliverTo = var1.getUUID();
       AddonBoryaState.startOrder(var0, AddonBoryaState.Order.MINE_TARGET, 3600L);
    }
 
-   private static boolean isSafelyBreakable(class_3218 var0, class_2338 var1) {
-      if (var1 != null && var0.method_8477(var1)) {
-         class_2680 var2 = var0.method_8320(var1);
-         if (!var2.method_26215() && !var2.method_51176()) {
-            return var2.method_26214(var0, var1) < 0.0F ? false : !BoryaSmartChestHelper.isChestProtected(var0, var1);
+   private static boolean isSafelyBreakable(ServerLevel var0, BlockPos var1) {
+      if (var1 != null && var0.isLoaded(var1)) {
+         BlockState var2 = var0.getBlockState(var1);
+         if (!var2.isAir() && !var2.liquid()) {
+            return var2.getDestroySpeed(var0, var1) < 0.0F ? false : !BoryaSmartChestHelper.isChestProtected(var0, var1);
          } else {
             return false;
          }
@@ -472,7 +472,7 @@ public final class BoryaAddonBridge {
       }
    }
 
-   private static boolean executeBreakAction(BoryaEntity var0, class_3218 var1, class_3222 var2, String var3, BoryaActionBridge.AimSnapshot var4) {
+   private static boolean executeBreakAction(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, String var3, BoryaActionBridge.AimSnapshot var4) {
       String var5 = var3 == null ? "" : var3.trim().toLowerCase(Locale.ROOT).replace('ё', 'е');
       if (var5.equals("under") || var5.equals("down") || var5.contains("вниз") || var5.contains("под соб")) {
          String var13 = "копай под собой";
@@ -497,7 +497,7 @@ public final class BoryaAddonBridge {
             && var4 != null
             && var4.hitPos() != null
             && isSafelyBreakable(var1, var4.hitPos())
-            && var4.hitPos().method_10262(var0.method_24515()) <= 576.0
+            && var4.hitPos().distSqr(var0.blockPosition()) <= 576.0
             && (
                var5.isEmpty()
                   || var5.equals("aim")
@@ -506,12 +506,12 @@ public final class BoryaAddonBridge {
                   || var5.equals("блок")
                   || var5.equals("перед")
                   || var5.equals("штук")
-                  || matchesBlockQuery(var1.method_8320(var4.hitPos()), var5)
+                  || matchesBlockQuery(var1.getBlockState(var4.hitPos()), var5)
             );
          if (var7) {
-            class_2680 var15 = var1.method_8320(var4.hitPos());
-            String var16 = var15.method_26204().method_9518().getString();
-            queueBlocksToBreak(var0, var2, List.of(var4.hitPos().method_10062()), var16);
+            BlockState var15 = var1.getBlockState(var4.hitPos());
+            String var16 = var15.getBlock().getName().getString();
+            queueBlocksToBreak(var0, var2, List.of(var4.hitPos().immutable()), var16);
             return true;
          }
 
@@ -523,7 +523,7 @@ public final class BoryaAddonBridge {
 
             int var9 = var12 ? 36 : 12;
             int var10 = var12 ? 12 : 3;
-            List var11 = TargetedMineLogic.findSafeResourceBlocks(var1, var0, var2.method_24515(), var9, var1x -> matchesBlockQuery(var1x, var5), var10, false);
+            List var11 = TargetedMineLogic.findSafeResourceBlocks(var1, var0, var2.blockPosition(), var9, var1x -> matchesBlockQuery(var1x, var5), var10, false);
             if (!var11.isEmpty()) {
                queueBlocksToBreak(var0, var2, var11, var5);
                return true;
@@ -532,11 +532,11 @@ public final class BoryaAddonBridge {
             if (var4 == null
                || var4.hitPos() == null
                || !isSafelyBreakable(var1, var4.hitPos())
-               || var12 && !matchesBlockQuery(var1.method_8320(var4.hitPos()), var5)) {
+               || var12 && !matchesBlockQuery(var1.getBlockState(var4.hitPos()), var5)) {
                return false;
             }
 
-            queueBlocksToBreak(var0, var2, List.of(var4.hitPos().method_10062()), var5);
+            queueBlocksToBreak(var0, var2, List.of(var4.hitPos().immutable()), var5);
             return true;
          } else {
             String var8 = "сломай это";
@@ -548,52 +548,52 @@ public final class BoryaAddonBridge {
       }
    }
 
-   private static boolean matchesBlockQuery(class_2680 var0, String var1) {
-      if (var0 != null && !var0.method_26215() && !var0.method_51176()) {
-         class_2248 var2 = var0.method_26204();
-         String var3 = var2.method_9518().getString().toLowerCase(Locale.ROOT).replace('ё', 'е');
-         String var4 = class_7923.field_41175.method_10221(var2).method_12832().toLowerCase(Locale.ROOT);
+   private static boolean matchesBlockQuery(BlockState var0, String var1) {
+      if (var0 != null && !var0.isAir() && !var0.liquid()) {
+         Block var2 = var0.getBlock();
+         String var3 = var2.getName().getString().toLowerCase(Locale.ROOT).replace('ё', 'е');
+         String var4 = BuiltInRegistries.BLOCK.getKey(var2).getPath().toLowerCase(Locale.ROOT);
          if (!var3.contains(var1) && !var4.contains(var1)) {
-            if ((var1.contains("доск") || var1.contains("plank")) && var0.method_26164(class_3481.field_15471)) {
+            if ((var1.contains("доск") || var1.contains("plank")) && var0.is(BlockTags.PLANKS)) {
                return true;
             }
 
-            if ((var1.contains("дерев") || var1.contains("брев")) && var0.method_26164(class_3481.field_15475)) {
+            if ((var1.contains("дерев") || var1.contains("брев")) && var0.is(BlockTags.LOGS)) {
                return true;
             }
 
-            if ((var1.contains("листв") || var1.contains("листь")) && var0.method_26164(class_3481.field_15503)) {
+            if ((var1.contains("листв") || var1.contains("листь")) && var0.is(BlockTags.LEAVES)) {
                return true;
             }
 
             if (!var1.contains("стекл") && !var1.contains("окн") || !var4.contains("glass") && !var3.contains("стекл")) {
-               if ((var1.contains("земл") || var1.contains("дерн") || var1.contains("трав")) && var0.method_26164(class_3481.field_29822)) {
+               if ((var1.contains("земл") || var1.contains("дерн") || var1.contains("трав")) && var0.is(BlockTags.DIRT)) {
                   return true;
                }
 
-               if ((var1.contains("пес") || var1.contains("sand")) && var0.method_26164(class_3481.field_15466)) {
+               if ((var1.contains("пес") || var1.contains("sand")) && var0.is(BlockTags.SAND)) {
                   return true;
                }
 
-               if ((var1.contains("грави") || var1.contains("gravel")) && var0.method_27852(class_2246.field_10255)) {
+               if ((var1.contains("грави") || var1.contains("gravel")) && var0.is(Blocks.GRAVEL)) {
                   return true;
                }
 
                if (!var1.contains("камен") && !var1.contains("булыж") || !var4.contains("stone") && !var4.contains("cobble")) {
-                  if ((var1.contains("верстак") || var1.contains("craft")) && var0.method_27852(class_2246.field_9980)) {
+                  if ((var1.contains("верстак") || var1.contains("craft")) && var0.is(Blocks.CRAFTING_TABLE)) {
                      return true;
                   } else if ((var1.contains("печк") || var1.contains("furnace")) && var4.contains("furnace")) {
                      return true;
                   } else if ((var1.contains("факел") || var1.contains("torch")) && var4.contains("torch")) {
                      return true;
-                  } else if ((var1.contains("цвет") || var1.contains("flower")) && var0.method_26164(class_3481.field_20339)) {
+                  } else if ((var1.contains("цвет") || var1.contains("flower")) && var0.is(BlockTags.FLOWERS)) {
                      return true;
                   } else if ((var1.contains("снег") || var1.contains("snow")) && var4.contains("snow")) {
                      return true;
                   } else {
                      return (var1.contains("глин") || var1.contains("clay")) && var4.contains("clay")
                         ? true
-                        : (var1.contains("шерст") || var1.contains("wool")) && var0.method_26164(class_3481.field_15481);
+                        : (var1.contains("шерст") || var1.contains("wool")) && var0.is(BlockTags.WOOL);
                   }
                } else {
                   return true;
@@ -609,9 +609,9 @@ public final class BoryaAddonBridge {
       }
    }
 
-   private static boolean executePlaceAction(BoryaEntity var0, class_3218 var1, class_3222 var2, String var3, BoryaActionBridge.AimSnapshot var4) {
+   private static boolean executePlaceAction(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, String var3, BoryaActionBridge.AimSnapshot var4) {
       String var5 = var3 == null ? "" : var3.trim().toLowerCase(Locale.ROOT).replace('ё', 'е');
-      class_1263 var6 = var0.bag();
+      Container var6 = var0.bag();
       if (var6 == null) {
          return false;
       }
@@ -621,57 +621,57 @@ public final class BoryaAddonBridge {
          return false;
       }
 
-      class_1799 var8 = var6.method_5438(var7);
-      if (var8.method_7909() instanceof class_1747 var9) {
-         class_2338 var12 = choosePlacePos(var1, var0, var2, var4, var8.method_31574(class_1802.field_8810));
+      ItemStack var8 = var6.getItem(var7);
+      if (var8.getItem() instanceof BlockItem var9) {
+         BlockPos var12 = choosePlacePos(var1, var0, var2, var4, var8.is(Items.TORCH));
          if (var12 == null) {
             return false;
          }
 
-         class_2680 var11 = var9.method_7711().method_9564();
-         if (!var11.method_26184(var1, var12)) {
+         BlockState var11 = var9.getBlock().defaultBlockState();
+         if (!var11.canSurvive(var1, var12)) {
             return false;
          }
 
-         var8.method_7934(1);
-         if (var8.method_7960()) {
-            var6.method_5447(var7, class_1799.field_8037);
+         var8.shrink(1);
+         if (var8.isEmpty()) {
+            var6.setItem(var7, ItemStack.EMPTY);
          }
 
-         var6.method_5431();
-         var1.method_8652(var12, var11, 3);
-         var0.method_6104(class_1268.field_5808);
-         var0.method_5988().method_6230(var12.method_10263() + 0.5, var12.method_10264() + 0.5, var12.method_10260() + 0.5, 45.0F, 45.0F);
-         var1.method_8396(null, var12, class_3417.field_14718, class_3419.field_15245, 0.8F, 1.0F);
+         var6.setChanged();
+         var1.setBlock(var12, var11, 3);
+         var0.swing(InteractionHand.MAIN_HAND);
+         var0.getLookControl().setLookAt(var12.getX() + 0.5, var12.getY() + 0.5, var12.getZ() + 0.5, 45.0F, 45.0F);
+         var1.playSound(null, var12, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.8F, 1.0F);
          return true;
       } else {
          return false;
       }
    }
 
-   private static int findPlaceableBlockSlot(class_1263 var0, String var1) {
+   private static int findPlaceableBlockSlot(Container var0, String var1) {
       int var2 = -1;
-      int var3 = Math.min(27, var0.method_5439());
+      int var3 = Math.min(27, var0.getContainerSize());
 
       for (int var4 = 0; var4 < var3; var4++) {
-         class_1799 var5 = var0.method_5438(var4);
-         if (!var5.method_7960() && var5.method_7909() instanceof class_1747 var6) {
-            if (var2 < 0 && !var5.method_31574(class_1802.field_8810)) {
+         ItemStack var5 = var0.getItem(var4);
+         if (!var5.isEmpty() && var5.getItem() instanceof BlockItem var6) {
+            if (var2 < 0 && !var5.is(Items.TORCH)) {
                var2 = var4;
             }
 
             if (!var1.isEmpty() && !var1.equals("block") && !var1.equals("блок") && !var1.equals("сюда")) {
-               String var9 = var5.method_7964().getString().toLowerCase(Locale.ROOT).replace('ё', 'е');
-               String var8 = class_7923.field_41178.method_10221(var5.method_7909()).method_12832().toLowerCase(Locale.ROOT);
+               String var9 = var5.getHoverName().getString().toLowerCase(Locale.ROOT).replace('ё', 'е');
+               String var8 = BuiltInRegistries.ITEM.getKey(var5.getItem()).getPath().toLowerCase(Locale.ROOT);
                if (var9.contains(var1) || var8.contains(var1)) {
                   return var4;
                }
 
-               if (var1.contains("факел") && var5.method_31574(class_1802.field_8810)) {
+               if (var1.contains("факел") && var5.is(Items.TORCH)) {
                   return var4;
                }
 
-               if (var1.contains("верстак") && var6.method_7711() == class_2246.field_9980) {
+               if (var1.contains("верстак") && var6.getBlock() == Blocks.CRAFTING_TABLE) {
                   return var4;
                }
 
@@ -706,7 +706,7 @@ public final class BoryaAddonBridge {
                if (var1.contains("стекл") && var8.contains("glass")) {
                   return var4;
                }
-            } else if (!var5.method_31574(class_1802.field_8810)) {
+            } else if (!var5.is(Items.TORCH)) {
                return var4;
             }
          }
@@ -715,68 +715,68 @@ public final class BoryaAddonBridge {
       return !var1.isEmpty() && !var1.equals("block") && !var1.equals("блок") && !var1.equals("сюда") ? -1 : var2;
    }
 
-   private static class_2338 choosePlacePos(class_3218 var0, BoryaEntity var1, class_3222 var2, BoryaActionBridge.AimSnapshot var3, boolean var4) {
+   private static BlockPos choosePlacePos(ServerLevel var0, BoryaEntity var1, ServerPlayer var2, BoryaActionBridge.AimSnapshot var3, boolean var4) {
       ArrayList var5 = new ArrayList();
       if (var3 != null && var3.hitPos() != null && var3.hitFace() != null) {
-         class_2338 var6 = var3.hitPos().method_10093(var3.hitFace());
-         if (var6.method_10262(var1.method_24515()) <= 49.0) {
+         BlockPos var6 = var3.hitPos().relative(var3.hitFace());
+         if (var6.distSqr(var1.blockPosition()) <= 49.0) {
             var5.add(var6);
          }
       }
 
-      class_2338 var11 = var1.method_24515();
+      BlockPos var11 = var1.blockPosition();
       if (var4) {
          var5.add(var11);
-         var5.add(var2.method_24515());
+         var5.add(var2.blockPosition());
       } else {
-         class_2350 var7 = var1.method_5735();
-         var5.add(var11.method_10093(var7));
-         var5.add(var11.method_10093(var7.method_10170()));
-         var5.add(var11.method_10093(var7.method_10160()));
-         var5.add(var2.method_24515().method_10093(var2.method_5735()));
+         Direction var7 = var1.getDirection();
+         var5.add(var11.relative(var7));
+         var5.add(var11.relative(var7.getClockWise()));
+         var5.add(var11.relative(var7.getCounterClockWise()));
+         var5.add(var2.blockPosition().relative(var2.getDirection()));
       }
 
       Iterator var12 = var5.iterator();
 
-      class_2338 var8;
+      BlockPos var8;
       while (true) {
          if (!var12.hasNext()) {
             return null;
          }
 
-         var8 = (class_2338)var12.next();
-         if (var0.method_8477(var8)) {
-            class_2680 var9 = var0.method_8320(var8);
-            if ((var9.method_26215() || var9.method_45474())
-               && var0.method_8320(var8.method_10074()).method_26206(var0, var8.method_10074(), class_2350.field_11036)) {
+         var8 = (BlockPos)var12.next();
+         if (var0.isLoaded(var8)) {
+            BlockState var9 = var0.getBlockState(var8);
+            if ((var9.isAir() || var9.canBeReplaced())
+               && var0.getBlockState(var8.below()).isFaceSturdy(var0, var8.below(), Direction.UP)) {
                if (var4) {
                   break;
                }
 
-               class_238 var10 = new class_238(var8);
-               if (!var1.method_5829().method_994(var10) && !var2.method_5829().method_994(var10)) {
+               AABB var10 = new AABB(var8);
+               if (!var1.getBoundingBox().intersects(var10) && !var2.getBoundingBox().intersects(var10)) {
                   break;
                }
             }
          }
       }
 
-      return var8.method_10062();
+      return var8.immutable();
    }
 
-   private static boolean executeRideAction(BoryaEntity var0, class_3218 var1, class_3222 var2) {
+   private static boolean executeRideAction(BoryaEntity var0, ServerLevel var1, ServerPlayer var2) {
       if (BoryaTaczCompatHelper.tryBoardModdedVehicle(var0, var1, var2)) {
          return true;
       } else if (BoryaVehicleHelper.hasNearbyFreeMinecart(var0, var2, var1)) {
          return BoryaVehicleHelper.requestBoardMinecart(var0, var1, var2);
       } else {
-         List var3 = var1.method_8390(
-            class_1690.class, var0.method_5829().method_1014(10.0), var0x -> var0x != null && var0x.method_5805() && var0x.method_5685().size() < 2
+         List var3 = var1.getEntitiesOfClass(
+            Boat.class, var0.getBoundingBox().inflate(10.0), var0x -> var0x != null && var0x.isAlive() && var0x.getPassengers().size() < 2
          );
-         class_1690 var4 = var3.stream().min(Comparator.comparingDouble(var1x -> var1x.method_5858(var0))).orElse(null);
+         Boat var4 = var3.stream().min(Comparator.comparingDouble(var1x -> var1x.distanceToSqr(var0))).orElse(null);
          if (var4 != null) {
             stopCurrentTasks(var0);
-            var0.method_5873(var4, true);
+            var0.startRiding(var4, true);
             return true;
          } else {
             return false;
@@ -784,7 +784,7 @@ public final class BoryaAddonBridge {
       }
    }
 
-   private static boolean executeEmoteAction(BoryaEntity var0, class_3218 var1, class_3222 var2, String var3) {
+   private static boolean executeEmoteAction(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, String var3) {
       String var4 = var3 == null ? "" : var3.trim().toLowerCase(Locale.ROOT).replace('ё', 'е');
       if (var4.contains("train") || var4.contains("sword") || var4.contains("ката") || var4.contains("меч") || var4.contains("тренир")) {
          return BoryaAfkAnimHelper.tryHandleChat(var0, var1, var2, "покажи тренировку с мечом");
@@ -815,33 +815,33 @@ public final class BoryaAddonBridge {
       }
    }
 
-   private static boolean isDigBlockSafe(class_3218 var0, class_2338 var1) {
+   private static boolean isDigBlockSafe(ServerLevel var0, BlockPos var1) {
       if (!isSafelyBreakable(var0, var1)) {
          return false;
       }
 
-      class_2680 var2 = var0.method_8320(var1);
-      class_2248 var3 = var2.method_26204();
-      String var4 = class_7923.field_41175.method_10221(var3).method_12832();
-      if (var3 != class_2246.field_9980
-         && var3 != class_2246.field_10485
-         && var3 != class_2246.field_10260
-         && var3 != class_2246.field_16334
+      BlockState var2 = var0.getBlockState(var1);
+      Block var3 = var2.getBlock();
+      String var4 = BuiltInRegistries.BLOCK.getKey(var3).getPath();
+      if (var3 != Blocks.CRAFTING_TABLE
+         && var3 != Blocks.ENCHANTING_TABLE
+         && var3 != Blocks.SPAWNER
+         && var3 != Blocks.SMOKER
          && !var4.contains("chest")
          && !var4.contains("barrel")
          && !var4.contains("shulker")
          && !var4.contains("furnace")
          && !var4.contains("anvil")
          && !var4.endsWith("_bed")) {
-         for (class_2350 var8 : class_2350.values()) {
-            class_2338 var9 = var1.method_10093(var8);
-            if (var0.method_8477(var9)) {
-               if (!var0.method_8316(var9).method_15769()) {
+         for (Direction var8 : Direction.values()) {
+            BlockPos var9 = var1.relative(var8);
+            if (var0.isLoaded(var9)) {
+               if (!var0.getFluidState(var9).isEmpty()) {
                   return false;
                }
 
-               class_2680 var10 = var0.method_8320(var9);
-               if (var10.method_27852(class_2246.field_10164) || var10.method_27852(class_2246.field_10382)) {
+               BlockState var10 = var0.getBlockState(var9);
+               if (var10.is(Blocks.LAVA) || var10.is(Blocks.WATER)) {
                   return false;
                }
             }
@@ -853,20 +853,20 @@ public final class BoryaAddonBridge {
       }
    }
 
-   private static class_2350 resolveDigDirection(BoryaEntity var0, class_3222 var1, BoryaActionBridge.AimSnapshot var2, String var3) {
-      class_2350 var4 = var2 != null && var2.lookDir() != null && var2.lookDir().method_10166().method_10179()
+   private static Direction resolveDigDirection(BoryaEntity var0, ServerPlayer var1, BoryaActionBridge.AimSnapshot var2, String var3) {
+      Direction var4 = var2 != null && var2.lookDir() != null && var2.lookDir().getAxis().isHorizontal()
          ? var2.lookDir()
-         : (var1.method_5735().method_10166().method_10179() ? var1.method_5735() : class_2350.field_11043);
-      class_2350 var5 = LAST_DIG_DIR.get(var0.method_5667());
-      class_2350 var6 = var5 != null ? var5 : var4;
+         : (var1.getDirection().getAxis().isHorizontal() ? var1.getDirection() : Direction.NORTH);
+      Direction var5 = LAST_DIG_DIR.get(var0.getUUID());
+      Direction var6 = var5 != null ? var5 : var4;
       if (var3.contains("north") || var3.contains("север")) {
-         return class_2350.field_11043;
+         return Direction.NORTH;
       } else if (var3.contains("south") || var3.contains("юг")) {
-         return class_2350.field_11035;
+         return Direction.SOUTH;
       } else if (var3.contains("east") || var3.contains("восток")) {
-         return class_2350.field_11034;
+         return Direction.EAST;
       } else if (var3.contains("west") || var3.contains("запад")) {
-         return class_2350.field_11039;
+         return Direction.WEST;
       } else if (var3.contains("opposite")
          || var3.contains("reverse")
          || var3.contains("back")
@@ -875,11 +875,11 @@ public final class BoryaAddonBridge {
          || var3.contains("в другую")
          || var3.contains("обрат")
          || var3.contains("назад")) {
-         return var6.method_10153();
+         return var6.getOpposite();
       } else if (var3.contains("left") || var3.contains("влев") || var3.contains("налев") || var3.contains("слев")) {
-         return var4.method_10160();
+         return var4.getCounterClockWise();
       } else if (var3.contains("right") || var3.contains("вправ") || var3.contains("направ") || var3.contains("справ")) {
-         return var4.method_10170();
+         return var4.getClockWise();
       } else {
          return !var3.contains("forward")
                && !var3.contains("прям")
@@ -892,16 +892,16 @@ public final class BoryaAddonBridge {
       }
    }
 
-   private static boolean executeDigAction(BoryaEntity var0, class_3218 var1, class_3222 var2, String var3, BoryaActionBridge.AimSnapshot var4) {
+   private static boolean executeDigAction(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, String var3, BoryaActionBridge.AimSnapshot var4) {
       String var5 = var3 == null ? "" : var3.trim().toLowerCase(Locale.ROOT).replace('ё', 'е');
-      class_2350 var6 = resolveDigDirection(var0, var2, var4, var5);
+      Direction var6 = resolveDigDirection(var0, var2, var4, var5);
       ArrayList var7 = new ArrayList();
       if (!var5.contains("clear") && !var5.contains("расчист") && !var5.contains("площад") && !var5.contains("комнат")) {
          boolean var16 = var5.contains("stair_down") || var5.contains("лестниц") && !var5.contains("верх") || var5.contains("вниз");
          boolean var17 = var5.contains("stair_up") || var5.contains("лестниц") && var5.contains("верх") || var5.contains("наверх");
          boolean var18 = var4 != null
             && var4.hitPos() != null
-            && var4.hitPos().method_10262(var0.method_24515()) <= 49.0
+            && var4.hitPos().distSqr(var0.blockPosition()) <= 49.0
             && !var5.contains("opposite")
             && !var5.contains("reverse")
             && !var5.contains("back")
@@ -910,19 +910,19 @@ public final class BoryaAddonBridge {
             && !var5.contains("назад")
             && !var5.contains("влев")
             && !var5.contains("вправ");
-         class_2338 var19 = var18
-            ? new class_2338(
-               var4.hitPos().method_10263(), Math.min(var4.hitPos().method_10264(), var0.method_24515().method_10264()), var4.hitPos().method_10260()
+         BlockPos var19 = var18
+            ? new BlockPos(
+               var4.hitPos().getX(), Math.min(var4.hitPos().getY(), var0.blockPosition().getY()), var4.hitPos().getZ()
             )
-            : var0.method_24515().method_10093(var6);
+            : var0.blockPosition().relative(var6);
          if (var16) {
             for (int var22 = 0; var22 < 6 && var7.size() < 16; var22++) {
-               class_2338 var25 = var19.method_10079(var6, var22).method_10087(var22);
+               BlockPos var25 = var19.relative(var6, var22).below(var22);
 
                for (int var27 = 0; var27 <= 2; var27++) {
-                  class_2338 var29 = var25.method_10086(var27);
+                  BlockPos var29 = var25.above(var27);
                   if (isDigBlockSafe(var1, var29)) {
-                     var7.add(var29.method_10062());
+                     var7.add(var29.immutable());
                   }
                }
             }
@@ -931,18 +931,18 @@ public final class BoryaAddonBridge {
                return false;
             }
 
-            LAST_DIG_DIR.put(var0.method_5667(), var6);
-            LAST_DIG_MODE.put(var0.method_5667(), "лестница вниз");
+            LAST_DIG_DIR.put(var0.getUUID(), var6);
+            LAST_DIG_MODE.put(var0.getUUID(), "лестница вниз");
             queueBlocksToBreak(var0, var2, var7, "лестница вниз");
             return true;
          } else if (var17) {
             for (int var21 = 0; var21 < 6 && var7.size() < 16; var21++) {
-               class_2338 var24 = var19.method_10079(var6, var21).method_10086(var21);
+               BlockPos var24 = var19.relative(var6, var21).above(var21);
 
                for (int var26 = 1; var26 <= 3; var26++) {
-                  class_2338 var28 = var24.method_10086(var26);
+                  BlockPos var28 = var24.above(var26);
                   if (isDigBlockSafe(var1, var28)) {
-                     var7.add(var28.method_10062());
+                     var7.add(var28.immutable());
                   }
                }
             }
@@ -951,21 +951,21 @@ public final class BoryaAddonBridge {
                return false;
             }
 
-            LAST_DIG_DIR.put(var0.method_5667(), var6);
-            LAST_DIG_MODE.put(var0.method_5667(), "лестница вверх");
+            LAST_DIG_DIR.put(var0.getUUID(), var6);
+            LAST_DIG_MODE.put(var0.getUUID(), "лестница вверх");
             queueBlocksToBreak(var0, var2, var7, "лестница вверх");
             return true;
          } else {
             for (int var20 = 0; var20 < 8 && var7.size() < 12; var20++) {
-               class_2338 var23 = var19.method_10079(var6, var20);
-               class_2338 var14 = var23;
-               class_2338 var15 = var23.method_10084();
+               BlockPos var23 = var19.relative(var6, var20);
+               BlockPos var14 = var23;
+               BlockPos var15 = var23.above();
                if (isDigBlockSafe(var1, var15)) {
-                  var7.add(var15.method_10062());
+                  var7.add(var15.immutable());
                }
 
                if (isDigBlockSafe(var1, var14)) {
-                  var7.add(var14.method_10062());
+                  var7.add(var14.immutable());
                }
             }
 
@@ -973,30 +973,30 @@ public final class BoryaAddonBridge {
                return false;
             }
 
-            LAST_DIG_DIR.put(var0.method_5667(), var6);
-            LAST_DIG_MODE.put(var0.method_5667(), "тоннель");
+            LAST_DIG_DIR.put(var0.getUUID(), var6);
+            LAST_DIG_MODE.put(var0.getUUID(), "тоннель");
             queueBlocksToBreak(var0, var2, var7, "копка (" + ruDirName(var6) + ")");
             return true;
          }
       } else {
-         class_2338 var8 = var4 != null && var4.hitPos() != null && var4.hitPos().method_10262(var0.method_24515()) <= 64.0
+         BlockPos var8 = var4 != null && var4.hitPos() != null && var4.hitPos().distSqr(var0.blockPosition()) <= 64.0
             ? var4.hitPos()
-            : var0.method_24515().method_10079(var6, 2);
-         int var9 = var0.method_24515().method_10264();
-         class_2339 var10 = new class_2339();
+            : var0.blockPosition().relative(var6, 2);
+         int var9 = var0.blockPosition().getY();
+         MutableBlockPos var10 = new MutableBlockPos();
 
          for (int var11 = 0; var11 <= 2; var11++) {
             for (int var12 = -1; var12 <= 1; var12++) {
                for (int var13 = -1; var13 <= 1; var13++) {
-                  var10.method_10103(var8.method_10263() + var12, Math.max(var9, var8.method_10264()) + var11, var8.method_10260() + var13);
+                  var10.set(var8.getX() + var12, Math.max(var9, var8.getY()) + var11, var8.getZ() + var13);
                   if (isDigBlockSafe(var1, var10)) {
-                     var7.add(var10.method_10062());
+                     var7.add(var10.immutable());
                   }
                }
             }
          }
 
-         var7.sort(Comparator.comparingDouble(var1x -> var1x.method_10262(var0.method_24515())));
+         var7.sort(Comparator.comparingDouble(var1x -> var1x.distSqr(var0.blockPosition())));
          if (var7.size() > 24) {
             var7 = new ArrayList(var7.subList(0, 24));
          }
@@ -1005,24 +1005,24 @@ public final class BoryaAddonBridge {
             return false;
          }
 
-         LAST_DIG_DIR.put(var0.method_5667(), var6);
-         LAST_DIG_MODE.put(var0.method_5667(), "расчистка 3x3");
+         LAST_DIG_DIR.put(var0.getUUID(), var6);
+         LAST_DIG_MODE.put(var0.getUUID(), "расчистка 3x3");
          queueBlocksToBreak(var0, var2, var7, "расчистка");
          return true;
       }
    }
 
-   private static int findAnySolidBuildingSlot(class_1263 var0) {
+   private static int findAnySolidBuildingSlot(Container var0) {
       int var1 = -1;
 
-      for (int var2 = 0; var2 < var0.method_5439(); var2++) {
-         class_1799 var3 = var0.method_5438(var2);
-         if (!var3.method_7960() && var3.method_7909() instanceof class_1747 var4) {
-            class_2248 var7 = var4.method_7711();
-            String var6 = class_7923.field_41175.method_10221(var7).method_12832();
-            if (var7 != class_2246.field_10336
-               && var7 != class_2246.field_10099
-               && var7 != class_2246.field_9980
+      for (int var2 = 0; var2 < var0.getContainerSize(); var2++) {
+         ItemStack var3 = var0.getItem(var2);
+         if (!var3.isEmpty() && var3.getItem() instanceof BlockItem var4) {
+            Block var7 = var4.getBlock();
+            String var6 = BuiltInRegistries.BLOCK.getKey(var7).getPath();
+            if (var7 != Blocks.TORCH
+               && var7 != Blocks.WALL_TORCH
+               && var7 != Blocks.CRAFTING_TABLE
                && !var6.contains("chest")
                && !var6.contains("furnace")
                && !var6.endsWith("_bed")
@@ -1043,34 +1043,34 @@ public final class BoryaAddonBridge {
       return var1;
    }
 
-   private static boolean tryPlaceSingleBlock(class_3218 var0, BoryaEntity var1, class_3222 var2, class_2338 var3, boolean var4) {
-      class_1263 var5 = var1.bag();
-      if (var5 != null && var0.method_8477(var3)) {
-         class_2680 var6 = var0.method_8320(var3);
-         boolean var7 = var6.method_26215() || var6.method_45474() || var4 && var6.method_51176();
+   private static boolean tryPlaceSingleBlock(ServerLevel var0, BoryaEntity var1, ServerPlayer var2, BlockPos var3, boolean var4) {
+      Container var5 = var1.bag();
+      if (var5 != null && var0.isLoaded(var3)) {
+         BlockState var6 = var0.getBlockState(var3);
+         boolean var7 = var6.isAir() || var6.canBeReplaced() || var4 && var6.liquid();
          if (!var7) {
             return false;
          }
 
-         class_238 var8 = new class_238(var3);
-         if (!var1.method_5829().method_994(var8) && !var2.method_5829().method_994(var8)) {
+         AABB var8 = new AABB(var3);
+         if (!var1.getBoundingBox().intersects(var8) && !var2.getBoundingBox().intersects(var8)) {
             int var9 = findAnySolidBuildingSlot(var5);
             if (var9 < 0) {
                return false;
             }
 
-            class_1799 var10 = var5.method_5438(var9);
-            if (var10.method_7909() instanceof class_1747 var11) {
-               class_2680 var13 = var11.method_7711().method_9564();
-               if (!var13.method_26184(var0, var3)) {
+            ItemStack var10 = var5.getItem(var9);
+            if (var10.getItem() instanceof BlockItem var11) {
+               BlockState var13 = var11.getBlock().defaultBlockState();
+               if (!var13.canSurvive(var0, var3)) {
                   return false;
                }
 
-               var10.method_7934(1);
-               var5.method_5431();
-               var0.method_8652(var3, var13, 3);
-               var0.method_8396(null, var3, var13.method_26231().method_10598(), class_3419.field_15245, 0.85F, 1.0F);
-               var1.method_6104(class_1268.field_5808);
+               var10.shrink(1);
+               var5.setChanged();
+               var0.setBlock(var3, var13, 3);
+               var0.playSound(null, var3, var13.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 0.85F, 1.0F);
+               var1.swing(InteractionHand.MAIN_HAND);
                return true;
             } else {
                return false;
@@ -1083,13 +1083,13 @@ public final class BoryaAddonBridge {
       }
    }
 
-   private static boolean executeBuildAction(BoryaEntity var0, class_3218 var1, class_3222 var2, String var3, BoryaActionBridge.AimSnapshot var4) {
+   private static boolean executeBuildAction(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, String var3, BoryaActionBridge.AimSnapshot var4) {
       String var5 = var3 == null ? "" : var3.trim().toLowerCase(Locale.ROOT).replace('ё', 'е');
-      class_1263 var6 = var0.bag();
+      Container var6 = var0.bag();
       if (var6 != null && findAnySolidBuildingSlot(var6) >= 0) {
-         class_2350 var7 = var4 != null && var4.lookDir() != null && var4.lookDir().method_10166().method_10179()
+         Direction var7 = var4 != null && var4.lookDir() != null && var4.lookDir().getAxis().isHorizontal()
             ? var4.lookDir()
-            : (var2.method_5735().method_10166().method_10179() ? var2.method_5735() : class_2350.field_11043);
+            : (var2.getDirection().getAxis().isHorizontal() ? var2.getDirection() : Direction.NORTH);
          stopCurrentTasks(var0);
          var0.flip("ходить за мной", false);
          BoryaFollowHelper.onSentHome(var0);
@@ -1098,12 +1098,12 @@ public final class BoryaAddonBridge {
          if (!var5.contains("bridge") && !var5.contains("мост")) {
             if (!var5.contains("pillar") && !var5.contains("столб") && !var5.contains("башн")) {
                if (!var5.contains("shelter") && !var5.contains("укрыт") && !var5.contains("дом") && !var5.contains("короб") && !var5.contains("шалаш")) {
-                  class_2338 var15 = var0.method_24515().method_10079(var7, 2);
-                  class_2350 var19 = var7.method_10170();
+                  BlockPos var15 = var0.blockPosition().relative(var7, 2);
+                  Direction var19 = var7.getClockWise();
 
                   for (int var22 = -1; var22 <= 1; var22++) {
                      for (int var23 = 0; var23 <= 1; var23++) {
-                        if (tryPlaceSingleBlock(var1, var0, var2, var15.method_10079(var19, var22).method_10086(var23), true)) {
+                        if (tryPlaceSingleBlock(var1, var0, var2, var15.relative(var19, var22).above(var23), true)) {
                            var8++;
                         }
                      }
@@ -1111,13 +1111,13 @@ public final class BoryaAddonBridge {
 
                   return var8 > 0;
                } else {
-                  class_2338 var14 = var0.method_24515().method_10079(var7, 2);
+                  BlockPos var14 = var0.blockPosition().relative(var7, 2);
 
                   for (int var17 = -1; var17 <= 1; var17++) {
                      for (int var20 = -1; var20 <= 1; var20++) {
-                        if ((var17 != 0 || var20 != 0) && (var17 != -var7.method_10148() || var20 != -var7.method_10165())) {
+                        if ((var17 != 0 || var20 != 0) && (var17 != -var7.getStepX() || var20 != -var7.getStepZ())) {
                            for (int var12 = 0; var12 <= 1; var12++) {
-                              if (tryPlaceSingleBlock(var1, var0, var2, var14.method_10069(var17, var12, var20), true)) {
+                              if (tryPlaceSingleBlock(var1, var0, var2, var14.offset(var17, var12, var20), true)) {
                                  var8++;
                               }
                            }
@@ -1127,7 +1127,7 @@ public final class BoryaAddonBridge {
 
                   for (int var18 = -1; var18 <= 1; var18++) {
                      for (int var21 = -1; var21 <= 1; var21++) {
-                        if (tryPlaceSingleBlock(var1, var0, var2, var14.method_10069(var18, 2, var21), false)) {
+                        if (tryPlaceSingleBlock(var1, var0, var2, var14.offset(var18, 2, var21), false)) {
                            var8++;
                         }
                      }
@@ -1136,12 +1136,12 @@ public final class BoryaAddonBridge {
                   return var8 > 0;
                }
             } else {
-               class_2338 var13 = var4 != null && var4.hitPos() != null && var4.hitPos().method_10262(var0.method_24515()) <= 36.0
-                  ? var4.hitPos().method_10084()
-                  : var0.method_24515().method_10079(var7, 2);
+               BlockPos var13 = var4 != null && var4.hitPos() != null && var4.hitPos().distSqr(var0.blockPosition()) <= 36.0
+                  ? var4.hitPos().above()
+                  : var0.blockPosition().relative(var7, 2);
 
                for (int var16 = 0; var16 < 3; var16++) {
-                  if (tryPlaceSingleBlock(var1, var0, var2, var13.method_10086(var16), true)) {
+                  if (tryPlaceSingleBlock(var1, var0, var2, var13.above(var16), true)) {
                      var8++;
                   }
                }
@@ -1149,19 +1149,19 @@ public final class BoryaAddonBridge {
                return var8 > 0;
             }
          } else {
-            class_2338 var9 = var2.method_5858(var0) <= 25.0 ? var2.method_24515() : var0.method_24515();
+            BlockPos var9 = var2.distanceToSqr(var0) <= 25.0 ? var2.blockPosition() : var0.blockPosition();
 
             for (int var10 = 1; var10 <= 5; var10++) {
-               class_2338 var11 = var9.method_10079(var7, var10).method_10074();
+               BlockPos var11 = var9.relative(var7, var10).below();
                if (tryPlaceSingleBlock(var1, var0, var2, var11, true)) {
                   var8++;
                }
             }
 
             if (var8 > 0) {
-               var0.method_5942()
-                  .method_6337(
-                     var9.method_10263() + 0.5 + var7.method_10148() * 2.0, var9.method_10264(), var9.method_10260() + 0.5 + var7.method_10165() * 2.0, 1.0
+               var0.getNavigation()
+                  .moveTo(
+                     var9.getX() + 0.5 + var7.getStepX() * 2.0, var9.getY(), var9.getZ() + 0.5 + var7.getStepZ() * 2.0, 1.0
                   );
             }
 
@@ -1172,104 +1172,104 @@ public final class BoryaAddonBridge {
       }
    }
 
-   private static int countBagItems(class_1263 var0, Predicate<class_1799> var1) {
+   private static int countBagItems(Container var0, Predicate<ItemStack> var1) {
       int var2 = 0;
 
-      for (int var3 = 0; var3 < var0.method_5439(); var3++) {
-         class_1799 var4 = var0.method_5438(var3);
-         if (!var4.method_7960() && var1.test(var4)) {
-            var2 += var4.method_7947();
+      for (int var3 = 0; var3 < var0.getContainerSize(); var3++) {
+         ItemStack var4 = var0.getItem(var3);
+         if (!var4.isEmpty() && var1.test(var4)) {
+            var2 += var4.getCount();
          }
       }
 
       return var2;
    }
 
-   private static class_1799 consumeBagItems(class_1263 var0, Predicate<class_1799> var1, int var2) {
+   private static ItemStack consumeBagItems(Container var0, Predicate<ItemStack> var1, int var2) {
       int var3 = var2;
-      class_1799 var4 = class_1799.field_8037;
+      ItemStack var4 = ItemStack.EMPTY;
 
-      for (int var5 = 0; var5 < var0.method_5439() && var3 > 0; var5++) {
-         class_1799 var6 = var0.method_5438(var5);
-         if (!var6.method_7960() && var1.test(var6)) {
-            if (var4.method_7960()) {
-               var4 = var6.method_7972();
+      for (int var5 = 0; var5 < var0.getContainerSize() && var3 > 0; var5++) {
+         ItemStack var6 = var0.getItem(var5);
+         if (!var6.isEmpty() && var1.test(var6)) {
+            if (var4.isEmpty()) {
+               var4 = var6.copy();
             }
 
-            int var7 = Math.min(var3, var6.method_7947());
-            var6.method_7934(var7);
+            int var7 = Math.min(var3, var6.getCount());
+            var6.shrink(var7);
             var3 -= var7;
          }
       }
 
       if (var3 < var2) {
-         var0.method_5431();
+         var0.setChanged();
       }
 
       return var4;
    }
 
-   private static boolean isLogStack(class_1799 var0) {
-      if (var0.method_31573(class_3489.field_15539)) {
+   private static boolean isLogStack(ItemStack var0) {
+      if (var0.is(ItemTags.LOGS)) {
          return true;
       }
 
-      String var1 = class_7923.field_41178.method_10221(var0.method_7909()).method_12832();
+      String var1 = BuiltInRegistries.ITEM.getKey(var0.getItem()).getPath();
       return var1.endsWith("_log") || var1.endsWith("_stem") || var1.endsWith("_wood");
    }
 
-   private static boolean isPlankStack(class_1799 var0) {
-      return var0.method_31573(class_3489.field_15537) || class_7923.field_41178.method_10221(var0.method_7909()).method_12832().endsWith("_planks");
+   private static boolean isPlankStack(ItemStack var0) {
+      return var0.is(ItemTags.PLANKS) || BuiltInRegistries.ITEM.getKey(var0.getItem()).getPath().endsWith("_planks");
    }
 
-   private static boolean isStoneMaterialStack(class_1799 var0) {
-      return var0.method_31574(class_1802.field_20412) || var0.method_31574(class_1802.field_29025) || var0.method_31574(class_1802.field_23843);
+   private static boolean isStoneMaterialStack(ItemStack var0) {
+      return var0.is(Items.COBBLESTONE) || var0.is(Items.COBBLED_DEEPSLATE) || var0.is(Items.BLACKSTONE);
    }
 
-   private static class_1792 planksForLog(class_1799 var0) {
-      if (var0.method_7960()) {
-         return class_1802.field_8118;
+   private static Item planksForLog(ItemStack var0) {
+      if (var0.isEmpty()) {
+         return Items.OAK_PLANKS;
       } else {
-         String var1 = class_7923.field_41178.method_10221(var0.method_7909()).method_12832();
+         String var1 = BuiltInRegistries.ITEM.getKey(var0.getItem()).getPath();
          if (var1.contains("birch")) {
-            return class_1802.field_8191;
+            return Items.BIRCH_PLANKS;
          } else if (var1.contains("spruce")) {
-            return class_1802.field_8113;
+            return Items.SPRUCE_PLANKS;
          } else if (var1.contains("dark_oak")) {
-            return class_1802.field_8404;
+            return Items.DARK_OAK_PLANKS;
          } else if (var1.contains("jungle")) {
-            return class_1802.field_8842;
+            return Items.JUNGLE_PLANKS;
          } else if (var1.contains("acacia")) {
-            return class_1802.field_8651;
+            return Items.ACACIA_PLANKS;
          } else if (var1.contains("cherry")) {
-            return class_1802.field_42687;
+            return Items.CHERRY_PLANKS;
          } else {
-            return var1.contains("mangrove") ? class_1802.field_37507 : class_1802.field_8118;
+            return var1.contains("mangrove") ? Items.MANGROVE_PLANKS : Items.OAK_PLANKS;
          }
       }
    }
 
-   private static boolean ensurePlanks(BoryaEntity var0, class_1263 var1, int var2) {
+   private static boolean ensurePlanks(BoryaEntity var0, Container var1, int var2) {
       while (countBagItems(var1, BoryaAddonBridge::isPlankStack) < var2 && countBagItems(var1, BoryaAddonBridge::isLogStack) >= 1) {
-         class_1799 var3 = consumeBagItems(var1, BoryaAddonBridge::isLogStack, 1);
-         AddonBoryaState.stowOrDrop(var0, new class_1799(planksForLog(var3), 4));
+         ItemStack var3 = consumeBagItems(var1, BoryaAddonBridge::isLogStack, 1);
+         AddonBoryaState.stowOrDrop(var0, new ItemStack(planksForLog(var3), 4));
       }
 
       return countBagItems(var1, BoryaAddonBridge::isPlankStack) >= var2;
    }
 
-   private static boolean ensureSticks(BoryaEntity var0, class_1263 var1, int var2) {
-      while (countBagItems(var1, var0x -> var0x.method_31574(class_1802.field_8600)) < var2 && ensurePlanks(var0, var1, 2)) {
+   private static boolean ensureSticks(BoryaEntity var0, Container var1, int var2) {
+      while (countBagItems(var1, var0x -> var0x.is(Items.STICK)) < var2 && ensurePlanks(var0, var1, 2)) {
          consumeBagItems(var1, BoryaAddonBridge::isPlankStack, 2);
-         AddonBoryaState.stowOrDrop(var0, new class_1799(class_1802.field_8600, 4));
+         AddonBoryaState.stowOrDrop(var0, new ItemStack(Items.STICK, 4));
       }
 
-      return countBagItems(var1, var0x -> var0x.method_31574(class_1802.field_8600)) >= var2;
+      return countBagItems(var1, var0x -> var0x.is(Items.STICK)) >= var2;
    }
 
-   private static boolean executeCraftAction(BoryaEntity var0, class_3218 var1, class_3222 var2, String var3) {
+   private static boolean executeCraftAction(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, String var3) {
       String var4 = var3 == null ? "" : var3.trim().toLowerCase(Locale.ROOT).replace('ё', 'е');
-      class_1263 var5 = var0.bag();
+      Container var5 = var0.bag();
       if (var5 == null) {
          return false;
       }
@@ -1280,13 +1280,13 @@ public final class BoryaAddonBridge {
          int var14;
          for (var14 = 0;
             var14 < 4
-               && countBagItems(var5, var0x -> var0x.method_31574(class_1802.field_8713) || var0x.method_31574(class_1802.field_8665)) >= 1
+               && countBagItems(var5, var0x -> var0x.is(Items.COAL) || var0x.is(Items.CHARCOAL)) >= 1
                && ensureSticks(var0, var5, 1);
             var6 = true
          ) {
-            consumeBagItems(var5, var0x -> var0x.method_31574(class_1802.field_8713) || var0x.method_31574(class_1802.field_8665), 1);
-            consumeBagItems(var5, var0x -> var0x.method_31574(class_1802.field_8600), 1);
-            AddonBoryaState.stowOrDrop(var0, new class_1799(class_1802.field_8810, 4));
+            consumeBagItems(var5, var0x -> var0x.is(Items.COAL) || var0x.is(Items.CHARCOAL), 1);
+            consumeBagItems(var5, var0x -> var0x.is(Items.STICK), 1);
+            AddonBoryaState.stowOrDrop(var0, new ItemStack(Items.TORCH, 4));
             var14++;
          }
 
@@ -1296,7 +1296,7 @@ public final class BoryaAddonBridge {
             if (var4.contains("печк") || var4.contains("furnace")) {
                if (countBagItems(var5, BoryaAddonBridge::isStoneMaterialStack) >= 8) {
                   consumeBagItems(var5, BoryaAddonBridge::isStoneMaterialStack, 8);
-                  AddonBoryaState.stowOrDrop(var0, new class_1799(class_1802.field_8732, 1));
+                  AddonBoryaState.stowOrDrop(var0, new ItemStack(Items.FURNACE, 1));
                   var6 = true;
                   var7 = "печка";
                }
@@ -1305,9 +1305,9 @@ public final class BoryaAddonBridge {
                   if (!var4.contains("топор") && !var4.contains("axe")) {
                      if (var4.contains("хлеб") || var4.contains("bread")) {
                         int var13;
-                        for (var13 = 0; var13 < 4 && countBagItems(var5, var0x -> var0x.method_31574(class_1802.field_8861)) >= 3; var6 = true) {
-                           consumeBagItems(var5, var0x -> var0x.method_31574(class_1802.field_8861), 3);
-                           AddonBoryaState.stowOrDrop(var0, new class_1799(class_1802.field_8229, 1));
+                        for (var13 = 0; var13 < 4 && countBagItems(var5, var0x -> var0x.is(Items.WHEAT)) >= 3; var6 = true) {
+                           consumeBagItems(var5, var0x -> var0x.is(Items.WHEAT), 3);
+                           AddonBoryaState.stowOrDrop(var0, new ItemStack(Items.BREAD, 1));
                            var13++;
                         }
 
@@ -1316,8 +1316,8 @@ public final class BoryaAddonBridge {
                         if (var4.contains("доск") || var4.contains("plank")) {
                            int var12;
                            for (var12 = 0; var12 < 2 && countBagItems(var5, BoryaAddonBridge::isLogStack) >= 1; var6 = true) {
-                              class_1799 var9 = consumeBagItems(var5, BoryaAddonBridge::isLogStack, 1);
-                              AddonBoryaState.stowOrDrop(var0, new class_1799(planksForLog(var9), 4));
+                              ItemStack var9 = consumeBagItems(var5, BoryaAddonBridge::isLogStack, 1);
+                              AddonBoryaState.stowOrDrop(var0, new ItemStack(planksForLog(var9), 4));
                               var12++;
                            }
 
@@ -1325,167 +1325,167 @@ public final class BoryaAddonBridge {
                         }
                      } else if (ensurePlanks(var0, var5, 2)) {
                         consumeBagItems(var5, BoryaAddonBridge::isPlankStack, 2);
-                        AddonBoryaState.stowOrDrop(var0, new class_1799(class_1802.field_8600, 4));
+                        AddonBoryaState.stowOrDrop(var0, new ItemStack(Items.STICK, 4));
                         var6 = true;
                         var7 = "палки x4";
                      }
                   } else if (ensureSticks(var0, var5, 2)) {
-                     class_1792 var11 = null;
-                     if (countBagItems(var5, var0x -> var0x.method_31574(class_1802.field_8477)) >= 3) {
-                        consumeBagItems(var5, var0x -> var0x.method_31574(class_1802.field_8477), 3);
-                        var11 = class_1802.field_8556;
-                     } else if (countBagItems(var5, var0x -> var0x.method_31574(class_1802.field_8620)) >= 3) {
-                        consumeBagItems(var5, var0x -> var0x.method_31574(class_1802.field_8620), 3);
-                        var11 = class_1802.field_8475;
+                     Item var11 = null;
+                     if (countBagItems(var5, var0x -> var0x.is(Items.DIAMOND)) >= 3) {
+                        consumeBagItems(var5, var0x -> var0x.is(Items.DIAMOND), 3);
+                        var11 = Items.DIAMOND_AXE;
+                     } else if (countBagItems(var5, var0x -> var0x.is(Items.IRON_INGOT)) >= 3) {
+                        consumeBagItems(var5, var0x -> var0x.is(Items.IRON_INGOT), 3);
+                        var11 = Items.IRON_AXE;
                      } else if (countBagItems(var5, BoryaAddonBridge::isStoneMaterialStack) >= 3) {
                         consumeBagItems(var5, BoryaAddonBridge::isStoneMaterialStack, 3);
-                        var11 = class_1802.field_8062;
+                        var11 = Items.STONE_AXE;
                      } else if (ensurePlanks(var0, var5, 3)) {
                         consumeBagItems(var5, BoryaAddonBridge::isPlankStack, 3);
-                        var11 = class_1802.field_8406;
+                        var11 = Items.WOODEN_AXE;
                      }
 
                      if (var11 != null) {
-                        consumeBagItems(var5, var0x -> var0x.method_31574(class_1802.field_8600), 2);
-                        AddonBoryaState.stowOrDrop(var0, new class_1799(var11, 1));
+                        consumeBagItems(var5, var0x -> var0x.is(Items.STICK), 2);
+                        AddonBoryaState.stowOrDrop(var0, new ItemStack(var11, 1));
                         var6 = true;
                         var7 = "топор";
                      }
                   }
                } else if (ensureSticks(var0, var5, 1)) {
-                  class_1792 var10 = null;
-                  if (countBagItems(var5, var0x -> var0x.method_31574(class_1802.field_8477)) >= 2) {
-                     consumeBagItems(var5, var0x -> var0x.method_31574(class_1802.field_8477), 2);
-                     var10 = class_1802.field_8802;
-                  } else if (countBagItems(var5, var0x -> var0x.method_31574(class_1802.field_8620)) >= 2) {
-                     consumeBagItems(var5, var0x -> var0x.method_31574(class_1802.field_8620), 2);
-                     var10 = class_1802.field_8371;
+                  Item var10 = null;
+                  if (countBagItems(var5, var0x -> var0x.is(Items.DIAMOND)) >= 2) {
+                     consumeBagItems(var5, var0x -> var0x.is(Items.DIAMOND), 2);
+                     var10 = Items.DIAMOND_SWORD;
+                  } else if (countBagItems(var5, var0x -> var0x.is(Items.IRON_INGOT)) >= 2) {
+                     consumeBagItems(var5, var0x -> var0x.is(Items.IRON_INGOT), 2);
+                     var10 = Items.IRON_SWORD;
                   } else if (countBagItems(var5, BoryaAddonBridge::isStoneMaterialStack) >= 2) {
                      consumeBagItems(var5, BoryaAddonBridge::isStoneMaterialStack, 2);
-                     var10 = class_1802.field_8528;
+                     var10 = Items.STONE_SWORD;
                   } else if (ensurePlanks(var0, var5, 2)) {
                      consumeBagItems(var5, BoryaAddonBridge::isPlankStack, 2);
-                     var10 = class_1802.field_8091;
+                     var10 = Items.WOODEN_SWORD;
                   }
 
                   if (var10 != null) {
-                     consumeBagItems(var5, var0x -> var0x.method_31574(class_1802.field_8600), 1);
-                     AddonBoryaState.stowOrDrop(var0, new class_1799(var10, 1));
+                     consumeBagItems(var5, var0x -> var0x.is(Items.STICK), 1);
+                     AddonBoryaState.stowOrDrop(var0, new ItemStack(var10, 1));
                      var6 = true;
                      var7 = "меч";
                   }
                }
             } else if (ensureSticks(var0, var5, 2)) {
-               class_1792 var8 = null;
-               if (countBagItems(var5, var0x -> var0x.method_31574(class_1802.field_8477)) >= 3) {
-                  consumeBagItems(var5, var0x -> var0x.method_31574(class_1802.field_8477), 3);
-                  var8 = class_1802.field_8377;
-               } else if (countBagItems(var5, var0x -> var0x.method_31574(class_1802.field_8620)) >= 3) {
-                  consumeBagItems(var5, var0x -> var0x.method_31574(class_1802.field_8620), 3);
-                  var8 = class_1802.field_8403;
+               Item var8 = null;
+               if (countBagItems(var5, var0x -> var0x.is(Items.DIAMOND)) >= 3) {
+                  consumeBagItems(var5, var0x -> var0x.is(Items.DIAMOND), 3);
+                  var8 = Items.DIAMOND_PICKAXE;
+               } else if (countBagItems(var5, var0x -> var0x.is(Items.IRON_INGOT)) >= 3) {
+                  consumeBagItems(var5, var0x -> var0x.is(Items.IRON_INGOT), 3);
+                  var8 = Items.IRON_PICKAXE;
                } else if (countBagItems(var5, BoryaAddonBridge::isStoneMaterialStack) >= 3) {
                   consumeBagItems(var5, BoryaAddonBridge::isStoneMaterialStack, 3);
-                  var8 = class_1802.field_8387;
+                  var8 = Items.STONE_PICKAXE;
                } else if (ensurePlanks(var0, var5, 3)) {
                   consumeBagItems(var5, BoryaAddonBridge::isPlankStack, 3);
-                  var8 = class_1802.field_8647;
+                  var8 = Items.WOODEN_PICKAXE;
                }
 
                if (var8 != null) {
-                  consumeBagItems(var5, var0x -> var0x.method_31574(class_1802.field_8600), 2);
-                  AddonBoryaState.stowOrDrop(var0, new class_1799(var8, 1));
+                  consumeBagItems(var5, var0x -> var0x.is(Items.STICK), 2);
+                  AddonBoryaState.stowOrDrop(var0, new ItemStack(var8, 1));
                   var6 = true;
                   var7 = "кирка";
                }
             }
          } else if (ensurePlanks(var0, var5, 8)) {
             consumeBagItems(var5, BoryaAddonBridge::isPlankStack, 8);
-            AddonBoryaState.stowOrDrop(var0, new class_1799(class_1802.field_8106, 1));
+            AddonBoryaState.stowOrDrop(var0, new ItemStack(Items.CHEST, 1));
             var6 = true;
             var7 = "сундук";
          }
       } else if (ensurePlanks(var0, var5, 4)) {
          consumeBagItems(var5, BoryaAddonBridge::isPlankStack, 4);
-         AddonBoryaState.stowOrDrop(var0, new class_1799(class_1802.field_8465, 1));
+         AddonBoryaState.stowOrDrop(var0, new ItemStack(Items.CRAFTING_TABLE, 1));
          var6 = true;
          var7 = "верстак";
       }
 
       if (var6) {
-         var1.method_8396(null, var0.method_24515(), class_3417.field_17710, class_3419.field_15254, 0.7F, 1.1F);
-         var0.method_6104(class_1268.field_5808);
-         BoryaAiMemory.recordEvent(BoryaAiMemory.key(var2.method_5667(), var0.method_5667()), "Скрафтил: " + var7);
+         var1.playSound(null, var0.blockPosition(), SoundEvents.UI_STONECUTTER_TAKE_RESULT, SoundSource.NEUTRAL, 0.7F, 1.1F);
+         var0.swing(InteractionHand.MAIN_HAND);
+         BoryaAiMemory.recordEvent(BoryaAiMemory.key(var2.getUUID(), var0.getUUID()), "Скрафтил: " + var7);
       }
 
       return var6;
    }
 
-   private static boolean executeGuardAction(BoryaEntity var0, class_3218 var1, class_3222 var2) {
+   private static boolean executeGuardAction(BoryaEntity var0, ServerLevel var1, ServerPlayer var2) {
       stopCurrentTasks(var0);
       BoryaFollowHelper.startFollowReliably(var0, var1, var2, false);
-      class_1799 var3 = var0.method_6047();
+      ItemStack var3 = var0.getMainHandItem();
       if (var3 == null
-         || var3.method_7960()
-         || !class_7923.field_41178.method_10221(var3.method_7909()).method_12832().contains("sword")
-            && !class_7923.field_41178.method_10221(var3.method_7909()).method_12832().contains("axe")) {
+         || var3.isEmpty()
+         || !BuiltInRegistries.ITEM.getKey(var3.getItem()).getPath().contains("sword")
+            && !BuiltInRegistries.ITEM.getKey(var3.getItem()).getPath().contains("axe")) {
          BoryaChatCommands.tryExecute(var0, var1, var2, "возьми меч", new String[]{"возьми", "меч"});
       }
 
-      class_238 var4 = var2.method_5829().method_1014(14.0);
-      class_1309 var5 = var1.method_8390(class_1309.class, var4, var1x -> var1x != null && var1x.method_5805() && var1x != var0 && var1x instanceof class_1569)
+      AABB var4 = var2.getBoundingBox().inflate(14.0);
+      LivingEntity var5 = var1.getEntitiesOfClass(LivingEntity.class, var4, var1x -> var1x != null && var1x.isAlive() && var1x != var0 && var1x instanceof Enemy)
          .stream()
-         .min(Comparator.comparingDouble(var1x -> var1x.method_5858(var2)))
+         .min(Comparator.comparingDouble(var1x -> var1x.distanceToSqr(var2)))
          .orElse(null);
       if (var5 != null) {
-         var0.method_5980(var5);
+         var0.setTarget(var5);
       }
 
       return true;
    }
 
-   private static boolean executeScoutAction(BoryaEntity var0, class_3218 var1, class_3222 var2, String var3, BoryaActionBridge.AimSnapshot var4) {
+   private static boolean executeScoutAction(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, String var3, BoryaActionBridge.AimSnapshot var4) {
       String var5 = var3 == null ? "" : var3.trim().toLowerCase(Locale.ROOT).replace('ё', 'е');
-      class_2350 var6 = resolveDigDirection(var0, var2, var4, var5);
+      Direction var6 = resolveDigDirection(var0, var2, var4, var5);
       stopCurrentTasks(var0);
       BoryaPortalAndSleepHelper.cancelSleep(var0);
       BoryaFollowHelper.onSentHome(var0);
       BoryaFollowHelper.onClearedStayMode(var0);
-      class_2338 var7 = var2.method_24515().method_10079(var6, 10);
-      class_2338 var8 = var7;
+      BlockPos var7 = var2.blockPosition().relative(var6, 10);
+      BlockPos var8 = var7;
 
       for (int var9 = 4; var9 >= -4; var9--) {
-         class_2338 var10 = var7.method_10086(var9);
-         if (var1.method_8477(var10)
-            && var1.method_8320(var10).method_26215()
-            && var1.method_8320(var10.method_10084()).method_26215()
-            && var1.method_8320(var10.method_10074()).method_26206(var1, var10.method_10074(), class_2350.field_11036)) {
-            var8 = var10.method_10062();
+         BlockPos var10 = var7.above(var9);
+         if (var1.isLoaded(var10)
+            && var1.getBlockState(var10).isAir()
+            && var1.getBlockState(var10.above()).isAir()
+            && var1.getBlockState(var10.below()).isFaceSturdy(var1, var10.below(), Direction.UP)) {
+            var8 = var10.immutable();
             break;
          }
       }
 
-      var0.method_5942().method_6337(var8.method_10263() + 0.5, var8.method_10264(), var8.method_10260() + 0.5, 1.25);
-      int var20 = var1.method_8390(
-            class_1309.class, new class_238(var8).method_1014(12.0), var0x -> var0x != null && var0x.method_5805() && var0x instanceof class_1569
+      var0.getNavigation().moveTo(var8.getX() + 0.5, var8.getY(), var8.getZ() + 0.5, 1.25);
+      int var20 = var1.getEntitiesOfClass(
+            LivingEntity.class, new AABB(var8).inflate(12.0), var0x -> var0x != null && var0x.isAlive() && var0x instanceof Enemy
          )
          .size();
       int var21 = 0;
       boolean var11 = false;
       boolean var12 = false;
-      class_2339 var13 = new class_2339();
+      MutableBlockPos var13 = new MutableBlockPos();
 
       for (byte var14 = -8; var14 <= 8; var14 += 2) {
          for (byte var15 = -4; var15 <= 4; var15 += 2) {
             for (byte var16 = -8; var16 <= 8; var16 += 2) {
-               var13.method_10103(var8.method_10263() + var14, var8.method_10264() + var15, var8.method_10260() + var16);
-               if (var1.method_8477(var13)) {
-                  class_2680 var17 = var1.method_8320(var13);
-                  if (!var17.method_26215()) {
-                     class_2248 var18 = var17.method_26204();
-                     if (var18 == class_2246.field_10164) {
+               var13.set(var8.getX() + var14, var8.getY() + var15, var8.getZ() + var16);
+               if (var1.isLoaded(var13)) {
+                  BlockState var17 = var1.getBlockState(var13);
+                  if (!var17.isAir()) {
+                     Block var18 = var17.getBlock();
+                     if (var18 == Blocks.LAVA) {
                         var11 = true;
                      } else {
-                        String var19 = class_7923.field_41175.method_10221(var18).method_12832();
+                        String var19 = BuiltInRegistries.BLOCK.getKey(var18).getPath();
                         if (var19.endsWith("_ore") || var19.equals("ancient_debris")) {
                            var21++;
                         } else if (var19.contains("chest")) {
@@ -1513,12 +1513,12 @@ public final class BoryaAddonBridge {
       }
 
       String var23 = "Разведка (" + ruDirName(var6) + "): " + String.join(", ", var22);
-      BoryaAiMemory.recordEvent(BoryaAiMemory.key(var2.method_5667(), var0.method_5667()), var23);
+      BoryaAiMemory.recordEvent(BoryaAiMemory.key(var2.getUUID(), var0.getUUID()), var23);
       BoryaReactionAnimHelper.playEmote(var0, var1, 20, 45);
       return true;
    }
 
-   public static boolean executeAction(BoryaEntity var0, class_3218 var1, class_3222 var2, String var3, String var4, BoryaActionBridge.AimSnapshot var5) {
+   public static boolean executeAction(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, String var3, String var4, BoryaActionBridge.AimSnapshot var5) {
       if (var0 != null && var1 != null && var2 != null && var3 != null) {
          String var6 = var4 != null ? var4.trim() : "";
          switch (var3) {
@@ -1530,13 +1530,13 @@ public final class BoryaAddonBridge {
                stopCurrentTasks(var0);
                BoryaPortalAndSleepHelper.cancelSleep(var0);
                BoryaFollowHelper.onClearedStayMode(var0);
-               if (var0.method_5765()) {
-                  var0.method_5848();
+               if (var0.isPassenger()) {
+                  var0.stopRiding();
                }
 
-               var0.method_5942().method_6340();
-               var0.sendTo(var2.method_24515());
-               var0.method_5942().method_6335(var2, 1.22);
+               var0.getNavigation().stop();
+               var0.sendTo(var2.blockPosition());
+               var0.getNavigation().moveTo(var2, 1.22);
                return true;
             case "stay":
                stopCurrentTasks(var0);
@@ -1545,17 +1545,17 @@ public final class BoryaAddonBridge {
             case "stop":
                stopCurrentTasks(var0);
                var0.stop();
-               var0.method_5942().method_6340();
+               var0.getNavigation().stop();
                return true;
             case "home":
                stopCurrentTasks(var0);
                var0.flip("ходить за мной", false);
                BoryaFollowHelper.onSentHome(var0);
                BoryaFollowHelper.onClearedStayMode(var0);
-               var0.method_5942().method_6340();
+               var0.getNavigation().stop();
                HomeMemory.Дом var20 = var0.дом() != null ? var0.дом().дом() : null;
                if (var20 != null) {
-                  var0.sendTo(class_2338.method_49637(var20.x(), var20.низ() + 1, var20.z()));
+                  var0.sendTo(BlockPos.containing(var20.x(), var20.низ() + 1, var20.z()));
                } else {
                   var0.stop();
                }
@@ -1650,11 +1650,11 @@ public final class BoryaAddonBridge {
                }
 
                List var22 = TargetedMineLogic.findSafeResourceBlocks(
-                  var1, var0, var2.method_24515(), 48, var0x -> var0x.method_26164(class_3481.field_15475), 12, true
+                  var1, var0, var2.blockPosition(), 48, var0x -> var0x.is(BlockTags.LOGS), 12, true
                );
                if (var22.isEmpty()) {
                   var22 = TargetedMineLogic.findSafeResourceBlocks(
-                     var1, var0, var0.method_24515(), 48, var0x -> var0x.method_26164(class_3481.field_15475), 12, true
+                     var1, var0, var0.blockPosition(), 48, var0x -> var0x.is(BlockTags.LOGS), 12, true
                   );
                }
 
@@ -1724,17 +1724,17 @@ public final class BoryaAddonBridge {
                if (BoryaVehicleHelper.isRidingMinecart(var0)) {
                   return BoryaVehicleHelper.requestDismountMinecart(var0, var1, var2);
                } else {
-                  if (var0.method_5765()) {
-                     var0.method_5848();
+                  if (var0.isPassenger()) {
+                     var0.stopRiding();
                      return true;
                   }
 
                   return false;
                }
             case "jump":
-               if (var0.method_24828() && !var0.method_5765() && !var0.method_6113()) {
-                  var0.method_5993().method_6233();
-                  var0.method_6104(class_1268.field_5808);
+               if (var0.onGround() && !var0.isPassenger() && !var0.isSleeping()) {
+                  var0.getJumpControl().jump();
+                  var0.swing(InteractionHand.MAIN_HAND);
                }
 
                return true;

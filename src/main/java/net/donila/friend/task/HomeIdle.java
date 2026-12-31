@@ -8,9 +8,9 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.WalkerEntity;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.meter.Tiredness;
-import net.minecraft.class_1308;
-import net.minecraft.class_2338;
-import net.minecraft.class_3218;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 
 public final class HomeIdle implements Task {
    static final int RANK = 0;
@@ -50,9 +50,9 @@ public final class HomeIdle implements Task {
    private static Set<UUID> знаетЗлых(BoryaEntity who) {
       Set<UUID> кто = new HashSet<>();
 
-      for (class_1308 м : who.враги().злые()) {
-         if (м.method_5805() && !м.method_31481() && м.method_5739(who) <= 24.0 && who.враги().знает(м)) {
-            кто.add(м.method_5667());
+      for (Mob м : who.враги().злые()) {
+         if (м.isAlive() && !м.isRemoved() && м.distanceTo(who) <= 24.0 && who.враги().знает(м)) {
+            кто.add(м.getUUID());
          }
       }
 
@@ -62,13 +62,13 @@ public final class HomeIdle implements Task {
    private boolean обойтиЗаново(BoryaEntity who, long сейчас) {
       boolean вКруге = false;
 
-      for (class_1308 м : who.враги().злые()) {
-         if (м.method_5805() && !м.method_31481() && !(м.method_5739(who) > 24.0) && who.враги().знает(м)) {
-            if (!this.обходил.contains(м.method_5667())) {
+      for (Mob м : who.враги().злые()) {
+         if (м.isAlive() && !м.isRemoved() && !(м.distanceTo(who) > 24.0) && who.враги().знает(м)) {
+            if (!this.обходил.contains(м.getUUID())) {
                return true;
             }
 
-            вКруге |= м.method_5739(who) < 16.0;
+            вКруге |= м.distanceTo(who) < 16.0;
          }
       }
 
@@ -92,7 +92,7 @@ public final class HomeIdle implements Task {
 
    @Override
    public boolean claims(BoryaEntity who) {
-      return who.уДома() && who.дом().дом() != null && !who.method_6113() && !who.вОбмороке();
+      return who.уДома() && who.дом().дом() != null && !who.isSleeping() && !who.вОбмороке();
    }
 
    @Override
@@ -110,25 +110,25 @@ public final class HomeIdle implements Task {
    @Override
    public void tick(BoryaEntity who) {
       HomeMemory.Дом дом = who.дом().дом();
-      if (дом != null && who.method_37908() instanceof class_3218 мир) {
+      if (дом != null && who.level() instanceof ServerLevel мир) {
          boolean идёт = this.trip >= 0 && who.trip() == this.trip;
          int способ = WalkerEntity.СПОСОБ_ЗЛЫЕ;
          if (способ >= 1 && who.ищетДорогу()) {
-            this.обходилВ = мир.method_8510();
+            this.обходилВ = мир.getGameTime();
          }
 
          if (способ <= 2
             && идёт
-            && who.field_6012 % 10 == 0
+            && who.tickCount % 10 == 0
             && who.вПутиДомой()
             && (способ < 1 || !who.ищетДорогу())
-            && this.обойтиЗаново(who, мир.method_8510())) {
+            && this.обойтиЗаново(who, мир.getGameTime())) {
             this.trip = -1;
             this.идтиНеРаньше = 0L;
             идёт = false;
          }
 
-         double отДома = Math.hypot(who.method_23317() - дом.x(), who.method_23321() - дом.z());
+         double отДома = Math.hypot(who.getX() - дом.x(), who.getZ() - дом.z());
          if (отДома <= 6.0 || отДома <= 32.0 && this.неВышло > 1) {
             this.сперваДомой = false;
             who.домДошёл(true);
@@ -149,13 +149,13 @@ public final class HomeIdle implements Task {
             }
          } else {
             this.броситьЖизнь(who);
-            if (мир.method_8510() % 20L == 0L && (this.неВышло > 1 || who.шахта().нельзяЗаТобой() && who.шахта().онГлубоко()) && Teleport.выбраться(who, дом)) {
+            if (мир.getGameTime() % 20L == 0L && (this.неВышло > 1 || who.шахта().нельзяЗаТобой() && who.шахта().онГлубоко()) && Teleport.выбраться(who, дом)) {
                this.trip = -1;
                this.неВышло = 0;
                this.идтиНеРаньше = 0L;
             } else {
-               if (!идёт && мир.method_8510() >= this.идтиНеРаньше) {
-                  class_2338 куда = class_2338.method_49637(дом.x(), дом.низ(), дом.z());
+               if (!идёт && мир.getGameTime() >= this.идтиНеРаньше) {
+                  BlockPos куда = BlockPos.containing(дом.x(), дом.низ(), дом.z());
                   if (this.trip >= 0) {
                      this.неВышло++;
                   }
@@ -163,13 +163,13 @@ public final class HomeIdle implements Task {
                   who.hurry(true);
                   who.вплавь(!Tiredness.устал(who));
                   this.обходил = знаетЗлых(who);
-                  this.обходилВ = мир.method_8510();
+                  this.обходилВ = мир.getGameTime();
                   this.trip = who.sendTo(куда) ? who.trip() : -1;
                   if (this.trip < 0) {
                      this.неВышло++;
                   }
 
-                  this.идтиНеРаньше = мир.method_8510() + (this.неВышло > 1 ? 200 : 40);
+                  this.идтиНеРаньше = мир.getGameTime() + (this.неВышло > 1 ? 200 : 40);
                   this.делает = this.неВышло > 1 ? "не может дойти домой" : "идёт домой";
                }
             }

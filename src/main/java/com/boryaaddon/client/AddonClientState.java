@@ -7,7 +7,7 @@ import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-import net.minecraft.class_3532;
+import net.minecraft.util.Mth;
 
 public final class AddonClientState {
    private static final Map<AddonBranch, AddonClientState.ClientBranch> BRANCHES = new EnumMap<>(AddonBranch.class);
@@ -105,7 +105,7 @@ public final class AddonClientState {
       if (var0 != null) {
          AddonClientState.ClientBranch var2 = get(var0);
          if (var1 > var2.shownTier) {
-            var2.shownTier = class_3532.method_15340(var1, 1, 5);
+            var2.shownTier = Mth.clamp(var1, 1, 5);
          }
       }
    }
@@ -137,7 +137,7 @@ public final class AddonClientState {
          }
 
          int var2 = this.xpNeeded(var1);
-         return var2 <= 0 ? 1.0F : class_3532.method_15363((float)this.xp / var2, 0.0F, 1.0F);
+         return var2 <= 0 ? 1.0F : Mth.clamp((float)this.xp / var2, 0.0F, 1.0F);
       }
 
       public int tier(AddonBranch var1) {

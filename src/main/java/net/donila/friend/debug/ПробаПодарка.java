@@ -1,6 +1,6 @@
 package net.donila.friend.debug;
 
-import net.minecraft.class_1657;
+import net.minecraft.world.entity.player.Player;
 
 public final class ПробаПодарка {
    public static final String ТЕГ = "mcfriend.proba_podarka";
@@ -11,7 +11,7 @@ public final class ПробаПодарка {
    }
 
    public static void сказать(
-      class_1657 кто,
+      Player кто,
       String что,
       double p,
       boolean подарок,

@@ -1,24 +1,24 @@
 package net.donila.friend.debug;
 
 import net.donila.friend.McFriend;
-import net.minecraft.class_2540;
-import net.minecraft.class_8710;
-import net.minecraft.class_9139;
-import net.minecraft.class_8710.class_9154;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
 
-public record ChiselMode(boolean on) implements class_8710 {
-   public static final class_9154<ChiselMode> TYPE = new class_9154(McFriend.id("chisel_mode"));
-   public static final class_9139<class_2540, ChiselMode> CODEC = class_8710.method_56484(ChiselMode::write, ChiselMode::read);
+public record ChiselMode(boolean on) implements CustomPacketPayload {
+   public static final Type<ChiselMode> TYPE = new Type(McFriend.id("chisel_mode"));
+   public static final StreamCodec<FriendlyByteBuf, ChiselMode> CODEC = CustomPacketPayload.codec(ChiselMode::write, ChiselMode::read);
 
-   public class_9154<? extends class_8710> method_56479() {
+   public Type<? extends CustomPacketPayload> type() {
       return TYPE;
    }
 
-   private void write(class_2540 buf) {
-      buf.method_52964(this.on);
+   private void write(FriendlyByteBuf buf) {
+      buf.writeBoolean(this.on);
    }
 
-   private static ChiselMode read(class_2540 buf) {
+   private static ChiselMode read(FriendlyByteBuf buf) {
       return new ChiselMode(buf.readBoolean());
    }
 }

@@ -3,7 +3,7 @@ package com.boryaaddon.mixin;
 import com.boryaaddon.ai.CoreBugFixHooks;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.task.Teleport;
-import net.minecraft.class_1657;
+import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Desc;
@@ -21,36 +21,36 @@ public abstract class BoryaNoTeleportMixin {
    }
 
    @Inject(
-      target = @Desc(value = "поближе", args = {BoryaEntity.class, class_1657.class}, ret = boolean.class),
+      target = @Desc(value = "поближе", args = {BoryaEntity.class, Player.class}, ret = boolean.class),
       at = @At("HEAD"),
       cancellable = true,
       remap = false
    )
-   private static void boryaaddon$blockAutoTeleportCloser(BoryaEntity var0, class_1657 var1, CallbackInfoReturnable<Boolean> var2) {
+   private static void boryaaddon$blockAutoTeleportCloser(BoryaEntity var0, Player var1, CallbackInfoReturnable<Boolean> var2) {
       if (CoreBugFixHooks.isAutoTeleportDisabled(var0, var1)) {
          var2.setReturnValue(false);
       }
    }
 
    @Inject(
-      target = @Desc(value = "заСпину", args = {BoryaEntity.class, class_1657.class, double.class}, ret = boolean.class),
+      target = @Desc(value = "заСпину", args = {BoryaEntity.class, Player.class, double.class}, ret = boolean.class),
       at = @At("HEAD"),
       cancellable = true,
       remap = false
    )
-   private static void boryaaddon$blockAutoTeleportBehind(BoryaEntity var0, class_1657 var1, double var2, CallbackInfoReturnable<Boolean> var4) {
+   private static void boryaaddon$blockAutoTeleportBehind(BoryaEntity var0, Player var1, double var2, CallbackInfoReturnable<Boolean> var4) {
       if (CoreBugFixHooks.isAutoTeleportDisabled(var0, var1)) {
          var4.setReturnValue(false);
       }
    }
 
    @Inject(
-      target = @Desc(value = "кТебеНетДороги", args = {BoryaEntity.class, class_1657.class, String.class}, ret = boolean.class),
+      target = @Desc(value = "кТебеНетДороги", args = {BoryaEntity.class, Player.class, String.class}, ret = boolean.class),
       at = @At("HEAD"),
       cancellable = true,
       remap = false
    )
-   private static void boryaaddon$blockAutoTeleportNoPath(BoryaEntity var0, class_1657 var1, String var2, CallbackInfoReturnable<Boolean> var3) {
+   private static void boryaaddon$blockAutoTeleportNoPath(BoryaEntity var0, Player var1, String var2, CallbackInfoReturnable<Boolean> var3) {
       if (CoreBugFixHooks.isAutoTeleportDisabled(var0, var1)) {
          var3.setReturnValue(false);
       }

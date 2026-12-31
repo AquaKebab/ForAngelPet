@@ -11,32 +11,32 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_1263;
-import net.minecraft.class_1268;
-import net.minecraft.class_1297;
-import net.minecraft.class_1304;
-import net.minecraft.class_1542;
-import net.minecraft.class_1657;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_1810;
-import net.minecraft.class_2246;
-import net.minecraft.class_2248;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_2398;
-import net.minecraft.class_243;
-import net.minecraft.class_2586;
-import net.minecraft.class_2680;
-import net.minecraft.class_2818;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3417;
-import net.minecraft.class_3419;
-import net.minecraft.class_4836;
-import net.minecraft.class_7923;
-import net.minecraft.class_2350.class_2353;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.PickaxeItem;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.monster.piglin.Piglin;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Direction.Plane;
 import net.minecraft.server.MinecraftServer;
 
 public final class PiglinBarterHelper {
@@ -84,13 +84,13 @@ public final class PiglinBarterHelper {
          return false;
       }
 
-      PiglinBarterHelper.BarterState var1 = STATES.get(var0.method_5667());
+      PiglinBarterHelper.BarterState var1 = STATES.get(var0.getUUID());
       return var1 != null && (var1.activeOrder || var1.searchMode != 0);
    }
 
-   public static void stopBarter(BoryaEntity var0, class_3222 var1, boolean var2) {
+   public static void stopBarter(BoryaEntity var0, ServerPlayer var1, boolean var2) {
       if (var0 != null) {
-         PiglinBarterHelper.BarterState var3 = STATES.get(var0.method_5667());
+         PiglinBarterHelper.BarterState var3 = STATES.get(var0.getUUID());
          if (var3 != null) {
             var3.activeOrder = false;
             var3.searchMode = 0;
@@ -99,12 +99,12 @@ public final class PiglinBarterHelper {
          }
 
          if (var2) {
-            AddonSpeech.speakExact(var0, "Хорошо, заканчиваю торговать с пиглинами!", "спокойно", 3, (String)null, var1 != null ? var1.method_33571() : null);
+            AddonSpeech.speakExact(var0, "Хорошо, заканчиваю торговать с пиглинами!", "спокойно", 3, (String)null, var1 != null ? var1.getEyePosition() : null);
          }
       }
    }
 
-   public static boolean toggleBarter(BoryaEntity var0, class_3218 var1, class_3222 var2) {
+   public static boolean toggleBarter(BoryaEntity var0, ServerLevel var1, ServerPlayer var2) {
       if (isBarteringActive(var0)) {
          stopBarter(var0, var2, true);
          return true;
@@ -113,8 +113,8 @@ public final class PiglinBarterHelper {
       }
    }
 
-   public static boolean requestBarter(BoryaEntity var0, class_3218 var1, class_3222 var2) {
-      if (var0 == null || var1 == null || !var0.method_5805() || var0.погиб() || var0.вОбмороке() || var0.method_6113()) {
+   public static boolean requestBarter(BoryaEntity var0, ServerLevel var1, ServerPlayer var2) {
+      if (var0 == null || var1 == null || !var0.isAlive() || var0.погиб() || var0.вОбмороке() || var0.isSleeping()) {
          return false;
       } else if (!AddonSkillsData.has(AddonSkill.NETHER_PIGLIN_BARTER)) {
          AddonSpeech.speakExact(
@@ -123,28 +123,28 @@ public final class PiglinBarterHelper {
             "вопрос",
             6,
             (String)null,
-            var2 != null ? var2.method_33571() : null
+            var2 != null ? var2.getEyePosition() : null
          );
          return true;
       } else {
-         long var3 = var1.method_8510();
+         long var3 = var1.getGameTime();
          PortalAndDimensionHelper.interruptCompetingTasks(var0);
          PortalAndDimensionHelper.markPlayerCommandPriority(var0, var3, 1800L);
-         PiglinBarterHelper.BarterState var5 = STATES.computeIfAbsent(var0.method_5667(), var0x -> new PiglinBarterHelper.BarterState());
+         PiglinBarterHelper.BarterState var5 = STATES.computeIfAbsent(var0.getUUID(), var0x -> new PiglinBarterHelper.BarterState());
          var5.activeOrder = true;
          var5.orderUntilTick = var3 + 2400L;
          var5.spentGoldThisSession = 0;
-         var5.requesterId = var2 != null ? var2.method_5667() : null;
+         var5.requesterId = var2 != null ? var2.getUUID() : null;
          checkAndEquipRealGoldArmor(var0, var1, var2, var5, var3, true);
          if (countGoldIngots(var0) <= 0) {
             var5.awaitingGoldPermission = true;
             var5.permissionUntilTick = var3 + 400L;
             var5.nextAskGoldTick = var3 + 500L;
             String var7 = NO_GOLD_ASK_LINES[RNG.nextInt(NO_GOLD_ASK_LINES.length)];
-            AddonSpeech.speakExact(var0, var7, "вопрос", 6, (String)null, var2 != null ? var2.method_33571() : null);
+            AddonSpeech.speakExact(var0, var7, "вопрос", 6, (String)null, var2 != null ? var2.getEyePosition() : null);
             return true;
          } else {
-            class_4836 var6 = findNearestCalmPiglin(var1, var0, 28.0);
+            Piglin var6 = findNearestCalmPiglin(var1, var0, 28.0);
             if (var6 == null) {
                AddonSpeech.speakExact(
                   var0,
@@ -152,7 +152,7 @@ public final class PiglinBarterHelper {
                   "вопрос",
                   6,
                   (String)null,
-                  var2 != null ? var2.method_33571() : null
+                  var2 != null ? var2.getEyePosition() : null
                );
                return true;
             } else {
@@ -162,9 +162,9 @@ public final class PiglinBarterHelper {
                   "радость",
                   9,
                   (String)null,
-                  var6.method_33571()
+                  var6.getEyePosition()
                );
-               var0.method_5942().method_6335(var6, 1.2);
+               var0.getNavigation().moveTo(var6, 1.2);
                return true;
             }
          }
@@ -177,8 +177,8 @@ public final class PiglinBarterHelper {
       }
    }
 
-   public static boolean tryHandleChat(BoryaEntity var0, class_3218 var1, class_3222 var2, String var3) {
-      if (var0 == null || var1 == null || var2 == null || var3 == null || !var0.method_5805() || var0.погиб() || var0.вОбмороке()) {
+   public static boolean tryHandleChat(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, String var3) {
+      if (var0 == null || var1 == null || var2 == null || var3 == null || !var0.isAlive() || var0.погиб() || var0.вОбмороке()) {
          return false;
       }
 
@@ -186,8 +186,8 @@ public final class PiglinBarterHelper {
          return false;
       }
 
-      long var4 = var1.method_8510();
-      PiglinBarterHelper.BarterState var6 = STATES.get(var0.method_5667());
+      long var4 = var1.getGameTime();
+      PiglinBarterHelper.BarterState var6 = STATES.get(var0.getUUID());
       if (var6 != null && var6.awaitingGoldPermission && var4 <= var6.permissionUntilTick) {
          boolean var7 = var3.contains("сундук") || var3.contains("поищи") || var3.contains("возьми");
          boolean var8 = var3.contains("копай") || var3.contains("накопай") || var3.contains("добудь") || var3.contains("руду");
@@ -202,7 +202,7 @@ public final class PiglinBarterHelper {
          if (var10) {
             var6.awaitingGoldPermission = false;
             var6.activeOrder = false;
-            AddonSpeech.speakExact(var0, "Понял, тогда жду золотые слитки от тебя!", "радость", 9, (String)null, var2.method_33571());
+            AddonSpeech.speakExact(var0, "Понял, тогда жду золотые слитки от тебя!", "радость", 9, (String)null, var2.getEyePosition());
             return true;
          }
 
@@ -235,57 +235,57 @@ public final class PiglinBarterHelper {
       }
    }
 
-   private static boolean startGoldSearch(BoryaEntity var0, class_3218 var1, class_3222 var2, PiglinBarterHelper.BarterState var3, int var4, long var5) {
+   private static boolean startGoldSearch(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, PiglinBarterHelper.BarterState var3, int var4, long var5) {
       if (var4 == 1) {
-         class_2338 var9 = findNearbyChestWithGold(var1, var0.method_24515(), 18);
+         BlockPos var9 = findNearbyChestWithGold(var1, var0.blockPosition(), 18);
          if (var9 != null) {
             var3.searchMode = 1;
             var3.searchTarget = var9;
             var3.searchUntilTick = var5 + 360L;
-            AddonSpeech.speakExact(var0, "Отлично, видел тут сундук с золотом! Сейчас сбегаю заберу!", "радость", 9, (String)null, class_243.method_24953(var9));
-            class_243 var10 = CoreBugFixHooks.findAdjacentStandablePos(var0, var9);
-            var0.method_5942().method_6337(var10.field_1352, var10.field_1351, var10.field_1350, 1.2);
+            AddonSpeech.speakExact(var0, "Отлично, видел тут сундук с золотом! Сейчас сбегаю заберу!", "радость", 9, (String)null, Vec3.atCenterOf(var9));
+            Vec3 var10 = CoreBugFixHooks.findAdjacentStandablePos(var0, var9);
+            var0.getNavigation().moveTo(var10.x, var10.y, var10.z, 1.2);
             return true;
          } else {
             return false;
          }
       } else {
-         class_2338 var7 = findNearbyGoldOre(var1, var0.method_24515(), 16);
+         BlockPos var7 = findNearbyGoldOre(var1, var0.blockPosition(), 16);
          if (var7 != null) {
             var3.searchMode = 2;
             var3.searchTarget = var7;
             var3.searchUntilTick = var5 + 400L;
             AddonSpeech.speakExact(
-               var0, "Есть! Вижу золотую руду неподалёку, сейчас добуду и пойдём торговать!", "радость", 9, (String)null, class_243.method_24953(var7)
+               var0, "Есть! Вижу золотую руду неподалёку, сейчас добуду и пойдём торговать!", "радость", 9, (String)null, Vec3.atCenterOf(var7)
             );
-            class_243 var8 = CoreBugFixHooks.findAdjacentStandablePos(var0, var7);
-            var0.method_5942().method_6337(var8.field_1352, var8.field_1351, var8.field_1350, 1.2);
+            Vec3 var8 = CoreBugFixHooks.findAdjacentStandablePos(var0, var7);
+            var0.getNavigation().moveTo(var8.x, var8.y, var8.z, 1.2);
             return true;
          } else {
             AddonSpeech.speakExact(
-               var0, "Ни в сундуках, ни в стенах рядом золота не нашёл! Поделишься слитками?", "вопрос", 6, (String)null, var2.method_33571()
+               var0, "Ни в сундуках, ни в стенах рядом золота не нашёл! Поделишься слитками?", "вопрос", 6, (String)null, var2.getEyePosition()
             );
             return false;
          }
       }
    }
 
-   public static void tick(BoryaEntity var0, class_3218 var1, long var2) {
-      if (var0 != null && var1 != null && var0.method_5805() && !var0.погиб() && !var0.вОбмороке() && !var0.method_6113() && !ElytraFlightHelper.isFlying(var0)
+   public static void tick(BoryaEntity var0, ServerLevel var1, long var2) {
+      if (var0 != null && var1 != null && var0.isAlive() && !var0.погиб() && !var0.вОбмороке() && !var0.isSleeping() && !ElytraFlightHelper.isFlying(var0)
          )
        {
-         PiglinBarterHelper.BarterState var4 = STATES.computeIfAbsent(var0.method_5667(), var0x -> new PiglinBarterHelper.BarterState());
+         PiglinBarterHelper.BarterState var4 = STATES.computeIfAbsent(var0.getUUID(), var0x -> new PiglinBarterHelper.BarterState());
          if (PortalAndDimensionHelper.isNether(var1) && var2 % 32L == 0L) {
-            List var5 = var1.method_8390(class_4836.class, var0.method_5829().method_1014(20.0), var0x -> var0x.method_5805());
+            List var5 = var1.getEntitiesOfClass(Piglin.class, var0.getBoundingBox().inflate(20.0), var0x -> var0x.isAlive());
             if (!var5.isEmpty()) {
-               class_3222 var6 = findNearestPlayer(var1, var0, 24.0);
+               ServerPlayer var6 = findNearestPlayer(var1, var0, 24.0);
                checkAndEquipRealGoldArmor(var0, var1, var6, var4, var2, false);
             }
          }
 
          if (AddonSkillsData.has(AddonSkill.NETHER_PIGLIN_BARTER)) {
             if (var4.searchMode != 0 && var4.searchTarget != null) {
-               if (var2 <= var4.searchUntilTick && var1.method_8477(var4.searchTarget)) {
+               if (var2 <= var4.searchUntilTick && var1.isLoaded(var4.searchTarget)) {
                   if (CoreBugFixHooks.hasDirectBlockReach(var0, var1, var4.searchTarget, 2.35, 2.6)) {
                      if (var4.searchMode == 1) {
                         int var26 = takeGoldFromChest(var1, var4.searchTarget, var0);
@@ -298,7 +298,7 @@ public final class PiglinBarterHelper {
                               "радость",
                               9,
                               (String)null,
-                              (class_243)null
+                              (Vec3)null
                            );
                            var4.activeOrder = true;
                            var4.orderUntilTick = var2 + 1800L;
@@ -306,7 +306,7 @@ public final class PiglinBarterHelper {
                      } else if (var4.searchMode == 2) {
                         if (mineGoldOreAt(var1, var4.searchTarget, var0)) {
                            if (countGoldIngots(var0) > 0) {
-                              AddonSpeech.speakExact(var0, "Добыл золота и сложил слиток! Пора к пиглинам!", "радость", 9, (String)null, (class_243)null);
+                              AddonSpeech.speakExact(var0, "Добыл золота и сложил слиток! Пора к пиглинам!", "радость", 9, (String)null, (Vec3)null);
                               var4.activeOrder = true;
                               var4.orderUntilTick = var2 + 1800L;
                            } else {
@@ -316,7 +316,7 @@ public final class PiglinBarterHelper {
                                  "спокойно",
                                  3,
                                  (String)null,
-                                 (class_243)null
+                                 (Vec3)null
                               );
                               var4.activeOrder = false;
                            }
@@ -326,8 +326,8 @@ public final class PiglinBarterHelper {
                         var4.searchTarget = null;
                      }
                   } else if (var2 % 16L == 0L) {
-                     class_243 var27 = CoreBugFixHooks.findAdjacentStandablePos(var0, var4.searchTarget);
-                     var0.method_5942().method_6337(var27.field_1352, var27.field_1351, var27.field_1350, 1.2);
+                     Vec3 var27 = CoreBugFixHooks.findAdjacentStandablePos(var0, var4.searchTarget);
+                     var0.getNavigation().moveTo(var27.x, var27.y, var27.z, 1.2);
                   }
 
                   return;
@@ -343,10 +343,10 @@ public final class PiglinBarterHelper {
                if (var4.spentGoldThisSession >= 64) {
                   var4.activeOrder = false;
                   AddonSpeech.speakExact(
-                     var0, "Потратил уже целый стак золота (64 шт.) — заканчиваю торговлю, разбирай добычу!", "радость", 9, "CELEBRATE_HOP", (class_243)null
+                     var0, "Потратил уже целый стак золота (64 шт.) — заканчиваю торговлю, разбирай добычу!", "радость", 9, "CELEBRATE_HOP", (Vec3)null
                   );
                } else {
-                  class_4836 var25 = findNearestCalmPiglin(var1, var0, 24.0);
+                  Piglin var25 = findNearestCalmPiglin(var1, var0, 24.0);
                   if (var25 != null) {
                      int var28 = countGoldIngots(var0);
                      if (var28 <= 0) {
@@ -356,19 +356,19 @@ public final class PiglinBarterHelper {
                            var4.permissionUntilTick = var2 + 400L;
                            var4.activeOrder = false;
                            AddonSpeech.speakExact(
-                              var0, NO_GOLD_ASK_LINES[RNG.nextInt(NO_GOLD_ASK_LINES.length)], "вопрос", 6, (String)null, var25.method_33571()
+                              var0, NO_GOLD_ASK_LINES[RNG.nextInt(NO_GOLD_ASK_LINES.length)], "вопрос", 6, (String)null, var25.getEyePosition()
                            );
                         }
                      } else {
-                        double var7 = var0.method_5858(var25);
+                        double var7 = var0.distanceToSqr(var25);
                         if (var7 > 18.0) {
                            if (var2 % 12L == 0L) {
-                              var0.method_5942().method_6335(var25, 1.2);
+                              var0.getNavigation().moveTo(var25, 1.2);
                            }
                         } else {
-                           if (!var4.pittedPiglins.contains(var25.method_5667()) && !isInTwoBlockPit(var1, var25.method_24515())) {
+                           if (!var4.pittedPiglins.contains(var25.getUUID()) && !isInTwoBlockPit(var1, var25.blockPosition())) {
                               if (tryDigSpeedrunnerPit(var1, var0, var25)) {
-                                 var4.pittedPiglins.add(var25.method_5667());
+                                 var4.pittedPiglins.add(var25.getUUID());
                                  if (var4.pittedPiglins.size() > 32) {
                                     var4.pittedPiglins.clear();
                                  }
@@ -379,19 +379,19 @@ public final class PiglinBarterHelper {
                                     "радость",
                                     9,
                                     (String)null,
-                                    var25.method_33571()
+                                    var25.getEyePosition()
                                  );
                               } else {
-                                 var4.pittedPiglins.add(var25.method_5667());
+                                 var4.pittedPiglins.add(var25.getUUID());
                               }
                            }
 
                            collectAndEvaluateBarterDrops(var1, var0, var25, var4, var2);
                            if (var2 >= var4.nextTradeTick) {
-                              List var9 = var1.method_8390(
-                                 class_1542.class,
-                                 var25.method_5829().method_1014(3.0),
-                                 var0x -> var0x.method_5805() && var0x.method_6983().method_31574(class_1802.field_8695)
+                              List var9 = var1.getEntitiesOfClass(
+                                 ItemEntity.class,
+                                 var25.getBoundingBox().inflate(3.0),
+                                 var0x -> var0x.isAlive() && var0x.getItem().is(Items.GOLD_INGOT)
                               );
                               if (var9.isEmpty()) {
                                  int var10 = 64 - var4.spentGoldThisSession;
@@ -399,31 +399,31 @@ public final class PiglinBarterHelper {
                                  if (var11 > 0 && consumeGoldIngots(var0, var11)) {
                                     var4.spentGoldThisSession += var11;
                                     var4.nextTradeTick = var2 + 90L;
-                                    PortalAndDimensionHelper.facePointSmoothly(var0, var25.method_33571());
-                                    class_243 var12 = var0.method_33571();
-                                    class_243 var13 = var25.method_33571();
-                                    class_243 var14 = var13.method_1020(var12);
-                                    double var15 = Math.max(0.1, var14.method_1033());
-                                    double var17 = var14.field_1352 / var15 * 0.24;
+                                    PortalAndDimensionHelper.facePointSmoothly(var0, var25.getEyePosition());
+                                    Vec3 var12 = var0.getEyePosition();
+                                    Vec3 var13 = var25.getEyePosition();
+                                    Vec3 var14 = var13.subtract(var12);
+                                    double var15 = Math.max(0.1, var14.length());
+                                    double var17 = var14.x / var15 * 0.24;
                                     double var19 = 0.16;
-                                    double var21 = var14.field_1350 / var15 * 0.24;
-                                    class_1542 var23 = new class_1542(
+                                    double var21 = var14.z / var15 * 0.24;
+                                    ItemEntity var23 = new ItemEntity(
                                        var1,
-                                       var12.field_1352,
-                                       var12.field_1351 - 0.2,
-                                       var12.field_1350,
-                                       new class_1799(class_1802.field_8695, var11),
+                                       var12.x,
+                                       var12.y - 0.2,
+                                       var12.z,
+                                       new ItemStack(Items.GOLD_INGOT, var11),
                                        var17,
                                        var19,
                                        var21
                                     );
-                                    var23.method_6982(8);
-                                    var1.method_8649(var23);
-                                    var0.method_6104(class_1268.field_5808);
-                                    var1.method_14199(
-                                       class_2398.field_11211, var13.field_1352, var13.field_1351 + 0.3, var13.field_1350, 6, 0.25, 0.25, 0.25, 0.02
+                                    var23.setPickUpDelay(8);
+                                    var1.addFreshEntity(var23);
+                                    var0.swing(InteractionHand.MAIN_HAND);
+                                    var1.sendParticles(
+                                       ParticleTypes.HAPPY_VILLAGER, var13.x, var13.y + 0.3, var13.z, 6, 0.25, 0.25, 0.25, 0.02
                                     );
-                                    MinecraftServer var24 = var1.method_8503();
+                                    MinecraftServer var24 = var1.getServer();
                                     if (var24 != null) {
                                        AddonSkillsData.get(var24).addXp(var24, AddonBranch.NETHER, 10 + var11 * 2);
                                     }
@@ -444,23 +444,23 @@ public final class PiglinBarterHelper {
    }
 
    private static void checkAndEquipRealGoldArmor(
-      BoryaEntity var0, class_3218 var1, class_3222 var2, PiglinBarterHelper.BarterState var3, long var4, boolean var6
+      BoryaEntity var0, ServerLevel var1, ServerPlayer var2, PiglinBarterHelper.BarterState var3, long var4, boolean var6
    ) {
       if (BagArmorRules.tierReady(2)) {
          if (!isWearingAnyGoldArmor(var0)) {
-            class_1263 var7 = var0.bag();
+            Container var7 = var0.bag();
             if (var7 != null) {
                int var8 = -1;
-               class_1304 var9 = null;
+               EquipmentSlot var9 = null;
                int var10 = -1;
-               boolean var11 = var0.method_6118(class_1304.field_6174).method_31574(class_1802.field_8833) || ElytraFlightHelper.isFlying(var0);
+               boolean var11 = var0.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA) || ElytraFlightHelper.isFlying(var0);
 
-               for (int var12 = 0; var12 < var7.method_5439(); var12++) {
-                  class_1799 var13 = var7.method_5438(var12);
-                  if (!var13.method_7960()) {
-                     class_1304 var14 = goldArmorSlot(var13.method_7909());
-                     if (var14 != null && (var14 != class_1304.field_6174 || !var11)) {
-                        int var15 = var14 == class_1304.field_6166 ? 4 : (var14 == class_1304.field_6169 ? 3 : (var14 == class_1304.field_6172 ? 2 : 1));
+               for (int var12 = 0; var12 < var7.getContainerSize(); var12++) {
+                  ItemStack var13 = var7.getItem(var12);
+                  if (!var13.isEmpty()) {
+                     EquipmentSlot var14 = goldArmorSlot(var13.getItem());
+                     if (var14 != null && (var14 != EquipmentSlot.CHEST || !var11)) {
+                        int var15 = var14 == EquipmentSlot.FEET ? 4 : (var14 == EquipmentSlot.HEAD ? 3 : (var14 == EquipmentSlot.LEGS ? 2 : 1));
                         if (var15 > var10) {
                            var10 = var15;
                            var8 = var12;
@@ -471,27 +471,27 @@ public final class PiglinBarterHelper {
                }
 
                if (var8 >= 0 && var9 != null) {
-                  class_1799 var16 = var7.method_5438(var8);
-                  class_1799 var17 = var0.method_6118(var9);
-                  var0.method_5673(var9, var16.method_7972());
+                  ItemStack var16 = var7.getItem(var8);
+                  ItemStack var17 = var0.getItemBySlot(var9);
+                  var0.setItemSlot(var9, var16.copy());
                   int var18 = AddonBoryaState.mainBagLimit(var7);
-                  if (var17.method_7960()) {
-                     var7.method_5447(var8, class_1799.field_8037);
-                  } else if (var8 >= var18 && !var7.method_5437(var8, var17)) {
-                     var7.method_5447(var8, class_1799.field_8037);
-                     AddonBoryaState.stowOrDrop(var0, var17.method_7972());
+                  if (var17.isEmpty()) {
+                     var7.setItem(var8, ItemStack.EMPTY);
+                  } else if (var8 >= var18 && !var7.canPlaceItem(var8, var17)) {
+                     var7.setItem(var8, ItemStack.EMPTY);
+                     AddonBoryaState.stowOrDrop(var0, var17.copy());
                   } else {
-                     var7.method_5447(var8, var17.method_7972());
+                     var7.setItem(var8, var17.copy());
                   }
 
-                  var7.method_5431();
+                  var7.setChanged();
                   AddonSpeech.speakExact(
                      var0,
                      "О, рядом пиглины! Хорошо, что у меня в мешке нашлась золотая броня — надеваю, чтоб не напали!",
                      "радость",
                      9,
                      (String)null,
-                     var2 != null ? var2.method_33571() : null
+                     var2 != null ? var2.getEyePosition() : null
                   );
                   var3.nextGoldArmorWarnTick = var4 + 1200L;
                   return;
@@ -506,7 +506,7 @@ public final class PiglinBarterHelper {
                   "испуг",
                   5,
                   (String)null,
-                  var2 != null ? var2.method_33571() : null
+                  var2 != null ? var2.getEyePosition() : null
                );
             }
          }
@@ -514,8 +514,8 @@ public final class PiglinBarterHelper {
    }
 
    private static boolean isWearingAnyGoldArmor(BoryaEntity var0) {
-      for (class_1304 var4 : new class_1304[]{class_1304.field_6169, class_1304.field_6174, class_1304.field_6172, class_1304.field_6166}) {
-         if (goldArmorSlot(var0.method_6118(var4).method_7909()) != null) {
+      for (EquipmentSlot var4 : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+         if (goldArmorSlot(var0.getItemBySlot(var4).getItem()) != null) {
             return true;
          }
       }
@@ -523,30 +523,30 @@ public final class PiglinBarterHelper {
       return false;
    }
 
-   private static class_1304 goldArmorSlot(class_1792 var0) {
+   private static EquipmentSlot goldArmorSlot(Item var0) {
       if (var0 == null) {
          return null;
       }
 
-      return switch (class_7923.field_41178.method_10221(var0).method_12832()) {
-         case "golden_helmet" -> class_1304.field_6169;
-         case "golden_chestplate" -> class_1304.field_6174;
-         case "golden_leggings" -> class_1304.field_6172;
-         case "golden_boots" -> class_1304.field_6166;
+      return switch (BuiltInRegistries.ITEM.getKey(var0).getPath()) {
+         case "golden_helmet" -> EquipmentSlot.HEAD;
+         case "golden_chestplate" -> EquipmentSlot.CHEST;
+         case "golden_leggings" -> EquipmentSlot.LEGS;
+         case "golden_boots" -> EquipmentSlot.FEET;
          default -> null;
       };
    }
 
-   private static boolean isInTwoBlockPit(class_3218 var0, class_2338 var1) {
+   private static boolean isInTwoBlockPit(ServerLevel var0, BlockPos var1) {
       if (var0 != null && var1 != null) {
-         class_2338[] var2 = new class_2338[]{var1.method_10095(), var1.method_10072(), var1.method_10078(), var1.method_10067()};
+         BlockPos[] var2 = new BlockPos[]{var1.north(), var1.south(), var1.east(), var1.west()};
 
-         for (class_2338 var6 : var2) {
-            if (var0.method_8320(var6).method_26220(var0, var6).method_1110()) {
+         for (BlockPos var6 : var2) {
+            if (var0.getBlockState(var6).getCollisionShape(var0, var6).isEmpty()) {
                return false;
             }
 
-            if (var0.method_8320(var6.method_10084()).method_26220(var0, var6.method_10084()).method_1110()) {
+            if (var0.getBlockState(var6.above()).getCollisionShape(var0, var6.above()).isEmpty()) {
                return false;
             }
          }
@@ -557,34 +557,34 @@ public final class PiglinBarterHelper {
       }
    }
 
-   private static boolean tryDigSpeedrunnerPit(class_3218 var0, BoryaEntity var1, class_4836 var2) {
-      class_2338 var3 = var2.method_24515();
-      class_2338 var4 = var3.method_10074();
-      class_2338 var5 = var4.method_10074();
-      class_2338 var6 = var5.method_10074();
+   private static boolean tryDigSpeedrunnerPit(ServerLevel var0, BoryaEntity var1, Piglin var2) {
+      BlockPos var3 = var2.blockPosition();
+      BlockPos var4 = var3.below();
+      BlockPos var5 = var4.below();
+      BlockPos var6 = var5.below();
       if (isSafeSoftDigBlock(var0, var4) && isSafeSoftDigBlock(var0, var5)) {
-         for (class_3222 var8 : var0.method_18456()) {
-            if (var8 != null && var8.method_5805() && var8.method_19538().method_1025(class_243.method_24953(var3)) <= 6.25) {
+         for (ServerPlayer var8 : var0.players()) {
+            if (var8 != null && var8.isAlive() && var8.position().distanceToSqr(Vec3.atCenterOf(var3)) <= 6.25) {
                return false;
             }
          }
 
-         for (class_2338 var10 : new class_2338[]{var4, var5}) {
-            for (class_2350 var12 : class_2353.field_11062) {
-               if (!var0.method_8316(var10.method_10093(var12)).method_15769()) {
+         for (BlockPos var10 : new BlockPos[]{var4, var5}) {
+            for (Direction var12 : Plane.HORIZONTAL) {
+               if (!var0.getFluidState(var10.relative(var12)).isEmpty()) {
                   return false;
                }
             }
          }
 
-         if (!var0.method_8320(var6).method_26220(var0, var6).method_1110()
-            && var0.method_8320(var6).method_26227().method_15769()
-            && var0.method_8320(var6).method_26204() != class_2246.field_10164) {
-            PortalAndDimensionHelper.facePointSmoothly(var1, class_243.method_24953(var4));
-            var1.method_6104(class_1268.field_5808);
-            var0.method_22352(var4, true);
-            var0.method_22352(var5, true);
-            var2.method_5859(var5.method_10263() + 0.5, var5.method_10264() + 0.05, var5.method_10260() + 0.5);
+         if (!var0.getBlockState(var6).getCollisionShape(var0, var6).isEmpty()
+            && var0.getBlockState(var6).getFluidState().isEmpty()
+            && var0.getBlockState(var6).getBlock() != Blocks.LAVA) {
+            PortalAndDimensionHelper.facePointSmoothly(var1, Vec3.atCenterOf(var4));
+            var1.swing(InteractionHand.MAIN_HAND);
+            var0.destroyBlock(var4, true);
+            var0.destroyBlock(var5, true);
+            var2.teleportTo(var5.getX() + 0.5, var5.getY() + 0.05, var5.getZ() + 0.5);
             return true;
          } else {
             return false;
@@ -594,9 +594,9 @@ public final class PiglinBarterHelper {
       }
    }
 
-   private static boolean isSafeSoftDigBlock(class_3218 var0, class_2338 var1) {
-      class_2248 var2 = var0.method_8320(var1).method_26204();
-      String var3 = class_7923.field_41175.method_10221(var2).method_12832();
+   private static boolean isSafeSoftDigBlock(ServerLevel var0, BlockPos var1) {
+      Block var2 = var0.getBlockState(var1).getBlock();
+      String var3 = BuiltInRegistries.BLOCK.getKey(var2).getPath();
       return "netherrack".equals(var3)
          || "basalt".equals(var3)
          || "blackstone".equals(var3)
@@ -609,22 +609,22 @@ public final class PiglinBarterHelper {
          || "warped_nylium".equals(var3);
    }
 
-   private static void collectAndEvaluateBarterDrops(class_3218 var0, BoryaEntity var1, class_4836 var2, PiglinBarterHelper.BarterState var3, long var4) {
-      List var6 = var0.method_8390(
-         class_1542.class,
-         var2.method_5829().method_1014(5.0),
+   private static void collectAndEvaluateBarterDrops(ServerLevel var0, BoryaEntity var1, Piglin var2, PiglinBarterHelper.BarterState var3, long var4) {
+      List var6 = var0.getEntitiesOfClass(
+         ItemEntity.class,
+         var2.getBoundingBox().inflate(5.0),
          var1x -> {
-            if (var1x.method_5805() && !var1x.method_6983().method_7960() && !var1x.method_6983().method_31574(class_1802.field_8695) && var1x.field_6012 > 14) {
-               class_1297 var2x = var1x.method_24921();
-               if (var2x instanceof class_3222) {
+            if (var1x.isAlive() && !var1x.getItem().isEmpty() && !var1x.getItem().is(Items.GOLD_INGOT) && var1x.tickCount > 14) {
+               Entity var2x = var1x.getOwner();
+               if (var2x instanceof ServerPlayer) {
                   return false;
                }
 
-               if (var2x != null && var2x.method_5667().equals(var2.method_5667())) {
+               if (var2x != null && var2x.getUUID().equals(var2.getUUID())) {
                   return true;
                }
 
-               String var3x = class_7923.field_41178.method_10221(var1x.method_6983().method_7909()).method_12832();
+               String var3x = BuiltInRegistries.ITEM.getKey(var1x.getItem().getItem()).getPath();
                return "ender_pearl".equals(var3x)
                   || "potion".equals(var3x)
                   || "splash_potion".equals(var3x)
@@ -639,25 +639,25 @@ public final class PiglinBarterHelper {
             }
          }
       );
-      class_1263 var7 = var1.bag();
+      Container var7 = var1.bag();
       if (var7 != null && !var6.isEmpty()) {
-         for (class_1542 var9 : var6) {
-            if (var1.method_5858(var9) <= 20.25) {
-               class_1799 var10 = var9.method_6983().method_7972();
-               String var11 = class_7923.field_41178.method_10221(var10.method_7909()).method_12832();
+         for (ItemEntity var9 : var6) {
+            if (var1.distanceToSqr(var9) <= 20.25) {
+               ItemStack var10 = var9.getItem().copy();
+               String var11 = BuiltInRegistries.ITEM.getKey(var10.getItem()).getPath();
                if (insertIntoBag(var7, var10)) {
-                  var9.method_31472();
+                  var9.discard();
                   if (var4 >= var3.nextLootCommentTick) {
                      var3.nextLootCommentTick = var4 + 90L;
                      if ("ender_pearl".equals(var11)) {
-                        AddonSpeech.speakExact(var1, "Ого, эндер-жемчуг выпал!! Вот это шикарный обмен!", "радость", 9, (String)null, var2.method_33571());
+                        AddonSpeech.speakExact(var1, "Ого, эндер-жемчуг выпал!! Вот это шикарный обмен!", "радость", 9, (String)null, var2.getEyePosition());
                      } else if ("potion".equals(var11) || "splash_potion".equals(var11)) {
-                        AddonSpeech.speakExact(var1, "Зелье огнестойкости!! В Аду просто бесценно!", "радость", 9, (String)null, var2.method_33571());
+                        AddonSpeech.speakExact(var1, "Зелье огнестойкости!! В Аду просто бесценно!", "радость", 9, (String)null, var2.getEyePosition());
                      } else if ("enchanted_book".equals(var11) || "iron_boots".equals(var11)) {
-                        AddonSpeech.speakExact(var1, "Вау, чары на скорость души! Вот это повезло!", "радость", 9, (String)null, var2.method_33571());
+                        AddonSpeech.speakExact(var1, "Вау, чары на скорость души! Вот это повезло!", "радость", 9, (String)null, var2.getEyePosition());
                      } else if ("obsidian".equals(var11) || "crying_obsidian".equals(var11)) {
                         AddonSpeech.speakExact(
-                           var1, "Обсидиан выпал — пригодится для портала, отличная сделка!", "радость", 9, (String)null, var2.method_33571()
+                           var1, "Обсидиан выпал — пригодится для портала, отличная сделка!", "радость", 9, (String)null, var2.getEyePosition()
                         );
                      } else if (TRASH_LOOT.contains(var11)) {
                         String[] var12 = new String[]{
@@ -665,9 +665,9 @@ public final class PiglinBarterHelper {
                            "Гравий и хлам?! Я ему чистое золото дал, а он вот это!",
                            "Фу, бесполезная ерунда... надеюсь, со следующего слитка повезёт лучше!"
                         };
-                        AddonSpeech.speakExact(var1, var12[RNG.nextInt(var12.length)], "ворчит", 12, (String)null, var2.method_33571());
+                        AddonSpeech.speakExact(var1, var12[RNG.nextInt(var12.length)], "ворчит", 12, (String)null, var2.getEyePosition());
                      } else if (USEFUL_LOOT.contains(var11)) {
-                        AddonSpeech.speakExact(var1, "Неплохой лут! В хозяйстве точно пригодится!", "радость", 9, (String)null, var2.method_33571());
+                        AddonSpeech.speakExact(var1, "Неплохой лут! В хозяйстве точно пригодится!", "радость", 9, (String)null, var2.getEyePosition());
                      }
                   }
                }
@@ -678,22 +678,22 @@ public final class PiglinBarterHelper {
 
    private static int countGoldIngots(BoryaEntity var0) {
       int var1 = 0;
-      if (!AddonBoryaState.of(var0).holdingVisualProp && var0.method_6047().method_31574(class_1802.field_8695)) {
-         var1 += var0.method_6047().method_7947();
+      if (!AddonBoryaState.of(var0).holdingVisualProp && var0.getMainHandItem().is(Items.GOLD_INGOT)) {
+         var1 += var0.getMainHandItem().getCount();
       }
 
-      if (var0.method_6079().method_31574(class_1802.field_8695)) {
-         var1 += var0.method_6079().method_7947();
+      if (var0.getOffhandItem().is(Items.GOLD_INGOT)) {
+         var1 += var0.getOffhandItem().getCount();
       }
 
-      class_1263 var2 = var0.bag();
+      Container var2 = var0.bag();
       if (var2 != null) {
          int var3 = AddonBoryaState.mainBagLimit(var2);
 
          for (int var4 = 0; var4 < var3; var4++) {
-            class_1799 var5 = var2.method_5438(var4);
-            if (var5.method_31574(class_1802.field_8695)) {
-               var1 += var5.method_7947();
+            ItemStack var5 = var2.getItem(var4);
+            if (var5.is(Items.GOLD_INGOT)) {
+               var1 += var5.getCount();
             }
          }
       }
@@ -707,57 +707,57 @@ public final class PiglinBarterHelper {
       }
 
       int var2 = var1;
-      class_1263 var3 = var0.bag();
+      Container var3 = var0.bag();
       if (var3 != null) {
          int var4 = AddonBoryaState.mainBagLimit(var3);
 
          for (int var5 = 0; var5 < var4 && var2 > 0; var5++) {
-            class_1799 var6 = var3.method_5438(var5);
-            if (var6.method_31574(class_1802.field_8695)) {
-               int var7 = Math.min(var2, var6.method_7947());
-               var6.method_7934(var7);
-               if (var6.method_7960()) {
-                  var3.method_5447(var5, class_1799.field_8037);
+            ItemStack var6 = var3.getItem(var5);
+            if (var6.is(Items.GOLD_INGOT)) {
+               int var7 = Math.min(var2, var6.getCount());
+               var6.shrink(var7);
+               if (var6.isEmpty()) {
+                  var3.setItem(var5, ItemStack.EMPTY);
                }
 
                var2 -= var7;
             }
          }
 
-         var3.method_5431();
+         var3.setChanged();
       }
 
-      if (var2 > 0 && !AddonBoryaState.of(var0).holdingVisualProp && var0.method_6047().method_31574(class_1802.field_8695)) {
-         int var8 = Math.min(var2, var0.method_6047().method_7947());
-         var0.method_6047().method_7934(var8);
+      if (var2 > 0 && !AddonBoryaState.of(var0).holdingVisualProp && var0.getMainHandItem().is(Items.GOLD_INGOT)) {
+         int var8 = Math.min(var2, var0.getMainHandItem().getCount());
+         var0.getMainHandItem().shrink(var8);
          var2 -= var8;
       }
 
-      if (var2 > 0 && var0.method_6079().method_31574(class_1802.field_8695)) {
-         int var9 = Math.min(var2, var0.method_6079().method_7947());
-         var0.method_6079().method_7934(var9);
+      if (var2 > 0 && var0.getOffhandItem().is(Items.GOLD_INGOT)) {
+         int var9 = Math.min(var2, var0.getOffhandItem().getCount());
+         var0.getOffhandItem().shrink(var9);
          var2 -= var9;
       }
 
       return var2 == 0;
    }
 
-   private static boolean insertIntoBag(class_1263 var0, class_1799 var1) {
+   private static boolean insertIntoBag(Container var0, ItemStack var1) {
       int var2 = AddonBoryaState.mainBagLimit(var0);
 
       for (int var3 = 0; var3 < var2; var3++) {
-         class_1799 var4 = var0.method_5438(var3);
-         if (!var4.method_7960() && class_1799.method_31577(var4, var1) && var4.method_7947() + var1.method_7947() <= var4.method_7914()) {
-            var4.method_7933(var1.method_7947());
-            var0.method_5431();
+         ItemStack var4 = var0.getItem(var3);
+         if (!var4.isEmpty() && ItemStack.isSameItemSameComponents(var4, var1) && var4.getCount() + var1.getCount() <= var4.getMaxStackSize()) {
+            var4.grow(var1.getCount());
+            var0.setChanged();
             return true;
          }
       }
 
       for (int var5 = 0; var5 < var2; var5++) {
-         if (var0.method_5438(var5).method_7960() && var0.method_5437(var5, var1)) {
-            var0.method_5447(var5, var1);
-            var0.method_5431();
+         if (var0.getItem(var5).isEmpty() && var0.canPlaceItem(var5, var1)) {
+            var0.setItem(var5, var1);
+            var0.setChanged();
             return true;
          }
       }
@@ -765,48 +765,48 @@ public final class PiglinBarterHelper {
       return false;
    }
 
-   private static class_4836 findNearestCalmPiglin(class_3218 var0, BoryaEntity var1, double var2) {
-      List var4 = var0.method_8390(
-         class_4836.class, var1.method_5829().method_1014(var2), var1x -> var1x.method_5805() && !var1x.method_6109() && var1x.method_5968() != var1
+   private static Piglin findNearestCalmPiglin(ServerLevel var0, BoryaEntity var1, double var2) {
+      List var4 = var0.getEntitiesOfClass(
+         Piglin.class, var1.getBoundingBox().inflate(var2), var1x -> var1x.isAlive() && !var1x.isBaby() && var1x.getTarget() != var1
       );
       Object var5 = null;
       double var6 = Double.MAX_VALUE;
 
       for (Object var9 : var4) {
-         double var10 = var1.method_5858((class_1297)var9);
+         double var10 = var1.distanceToSqr((Entity)var9);
          if (var10 < var6) {
             var6 = var10;
             var5 = var9;
          }
       }
 
-      return (class_4836)var5;
+      return (Piglin)var5;
    }
 
-   private static class_2338 findNearbyChestWithGold(class_3218 var0, class_2338 var1, int var2) {
-      int var3 = var1.method_10263() - var2 >> 4;
-      int var4 = var1.method_10263() + var2 >> 4;
-      int var5 = var1.method_10260() - var2 >> 4;
-      int var6 = var1.method_10260() + var2 >> 4;
+   private static BlockPos findNearbyChestWithGold(ServerLevel var0, BlockPos var1, int var2) {
+      int var3 = var1.getX() - var2 >> 4;
+      int var4 = var1.getX() + var2 >> 4;
+      int var5 = var1.getZ() - var2 >> 4;
+      int var6 = var1.getZ() + var2 >> 4;
       int var7 = var2 * var2;
-      class_2338 var8 = null;
+      BlockPos var8 = null;
       double var9 = Double.MAX_VALUE;
 
       for (int var11 = var3; var11 <= var4; var11++) {
          for (int var12 = var5; var12 <= var6; var12++) {
-            class_2818 var13 = var0.method_14178().method_21730(var11, var12);
+            LevelChunk var13 = var0.getChunkSource().getChunkNow(var11, var12);
             if (var13 != null) {
-               for (class_2586 var15 : var13.method_12214().values()) {
-                  class_2338 var16 = var15.method_11016();
-                  if (Math.abs(var16.method_10264() - var1.method_10264()) <= 4) {
-                     double var17 = var16.method_10262(var1);
+               for (BlockEntity var15 : var13.getBlockEntities().values()) {
+                  BlockPos var16 = var15.getBlockPos();
+                  if (Math.abs(var16.getY() - var1.getY()) <= 4) {
+                     double var17 = var16.distSqr(var1);
                      if (!(var17 > var7) && !(var17 >= var9)) {
-                        class_1263 var19 = ChestSortLogic.resolveContainer(var0, var16);
+                        Container var19 = ChestSortLogic.resolveContainer(var0, var16);
                         if (var19 != null) {
-                           for (int var20 = 0; var20 < var19.method_5439(); var20++) {
-                              if (var19.method_5438(var20).method_31574(class_1802.field_8695)) {
+                           for (int var20 = 0; var20 < var19.getContainerSize(); var20++) {
+                              if (var19.getItem(var20).is(Items.GOLD_INGOT)) {
                                  var9 = var17;
-                                 var8 = var16.method_10062();
+                                 var8 = var16.immutable();
                                  break;
                               }
                            }
@@ -821,49 +821,49 @@ public final class PiglinBarterHelper {
       return var8;
    }
 
-   private static int takeGoldFromChest(class_3218 var0, class_2338 var1, BoryaEntity var2) {
-      class_1263 var3 = ChestSortLogic.resolveContainer(var0, var1);
-      class_1263 var4 = var2.bag();
+   private static int takeGoldFromChest(ServerLevel var0, BlockPos var1, BoryaEntity var2) {
+      Container var3 = ChestSortLogic.resolveContainer(var0, var1);
+      Container var4 = var2.bag();
       if (var3 != null && var4 != null) {
          int var5 = 0;
 
-         for (int var6 = 0; var6 < var3.method_5439() && var5 < 32; var6++) {
-            class_1799 var7 = var3.method_5438(var6);
-            if (var7.method_31574(class_1802.field_8695)) {
-               int var8 = Math.min(32 - var5, var7.method_7947());
-               class_1799 var9 = var7.method_7971(var8);
+         for (int var6 = 0; var6 < var3.getContainerSize() && var5 < 32; var6++) {
+            ItemStack var7 = var3.getItem(var6);
+            if (var7.is(Items.GOLD_INGOT)) {
+               int var8 = Math.min(32 - var5, var7.getCount());
+               ItemStack var9 = var7.split(var8);
                if (!insertIntoBag(var4, var9)) {
-                  var7.method_7933(var8);
+                  var7.grow(var8);
                   break;
                }
 
-               if (var7.method_7960()) {
-                  var3.method_5447(var6, class_1799.field_8037);
+               if (var7.isEmpty()) {
+                  var3.setItem(var6, ItemStack.EMPTY);
                }
 
                var5 += var8;
             }
          }
 
-         var3.method_5431();
+         var3.setChanged();
          return var5;
       } else {
          return 0;
       }
    }
 
-   private static class_2338 findNearbyGoldOre(class_3218 var0, class_2338 var1, int var2) {
-      class_2338 var3 = null;
+   private static BlockPos findNearbyGoldOre(ServerLevel var0, BlockPos var1, int var2) {
+      BlockPos var3 = null;
       double var4 = Double.MAX_VALUE;
 
       for (int var6 = -var2; var6 <= var2; var6++) {
          for (int var7 = -4; var7 <= 4; var7++) {
             for (int var8 = -var2; var8 <= var2; var8++) {
-               class_2338 var9 = var1.method_10069(var6, var7, var8);
-               if (var0.method_8477(var9)) {
-                  class_2248 var10 = var0.method_8320(var9).method_26204();
-                  if (var10 == class_2246.field_23077 || var10 == class_2246.field_10571) {
-                     double var11 = var9.method_10262(var1);
+               BlockPos var9 = var1.offset(var6, var7, var8);
+               if (var0.isLoaded(var9)) {
+                  Block var10 = var0.getBlockState(var9).getBlock();
+                  if (var10 == Blocks.NETHER_GOLD_ORE || var10 == Blocks.GOLD_ORE) {
+                     double var11 = var9.distSqr(var1);
                      if (var11 < var4) {
                         var4 = var11;
                         var3 = var9;
@@ -877,22 +877,22 @@ public final class PiglinBarterHelper {
       return var3;
    }
 
-   private static boolean mineGoldOreAt(class_3218 var0, class_2338 var1, BoryaEntity var2) {
-      if (!var0.method_8477(var1)) {
+   private static boolean mineGoldOreAt(ServerLevel var0, BlockPos var1, BoryaEntity var2) {
+      if (!var0.isLoaded(var1)) {
          return false;
       }
 
-      class_2680 var3 = var0.method_8320(var1);
-      class_2248 var4 = var3.method_26204();
-      if (var4 != class_2246.field_23077 && var4 != class_2246.field_10571) {
+      BlockState var3 = var0.getBlockState(var1);
+      Block var4 = var3.getBlock();
+      if (var4 != Blocks.NETHER_GOLD_ORE && var4 != Blocks.GOLD_ORE) {
          return false;
       }
 
-      boolean var5 = var2.method_6047().method_7909() instanceof class_1810 && var2.method_6047().method_7951(var3);
+      boolean var5 = var2.getMainHandItem().getItem() instanceof PickaxeItem && var2.getMainHandItem().isCorrectToolForDrops(var3);
       if (!var5 && var2.bag() != null) {
-         for (int var6 = 0; var6 < var2.bag().method_5439(); var6++) {
-            class_1799 var7 = var2.bag().method_5438(var6);
-            if (var7.method_7909() instanceof class_1810 && var7.method_7951(var3)) {
+         for (int var6 = 0; var6 < var2.bag().getContainerSize(); var6++) {
+            ItemStack var7 = var2.bag().getItem(var6);
+            if (var7.getItem() instanceof PickaxeItem && var7.isCorrectToolForDrops(var3)) {
                var5 = true;
                break;
             }
@@ -900,15 +900,15 @@ public final class PiglinBarterHelper {
       }
 
       if (var5 && TargetedMineLogic.isSafeToMineBlock(var0, var2, var1, var3)) {
-         var2.method_6104(class_1268.field_5808);
-         var0.method_8651(var1, false, var2);
-         var0.method_8396((class_1657)null, var1, class_3417.field_24071, class_3419.field_15245, 0.85F, 1.0F);
-         class_1263 var15 = var2.bag();
-         class_1799 var16 = var4 == class_2246.field_23077
-            ? new class_1799(class_1802.field_8397, 2 + RNG.nextInt(5))
-            : new class_1799(class_1802.field_33402, 1);
+         var2.swing(InteractionHand.MAIN_HAND);
+         var0.destroyBlock(var1, false, var2);
+         var0.playSound((Player)null, var1, SoundEvents.NETHER_GOLD_ORE_BREAK, SoundSource.BLOCKS, 0.85F, 1.0F);
+         Container var15 = var2.bag();
+         ItemStack var16 = var4 == Blocks.NETHER_GOLD_ORE
+            ? new ItemStack(Items.GOLD_NUGGET, 2 + RNG.nextInt(5))
+            : new ItemStack(Items.RAW_GOLD, 1);
          if (var15 == null || !insertIntoBag(var15, var16)) {
-            var2.method_5775(var16);
+            var2.spawnAtLocation(var16);
          }
 
          if (var15 != null) {
@@ -916,9 +916,9 @@ public final class PiglinBarterHelper {
             int var9 = 0;
 
             for (int var10 = 0; var10 < var8; var10++) {
-               class_1799 var11 = var15.method_5438(var10);
-               if (var11.method_31574(class_1802.field_8397)) {
-                  var9 += var11.method_7947();
+               ItemStack var11 = var15.getItem(var10);
+               if (var11.is(Items.GOLD_NUGGET)) {
+                  var9 += var11.getCount();
                }
             }
 
@@ -927,22 +927,22 @@ public final class PiglinBarterHelper {
                int var18 = var17 * 9;
 
                for (int var12 = 0; var12 < var8 && var18 > 0; var12++) {
-                  class_1799 var13 = var15.method_5438(var12);
-                  if (var13.method_31574(class_1802.field_8397)) {
-                     int var14 = Math.min(var18, var13.method_7947());
-                     var13.method_7934(var14);
-                     if (var13.method_7960()) {
-                        var15.method_5447(var12, class_1799.field_8037);
+                  ItemStack var13 = var15.getItem(var12);
+                  if (var13.is(Items.GOLD_NUGGET)) {
+                     int var14 = Math.min(var18, var13.getCount());
+                     var13.shrink(var14);
+                     if (var13.isEmpty()) {
+                        var15.setItem(var12, ItemStack.EMPTY);
                      }
 
                      var18 -= var14;
                   }
                }
 
-               var15.method_5431();
-               class_1799 var19 = new class_1799(class_1802.field_8695, var17);
+               var15.setChanged();
+               ItemStack var19 = new ItemStack(Items.GOLD_INGOT, var17);
                if (!insertIntoBag(var15, var19)) {
-                  var2.method_5775(var19);
+                  var2.spawnAtLocation(var19);
                }
             }
          }
@@ -953,13 +953,13 @@ public final class PiglinBarterHelper {
       }
    }
 
-   private static class_3222 findNearestPlayer(class_3218 var0, BoryaEntity var1, double var2) {
-      class_3222 var4 = null;
+   private static ServerPlayer findNearestPlayer(ServerLevel var0, BoryaEntity var1, double var2) {
+      ServerPlayer var4 = null;
       double var5 = var2 * var2;
 
-      for (class_3222 var8 : var0.method_18456()) {
-         if (!var8.method_7325() && BoryaMultiplayerHelper.isOwnedByOrUnowned(var1, var8)) {
-            double var9 = var1.method_5858(var8);
+      for (ServerPlayer var8 : var0.players()) {
+         if (!var8.isSpectator() && BoryaMultiplayerHelper.isOwnedByOrUnowned(var1, var8)) {
+            double var9 = var1.distanceToSqr(var8);
             if (var9 <= var5) {
                var5 = var9;
                var4 = var8;
@@ -981,7 +981,7 @@ public final class PiglinBarterHelper {
       boolean awaitingGoldPermission;
       long permissionUntilTick;
       int searchMode;
-      class_2338 searchTarget;
+      BlockPos searchTarget;
       long searchUntilTick;
       UUID requesterId;
       final Set<UUID> pittedPiglins = ConcurrentHashMap.newKeySet();

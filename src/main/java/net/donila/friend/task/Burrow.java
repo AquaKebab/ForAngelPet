@@ -14,25 +14,25 @@ import net.donila.friend.home.HomeMemory;
 import net.donila.friend.home.Zones;
 import net.donila.friend.move.Breaking;
 import net.donila.friend.move.Moves;
-import net.minecraft.class_1268;
-import net.minecraft.class_1308;
-import net.minecraft.class_1309;
-import net.minecraft.class_1747;
-import net.minecraft.class_1799;
-import net.minecraft.class_2323;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_238;
-import net.minecraft.class_2388;
-import net.minecraft.class_2398;
-import net.minecraft.class_243;
-import net.minecraft.class_2498;
-import net.minecraft.class_2680;
-import net.minecraft.class_3218;
-import net.minecraft.class_3419;
-import net.minecraft.class_5712;
-import net.minecraft.class_2350.class_2353;
-import net.minecraft.class_5712.class_7397;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.core.Direction.Plane;
+import net.minecraft.world.level.gameevent.GameEvent.Context;
 
 public final class Burrow {
    static final double ДОМ_БЛИЖЕ = 16.0;
@@ -43,12 +43,12 @@ public final class Burrow {
    static final int СТАВИТЬ = 5;
    static final int ВЗМАХ = 6;
    final Burrow.Вид вид;
-   final class_2338 стоять;
-   final List<class_2338> копать;
-   final class_2338 лечь;
-   final class_2350 вдоль;
-   final List<class_2338> закрыть;
-   final List<class_2338> открыть;
+   final BlockPos стоять;
+   final List<BlockPos> копать;
+   final BlockPos лечь;
+   final Direction вдоль;
+   final List<BlockPos> закрыть;
+   final List<BlockPos> открыть;
    Burrow.Шаг шаг = Burrow.Шаг.ИДЁТ;
    private int trip = -1;
    private int шёл;
@@ -62,7 +62,7 @@ public final class Burrow {
    private static final Map<Object, Burrow.Ход> ХОДЫ = new WeakHashMap<>();
 
    private Burrow(
-      Burrow.Вид вид, class_2338 стоять, List<class_2338> копать, class_2338 лечь, class_2350 вдоль, List<class_2338> закрыть, List<class_2338> открыть
+      Burrow.Вид вид, BlockPos стоять, List<BlockPos> копать, BlockPos лечь, Direction вдоль, List<BlockPos> закрыть, List<BlockPos> открыть
    ) {
       this.вид = вид;
       this.стоять = стоять;
@@ -76,24 +76,24 @@ public final class Burrow {
    @Override
    public String toString() {
       return switch (this.вид) {
-         case ДОМ -> "в дом, " + this.лечь.method_23854();
-         case СТЕНА -> "ниша в стене у " + this.стоять.method_23854();
-         case ВНИЗ -> "канава у " + this.стоять.method_23854();
+         case ДОМ -> "в дом, " + this.лечь.toShortString();
+         case СТЕНА -> "ниша в стене у " + this.стоять.toShortString();
+         case ВНИЗ -> "канава у " + this.стоять.toShortString();
       };
    }
 
-   static Burrow найти(BoryaEntity who, class_3218 мир) {
+   static Burrow найти(BoryaEntity who, ServerLevel мир) {
       Burrow дом = вДом(who, мир);
       return дом != null ? дом : найтиБезДома(who, мир);
    }
 
-   static Burrow найтиБезДома(BoryaEntity who, class_3218 мир) {
+   static Burrow найтиБезДома(BoryaEntity who, ServerLevel мир) {
       Burrow стена = вСтену(who, мир);
       Burrow нора = стена != null ? стена : вниз(who, мир);
       return нора != null && нора.копаетДом(местаДома(who, мир, 48.0)) ? null : нора;
    }
 
-   private boolean копаетДом(Set<class_2338> дом) {
+   private boolean копаетДом(Set<BlockPos> дом) {
       if (дом.isEmpty()) {
          return false;
       }
@@ -102,13 +102,13 @@ public final class Burrow {
          return true;
       }
 
-      for (class_2338 к : this.копать) {
+      for (BlockPos к : this.копать) {
          if (дом.contains(к)) {
             return true;
          }
 
-         for (class_2350 сторона : class_2350.values()) {
-            if (дом.contains(к.method_10093(сторона))) {
+         for (Direction сторона : Direction.values()) {
+            if (дом.contains(к.relative(сторона))) {
                return true;
             }
          }
@@ -117,9 +117,9 @@ public final class Burrow {
       return false;
    }
 
-   public static Set<class_2338> местаДома(BoryaEntity who, class_3218 мир, double радиус) {
+   public static Set<BlockPos> местаДома(BoryaEntity who, ServerLevel мир, double радиус) {
       HomeMemory.Дом дом = who.дом().дом();
-      if (дом != null && дом.углыX().length >= 3 && !(Math.hypot(who.method_23317() - дом.x(), who.method_23321() - дом.z()) > радиус)) {
+      if (дом != null && дом.углыX().length >= 3 && !(Math.hypot(who.getX() - дом.x(), who.getZ() - дом.z()) > радиус)) {
          double[] x = new double[дом.углыX().length];
          double[] z = new double[дом.углыZ().length];
 
@@ -128,11 +128,11 @@ public final class Burrow {
             z[i] = дом.углыZ()[i];
          }
 
-         Set<class_2338> места = new LinkedHashSet<>();
+         Set<BlockPos> места = new LinkedHashSet<>();
 
-         for (class_2338 p : HomeGuess.места(мир, new Zones.Зона(x, z, дом.низ(), дом.верх(), 0), who.method_17682())) {
-            if (!(мир.method_8320(p).method_26204() instanceof class_2323) && !(мир.method_8320(p.method_10084()).method_26204() instanceof class_2323)) {
-               места.add(p.method_10062());
+         for (BlockPos p : HomeGuess.места(мир, new Zones.Зона(x, z, дом.низ(), дом.верх(), 0), who.getBbHeight())) {
+            if (!(мир.getBlockState(p).getBlock() instanceof DoorBlock) && !(мир.getBlockState(p.above()).getBlock() instanceof DoorBlock)) {
+               места.add(p.immutable());
             }
          }
 
@@ -142,7 +142,7 @@ public final class Burrow {
       }
    }
 
-   static class_2338 серединаДома(Set<class_2338> места) {
+   static BlockPos серединаДома(Set<BlockPos> места) {
       if (места.isEmpty()) {
          return null;
       }
@@ -150,18 +150,18 @@ public final class Burrow {
       double сx = 0.0;
       double сz = 0.0;
 
-      for (class_2338 p : места) {
-         сx += p.method_10263() + 0.5;
-         сz += p.method_10260() + 0.5;
+      for (BlockPos p : места) {
+         сx += p.getX() + 0.5;
+         сz += p.getZ() + 0.5;
       }
 
       сx /= места.size();
       сz /= места.size();
-      class_2338 лучше = null;
+      BlockPos лучше = null;
       double ближе = Double.MAX_VALUE;
 
-      for (class_2338 p : места) {
-         double даль = Math.pow(p.method_10263() + 0.5 - сx, 2.0) + Math.pow(p.method_10260() + 0.5 - сz, 2.0);
+      for (BlockPos p : места) {
+         double даль = Math.pow(p.getX() + 0.5 - сx, 2.0) + Math.pow(p.getZ() + 0.5 - сz, 2.0);
          if (даль < ближе) {
             ближе = даль;
             лучше = p;
@@ -171,9 +171,9 @@ public final class Burrow {
       return лучше;
    }
 
-   private static Burrow вДом(BoryaEntity who, class_3218 мир) {
+   private static Burrow вДом(BoryaEntity who, ServerLevel мир) {
       HomeMemory.Дом дом = who.дом().дом();
-      if (дом != null && дом.углыX().length >= 3 && !(Math.hypot(who.method_23317() - дом.x(), who.method_23321() - дом.z()) > 32.0)) {
+      if (дом != null && дом.углыX().length >= 3 && !(Math.hypot(who.getX() - дом.x(), who.getZ() - дом.z()) > 32.0)) {
          double[] x = new double[дом.углыX().length];
          double[] z = new double[дом.углыZ().length];
 
@@ -182,12 +182,12 @@ public final class Burrow {
             z[i] = дом.углыZ()[i];
          }
 
-         List<class_2338> места = HomeGuess.места(мир, new Zones.Зона(x, z, дом.низ(), дом.верх(), 0), who.method_17682());
-         class_2338 лучше = null;
+         List<BlockPos> места = HomeGuess.места(мир, new Zones.Зона(x, z, дом.низ(), дом.верх(), 0), who.getBbHeight());
+         BlockPos лучше = null;
          double ближе = 256.0;
 
-         for (class_2338 p : места) {
-            double даль = p.method_19770(who.method_19538());
+         for (BlockPos p : места) {
+            double даль = p.distToCenterSqr(who.position());
             if (даль < ближе) {
                ближе = даль;
                лучше = p;
@@ -198,23 +198,23 @@ public final class Burrow {
             return null;
          }
 
-         class_2350 вдоль = class_2350.field_11043;
+         Direction вдоль = Direction.NORTH;
 
-         for (class_2350 d : class_2353.field_11062) {
-            if (места.contains(лучше.method_10093(d))) {
+         for (Direction d : Plane.HORIZONTAL) {
+            if (места.contains(лучше.relative(d))) {
                вдоль = d;
                break;
             }
          }
 
-         return new Burrow(Burrow.Вид.ДОМ, лучше.method_10062(), List.of(), лучше.method_10062(), вдоль, List.of(), List.of());
+         return new Burrow(Burrow.Вид.ДОМ, лучше.immutable(), List.of(), лучше.immutable(), вдоль, List.of(), List.of());
       } else {
          return null;
       }
    }
 
-   private static Burrow вСтену(BoryaEntity who, class_3218 мир) {
-      class_2338 у = who.method_24515();
+   private static Burrow вСтену(BoryaEntity who, ServerLevel мир) {
+      BlockPos у = who.blockPosition();
       Burrow лучше = null;
       double дешевле = Double.MAX_VALUE;
       int есть = блоков(who);
@@ -222,43 +222,43 @@ public final class Burrow {
       for (int dx = -4; dx <= 4; dx++) {
          for (int dz = -4; dz <= 4; dz++) {
             for (int dy = -1; dy <= 1; dy++) {
-               class_2338 ф1 = у.method_10069(dx, dy, dz);
+               BlockPos ф1 = у.offset(dx, dy, dz);
                if (стоятьМожно(мир, ф1)) {
-                  for (class_2350 вглубь : class_2353.field_11062) {
-                     class_2350 вбок = вглубь.method_10170();
-                     class_2338 ф2 = ф1.method_10093(вбок);
-                     class_2338 н1 = ф1.method_10093(вглубь);
-                     class_2338 н2 = н1.method_10093(вбок);
-                     if (стоятьМожно(мир, ф2) && никого(мир, who, List.of(ф1, ф2, ф1.method_10084(), ф2.method_10084()))) {
-                        List<class_2338> копать = List.of(н1.method_10084(), н1, н2.method_10084(), н2);
+                  for (Direction вглубь : Plane.HORIZONTAL) {
+                     Direction вбок = вглубь.getClockWise();
+                     BlockPos ф2 = ф1.relative(вбок);
+                     BlockPos н1 = ф1.relative(вглубь);
+                     BlockPos н2 = н1.relative(вбок);
+                     if (стоятьМожно(мир, ф2) && никого(мир, who, List.of(ф1, ф2, ф1.above(), ф2.above()))) {
+                        List<BlockPos> копать = List.of(н1.above(), н1, н2.above(), н2);
                         double время = время(who, мир, копать);
                         if (!(время < 0.0)) {
-                           List<class_2338> вокруг = List.of(
-                              н1.method_10093(вглубь),
-                              н1.method_10084().method_10093(вглубь),
-                              н2.method_10093(вглубь),
-                              н2.method_10084().method_10093(вглубь),
-                              н1.method_10093(вбок.method_10153()),
-                              н1.method_10084().method_10093(вбок.method_10153()),
-                              н2.method_10093(вбок),
-                              н2.method_10084().method_10093(вбок),
-                              н1.method_10086(2),
-                              н2.method_10086(2),
-                              н1.method_10074(),
-                              н2.method_10074()
+                           List<BlockPos> вокруг = List.of(
+                              н1.relative(вглубь),
+                              н1.above().relative(вглубь),
+                              н2.relative(вглубь),
+                              н2.above().relative(вглубь),
+                              н1.relative(вбок.getOpposite()),
+                              н1.above().relative(вбок.getOpposite()),
+                              н2.relative(вбок),
+                              н2.above().relative(вбок),
+                              н1.above(2),
+                              н2.above(2),
+                              н1.below(),
+                              н2.below()
                            );
                            if (твёрдое(мир, вокруг) && сухо(мир, копать) && есть + выпадет(who, мир, копать) >= 4) {
-                              double цена = время + Math.sqrt(ф1.method_10262(у)) * 5.0;
+                              double цена = время + Math.sqrt(ф1.distSqr(у)) * 5.0;
                               if (цена < дешевле) {
                                  дешевле = цена;
                                  лучше = new Burrow(
                                     Burrow.Вид.СТЕНА,
-                                    ф1.method_10062(),
+                                    ф1.immutable(),
                                     копать,
-                                    н1.method_10062(),
+                                    н1.immutable(),
                                     вбок,
-                                    List.of(ф1, ф2, ф1.method_10084(), ф2.method_10084()),
-                                    List.of(ф1.method_10084(), ф1)
+                                    List.of(ф1, ф2, ф1.above(), ф2.above()),
+                                    List.of(ф1.above(), ф1)
                                  );
                               }
                            }
@@ -273,8 +273,8 @@ public final class Burrow {
       return лучше;
    }
 
-   private static Burrow вниз(BoryaEntity who, class_3218 мир) {
-      class_2338 у = who.method_24515();
+   private static Burrow вниз(BoryaEntity who, ServerLevel мир) {
+      BlockPos у = who.blockPosition();
       Burrow лучше = null;
       double дешевле = Double.MAX_VALUE;
       int есть = блоков(who);
@@ -282,32 +282,32 @@ public final class Burrow {
       for (int dx = -2; dx <= 2; dx++) {
          for (int dz = -2; dz <= 2; dz++) {
             for (int dy = -1; dy <= 1; dy++) {
-               class_2338 р1 = у.method_10069(dx, dy, dz);
+               BlockPos р1 = у.offset(dx, dy, dz);
                if (стоятьМожно(мир, р1)) {
-                  for (class_2350 вдоль : class_2353.field_11062) {
-                     class_2350 вбок = вдоль.method_10170();
-                     class_2338 р2 = р1.method_10093(вдоль);
-                     class_2338 т1 = р1.method_10074();
-                     class_2338 т2 = р2.method_10074();
-                     if (пусто(мир, р2) && пусто(мир, р2.method_10084()) && никого(мир, who, List.of(р1, р2))) {
-                        List<class_2338> копать = List.of(т1, т2);
+                  for (Direction вдоль : Plane.HORIZONTAL) {
+                     Direction вбок = вдоль.getClockWise();
+                     BlockPos р2 = р1.relative(вдоль);
+                     BlockPos т1 = р1.below();
+                     BlockPos т2 = р2.below();
+                     if (пусто(мир, р2) && пусто(мир, р2.above()) && никого(мир, who, List.of(р1, р2))) {
+                        List<BlockPos> копать = List.of(т1, т2);
                         double время = время(who, мир, копать);
                         if (!(время < 0.0)) {
-                           List<class_2338> вокруг = List.of(
-                              т1.method_10093(вдоль.method_10153()),
-                              т2.method_10093(вдоль),
-                              т1.method_10093(вбок),
-                              т1.method_10093(вбок.method_10153()),
-                              т2.method_10093(вбок),
-                              т2.method_10093(вбок.method_10153()),
-                              т1.method_10074(),
-                              т2.method_10074()
+                           List<BlockPos> вокруг = List.of(
+                              т1.relative(вдоль.getOpposite()),
+                              т2.relative(вдоль),
+                              т1.relative(вбок),
+                              т1.relative(вбок.getOpposite()),
+                              т2.relative(вбок),
+                              т2.relative(вбок.getOpposite()),
+                              т1.below(),
+                              т2.below()
                            );
                            if (твёрдое(мир, вокруг) && сухо(мир, копать) && есть + выпадет(who, мир, копать) >= 2) {
-                              double цена = время + Math.sqrt(р1.method_10262(у)) * 5.0;
+                              double цена = время + Math.sqrt(р1.distSqr(у)) * 5.0;
                               if (цена < дешевле) {
                                  дешевле = цена;
-                                 лучше = new Burrow(Burrow.Вид.ВНИЗ, р1.method_10062(), копать, т1.method_10062(), вдоль, List.of(р1, р2), List.of(р1, р2));
+                                 лучше = new Burrow(Burrow.Вид.ВНИЗ, р1.immutable(), копать, т1.immutable(), вдоль, List.of(р1, р2), List.of(р1, р2));
                               }
                            }
                         }
@@ -326,27 +326,27 @@ public final class Burrow {
    }
 
    static boolean вРост(BoryaEntity who) {
-      class_2338 ноги = who.method_24515();
-      return who.method_37908().method_8320(ноги).method_26220(who.method_37908(), ноги).method_1110()
-         && who.method_37908().method_8320(ноги.method_10084()).method_26220(who.method_37908(), ноги.method_10084()).method_1110();
+      BlockPos ноги = who.blockPosition();
+      return who.level().getBlockState(ноги).getCollisionShape(who.level(), ноги).isEmpty()
+         && who.level().getBlockState(ноги.above()).getCollisionShape(who.level(), ноги.above()).isEmpty();
    }
 
    void лицомКВыходу(BoryaEntity who) {
-      for (class_2350 к : class_2353.field_11062) {
-         if (this.лечь.method_10093(к).equals(this.стоять)) {
+      for (Direction к : Plane.HORIZONTAL) {
+         if (this.лечь.relative(к).equals(this.стоять)) {
             уложить(who, this.лечь, к);
             return;
          }
       }
    }
 
-   private static boolean стоятьМожно(class_3218 мир, class_2338 p) {
-      return пусто(мир, p) && пусто(мир, p.method_10084()) && мир.method_8320(p.method_10074()).method_26206(мир, p.method_10074(), class_2350.field_11036);
+   private static boolean стоятьМожно(ServerLevel мир, BlockPos p) {
+      return пусто(мир, p) && пусто(мир, p.above()) && мир.getBlockState(p.below()).isFaceSturdy(мир, p.below(), Direction.UP);
    }
 
-   private static boolean никого(class_3218 мир, BoryaEntity who, List<class_2338> где) {
-      for (class_2338 p : где) {
-         if (!мир.method_8390(class_1309.class, new class_238(p), е -> е != who).isEmpty()) {
+   private static boolean никого(ServerLevel мир, BoryaEntity who, List<BlockPos> где) {
+      for (BlockPos p : где) {
+         if (!мир.getEntitiesOfClass(LivingEntity.class, new AABB(p), е -> е != who).isEmpty()) {
             return false;
          }
       }
@@ -354,20 +354,20 @@ public final class Burrow {
       return true;
    }
 
-   private static class_1308 злойВ(class_3218 мир, class_2338 где) {
-      List<class_1308> злые = мир.method_8390(class_1308.class, new class_238(где), кто -> кто.method_5805() && Enemies.злой(кто));
+   private static Mob злойВ(ServerLevel мир, BlockPos где) {
+      List<Mob> злые = мир.getEntitiesOfClass(Mob.class, new AABB(где), кто -> кто.isAlive() && Enemies.злой(кто));
       return злые.isEmpty() ? null : злые.get(0);
    }
 
-   private static boolean пусто(class_3218 мир, class_2338 p) {
-      class_2680 s = мир.method_8320(p);
-      return s.method_26227().method_15769() && (s.method_26215() || s.method_45474());
+   private static boolean пусто(ServerLevel мир, BlockPos p) {
+      BlockState s = мир.getBlockState(p);
+      return s.getFluidState().isEmpty() && (s.isAir() || s.canBeReplaced());
    }
 
-   private static boolean твёрдое(class_3218 мир, List<class_2338> где) {
-      for (class_2338 p : где) {
-         class_2680 s = мир.method_8320(p);
-         if (!s.method_26227().method_15769() || !s.method_26234(мир, p)) {
+   private static boolean твёрдое(ServerLevel мир, List<BlockPos> где) {
+      for (BlockPos p : где) {
+         BlockState s = мир.getBlockState(p);
+         if (!s.getFluidState().isEmpty() || !s.isCollisionShapeFullBlock(мир, p)) {
             return false;
          }
       }
@@ -375,10 +375,10 @@ public final class Burrow {
       return true;
    }
 
-   private static boolean сухо(class_3218 мир, List<class_2338> где) {
-      for (class_2338 p : где) {
-         for (class_2350 d : class_2350.values()) {
-            if (!мир.method_8316(p.method_10093(d)).method_15769()) {
+   private static boolean сухо(ServerLevel мир, List<BlockPos> где) {
+      for (BlockPos p : где) {
+         for (Direction d : Direction.values()) {
+            if (!мир.getFluidState(p.relative(d)).isEmpty()) {
                return false;
             }
          }
@@ -387,12 +387,12 @@ public final class Burrow {
       return true;
    }
 
-   private static double время(BoryaEntity who, class_3218 мир, List<class_2338> где) {
+   private static double время(BoryaEntity who, ServerLevel мир, List<BlockPos> где) {
       double всего = 0.0;
 
-      for (class_2338 p : где) {
-         class_2680 s = мир.method_8320(p);
-         if (s.method_26215() || мир.method_8321(p) != null || !s.method_26234(мир, p)) {
+      for (BlockPos p : где) {
+         BlockState s = мир.getBlockState(p);
+         if (s.isAir() || мир.getBlockEntity(p) != null || !s.isCollisionShapeFullBlock(мир, p)) {
             return -1.0;
          }
 
@@ -407,13 +407,13 @@ public final class Burrow {
       return всего;
    }
 
-   static class_1799 лучшийДля(BoryaEntity who, class_2680 s) {
-      class_1799 лучше = who.method_6047();
+   static ItemStack лучшийДля(BoryaEntity who, BlockState s) {
+      ItemStack лучше = who.getMainHandItem();
       double дешевле = Breaking.perHardness(s, лучше, 0.0, 1.0, true);
       boolean добыча = Breaking.сДобычей(s, лучше);
 
-      for (int i = 0; i < who.bag().method_5439(); i++) {
-         class_1799 с = who.bag().method_5438(i);
+      for (int i = 0; i < who.bag().getContainerSize(); i++) {
+         ItemStack с = who.bag().getItem(i);
          double цена = Breaking.perHardness(s, с, 0.0, 1.0, true);
          boolean сДобычей = Breaking.сДобычей(s, с);
          if (Breaking.лучшеДляДобычи(сДобычей, цена, добыча, дешевле)) {
@@ -426,13 +426,13 @@ public final class Burrow {
       return лучше;
    }
 
-   private static int выпадет(BoryaEntity who, class_3218 мир, List<class_2338> где) {
+   private static int выпадет(BoryaEntity who, ServerLevel мир, List<BlockPos> где) {
       int всего = 0;
 
-      for (class_2338 p : где) {
-         class_2680 s = мир.method_8320(p);
-         class_1799 чем = лучшийДля(who, s);
-         if ((!s.method_29291() || чем.method_7951(s)) && Moves.canLayWith(new class_1799(s.method_26204().method_8389()))) {
+      for (BlockPos p : где) {
+         BlockState s = мир.getBlockState(p);
+         ItemStack чем = лучшийДля(who, s);
+         if ((!s.requiresCorrectToolForDrops() || чем.isCorrectToolForDrops(s)) && Moves.canLayWith(new ItemStack(s.getBlock().asItem()))) {
             всего++;
          }
       }
@@ -441,19 +441,19 @@ public final class Burrow {
    }
 
    static int блоков(BoryaEntity who) {
-      int всего = Moves.canLayWith(who.method_6047()) ? who.method_6047().method_7947() : 0;
+      int всего = Moves.canLayWith(who.getMainHandItem()) ? who.getMainHandItem().getCount() : 0;
 
-      for (int i = 0; i < who.bag().method_5439(); i++) {
-         class_1799 с = who.bag().method_5438(i);
+      for (int i = 0; i < who.bag().getContainerSize(); i++) {
+         ItemStack с = who.bag().getItem(i);
          if (Moves.canLayWith(с)) {
-            всего += с.method_7947();
+            всего += с.getCount();
          }
       }
 
       return всего;
    }
 
-   boolean tick(BoryaEntity who, class_3218 мир) {
+   boolean tick(BoryaEntity who, ServerLevel мир) {
       switch (this.шаг) {
          case ИДЁТ:
             return this.идёт(who);
@@ -497,8 +497,8 @@ public final class Burrow {
       }
    }
 
-   private boolean копает(BoryaEntity who, class_3218 мир) {
-      while (this.номер < this.копать.size() && мир.method_8320(this.копать.get(this.номер)).method_26215()) {
+   private boolean копает(BoryaEntity who, ServerLevel мир) {
+      while (this.номер < this.копать.size() && мир.getBlockState(this.копать.get(this.номер)).isAir()) {
          this.номер++;
       }
 
@@ -514,7 +514,7 @@ public final class Burrow {
 
          return true;
       } else {
-         class_2338 где = this.копать.get(this.номер);
+         BlockPos где = this.копать.get(this.номер);
          if (выкопать(who, мир, где, this)) {
             this.номер++;
          }
@@ -529,8 +529,8 @@ public final class Burrow {
             who.stop();
          }
 
-         who.method_5808(this.лечь.method_10263() + 0.5, this.лечь.method_10264(), this.лечь.method_10260() + 0.5, who.method_36454(), who.method_36455());
-         who.method_18799(class_243.field_1353);
+         who.snapTo(this.лечь.getX() + 0.5, this.лечь.getY(), this.лечь.getZ() + 0.5, who.getYRot(), who.getXRot());
+         who.setDeltaMovement(Vec3.ZERO);
          if (this.вид == Burrow.Вид.ДОМ) {
             уложить(who, this.лечь, this.вдоль);
             this.лёг = true;
@@ -560,7 +560,7 @@ public final class Burrow {
       }
    }
 
-   private boolean закрывает(BoryaEntity who, class_3218 мир) {
+   private boolean закрывает(BoryaEntity who, ServerLevel мир) {
       if (this.пауза > 0) {
          this.пауза--;
          return true;
@@ -582,20 +582,20 @@ public final class Burrow {
          McFriend.LOGGER.info("Боря: спрятался — {}", this);
          return true;
       } else {
-         class_2338 куда = null;
+         BlockPos куда = null;
 
          for (int i = this.номер; i < this.закрыть.size() && куда == null; i++) {
-            class_2338 где = this.закрыть.get(i);
+            BlockPos где = this.закрыть.get(i);
             if (пусто(мир, где) && злойВ(мир, где) == null) {
                куда = где;
             }
          }
 
          if (куда == null) {
-            long сейчас = мир.method_8510();
+            long сейчас = мир.getGameTime();
             if (this.толкнул < 2 && сейчас >= this.толкнутьВ) {
                for (int i = this.номер; i < this.закрыть.size(); i++) {
-                  class_1308 злой = злойВ(мир, this.закрыть.get(i));
+                  Mob злой = злойВ(мир, this.закрыть.get(i));
                   if (злой != null) {
                      this.толкнул++;
                      this.толкнутьВ = сейчас + 12L;
@@ -607,10 +607,10 @@ public final class Burrow {
 
             return true;
          } else {
-            if (who.method_5829().method_994(new class_238(куда))) {
-               class_2338 своя = who.method_24515();
-               who.method_5808(своя.method_10263() + 0.5, who.method_23318(), своя.method_10260() + 0.5, who.method_36454(), who.method_36455());
-               if (who.method_5829().method_994(new class_238(куда))) {
+            if (who.getBoundingBox().intersects(new AABB(куда))) {
+               BlockPos своя = who.blockPosition();
+               who.snapTo(своя.getX() + 0.5, who.getY(), своя.getZ() + 0.5, who.getYRot(), who.getXRot());
+               if (who.getBoundingBox().intersects(new AABB(куда))) {
                   McFriend.LOGGER.info("Боря: прячусь — блок встал бы в меня, {}", this);
                   return false;
                }
@@ -623,16 +623,16 @@ public final class Burrow {
                this.шаг = Burrow.Шаг.ЛЕЖИТ;
                return true;
             } else {
-               this.пауза = who.field_6235 <= 0 && !who.враги().рядом(who, 5.0) ? 5 : 0;
+               this.пауза = who.hurtTime <= 0 && !who.враги().рядом(who, 5.0) ? 5 : 0;
                return true;
             }
          }
       }
    }
 
-   static boolean выкопать(BoryaEntity who, class_3218 мир, class_2338 где, Object чей) {
-      class_2680 s = мир.method_8320(где);
-      if (!s.method_26215() && !(s.method_26214(мир, где) < 0.0F)) {
+   static boolean выкопать(BoryaEntity who, ServerLevel мир, BlockPos где, Object чей) {
+      BlockState s = мир.getBlockState(где);
+      if (!s.isAir() && !(s.getDestroySpeed(мир, где) < 0.0F)) {
          Burrow.Ход ход = ходы(чей);
          if (!где.equals(ход.где)) {
             ход.где = где;
@@ -641,29 +641,29 @@ public final class Burrow {
             who.инструментДля(s);
          }
 
-         class_243 середина = class_243.method_24953(где);
+         Vec3 середина = Vec3.atCenterOf(где);
          Gaze.глазами(who, середина);
          if (ход.взмах++ % 6 == 0) {
-            who.method_6104(class_1268.field_5808);
-            class_2498 звук = s.method_26231();
-            мир.method_8396(null, где, звук.method_10596(), class_3419.field_15245, (звук.method_10597() + 1.0F) / 8.0F, звук.method_10599() * 0.5F);
-            мир.method_14199(new class_2388(class_2398.field_11217, s), середина.field_1352, середина.field_1351, середина.field_1350, 6, 0.3, 0.3, 0.3, 0.02);
+            who.swing(InteractionHand.MAIN_HAND);
+            SoundType звук = s.getSoundType();
+            мир.playSound(null, где, звук.getHitSound(), SoundSource.BLOCKS, (звук.getVolume() + 1.0F) / 8.0F, звук.getPitch() * 0.5F);
+            мир.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, s), середина.x, середина.y, середина.z, 6, 0.3, 0.3, 0.3, 0.02);
          }
 
          double тиков = Math.max(1.0, Breaking.ticksКакНаЗемле(мир, где, s, who));
          ход.сделано += 1.0 / тиков;
-         мир.method_8517(who.method_5628(), где, Math.min(9, (int)(ход.сделано * 10.0)));
+         мир.destroyBlockProgress(who.getId(), где, Math.min(9, (int)(ход.сделано * 10.0)));
          if (ход.сделано < 1.0) {
             return false;
          }
 
-         мир.method_8517(who.method_5628(), где, -1);
-         мир.method_8651(где, true, who);
+         мир.destroyBlockProgress(who.getId(), где, -1);
+         мир.destroyBlock(где, true, who);
          who.подобрать(где);
          ход.где = null;
          return true;
       } else {
-         мир.method_8517(who.method_5628(), где, -1);
+         мир.destroyBlockProgress(who.getId(), где, -1);
          return true;
       }
    }
@@ -672,56 +672,56 @@ public final class Burrow {
       return ХОДЫ.computeIfAbsent(чей, к -> new Burrow.Ход());
    }
 
-   static boolean поставить(BoryaEntity who, class_3218 мир, class_2338 где) {
-      class_1799 чем = Moves.canLayWith(who.method_6047()) ? who.method_6047() : class_1799.field_8037;
-      if (чем.method_7960() && who.bag() instanceof МешокБори мешок) {
+   static boolean поставить(BoryaEntity who, ServerLevel мир, BlockPos где) {
+      ItemStack чем = Moves.canLayWith(who.getMainHandItem()) ? who.getMainHandItem() : ItemStack.EMPTY;
+      if (чем.isEmpty() && who.bag() instanceof МешокБори мешок) {
          мешок.дополнитьБлоки();
 
          for (int i : МешокБори.БЛОКИ) {
-            if (чем.method_7960() && Moves.canLayWith(мешок.method_5438(i))) {
-               чем = мешок.method_5438(i);
+            if (чем.isEmpty() && Moves.canLayWith(мешок.getItem(i))) {
+               чем = мешок.getItem(i);
             }
          }
       }
 
-      for (int i = 0; чем.method_7960() && i < who.bag().method_5439(); i++) {
-         if (Moves.canLayWith(who.bag().method_5438(i))) {
-            чем = who.bag().method_5438(i);
+      for (int i = 0; чем.isEmpty() && i < who.bag().getContainerSize(); i++) {
+         if (Moves.canLayWith(who.bag().getItem(i))) {
+            чем = who.bag().getItem(i);
          }
       }
 
-      if (чем.method_7960()) {
+      if (чем.isEmpty()) {
          return false;
       }
 
-      class_2680 s = ((class_1747)чем.method_7909()).method_7711().method_9564();
-      мир.method_8652(где, s, 3);
-      мир.method_8396(null, где, s.method_26231().method_10598(), class_3419.field_15245, 1.0F, 0.8F);
-      мир.method_43276(class_5712.field_28164, где, class_7397.method_43286(who, s));
-      who.method_6104(class_1268.field_5808);
-      Gaze.глазами(who, class_243.method_24953(где));
-      чем.method_7934(1);
+      BlockState s = ((BlockItem)чем.getItem()).getBlock().defaultBlockState();
+      мир.setBlock(где, s, 3);
+      мир.playSound(null, где, s.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 0.8F);
+      мир.gameEvent(GameEvent.BLOCK_PLACE, где, Context.of(who, s));
+      who.swing(InteractionHand.MAIN_HAND);
+      Gaze.глазами(who, Vec3.atCenterOf(где));
+      чем.shrink(1);
       return true;
    }
 
-   static void уложить(BoryaEntity who, class_2338 где, class_2350 вдоль) {
+   static void уложить(BoryaEntity who, BlockPos где, Direction вдоль) {
       who.stop();
-      who.method_18799(class_243.field_1353);
-      who.method_5808(где.method_10263() + 0.5, где.method_10264(), где.method_10260() + 0.5, вдоль.method_10144(), 0.0F);
-      who.method_5636(вдоль.method_10144());
-      who.method_5847(вдоль.method_10144());
+      who.setDeltaMovement(Vec3.ZERO);
+      who.snapTo(где.getX() + 0.5, где.getY(), где.getZ() + 0.5, вдоль.toYRot(), 0.0F);
+      who.setYBodyRot(вдоль.toYRot());
+      who.setYHeadRot(вдоль.toYRot());
    }
 
-   private static boolean дошёл(BoryaEntity who, class_2338 где) {
-      double dx = who.method_23317() - (где.method_10263() + 0.5);
-      double dz = who.method_23321() - (где.method_10260() + 0.5);
-      return dx * dx + dz * dz <= 0.2025 && Math.abs(who.method_23318() - где.method_10264()) < 1.0;
+   private static boolean дошёл(BoryaEntity who, BlockPos где) {
+      double dx = who.getX() - (где.getX() + 0.5);
+      double dz = who.getZ() - (где.getZ() + 0.5);
+      return dx * dx + dz * dz <= 0.2025 && Math.abs(who.getY() - где.getY()) < 1.0;
    }
 
-   static boolean открыть(BoryaEntity who, class_3218 мир, Object чей) {
-      List<class_2338> что = new ArrayList<>(who.нораОткрыть());
+   static boolean открыть(BoryaEntity who, ServerLevel мир, Object чей) {
+      List<BlockPos> что = new ArrayList<>(who.нораОткрыть());
 
-      while (!что.isEmpty() && мир.method_8320(что.get(0)).method_26215()) {
+      while (!что.isEmpty() && мир.getBlockState(что.get(0)).isAir()) {
          что.remove(0);
       }
 
@@ -745,7 +745,7 @@ public final class Burrow {
    }
 
    private static final class Ход {
-      class_2338 где;
+      BlockPos где;
       double сделано;
       int взмах;
    }

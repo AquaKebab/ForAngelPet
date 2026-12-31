@@ -10,15 +10,15 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.Disconnect;
-import net.minecraft.class_1657;
-import net.minecraft.class_1787;
-import net.minecraft.class_1802;
-import net.minecraft.class_2960;
-import net.minecraft.class_304;
-import net.minecraft.class_3675.class_307;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.FishingRodItem;
+import net.minecraft.world.item.Items;
+import net.minecraft.resources.Identifier;
+import net.minecraft.client.KeyMapping;
+import com.mojang.blaze3d.platform.InputConstants.Type;
 
 public final class BoryaAddonClient implements ClientModInitializer {
-   private static class_304 pingBoryaKey;
+   private static KeyMapping pingBoryaKey;
 
    public void onInitializeClient() {
       ClientPlayNetworking.registerGlobalReceiver(
@@ -39,27 +39,27 @@ public final class BoryaAddonClient implements ClientModInitializer {
          BoryaBobberRenderer.clear();
       });
       BoryaBobberRenderer.register();
-      BoryaEmoteClient.safeRegisterItemProperty(class_1802.field_8378, class_2960.method_60656("cast"), (stack, level, entity, seed) -> {
+      BoryaEmoteClient.safeRegisterItemProperty(Items.FISHING_ROD, Identifier.withDefaultNamespace("cast"), (stack, level, entity, seed) -> {
          if (entity == null) {
             return 0.0F;
          }
 
-         boolean inMain = entity.method_6047() == stack;
-         boolean inOff = entity.method_6079() == stack;
-         if (entity.method_6047().method_7909() instanceof class_1787) {
+         boolean inMain = entity.getMainHandItem() == stack;
+         boolean inOff = entity.getOffhandItem() == stack;
+         if (entity.getMainHandItem().getItem() instanceof FishingRodItem) {
             inOff = false;
          }
 
-         if (entity instanceof class_1657 p) {
-            return (inMain || inOff) && p.field_7513 != null ? 1.0F : 0.0F;
+         if (entity instanceof Player p) {
+            return (inMain || inOff) && p.fishing != null ? 1.0F : 0.0F;
          } else {
-            return inMain && BoryaBobberRenderer.isBoryaCasting(entity.method_5628()) ? 1.0F : 0.0F;
+            return inMain && BoryaBobberRenderer.isBoryaCasting(entity.getId()) ? 1.0F : 0.0F;
          }
       });
-      pingBoryaKey = KeyBindingHelper.registerKeyBinding(new class_304("Подсветить Борю (100 бл.)", class_307.field_1668, 86, "Боря: Навыки"));
+      pingBoryaKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("Подсветить Борю (100 бл.)", Type.KEYSYM, 86, "Боря: Навыки"));
       ClientTickEvents.END_CLIENT_TICK.register((EndTick)client -> {
-         while (pingBoryaKey.method_1436()) {
-            if (client.field_1724 != null && ClientPlayNetworking.canSend(AddonNetworking.PingBoryaPayload.TYPE)) {
+         while (pingBoryaKey.consumeClick()) {
+            if (client.player != null && ClientPlayNetworking.canSend(AddonNetworking.PingBoryaPayload.TYPE)) {
                ClientPlayNetworking.send(new AddonNetworking.PingBoryaPayload());
             }
          }

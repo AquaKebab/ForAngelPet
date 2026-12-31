@@ -9,8 +9,8 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.wheel.Wheel;
 import net.donila.friend.wheel.WheelPick;
 import net.donila.friend.wheel.WheelShow;
-import net.minecraft.class_2338;
-import net.minecraft.class_3222;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Desc;
@@ -38,17 +38,17 @@ public final class WheelQuestionIsolationMixin {
    }
 
    @Inject(
-      target = @Desc(value = "ответы", args = {class_3222.class, BoryaEntity.class, class_2338.class}, ret = List.class),
+      target = @Desc(value = "ответы", args = {ServerPlayer.class, BoryaEntity.class, BlockPos.class}, ret = List.class),
       at = @At("RETURN"),
       cancellable = true
    )
    private static void boryaaddon$isolateActiveQuestionWheel(
-      class_3222 var0, BoryaEntity var1, class_2338 var2, CallbackInfoReturnable<List<WheelShow.Ответ>> var3
+      ServerPlayer var0, BoryaEntity var1, BlockPos var2, CallbackInfoReturnable<List<WheelShow.Ответ>> var3
    ) {
-      if (!BoryaCombatHelper.isUnavailable(var1) && var1.method_37908() != null) {
+      if (!BoryaCombatHelper.isUnavailable(var1) && var1.level() != null) {
          if (!Wheel.ждётОтвета(var1)) {
             AddonBoryaState.Data var9 = AddonBoryaState.of(var1);
-            long var10 = var1.method_37908().method_8510();
+            long var10 = var1.level().getGameTime();
             if (var9.craftAskUntilTick > var10 && var9.craftAskReply == null) {
                String var11 = var9.craftAskHasReadyChest ? "Можно, бери и крафти!" : "Можно, крафти!";
                ArrayList var8 = new ArrayList(2);
@@ -75,8 +75,8 @@ public final class WheelQuestionIsolationMixin {
       }
    }
 
-   @Inject(target = @Desc(value = "выбрал", args = {class_3222.class, WheelPick.class}, ret = boolean.class), at = @At("HEAD"))
-   private static void boryaaddon$lockCooldownOnQuestionAnswer(class_3222 var0, WheelPick var1, CallbackInfoReturnable<Boolean> var2) {
+   @Inject(target = @Desc(value = "выбрал", args = {ServerPlayer.class, WheelPick.class}, ret = boolean.class), at = @At("HEAD"))
+   private static void boryaaddon$lockCooldownOnQuestionAnswer(ServerPlayer var0, WheelPick var1, CallbackInfoReturnable<Boolean> var2) {
       if (var0 != null && var1 != null && var1.id() != null) {
          String var3 = var1.id();
          if ("addon_craft_yes".equals(var3) || "addon_craft_no".equals(var3)) {

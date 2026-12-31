@@ -13,38 +13,38 @@ import java.util.UUID;
 import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentHashMap;
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_1263;
-import net.minecraft.class_1268;
-import net.minecraft.class_1269;
-import net.minecraft.class_1282;
-import net.minecraft.class_1293;
-import net.minecraft.class_1294;
-import net.minecraft.class_1297;
-import net.minecraft.class_1309;
-import net.minecraft.class_1542;
-import net.minecraft.class_1569;
-import net.minecraft.class_1657;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_2338;
-import net.minecraft.class_2398;
-import net.minecraft.class_243;
-import net.minecraft.class_2561;
-import net.minecraft.class_2609;
-import net.minecraft.class_2680;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3417;
-import net.minecraft.class_3419;
-import net.minecraft.class_3489;
-import net.minecraft.class_3716;
-import net.minecraft.class_3865;
-import net.minecraft.class_3922;
-import net.minecraft.class_3924;
-import net.minecraft.class_7923;
-import net.minecraft.class_9334;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.level.block.SmokerBlock;
+import net.minecraft.world.level.block.FurnaceBlock;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.entity.CampfireBlockEntity;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.MinecraftServer;
 
 public final class BoryaCoopSocialHelper {
@@ -78,8 +78,8 @@ public final class BoryaCoopSocialHelper {
 
    public static void clearAll() {
       for (BoryaCoopSocialHelper.CourierJob var1 : COURIER_JOBS.values()) {
-         if (var1 != null && var1.parcel != null && !var1.parcel.method_7960() && var1.level != null) {
-            if (var1.level.method_14190(var1.boryaUuid) instanceof BoryaEntity var3) {
+         if (var1 != null && var1.parcel != null && !var1.parcel.isEmpty() && var1.level != null) {
+            if (var1.level.getEntity(var1.boryaUuid) instanceof BoryaEntity var3) {
                returnParcelSafely(var1.level, var3, var1);
             } else {
                returnParcelWithoutBorya(var1.level, var1);
@@ -98,24 +98,24 @@ public final class BoryaCoopSocialHelper {
       TEAM_LOOT_COOLDOWN.clear();
    }
 
-   private static void returnParcelWithoutBorya(class_3218 var0, BoryaCoopSocialHelper.CourierJob var1) {
-      if (var1 != null && var1.parcel != null && !var1.parcel.method_7960() && var0 != null && var0.method_8503() != null) {
-         class_1799 var2 = var1.parcel.method_7972();
-         var1.parcel = class_1799.field_8037;
-         class_3222 var3 = var0.method_8503().method_3760().method_14602(var1.senderUuid);
+   private static void returnParcelWithoutBorya(ServerLevel var0, BoryaCoopSocialHelper.CourierJob var1) {
+      if (var1 != null && var1.parcel != null && !var1.parcel.isEmpty() && var0 != null && var0.getServer() != null) {
+         ItemStack var2 = var1.parcel.copy();
+         var1.parcel = ItemStack.EMPTY;
+         ServerPlayer var3 = var0.getServer().method_3760().getPlayer(var1.senderUuid);
          if (var3 != null) {
-            if (!var3.method_31548().method_7394(var2) && !var2.method_7960()) {
-               var3.method_7328(var2, false);
+            if (!var3.getInventory().add(var2) && !var2.isEmpty()) {
+               var3.drop(var2, false);
             }
          } else {
-            class_3222 var4 = var1.targetUuid != null ? var0.method_8503().method_3760().method_14602(var1.targetUuid) : null;
+            ServerPlayer var4 = var1.targetUuid != null ? var0.getServer().method_3760().getPlayer(var1.targetUuid) : null;
             if (var4 != null) {
-               if (!var4.method_31548().method_7394(var2) && !var2.method_7960()) {
-                  var4.method_7328(var2, false);
+               if (!var4.getInventory().add(var2) && !var2.isEmpty()) {
+                  var4.drop(var2, false);
                }
             } else {
-               class_2338 var5 = var0.method_43126();
-               var0.method_8649(new class_1542(var0, var5.method_10263() + 0.5, var5.method_10264() + 0.5, var5.method_10260() + 0.5, var2));
+               BlockPos var5 = var0.getSharedSpawnPos();
+               var0.addFreshEntity(new ItemEntity(var0, var5.getX() + 0.5, var5.getY() + 0.5, var5.getZ() + 0.5, var2));
             }
          }
       }
@@ -126,7 +126,7 @@ public final class BoryaCoopSocialHelper {
          return false;
       }
 
-      UUID var1 = var0.method_5667();
+      UUID var1 = var0.getUUID();
       if (COURIER_JOBS.containsKey(var1)) {
          return true;
       }
@@ -148,9 +148,9 @@ public final class BoryaCoopSocialHelper {
 
    public static void cancelForBorya(BoryaEntity var0) {
       if (var0 != null) {
-         UUID var1 = var0.method_5667();
+         UUID var1 = var0.getUUID();
          BoryaCoopSocialHelper.CourierJob var2 = COURIER_JOBS.remove(var1);
-         if (var2 != null && var2.parcel != null && !var2.parcel.method_7960() && var0.method_37908() instanceof class_3218 var3) {
+         if (var2 != null && var2.parcel != null && !var2.parcel.isEmpty() && var0.level() instanceof ServerLevel var3) {
             returnParcelSafely(var3, var0, var2);
          }
 
@@ -161,87 +161,87 @@ public final class BoryaCoopSocialHelper {
 
    public static void cancelPlayAndGiftForBorya(BoryaEntity var0) {
       if (var0 != null) {
-         UUID var1 = var0.method_5667();
+         UUID var1 = var0.getUUID();
          GIFT_JOBS.values().removeIf(var1x -> var1.equals(var1x.giverUuid) || var1.equals(var1x.receiverUuid));
          TAG_GAMES.values().removeIf(var1x -> var1.equals(var1x.runnerUuid) || var1.equals(var1x.chaserUuid));
       }
    }
 
-   public static class_1269 handleNameTagUse(class_1657 var0, class_3218 var1, class_1268 var2, class_1297 var3) {
+   public static InteractionResult handleNameTagUse(Player var0, ServerLevel var1, InteractionHand var2, Entity var3) {
       if (var3 instanceof BoryaEntity var4 && var0 != null && var1 != null && !var4.погиб() && !var4.вОбмороке()) {
-         class_1799 var5 = var0.method_5998(var2);
-         if (!var5.method_31574(class_1802.field_8448)) {
-            return class_1269.field_5811;
+         ItemStack var5 = var0.getItemInHand(var2);
+         if (!var5.is(Items.NAME_TAG)) {
+            return InteractionResult.PASS;
          }
 
-         class_2561 var6 = (class_2561)var5.method_57824(class_9334.field_49631);
+         Component var6 = (Component)var5.get(DataComponents.CUSTOM_NAME);
          if (var6 == null) {
-            return class_1269.field_5811;
+            return InteractionResult.PASS;
          }
 
          String var7 = var6.getString().trim();
          if (var7.isEmpty()) {
-            return class_1269.field_5811;
+            return InteractionResult.PASS;
          }
 
          if (BoryaMultiplayerHelper.isOwnedByOther(var4, var0)) {
-            String var13 = BoryaMultiplayerHelper.getOwnerName(var4, var1.method_8503());
+            String var13 = BoryaMultiplayerHelper.getOwnerName(var4, var1.getServer());
             String var14 = var13 != null ? var13 : "мой хозяин";
             BoryaReactionAnimHelper.playEmote(var4, var1, 7, 45);
             AddonSpeech.speakExact(
                var4,
-               "Эй, " + var0.method_5477().getString() + ", имя мне может менять только мой хозяин " + var14 + "!",
+               "Эй, " + var0.getName().getString() + ", имя мне может менять только мой хозяин " + var14 + "!",
                "ворчит",
                14,
                null,
-               var0.method_33571()
+               var0.getEyePosition()
             );
-            return class_1269.field_5812;
+            return InteractionResult.SUCCESS;
          }
 
-         BoryaMultiplayerData var8 = BoryaMultiplayerData.get(var1.method_8503());
+         BoryaMultiplayerData var8 = BoryaMultiplayerData.get(var1.getServer());
          if (var8 != null) {
             UUID var9 = BoryaMultiplayerHelper.getOwnerUuid(var4);
-            if (var9 == null && var0 instanceof class_3222 var10) {
-               BoryaMultiplayerData.Profile var11 = var8.getByOwner(var10.method_5667());
+            if (var9 == null && var0 instanceof ServerPlayer var10) {
+               BoryaMultiplayerData.Profile var11 = var8.getByOwner(var10.getUUID());
                boolean var12 = var11 != null && var11.boryaUuid != null
-                  || BoryaMultiplayerHelper.findOwnedBoryaAcrossServer(var1.method_8503(), var10.method_5667()) != null;
+                  || BoryaMultiplayerHelper.findOwnedBoryaAcrossServer(var1.getServer(), var10.getUUID()) != null;
                if (!var12) {
-                  BoryaMultiplayerHelper.bindEntityToOwner(var4, var10.method_5667(), var10.method_5477().getString(), var8, false);
-                  var9 = var10.method_5667();
+                  BoryaMultiplayerHelper.bindEntityToOwner(var4, var10.getUUID(), var10.getName().getString(), var8, false);
+                  var9 = var10.getUUID();
                }
             }
 
-            if (var9 != null && var9.equals(var0.method_5667())) {
-               var8.setCustomNick(var0.method_5667(), var7);
-               BoryaMultiplayerHelper.applyNameplateFor(var4, var1.method_8503(), var8);
+            if (var9 != null && var9.equals(var0.getUUID())) {
+               var8.setCustomNick(var0.getUUID(), var7);
+               BoryaMultiplayerHelper.applyNameplateFor(var4, var1.getServer(), var8);
             } else {
-               var4.method_5665(class_2561.method_43470(var7));
-               var4.method_5880(false);
+               var4.setCustomName(Component.literal(var7));
+               var4.setCustomNameVisible(false);
             }
          } else {
-            var4.method_5665(class_2561.method_43470(var7));
-            var4.method_5880(false);
+            var4.setCustomName(Component.literal(var7));
+            var4.setCustomNameVisible(false);
          }
 
-         if (!var0.method_31549().field_7477) {
-            var5.method_7934(1);
+         if (!var0.getAbilities().instabuild) {
+            var5.shrink(1);
          }
 
-         var1.method_14199(class_2398.field_11201, var4.method_23317(), var4.method_23318() + 1.4, var4.method_23321(), 10, 0.4, 0.3, 0.4, 0.04);
-         var1.method_8396(null, var4.method_24515(), class_3417.field_14589, class_3419.field_15248, 0.9F, 1.15F);
+         var1.sendParticles(ParticleTypes.HEART, var4.getX(), var4.getY() + 1.4, var4.getZ(), 10, 0.4, 0.3, 0.4, 0.04);
+         var1.playSound(null, var4.blockPosition(), SoundEvents.CAT_PURREOW, SoundSource.PLAYERS, 0.9F, 1.15F);
          BoryaReactionAnimHelper.playEmote(var4, var1, 4, 65);
          AddonSpeech.speakExact(
             var4,
-            "Ого, теперь меня зовут " + var7 + "! Обожаю это имя, спасибо, " + var0.method_5477().getString() + "!",
+            "Ого, теперь меня зовут " + var7 + "! Обожаю это имя, спасибо, " + var0.getName().getString() + "!",
             "радость",
             9,
             null,
-            var0.method_33571()
+            var0.getEyePosition()
          );
-         return class_1269.field_5812;
+         return InteractionResult.SUCCESS;
       } else {
-         return class_1269.field_5811;
+         return InteractionResult.PASS;
       }
    }
 
@@ -250,7 +250,7 @@ public final class BoryaCoopSocialHelper {
          AddonSkillsData var1 = AddonSkillsData.get(var0);
          if (var1 != null && !var1.state(AddonBranch.COOP).discovered) {
             BoryaMultiplayerData var2 = BoryaMultiplayerData.get(var0);
-            boolean var3 = var0.method_3860() || var0.method_3816() || var0.method_3760().method_14574() >= 2 || var2 != null && var2.profileCount() >= 2;
+            boolean var3 = var0.method_3860() || var0.method_3816() || var0.method_3760().getPlayerCount() >= 2 || var2 != null && var2.profileCount() >= 2;
             if (var3) {
                var1.discoverBranch(var0, AddonBranch.COOP);
             }
@@ -258,7 +258,7 @@ public final class BoryaCoopSocialHelper {
       }
    }
 
-   public static void awardCoopXp(MinecraftServer var0, class_3218 var1, BoryaEntity var2, BoryaEntity var3, int var4) {
+   public static void awardCoopXp(MinecraftServer var0, ServerLevel var1, BoryaEntity var2, BoryaEntity var3, int var4) {
       if (var0 != null && var4 > 0) {
          checkDiscoverCoopBranch(var0);
          AddonSkillsData var5 = AddonSkillsData.get(var0);
@@ -268,8 +268,8 @@ public final class BoryaCoopSocialHelper {
       }
    }
 
-   public static void onLivingDamaged(class_1309 var0, class_1282 var1, float var2) {
-      if (var0 != null && !(var2 <= 0.0F) && var0.method_37908() instanceof class_3218 var3) {
+   public static void onLivingDamaged(LivingEntity var0, DamageSource var1, float var2) {
+      if (var0 != null && !(var2 <= 0.0F) && var0.level() instanceof ServerLevel var3) {
          try {
             onLivingDamagedInternal(var0, var1, var2, var3);
          } catch (Throwable var5) {
@@ -277,110 +277,110 @@ public final class BoryaCoopSocialHelper {
       }
    }
 
-   private static void onLivingDamagedInternal(class_1309 var0, class_1282 var1, float var2, class_3218 var3) {
-      MinecraftServer var4 = var3.method_8503();
+   private static void onLivingDamagedInternal(LivingEntity var0, DamageSource var1, float var2, ServerLevel var3) {
+      MinecraftServer var4 = var3.getServer();
       if (var4 != null) {
-         long var5 = var3.method_8510();
-         class_1297 var7 = var1 != null ? var1.method_5529() : null;
-         if (var0 instanceof class_3222 var8 && var7 instanceof class_3222 var9 && !var8.method_5667().equals(var9.method_5667())) {
+         long var5 = var3.getGameTime();
+         Entity var7 = var1 != null ? var1.getEntity() : null;
+         if (var0 instanceof ServerPlayer var8 && var7 instanceof ServerPlayer var9 && !var8.getUUID().equals(var9.getUUID())) {
             BoryaEntity var27 = BoryaMultiplayerHelper.findOwnedBorya(var3, var8, 14.0);
-            if (var27 != null && var27.method_5805() && !var27.погиб() && !var27.вОбмороке() && !var27.method_6113()) {
-               long var30 = PVP_DEFEND_COOLDOWN.getOrDefault(var27.method_5667(), 0L);
+            if (var27 != null && var27.isAlive() && !var27.погиб() && !var27.вОбмороке() && !var27.isSleeping()) {
+               long var30 = PVP_DEFEND_COOLDOWN.getOrDefault(var27.getUUID(), 0L);
                if (var5 >= var30) {
-                  PVP_DEFEND_COOLDOWN.put(var27.method_5667(), var5 + 160L);
-                  var27.method_5988().method_6226(var9, 45.0F, 45.0F);
-                  var27.method_6104(class_1268.field_5808);
-                  class_243 var32 = var9.method_19538().method_1020(var27.method_19538());
-                  double var14 = Math.max(0.1, Math.hypot(var32.field_1352, var32.field_1350));
-                  var9.method_5762(var32.field_1352 / var14 * 0.45, 0.22, var32.field_1350 / var14 * 0.45);
-                  var9.field_6037 = true;
-                  var3.method_8396(null, var27.method_24515(), class_3417.field_14938, class_3419.field_15254, 0.75F, 1.15F);
-                  var3.method_14199(class_2398.field_11231, var27.method_23317(), var27.method_23318() + 1.45, var27.method_23321(), 4, 0.3, 0.2, 0.3, 0.02);
+                  PVP_DEFEND_COOLDOWN.put(var27.getUUID(), var5 + 160L);
+                  var27.getLookControl().setLookAt(var9, 45.0F, 45.0F);
+                  var27.swing(InteractionHand.MAIN_HAND);
+                  Vec3 var32 = var9.position().subtract(var27.position());
+                  double var14 = Math.max(0.1, Math.hypot(var32.x, var32.z));
+                  var9.push(var32.x / var14 * 0.45, 0.22, var32.z / var14 * 0.45);
+                  var9.hurtMarked = true;
+                  var3.playSound(null, var27.blockPosition(), SoundEvents.CAT_HISS, SoundSource.NEUTRAL, 0.75F, 1.15F);
+                  var3.sendParticles(ParticleTypes.ANGRY_VILLAGER, var27.getX(), var27.getY() + 1.45, var27.getZ(), 4, 0.3, 0.2, 0.3, 0.02);
                   BoryaReactionAnimHelper.playEmote(var27, var3, 15, 45);
                   String var16 = PVP_DEFEND_LINES[RNG.nextInt(PVP_DEFEND_LINES.length)];
-                  String var17 = var8.method_5477().getString();
-                  String var18 = var9.method_5477().getString();
+                  String var17 = var8.getName().getString();
+                  String var18 = var9.getName().getString();
                   String var19 = var16.contains("%s") ? formatDefenseLine(var16, var18, var17) : var16;
-                  AddonSpeech.speakExact(var27, var19, "злой", 11, null, var9.method_33571());
+                  AddonSpeech.speakExact(var27, var19, "злой", 11, null, var9.getEyePosition());
                }
             }
-         } else if (CoreBugFixHooks.canBoryaFight() && var0 instanceof BoryaEntity var20 && var7 instanceof class_1309 var23 && var23 instanceof class_1569) {
-            for (BoryaEntity var29 : var3.method_8390(
+         } else if (CoreBugFixHooks.canBoryaFight() && var0 instanceof BoryaEntity var20 && var7 instanceof LivingEntity var23 && var23 instanceof Enemy) {
+            for (BoryaEntity var29 : var3.getEntitiesOfClass(
                BoryaEntity.class,
-               var20.method_5829().method_1014(16.0),
+               var20.getBoundingBox().inflate(16.0),
                var1x -> CombatArbiter.availableBackup(
                   var1x != null
                      && var1x != var20
-                     && var1x.method_5805()
+                     && var1x.isAlive()
                      && !var1x.погиб()
                      && !var1x.вОбмороке()
-                     && !var1x.method_6113()
-                     && var1x.method_5968() == null,
+                     && !var1x.isSleeping()
+                     && var1x.getTarget() == null,
                   var1x
                )
             )) {
-               if (!BoryaSocialChatHelper.isPairInGrudge(var20.method_5667(), var29.method_5667())) {
+               if (!BoryaSocialChatHelper.isPairInGrudge(var20.getUUID(), var29.getUUID())) {
                   CombatArbiter.propose(var29, var23);
                   if (AddonSkillsData.has(AddonSkill.COOP_GUARD_BUDDY)) {
-                     var29.method_6092(new class_1293(class_1294.field_5904, 100, 0, false, true));
-                     var29.method_6092(new class_1293(class_1294.field_5907, 100, 0, false, true));
+                     var29.addEffect(new MobEffectInstance(MobEffects.SPEED, 100, 0, false, true));
+                     var29.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 100, 0, false, true));
                   }
 
                   String var31 = BoryaMultiplayerHelper.getDisplayNick(var20, var4);
                   BoryaReactionAnimHelper.playEmote(var29, var3, 15, 45);
-                  AddonSpeech.speakExact(var29, "Держись, " + var31 + ", я бегу на подмогу! Наших не трогать!", "злой", 10, null, var23.method_33571());
+                  AddonSpeech.speakExact(var29, "Держись, " + var31 + ", я бегу на подмогу! Наших не трогать!", "злой", 10, null, var23.getEyePosition());
                   awardCoopXp(var4, var3, var20, var29, 12);
                   break;
                }
             }
-         } else if (var0 instanceof class_1569 && var7 instanceof BoryaEntity var22) {
-            if (var0.method_5805() && !(var0.method_6032() <= 0.01F)) {
+         } else if (var0 instanceof Enemy && var7 instanceof BoryaEntity var22) {
+            if (var0.isAlive() && !(var0.getHealth() <= 0.01F)) {
                if (RECENT_BORYA_HITS.size() > 256) {
                   RECENT_BORYA_HITS.entrySet().removeIf(var2x -> var5 - var2x.getValue().tick > 200L);
                }
 
-               BoryaCoopSocialHelper.HitRecord var25 = RECENT_BORYA_HITS.put(var0.method_5667(), new BoryaCoopSocialHelper.HitRecord(var22.method_5667(), var5));
-               if (var25 != null && !var25.boryaUuid.equals(var22.method_5667()) && var5 - var25.tick <= 80L) {
+               BoryaCoopSocialHelper.HitRecord var25 = RECENT_BORYA_HITS.put(var0.getUUID(), new BoryaCoopSocialHelper.HitRecord(var22.getUUID(), var5));
+               if (var25 != null && !var25.boryaUuid.equals(var22.getUUID()) && var5 - var25.tick <= 80L) {
                   awardCoopXp(var4, var3, var22, null, 14);
-                  if (var0.method_5805() && var0.method_6032() > 0.5F && AddonSkillsData.has(AddonSkill.COOP_COMBO_CRIT)) {
+                  if (var0.isAlive() && var0.getHealth() > 0.5F && AddonSkillsData.has(AddonSkill.COOP_COMBO_CRIT)) {
                      float var10 = Math.max(2.0F, var2 * 0.4F);
-                     var0.method_6033(Math.max(0.5F, var0.method_6032() - var10));
-                     var3.method_14199(class_2398.field_11205, var0.method_23317(), var0.method_23318() + 1.0, var0.method_23321(), 14, 0.45, 0.45, 0.45, 0.15);
-                     var3.method_8396(null, var0.method_24515(), class_3417.field_15016, class_3419.field_15248, 0.9F, 1.25F);
-                     String var12 = var3.method_14190(var25.boryaUuid) instanceof BoryaEntity var13
+                     var0.setHealth(Math.max(0.5F, var0.getHealth() - var10));
+                     var3.sendParticles(ParticleTypes.CRIT, var0.getX(), var0.getY() + 1.0, var0.getZ(), 14, 0.45, 0.45, 0.45, 0.15);
+                     var3.playSound(null, var0.blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 0.9F, 1.25F);
+                     String var12 = var3.getEntity(var25.boryaUuid) instanceof BoryaEntity var13
                         ? BoryaMultiplayerHelper.getDisplayNick(var13, var4)
                         : "братишка";
-                     AddonSpeech.speakExact(var22, "КОМБО!! Отличный двойной удар, " + var12 + "!", "радость", 9, null, var0.method_33571());
+                     AddonSpeech.speakExact(var22, "КОМБО!! Отличный двойной удар, " + var12 + "!", "радость", 9, null, var0.getEyePosition());
                   }
                }
             } else {
-               RECENT_BORYA_HITS.remove(var0.method_5667());
+               RECENT_BORYA_HITS.remove(var0.getUUID());
             }
          } else {
-            if (var0 instanceof class_3222 var21
-               && var21.method_5805()
-               && var21.method_6032() <= var21.method_6063() * 0.3F
+            if (var0 instanceof ServerPlayer var21
+               && var21.isAlive()
+               && var21.getHealth() <= var21.getMaxHealth() * 0.3F
                && AddonSkillsData.has(AddonSkill.COOP_SECOND_WIND)) {
-               long var24 = SECOND_WIND_COOLDOWN.getOrDefault(var21.method_5667(), 0L);
+               long var24 = SECOND_WIND_COOLDOWN.getOrDefault(var21.getUUID(), 0L);
                if (var5 >= var24) {
-                  List var11 = var3.method_8390(
+                  List var11 = var3.getEntitiesOfClass(
                      BoryaEntity.class,
-                     var21.method_5829().method_1014(14.0),
-                     var0x -> var0x != null && var0x.method_5805() && !var0x.погиб() && !var0x.вОбмороке()
+                     var21.getBoundingBox().inflate(14.0),
+                     var0x -> var0x != null && var0x.isAlive() && !var0x.погиб() && !var0x.вОбмороке()
                   );
                   if (var11.size() >= 2) {
-                     SECOND_WIND_COOLDOWN.put(var21.method_5667(), var5 + 1800L);
-                     var21.method_6092(new class_1293(class_1294.field_5924, 120, 1, false, true));
-                     var21.method_6092(new class_1293(class_1294.field_5907, 120, 0, false, true));
-                     var3.method_14199(class_2398.field_11201, var21.method_23317(), var21.method_23318() + 1.2, var21.method_23321(), 10, 0.5, 0.4, 0.5, 0.04);
-                     var3.method_8396(null, var21.method_24515(), class_3417.field_14589, class_3419.field_15248, 0.95F, 1.12F);
+                     SECOND_WIND_COOLDOWN.put(var21.getUUID(), var5 + 1800L);
+                     var21.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 120, 1, false, true));
+                     var21.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 120, 0, false, true));
+                     var3.sendParticles(ParticleTypes.HEART, var21.getX(), var21.getY() + 1.2, var21.getZ(), 10, 0.5, 0.4, 0.5, 0.04);
+                     var3.playSound(null, var21.blockPosition(), SoundEvents.CAT_PURREOW, SoundSource.PLAYERS, 0.95F, 1.12F);
                      AddonSpeech.speakExact(
                         (BoryaEntity)var11.get(0),
-                        "Держись, " + var21.method_5477().getString() + "! Наш кошачий отряд делится вторым дыханием!",
+                        "Держись, " + var21.getName().getString() + "! Наш кошачий отряд делится вторым дыханием!",
                         "радость",
                         10,
                         null,
-                        var21.method_33571()
+                        var21.getEyePosition()
                      );
                   }
                }
@@ -414,9 +414,9 @@ public final class BoryaCoopSocialHelper {
          : false;
    }
 
-   public static boolean tryHandleChat(class_3218 var0, class_3222 var1, String var2) {
+   public static boolean tryHandleChat(ServerLevel var0, ServerPlayer var1, String var2) {
       if (var0 != null && var1 != null && var2 != null) {
-         MinecraftServer var3 = var0.method_8503();
+         MinecraftServer var3 = var0.getServer();
          if (var3 == null) {
             return false;
          }
@@ -426,8 +426,8 @@ public final class BoryaCoopSocialHelper {
             AddonSkillsData.BranchState var13 = var11 != null ? var11.state(AddonBranch.COOP) : null;
             BoryaEntity var14 = BoryaMultiplayerHelper.findOwnedBorya(var0, var1, 24.0);
             if (var13 != null && var13.discovered) {
-               var1.method_43496(
-                  class_2561.method_43470(
+               var1.sendSystemMessage(
+                  Component.literal(
                      "§6[Ветка Друзья]§r Уровень: §a"
                         + var13.level
                         + "/7§r | Свободных очков: §e"
@@ -440,32 +440,32 @@ public final class BoryaCoopSocialHelper {
                if (var14 != null) {
                   BoryaReactionAnimHelper.playEmote(var14, var0, 15, 50);
                   AddonSpeech.speakExact(
-                     var14, "Нажми K и открой вкладку Друзья, чтобы прокачать наши командные навыки!", "радость", 9, null, var1.method_33571()
+                     var14, "Нажми K и открой вкладку Друзья, чтобы прокачать наши командные навыки!", "радость", 9, null, var1.getEyePosition()
                   );
                }
 
                return true;
             } else {
-               var1.method_43496(class_2561.method_43470("§6[Друзья]§r Ветка откроется автоматически, когда в мир зайдут настоящие друзья по сети!"));
+               var1.sendSystemMessage(Component.literal("§6[Друзья]§r Ветка откроется автоматически, когда в мир зайдут настоящие друзья по сети!"));
                if (var14 != null) {
                   AddonSpeech.speakExact(
-                     var14, "Позови друзей в мир по сети, и в меню навыков (K) откроется ветка Друзья!", "радость", 4, null, var1.method_33571()
+                     var14, "Позови друзей в мир по сети, и в меню навыков (K) откроется ветка Друзья!", "радость", 4, null, var1.getEyePosition()
                   );
                }
 
                return true;
             }
          } else if (var2.contains("поиграйте") || var2.contains("играйте в салки")) {
-            List var10 = var0.method_8390(BoryaEntity.class, var1.method_5829().method_1014(18.0), BoryaCoopSocialHelper::isFreeForCuteSocial);
+            List var10 = var0.getEntitiesOfClass(BoryaEntity.class, var1.getBoundingBox().inflate(18.0), BoryaCoopSocialHelper::isFreeForCuteSocial);
             if (var10.size() < 2) {
                BoryaEntity var12 = BoryaMultiplayerHelper.findOwnedBorya(var0, var1, 18.0);
                if (var12 != null) {
-                  AddonSpeech.speakExact(var12, "Для игры в салки нужен еще один Боря рядышком!", "вопрос", 8, null, var1.method_33571());
+                  AddonSpeech.speakExact(var12, "Для игры в салки нужен еще один Боря рядышком!", "вопрос", 8, null, var1.getEyePosition());
                }
 
                return true;
             } else {
-               startTagGame(var3, var0, (BoryaEntity)var10.get(0), (BoryaEntity)var10.get(1), var0.method_8510());
+               startTagGame(var3, var0, (BoryaEntity)var10.get(0), (BoryaEntity)var10.get(1), var0.getGameTime());
                return true;
             }
          } else if (!var2.startsWith("отнеси ") && !var2.startsWith("передай ")) {
@@ -482,47 +482,47 @@ public final class BoryaCoopSocialHelper {
                   "вопрос",
                   8,
                   null,
-                  var1.method_33571()
+                  var1.getEyePosition()
                );
                return true;
             } else {
-               class_1799 var5 = var1.method_6047();
-               if (var5.method_7960()) {
-                  AddonSpeech.speakExact(var4, "Возьми в руку предмет, который нужно отнести другу, и напиши снова!", "вопрос", 8, null, var1.method_33571());
+               ItemStack var5 = var1.getMainHandItem();
+               if (var5.isEmpty()) {
+                  AddonSpeech.speakExact(var4, "Возьми в руку предмет, который нужно отнести другу, и напиши снова!", "вопрос", 8, null, var1.getEyePosition());
                   return true;
                } else {
                   String[] var6 = var2.split(" ");
                   String var7 = var6.length >= 2 ? var6[1] : "";
-                  class_3222 var8 = findTargetPlayer(var3, var0, var1, var7);
+                  ServerPlayer var8 = findTargetPlayer(var3, var0, var1, var7);
                   if (var8 == null) {
                      AddonSpeech.speakExact(
-                        var4, "Не вижу игрока «" + var7 + "» рядом в этом мире! Он должен быть в пределах 90 блоков!", "грусть", 12, null, var1.method_33571()
+                        var4, "Не вижу игрока «" + var7 + "» рядом в этом мире! Он должен быть в пределах 90 блоков!", "грусть", 12, null, var1.getEyePosition()
                      );
                      return true;
-                  } else if (COURIER_JOBS.containsKey(var4.method_5667())) {
-                     AddonSpeech.speakExact(var4, "Я уже бегу с другой посылкой, подожди секундочку!", "вопрос", 8, null, var1.method_33571());
+                  } else if (COURIER_JOBS.containsKey(var4.getUUID())) {
+                     AddonSpeech.speakExact(var4, "Я уже бегу с другой посылкой, подожди секундочку!", "вопрос", 8, null, var1.getEyePosition());
                      return true;
                   } else {
-                     class_1799 var9 = var5.method_7972();
-                     var1.method_6122(class_1268.field_5808, class_1799.field_8037);
+                     ItemStack var9 = var5.copy();
+                     var1.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                      CoreBugFixHooks.cancelAllPhase8Tasks(var4);
                      BoryaFollowHelper.onClearedStayMode(var4);
                      COURIER_JOBS.put(
-                        var4.method_5667(),
+                        var4.getUUID(),
                         new BoryaCoopSocialHelper.CourierJob(
                            var0,
-                           var4.method_5667(),
-                           var1.method_5667(),
-                           var1.method_5477().getString(),
-                           var8.method_5667(),
-                           var8.method_5477().getString(),
+                           var4.getUUID(),
+                           var1.getUUID(),
+                           var1.getName().getString(),
+                           var8.getUUID(),
+                           var8.getName().getString(),
                            var9,
-                           var0.method_8510()
+                           var0.getGameTime()
                         )
                      );
                      BoryaReactionAnimHelper.playEmote(var4, var0, 15, 50);
                      AddonSpeech.speakExact(
-                        var4, "Принял посылку! Бегу бегом относить для " + var8.method_5477().getString() + "!", "радость", 9, null, var8.method_33571()
+                        var4, "Принял посылку! Бегу бегом относить для " + var8.getName().getString() + "!", "радость", 9, null, var8.getEyePosition()
                      );
                      return true;
                   }
@@ -534,13 +534,13 @@ public final class BoryaCoopSocialHelper {
       }
    }
 
-   private static class_3222 findTargetPlayer(MinecraftServer var0, class_3218 var1, class_3222 var2, String var3) {
+   private static ServerPlayer findTargetPlayer(MinecraftServer var0, ServerLevel var1, ServerPlayer var2, String var3) {
       if (var3 != null && !var3.isBlank()) {
          String var4 = var3.toLowerCase(Locale.ROOT);
 
-         for (class_3222 var6 : var1.method_18456()) {
-            if (var6 != null && var6.method_5805() && !var6.method_5667().equals(var2.method_5667()) && !(var6.method_5858(var2) > 8100.0)) {
-               String var7 = var6.method_5477().getString().toLowerCase(Locale.ROOT);
+         for (ServerPlayer var6 : var1.players()) {
+            if (var6 != null && var6.isAlive() && !var6.getUUID().equals(var2.getUUID()) && !(var6.distanceToSqr(var2) > 8100.0)) {
+               String var7 = var6.getName().getString().toLowerCase(Locale.ROOT);
                if (var7.equals(var4) || var7.startsWith(var4)) {
                   return var6;
                }
@@ -575,49 +575,49 @@ public final class BoryaCoopSocialHelper {
 
          while (var3.hasNext()) {
             BoryaCoopSocialHelper.CourierJob var4 = (BoryaCoopSocialHelper.CourierJob)((Entry)var3.next()).getValue();
-            class_1297 var5 = var4.level.method_14190(var4.boryaUuid);
-            if (var5 instanceof BoryaEntity var6 && var6.method_5805() && !var6.погиб() && !var6.вОбмороке()) {
+            Entity var5 = var4.level.getEntity(var4.boryaUuid);
+            if (var5 instanceof BoryaEntity var6 && var6.isAlive() && !var6.погиб() && !var6.вОбмороке()) {
                if (!var4.returning) {
-                  class_3222 var12 = var0.method_3760().method_14602(var4.targetUuid);
-                  if (var12 != null && var12.method_5805() && var12.method_37908() == var4.level && var1 <= var4.expireTick) {
-                     double var8 = var6.method_5858(var12);
+                  ServerPlayer var12 = var0.method_3760().getPlayer(var4.targetUuid);
+                  if (var12 != null && var12.isAlive() && var12.level() == var4.level && var1 <= var4.expireTick) {
+                     double var8 = var6.distanceToSqr(var12);
                      if (var8 <= 6.76) {
-                        class_1799 var10 = var4.parcel.method_7972();
-                        var4.parcel = class_1799.field_8037;
-                        if (!var12.method_31548().method_7394(var10) && !var10.method_7960()) {
-                           var12.method_7328(var10, false);
+                        ItemStack var10 = var4.parcel.copy();
+                        var4.parcel = ItemStack.EMPTY;
+                        if (!var12.getInventory().add(var10) && !var10.isEmpty()) {
+                           var12.drop(var10, false);
                         }
 
-                        var6.method_6104(class_1268.field_5808);
-                        var4.level.method_8396(null, var12.method_24515(), class_3417.field_15197, class_3419.field_15248, 0.85F, 1.15F);
+                        var6.swing(InteractionHand.MAIN_HAND);
+                        var4.level.playSound(null, var12.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.85F, 1.15F);
                         var4.level
-                           .method_14199(class_2398.field_11201, var6.method_23317(), var6.method_23318() + 1.4, var6.method_23321(), 5, 0.3, 0.2, 0.3, 0.02);
+                           .sendParticles(ParticleTypes.HEART, var6.getX(), var6.getY() + 1.4, var6.getZ(), 5, 0.3, 0.2, 0.3, 0.02);
                         AddonSpeech.speakExact(
-                           var6, "Мяу, " + var4.targetName + "! Тебе посылка от " + var4.senderName + "!", "радость", 9, null, var12.method_33571()
+                           var6, "Мяу, " + var4.targetName + "! Тебе посылка от " + var4.senderName + "!", "радость", 9, null, var12.getEyePosition()
                         );
                         awardCoopXp(var0, var4.level, var6, null, 15);
                         var4.returning = true;
                         var4.expireTick = var1 + 500L;
                      } else if (var1 % 6L == 0L) {
-                        var6.method_5942().method_6335(var12, 1.28);
+                        var6.getNavigation().moveTo(var12, 1.28);
                      }
                   } else {
                      returnParcelSafely(var4.level, var6, var4);
-                     AddonSpeech.speakExact(var6, "Не смог догнать " + var4.targetName + ", вернул посылку обратно!", "грусть", 12, null, var6.method_33571());
+                     AddonSpeech.speakExact(var6, "Не смог догнать " + var4.targetName + ", вернул посылку обратно!", "грусть", 12, null, var6.getEyePosition());
                      var3.remove();
                   }
                } else {
-                  class_3222 var11 = var0.method_3760().method_14602(var4.senderUuid);
-                  if (var11 == null || !var11.method_5805() || var11.method_37908() != var4.level || var1 > var4.expireTick) {
+                  ServerPlayer var11 = var0.method_3760().getPlayer(var4.senderUuid);
+                  if (var11 == null || !var11.isAlive() || var11.level() != var4.level || var1 > var4.expireTick) {
                      var3.remove();
-                  } else if (var6.method_5858(var11) <= 9.0) {
+                  } else if (var6.distanceToSqr(var11) <= 9.0) {
                      BoryaReactionAnimHelper.playEmote(var6, var4.level, 6, 45);
                      AddonSpeech.speakExact(
-                        var6, "Посылка для " + var4.targetName + " доставлена в целости и сохранности!", "радость", 4, null, var11.method_33571()
+                        var6, "Посылка для " + var4.targetName + " доставлена в целости и сохранности!", "радость", 4, null, var11.getEyePosition()
                      );
                      var3.remove();
                   } else if (var1 % 8L == 0L) {
-                     var6.method_5942().method_6335(var11, 1.22);
+                     var6.getNavigation().moveTo(var11, 1.22);
                   }
                }
             } else {
@@ -633,16 +633,16 @@ public final class BoryaCoopSocialHelper {
       }
    }
 
-   private static void returnParcelSafely(class_3218 var0, BoryaEntity var1, BoryaCoopSocialHelper.CourierJob var2) {
-      if (var2.parcel != null && !var2.parcel.method_7960()) {
-         class_1799 var3 = var2.parcel.method_7972();
-         var2.parcel = class_1799.field_8037;
-         class_3222 var4 = var0.method_8503().method_3760().method_14602(var2.senderUuid);
-         if (var4 == null || !var4.method_5805() || var4.method_37908() != var0 || !var4.method_31548().method_7394(var3) && !var3.method_7960()) {
-            class_1263 var5 = var1.bag();
+   private static void returnParcelSafely(ServerLevel var0, BoryaEntity var1, BoryaCoopSocialHelper.CourierJob var2) {
+      if (var2.parcel != null && !var2.parcel.isEmpty()) {
+         ItemStack var3 = var2.parcel.copy();
+         var2.parcel = ItemStack.EMPTY;
+         ServerPlayer var4 = var0.getServer().method_3760().getPlayer(var2.senderUuid);
+         if (var4 == null || !var4.isAlive() || var4.level() != var0 || !var4.getInventory().add(var3) && !var3.isEmpty()) {
+            Container var5 = var1.bag();
             if (var5 == null || !insertIntoContainer(var5, var3)) {
-               if (!var3.method_7960()) {
-                  var1.method_5775(var3);
+               if (!var3.isEmpty()) {
+                  var1.spawnAtLocation(var3);
                }
             }
          }
@@ -655,13 +655,13 @@ public final class BoryaCoopSocialHelper {
 
          while (var3.hasNext()) {
             BoryaCoopSocialHelper.GiftJob var4 = (BoryaCoopSocialHelper.GiftJob)((Entry)var3.next()).getValue();
-            class_1297 var5 = var4.level.method_14190(var4.giverUuid);
-            class_1297 var6 = var4.level.method_14190(var4.receiverUuid);
+            Entity var5 = var4.level.getEntity(var4.giverUuid);
+            Entity var6 = var4.level.getEntity(var4.receiverUuid);
             if (!(
                var5 instanceof BoryaEntity var7
                   && var6 instanceof BoryaEntity var8
-                  && var7.method_5805()
-                  && var8.method_5805()
+                  && var7.isAlive()
+                  && var8.isAlive()
                   && !var7.погиб()
                   && !var7.вОбмороке()
                   && !var8.погиб()
@@ -669,52 +669,52 @@ public final class BoryaCoopSocialHelper {
                   && var1 <= var4.expireTick
             )) {
                var3.remove();
-            } else if (var7.method_5858(var8) <= 5.2) {
-               class_1263 var9 = var7.bag();
-               class_1263 var10 = var8.bag();
-               if (var9 != null && var4.giverBagSlot >= 0 && var4.giverBagSlot < var9.method_5439()) {
-                  class_1799 var11 = var9.method_5438(var4.giverBagSlot);
-                  if (!var11.method_7960() && (var4.expectedItem == null || var11.method_31574(var4.expectedItem))) {
-                     class_1799 var12 = var11.method_46651(1);
-                     var11.method_7934(1);
-                     var9.method_5447(var4.giverBagSlot, var11.method_7960() ? class_1799.field_8037 : var11);
+            } else if (var7.distanceToSqr(var8) <= 5.2) {
+               Container var9 = var7.bag();
+               Container var10 = var8.bag();
+               if (var9 != null && var4.giverBagSlot >= 0 && var4.giverBagSlot < var9.getContainerSize()) {
+                  ItemStack var11 = var9.getItem(var4.giverBagSlot);
+                  if (!var11.isEmpty() && (var4.expectedItem == null || var11.is(var4.expectedItem))) {
+                     ItemStack var12 = var11.copyWithCount(1);
+                     var11.shrink(1);
+                     var9.setItem(var4.giverBagSlot, var11.isEmpty() ? ItemStack.EMPTY : var11);
                      if (var10 == null || !insertIntoContainer(var10, var12)) {
-                        var8.method_5775(var12);
+                        var8.spawnAtLocation(var12);
                      }
 
                      var7.stop();
                      var8.stop();
-                     PortalAndDimensionHelper.facePointSmoothly(var7, var8.method_33571());
-                     PortalAndDimensionHelper.facePointSmoothly(var8, var7.method_33571());
-                     var7.method_6104(class_1268.field_5808);
+                     PortalAndDimensionHelper.facePointSmoothly(var7, var8.getEyePosition());
+                     PortalAndDimensionHelper.facePointSmoothly(var8, var7.getEyePosition());
+                     var7.swing(InteractionHand.MAIN_HAND);
                      var4.level
-                        .method_14199(
-                           class_2398.field_11201,
-                           (var7.method_23317() + var8.method_23317()) * 0.5,
-                           Math.max(var7.method_23318(), var8.method_23318()) + 1.45,
-                           (var7.method_23321() + var8.method_23321()) * 0.5,
+                        .sendParticles(
+                           ParticleTypes.HEART,
+                           (var7.getX() + var8.getX()) * 0.5,
+                           Math.max(var7.getY(), var8.getY()) + 1.45,
+                           (var7.getZ() + var8.getZ()) * 0.5,
                            8,
                            0.4,
                            0.25,
                            0.4,
                            0.03
                         );
-                     var4.level.method_8396(null, var8.method_24515(), class_3417.field_14589, class_3419.field_15254, 0.75F, 1.12F);
+                     var4.level.playSound(null, var8.blockPosition(), SoundEvents.CAT_PURREOW, SoundSource.NEUTRAL, 0.75F, 1.12F);
                      BoryaReactionAnimHelper.playEmote(var7, var4.level, 6, 50);
                      BoryaReactionAnimHelper.playEmote(var8, var4.level, 4, 55);
                      String var13 = BoryaMultiplayerHelper.getDisplayNick(var7, var0);
                      String var14 = BoryaMultiplayerHelper.getDisplayNick(var8, var0);
                      BoryaMultiplayerData.Profile var15 = BoryaMultiplayerHelper.getProfile(var8, var0);
-                     class_2960 var16 = class_7923.field_41178.method_10221(var12.method_7909());
-                     boolean var17 = var15 != null && var16 != null && var16.method_12832().equals(var15.favoriteFoodId);
+                     Identifier var16 = BuiltInRegistries.ITEM.getKey(var12.getItem());
+                     boolean var17 = var15 != null && var16 != null && var16.getPath().equals(var15.favoriteFoodId);
                      String var18 = var17
                         ? "Держи, " + var14 + "! Я приберег для тебя " + var15.foodDisplayNom() + ", знал что ты обожаешь!"
                         : "Держи подарочек, " + var14 + "! Делюсь от всей кошачьей души!";
-                     AddonSpeech.speakExact(var7, var18, "радость", 9, null, var8.method_33571());
+                     AddonSpeech.speakExact(var7, var18, "радость", 9, null, var8.getEyePosition());
                      BoryaSocialChatHelper.scheduleOneOffReply(
                         var4.level,
-                        var8.method_5667(),
-                        var7.method_5667(),
+                        var8.getUUID(),
+                        var7.getUUID(),
                         var17 ? "ВАУ, " + var13 + "!! Моя любимая вкуснятина, ты самый лучший друг!" : "Ой, спасибо, " + var13 + "!! Так приятно, мурр!",
                         "радость",
                         4,
@@ -728,30 +728,30 @@ public final class BoryaCoopSocialHelper {
 
                var3.remove();
             } else if (var1 % 6L == 0L) {
-               var7.method_5942().method_6335(var8, 1.18);
+               var7.getNavigation().moveTo(var8, 1.18);
             }
          }
       }
    }
 
-   private static void startTagGame(MinecraftServer var0, class_3218 var1, BoryaEntity var2, BoryaEntity var3, long var4) {
-      String var6 = makePairKey(var2.method_5667(), var3.method_5667());
+   private static void startTagGame(MinecraftServer var0, ServerLevel var1, BoryaEntity var2, BoryaEntity var3, long var4) {
+      String var6 = makePairKey(var2.getUUID(), var3.getUUID());
       PLAY_COOLDOWN.put(var6, var4 + 6600L + RNG.nextInt(3000));
       var2.stop();
       var3.stop();
-      BoryaCoopSocialHelper.TagGame var7 = new BoryaCoopSocialHelper.TagGame(var6, var1, var2.method_5667(), var3.method_5667(), var4);
+      BoryaCoopSocialHelper.TagGame var7 = new BoryaCoopSocialHelper.TagGame(var6, var1, var2.getUUID(), var3.getUUID(), var4);
       var7.runTarget = findSafeTagSpot(var1, var2, var3);
       TAG_GAMES.put(var6, var7);
       if (var7.runTarget != null) {
-         var2.method_5942().method_6337(var7.runTarget.field_1352, var7.runTarget.field_1351, var7.runTarget.field_1350, 1.32);
+         var2.getNavigation().moveTo(var7.runTarget.x, var7.runTarget.y, var7.runTarget.z, 1.32);
       }
 
-      var3.method_5942().method_6335(var2, 1.35);
+      var3.getNavigation().moveTo(var2, 1.35);
       String var8 = BoryaMultiplayerHelper.getDisplayNick(var3, var0);
       BoryaReactionAnimHelper.playEmote(var2, var1, 4, 45);
-      AddonSpeech.speakExact(var2, "Эй, " + var8 + ", давай в салки! Догоняй, ты водишь!", "радость", 9, null, var3.method_33571());
+      AddonSpeech.speakExact(var2, "Эй, " + var8 + ", давай в салки! Догоняй, ты водишь!", "радость", 9, null, var3.getEyePosition());
       BoryaSocialChatHelper.scheduleOneOffReply(
-         var1, var3.method_5667(), var2.method_5667(), "Ах так?! Держись, сейчас поймаю!", "радость", 17, 15, false, var4 + 35L
+         var1, var3.getUUID(), var2.getUUID(), "Ах так?! Держись, сейчас поймаю!", "радость", 17, 15, false, var4 + 35L
       );
    }
 
@@ -761,44 +761,44 @@ public final class BoryaCoopSocialHelper {
 
          while (var3.hasNext()) {
             BoryaCoopSocialHelper.TagGame var4 = (BoryaCoopSocialHelper.TagGame)((Entry)var3.next()).getValue();
-            class_1297 var5 = var4.level.method_14190(var4.runnerUuid);
-            class_1297 var6 = var4.level.method_14190(var4.chaserUuid);
+            Entity var5 = var4.level.getEntity(var4.runnerUuid);
+            Entity var6 = var4.level.getEntity(var4.chaserUuid);
             if (!(
                var5 instanceof BoryaEntity var7
                   && var6 instanceof BoryaEntity var8
-                  && var7.method_5805()
-                  && var8.method_5805()
+                  && var7.isAlive()
+                  && var8.isAlive()
                   && !var7.погиб()
                   && !var8.погиб()
                   && !var7.вОбмороке()
                   && !var8.вОбмороке()
-                  && !var7.method_5765()
-                  && !var8.method_5765()
-                  && var7.method_5968() == null
-                  && var8.method_5968() == null
-                  && !var7.method_6113()
-                  && !var8.method_6113()
+                  && !var7.isPassenger()
+                  && !var8.isPassenger()
+                  && var7.getTarget() == null
+                  && var8.getTarget() == null
+                  && !var7.isSleeping()
+                  && !var8.isSleeping()
             )) {
                var3.remove();
             } else if (var1 >= var4.endTick) {
                var7.stop();
                var8.stop();
                var4.level
-                  .method_14199(
-                     class_2398.field_11201,
-                     (var7.method_23317() + var8.method_23317()) * 0.5,
-                     var7.method_23318() + 1.4,
-                     (var7.method_23321() + var8.method_23321()) * 0.5,
+                  .sendParticles(
+                     ParticleTypes.HEART,
+                     (var7.getX() + var8.getX()) * 0.5,
+                     var7.getY() + 1.4,
+                     (var7.getZ() + var8.getZ()) * 0.5,
                      6,
                      0.4,
                      0.25,
                      0.4,
                      0.03
                   );
-               AddonSpeech.speakExact(var7, "Фух, отлично побегали в салки! Лапки аж горят, хехе!", "радость", 4, null, var8.method_33571());
+               AddonSpeech.speakExact(var7, "Фух, отлично побегали в салки! Лапки аж горят, хехе!", "радость", 4, null, var8.getEyePosition());
                awardCoopXp(var0, var4.level, var7, var8, 12);
                var3.remove();
-            } else if (var7.method_5858(var8) <= 2.9 && var1 - var4.lastSwapTick >= 45L) {
+            } else if (var7.distanceToSqr(var8) <= 2.9 && var1 - var4.lastSwapTick >= 45L) {
                UUID var9 = var4.runnerUuid;
                var4.runnerUuid = var4.chaserUuid;
                var4.chaserUuid = var9;
@@ -806,62 +806,62 @@ public final class BoryaCoopSocialHelper {
                var4.lastSwapTick = var1;
                var4.nextRunPickTick = var1;
                var4.runTarget = findSafeTagSpot(var4.level, var8, var7);
-               var4.level.method_8396(null, var7.method_24515(), class_3417.field_14589, class_3419.field_15254, 0.65F, 1.25F);
-               var4.level.method_14199(class_2398.field_11211, var7.method_23317(), var7.method_23318() + 1.3, var7.method_23321(), 5, 0.3, 0.3, 0.3, 0.05);
+               var4.level.playSound(null, var7.blockPosition(), SoundEvents.CAT_PURREOW, SoundSource.NEUTRAL, 0.65F, 1.25F);
+               var4.level.sendParticles(ParticleTypes.HAPPY_VILLAGER, var7.getX(), var7.getY() + 1.3, var7.getZ(), 5, 0.3, 0.3, 0.3, 0.05);
                if (var4.swaps <= 2) {
-                  AddonSpeech.speakExact(var8, "Поймал! Хехе, теперь ты водишь, догоняй!", "радость", 9, null, var7.method_33571());
+                  AddonSpeech.speakExact(var8, "Поймал! Хехе, теперь ты водишь, догоняй!", "радость", 9, null, var7.getEyePosition());
                }
             } else {
-               if (var1 >= var4.nextRunPickTick || var4.runTarget == null || var7.method_19538().method_1025(var4.runTarget) <= 3.5) {
+               if (var1 >= var4.nextRunPickTick || var4.runTarget == null || var7.position().distanceToSqr(var4.runTarget) <= 3.5) {
                   var4.runTarget = findSafeTagSpot(var4.level, var7, var8);
                   var4.nextRunPickTick = var1 + 42L;
                }
 
                if (var1 % 4L == 0L) {
                   if (var4.runTarget != null) {
-                     var7.method_5942().method_6337(var4.runTarget.field_1352, var4.runTarget.field_1351, var4.runTarget.field_1350, 1.32);
+                     var7.getNavigation().moveTo(var4.runTarget.x, var4.runTarget.y, var4.runTarget.z, 1.32);
                   }
 
-                  var8.method_5942().method_6335(var7, 1.35);
+                  var8.getNavigation().moveTo(var7, 1.35);
                }
             }
          }
       }
    }
 
-   private static class_243 findSafeTagSpot(class_3218 var0, BoryaEntity var1, BoryaEntity var2) {
-      double var3 = Math.atan2(var1.method_23321() - var2.method_23321(), var1.method_23317() - var2.method_23317());
+   private static Vec3 findSafeTagSpot(ServerLevel var0, BoryaEntity var1, BoryaEntity var2) {
+      double var3 = Math.atan2(var1.getZ() - var2.getZ(), var1.getX() - var2.getX());
 
       for (int var5 = 0; var5 < 10; var5++) {
          double var6 = var5 < 5 ? (RNG.nextDouble() - 0.5) * 1.6 : RNG.nextDouble() * Math.PI * 2.0;
          double var8 = var3 + var6;
          double var10 = 5.5 + RNG.nextDouble() * 3.5;
-         int var12 = (int)Math.floor(var1.method_23317() + Math.cos(var8) * var10);
-         int var13 = (int)Math.floor(var1.method_23321() + Math.sin(var8) * var10);
-         int var14 = var1.method_24515().method_10264();
+         int var12 = (int)Math.floor(var1.getX() + Math.cos(var8) * var10);
+         int var13 = (int)Math.floor(var1.getZ() + Math.sin(var8) * var10);
+         int var14 = var1.blockPosition().getY();
 
          for (int var15 = 2; var15 >= -2; var15--) {
-            class_2338 var16 = new class_2338(var12, var14 + var15, var13);
-            if (var0.method_8477(var16)) {
-               class_2680 var17 = var0.method_8320(var16.method_10074());
-               class_2680 var18 = var0.method_8320(var16);
-               class_2680 var19 = var0.method_8320(var16.method_10084());
-               if (!var17.method_26220(var0, var16.method_10074()).method_1110()
-                  && var0.method_8316(var16.method_10074()).method_15769()
-                  && var18.method_26220(var0, var16).method_1110()
-                  && var0.method_8316(var16).method_15769()
-                  && var19.method_26220(var0, var16.method_10084()).method_1110()) {
-                  return new class_243(var16.method_10263() + 0.5, var16.method_10264(), var16.method_10260() + 0.5);
+            BlockPos var16 = new BlockPos(var12, var14 + var15, var13);
+            if (var0.isLoaded(var16)) {
+               BlockState var17 = var0.getBlockState(var16.below());
+               BlockState var18 = var0.getBlockState(var16);
+               BlockState var19 = var0.getBlockState(var16.above());
+               if (!var17.getCollisionShape(var0, var16.below()).isEmpty()
+                  && var0.getFluidState(var16.below()).isEmpty()
+                  && var18.getCollisionShape(var0, var16).isEmpty()
+                  && var0.getFluidState(var16).isEmpty()
+                  && var19.getCollisionShape(var0, var16.above()).isEmpty()) {
+                  return new Vec3(var16.getX() + 0.5, var16.getY(), var16.getZ() + 0.5);
                }
             }
          }
       }
 
-      return var1.method_19538().method_1031(Math.cos(var3) * 5.0, 0.0, Math.sin(var3) * 5.0);
+      return var1.position().add(Math.cos(var3) * 5.0, 0.0, Math.sin(var3) * 5.0);
    }
 
    private static void scanForGiftOrPlay(MinecraftServer var0, long var1) {
-      for (class_3218 var4 : var0.method_3738()) {
+      for (ServerLevel var4 : var0.method_3738()) {
          List var5 = CoreBugFixHooks.getLiveBoryasInLevel(var4);
          if (var5.size() >= 2) {
             ArrayList var6 = new ArrayList(var5.size());
@@ -878,37 +878,37 @@ public final class BoryaCoopSocialHelper {
 
                   for (int var9 = var14 + 1; var9 < var6.size(); var9++) {
                      BoryaEntity var10 = (BoryaEntity)var6.get(var9);
-                     if (!(var15.method_5858(var10) > 81.0)
-                        && var15.method_24828()
-                        && var10.method_24828()
-                        && !(Math.abs(var15.method_23318() - var10.method_23318()) > 2.5)) {
-                        String var11 = makePairKey(var15.method_5667(), var10.method_5667());
-                        if (!BoryaSocialChatHelper.isPairInGrudge(var15.method_5667(), var10.method_5667())) {
+                     if (!(var15.distanceToSqr(var10) > 81.0)
+                        && var15.onGround()
+                        && var10.onGround()
+                        && !(Math.abs(var15.getY() - var10.getY()) > 2.5)) {
+                        String var11 = makePairKey(var15.getUUID(), var10.getUUID());
+                        if (!BoryaSocialChatHelper.isPairInGrudge(var15.getUUID(), var10.getUUID())) {
                            if (AddonSkillsData.has(AddonSkill.COOP_GIFTS) && var1 >= GIFT_COOLDOWN.getOrDefault(var11, 0L) && !GIFT_JOBS.containsKey(var11)) {
                               int var12 = findGiftableSlot(var15);
                               if (var12 >= 0 && RNG.nextFloat() < 0.35F) {
-                                 class_1792 var17 = var15.bag().method_5438(var12).method_7909();
+                                 Item var17 = var15.bag().getItem(var12).getItem();
                                  GIFT_COOLDOWN.put(var11, var1 + 5400L + RNG.nextInt(3000));
                                  GIFT_JOBS.put(
-                                    var11, new BoryaCoopSocialHelper.GiftJob(var11, var4, var15.method_5667(), var10.method_5667(), var12, var17, var1)
+                                    var11, new BoryaCoopSocialHelper.GiftJob(var11, var4, var15.getUUID(), var10.getUUID(), var12, var17, var1)
                                  );
                                  return;
                               }
                            }
 
                            if (var1 >= PLAY_COOLDOWN.getOrDefault(var11, 0L) && !TAG_GAMES.containsKey(var11)) {
-                              class_2338 var16 = findNearbyWarmFire(var4, var15.method_24515(), 6);
+                              BlockPos var16 = findNearbyWarmFire(var4, var15.blockPosition(), 6);
                               if (var16 != null && RNG.nextFloat() < 0.45F) {
                                  PLAY_COOLDOWN.put(var11, var1 + 6200L + RNG.nextInt(2800));
-                                 class_243 var13 = class_243.method_24953(var16);
-                                 var15.method_5942().method_6337(var13.field_1352 + 1.2, var13.field_1351, var13.field_1350, 1.05);
-                                 var10.method_5942().method_6337(var13.field_1352 - 1.2, var13.field_1351, var13.field_1350, 1.05);
-                                 var4.method_14199(class_2398.field_11201, var13.field_1352, var13.field_1351 + 1.2, var13.field_1350, 5, 0.4, 0.3, 0.4, 0.02);
-                                 AddonSpeech.speakExact(var15, "О, давай у костра погреемся вдвоём!", "радость", 9, null, var10.method_33571());
+                                 Vec3 var13 = Vec3.atCenterOf(var16);
+                                 var15.getNavigation().moveTo(var13.x + 1.2, var13.y, var13.z, 1.05);
+                                 var10.getNavigation().moveTo(var13.x - 1.2, var13.y, var13.z, 1.05);
+                                 var4.sendParticles(ParticleTypes.HEART, var13.x, var13.y + 1.2, var13.z, 5, 0.4, 0.3, 0.4, 0.02);
+                                 AddonSpeech.speakExact(var15, "О, давай у костра погреемся вдвоём!", "радость", 9, null, var10.getEyePosition());
                                  BoryaSocialChatHelper.scheduleOneOffReply(
                                     var4,
-                                    var10.method_5667(),
-                                    var15.method_5667(),
+                                    var10.getUUID(),
+                                    var15.getUUID(),
                                     "Ага, тепло тут, самое то после беготни!",
                                     "радость",
                                     9,
@@ -941,7 +941,7 @@ public final class BoryaCoopSocialHelper {
       Iterator var6 = var0.method_3738().iterator();
 
       while (true) {
-         class_3218 var7;
+         ServerLevel var7;
          ArrayList var9;
          label173:
          while (true) {
@@ -949,19 +949,19 @@ public final class BoryaCoopSocialHelper {
                return;
             }
 
-            var7 = (class_3218)var6.next();
+            var7 = (ServerLevel)var6.next();
             List var8 = CoreBugFixHooks.getLiveBoryasInLevel(var7);
             if (var8.size() >= 2) {
                var9 = new ArrayList(var8.size());
 
                for (BoryaEntity var11 : var8) {
-                  if (var11.method_5805() && !var11.погиб()) {
+                  if (var11.isAlive() && !var11.погиб()) {
                      var9.add(var11);
                   }
                }
 
                if (var9.size() >= 2) {
-                  if (var5 && var1 % 400L == 17L && var7.method_18456().size() >= 2 && ((BoryaEntity)var9.get(0)).method_5858((class_1297)var9.get(1)) <= 256.0
+                  if (var5 && var1 % 400L == 17L && var7.players().size() >= 2 && ((BoryaEntity)var9.get(0)).distanceToSqr((Entity)var9.get(1)) <= 256.0
                      )
                    {
                      awardCoopXp(var0, var7, (BoryaEntity)var9.get(0), (BoryaEntity)var9.get(1), 4);
@@ -969,14 +969,14 @@ public final class BoryaCoopSocialHelper {
 
                   if (var3) {
                      for (BoryaEntity var22 : var9) {
-                        if (isFreeForCuteSocial(var22) && var22.bag() != null && var1 >= TEAM_LOOT_COOLDOWN.getOrDefault(var22.method_5667(), 0L)) {
+                        if (isFreeForCuteSocial(var22) && var22.bag() != null && var1 >= TEAM_LOOT_COOLDOWN.getOrDefault(var22.getUUID(), 0L)) {
                            boolean var12 = false;
 
                            for (BoryaEntity var14 : var9) {
-                              if (var14 != var22 && var14.method_5858(var22) <= 144.0) {
+                              if (var14 != var22 && var14.distanceToSqr(var22) <= 144.0) {
                                  AddonBoryaState.Data var15 = AddonBoryaState.of(var14);
                                  boolean var16 = var15 != null && var15.activeOrder != null && var15.activeOrder != AddonBoryaState.Order.NONE;
-                                 if (var16 || var14.method_5968() != null || CreeperRepairHelper.isRepairing(var14)) {
+                                 if (var16 || var14.getTarget() != null || CreeperRepairHelper.isRepairing(var14)) {
                                     var12 = true;
                                     break;
                                  }
@@ -984,24 +984,24 @@ public final class BoryaCoopSocialHelper {
                            }
 
                            if (var12) {
-                              List var25 = var7.method_8390(
-                                 class_1542.class,
-                                 var22.method_5829().method_1014(7.0),
-                                 var0x -> var0x != null && var0x.method_5805() && !var0x.method_6983().method_7960() && var0x.method_6985() >= 10
+                              List var25 = var7.getEntitiesOfClass(
+                                 ItemEntity.class,
+                                 var22.getBoundingBox().inflate(7.0),
+                                 var0x -> var0x != null && var0x.isAlive() && !var0x.getItem().isEmpty() && var0x.getAge() >= 10
                               );
                               int var27 = 0;
 
-                              for (class_1542 var31 : var25) {
-                                 class_1799 var17 = var31.method_6983().method_7972();
-                                 int var18 = var17.method_7947();
+                              for (ItemEntity var31 : var25) {
+                                 ItemStack var17 = var31.getItem().copy();
+                                 int var18 = var17.getCount();
                                  insertIntoContainer(var22.bag(), var17);
-                                 int var19 = var18 - var17.method_7947();
+                                 int var19 = var18 - var17.getCount();
                                  if (var19 > 0) {
                                     var27 += var19;
-                                    if (var17.method_7960()) {
-                                       var31.method_31472();
+                                    if (var17.isEmpty()) {
+                                       var31.discard();
                                     } else {
-                                       var31.method_6979(var17);
+                                       var31.setItem(var17);
                                     }
 
                                     if (var27 >= 8) {
@@ -1011,11 +1011,11 @@ public final class BoryaCoopSocialHelper {
                               }
 
                               if (var27 > 0) {
-                                 TEAM_LOOT_COOLDOWN.put(var22.method_5667(), var1 + 300L);
-                                 var22.method_6104(class_1268.field_5808);
-                                 var7.method_8396(null, var22.method_24515(), class_3417.field_15197, class_3419.field_15254, 0.7F, 1.2F);
+                                 TEAM_LOOT_COOLDOWN.put(var22.getUUID(), var1 + 300L);
+                                 var22.swing(InteractionHand.MAIN_HAND);
+                                 var7.playSound(null, var22.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 0.7F, 1.2F);
                                  AddonSpeech.speakExact(
-                                    var22, "Ты добываешь, я собираю (" + var27 + " шт.)! Идеальная команда!", "радость", 9, null, var22.method_33571()
+                                    var22, "Ты добываешь, я собираю (" + var27 + " шт.)! Идеальная команда!", "радость", 9, null, var22.getEyePosition()
                                  );
                                  awardCoopXp(var0, var7, var22, null, 10);
                               }
@@ -1035,15 +1035,15 @@ public final class BoryaCoopSocialHelper {
             for (int var23 = var21 + 1; var23 < var9.size(); var23++) {
                BoryaEntity var24 = (BoryaEntity)var9.get(var21);
                BoryaEntity var26 = (BoryaEntity)var9.get(var23);
-               if (var24.method_5858(var26) <= 100.0) {
-                  boolean var28 = findNearbyWarmFire(var7, var24.method_24515(), 7) != null;
+               if (var24.distanceToSqr(var26) <= 100.0) {
+                  boolean var28 = findNearbyWarmFire(var7, var24.blockPosition(), 7) != null;
 
-                  for (class_3222 var32 : var7.method_18456()) {
-                     if (var32.method_5858(var24) <= 144.0) {
+                  for (ServerPlayer var32 : var7.players()) {
+                     if (var32.distanceToSqr(var24) <= 144.0) {
                         if (var28) {
-                           var32.method_6092(new class_1293(class_1294.field_5924, 120, 0, true, false));
+                           var32.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 120, 0, true, false));
                         } else {
-                           var32.method_6092(new class_1293(class_1294.field_5904, 160, 0, true, false));
+                           var32.addEffect(new MobEffectInstance(MobEffects.SPEED, 160, 0, true, false));
                         }
                      }
                   }
@@ -1055,9 +1055,9 @@ public final class BoryaCoopSocialHelper {
    }
 
    private static boolean isFreeForCuteSocial(BoryaEntity var0) {
-      if (var0 == null || !var0.method_5805() || var0.method_31481() || var0.погиб() || var0.вОбмороке()) {
+      if (var0 == null || !var0.isAlive() || var0.isRemoved() || var0.погиб() || var0.вОбмороке()) {
          return false;
-      } else if (var0.method_6113() || var0.method_5765() || var0.method_5799() || var0.method_5968() != null) {
+      } else if (var0.isSleeping() || var0.isPassenger() || var0.isInWater() || var0.getTarget() != null) {
          return false;
       } else {
          return PortalAndDimensionHelper.isEnteringPortal(var0) || BoryaPortalAndSleepHelper.isSleepActive(var0)
@@ -1067,7 +1067,7 @@ public final class BoryaCoopSocialHelper {
    }
 
    private static int findGiftableSlot(BoryaEntity var0) {
-      class_1263 var1 = var0.bag();
+      Container var1 = var0.bag();
       if (var1 == null) {
          return -1;
       }
@@ -1076,22 +1076,22 @@ public final class BoryaCoopSocialHelper {
       int var3 = -1;
       int var4 = -1;
 
-      for (int var5 = 0; var5 < var1.method_5439(); var5++) {
-         class_1799 var6 = var1.method_5438(var5);
-         if (!var6.method_7960()) {
-            class_1792 var7 = var6.method_7909();
-            if (var6.method_31573(class_3489.field_20344)) {
+      for (int var5 = 0; var5 < var1.getContainerSize(); var5++) {
+         ItemStack var6 = var1.getItem(var5);
+         if (!var6.isEmpty()) {
+            Item var7 = var6.getItem();
+            if (var6.is(ItemTags.FLOWERS)) {
                var3 = var5;
             }
 
-            if (var7 == class_1802.field_8509
-               || var7 == class_1802.field_8373
-               || var7 == class_1802.field_8423
-               || var7 == class_1802.field_16998
-               || var7 == class_1802.field_8741
-               || var7 == class_1802.field_8279
-               || var7 == class_1802.field_8229) {
-               var2 += var6.method_7947();
+            if (var7 == Items.COOKED_SALMON
+               || var7 == Items.COOKED_COD
+               || var7 == Items.COOKIE
+               || var7 == Items.SWEET_BERRIES
+               || var7 == Items.PUMPKIN_PIE
+               || var7 == Items.APPLE
+               || var7 == Items.BREAD) {
+               var2 += var6.getCount();
                if (var4 < 0) {
                   var4 = var5;
                }
@@ -1102,44 +1102,44 @@ public final class BoryaCoopSocialHelper {
       return var4 >= 0 && var2 >= 3 ? var4 : var3;
    }
 
-   private static boolean insertIntoContainer(class_1263 var0, class_1799 var1) {
-      if (var0 != null && var1 != null && !var1.method_7960()) {
+   private static boolean insertIntoContainer(Container var0, ItemStack var1) {
+      if (var0 != null && var1 != null && !var1.isEmpty()) {
          int var2 = AddonBoryaState.mainBagLimit(var0);
 
          for (int var3 = 0; var3 < var2; var3++) {
-            class_1799 var4 = var0.method_5438(var3);
-            int var5 = Math.min(var4.method_7914(), var0.method_5444());
-            if (!var4.method_7960() && class_1799.method_31577(var4, var1) && var4.method_7947() < var5) {
-               int var6 = var5 - var4.method_7947();
-               int var7 = Math.min(var6, var1.method_7947());
-               var4.method_7933(var7);
-               var1.method_7934(var7);
-               var0.method_5447(var3, var4);
-               var0.method_5431();
-               if (var1.method_7960()) {
+            ItemStack var4 = var0.getItem(var3);
+            int var5 = Math.min(var4.getMaxStackSize(), var0.getMaxStackSize());
+            if (!var4.isEmpty() && ItemStack.isSameItemSameComponents(var4, var1) && var4.getCount() < var5) {
+               int var6 = var5 - var4.getCount();
+               int var7 = Math.min(var6, var1.getCount());
+               var4.grow(var7);
+               var1.shrink(var7);
+               var0.setItem(var3, var4);
+               var0.setChanged();
+               if (var1.isEmpty()) {
                   return true;
                }
             }
          }
 
          for (int var8 = 0; var8 < var2; var8++) {
-            if (var0.method_5438(var8).method_7960() && var0.method_5437(var8, var1)) {
-               int var9 = Math.min(var1.method_7947(), Math.min(var1.method_7914(), var0.method_5444()));
-               var0.method_5447(var8, var1.method_7971(var9));
-               var0.method_5431();
-               if (var1.method_7960()) {
+            if (var0.getItem(var8).isEmpty() && var0.canPlaceItem(var8, var1)) {
+               int var9 = Math.min(var1.getCount(), Math.min(var1.getMaxStackSize(), var0.getMaxStackSize()));
+               var0.setItem(var8, var1.split(var9));
+               var0.setChanged();
+               if (var1.isEmpty()) {
                   return true;
                }
             }
          }
 
-         return var1.method_7960();
+         return var1.isEmpty();
       } else {
          return false;
       }
    }
 
-   private static class_2338 findNearbyWarmFire(class_3218 var0, class_2338 var1, int var2) {
+   private static BlockPos findNearbyWarmFire(ServerLevel var0, BlockPos var1, int var2) {
       return CoreBugFixHooks.findBlockEntityNearby(
          var0,
          var1,
@@ -1147,14 +1147,14 @@ public final class BoryaCoopSocialHelper {
          2,
          2,
          var0x -> {
-            if (!(var0x instanceof class_3924) && !(var0x instanceof class_2609)) {
+            if (!(var0x instanceof CampfireBlockEntity) && !(var0x instanceof AbstractFurnaceBlockEntity)) {
                return false;
             }
 
-            class_2680 var1x = var0x.method_11010();
-            return var1x.method_26204() instanceof class_3922 && Boolean.TRUE.equals(var1x.method_11654(class_3922.field_17352))
-               || (var1x.method_26204() instanceof class_3865 || var1x.method_26204() instanceof class_3716)
-                  && Boolean.TRUE.equals(var1x.method_11654(class_3865.field_11105));
+            BlockState var1x = var0x.getBlockState();
+            return var1x.getBlock() instanceof CampfireBlock && Boolean.TRUE.equals(var1x.getValue(CampfireBlock.LIT))
+               || (var1x.getBlock() instanceof FurnaceBlock || var1x.getBlock() instanceof SmokerBlock)
+                  && Boolean.TRUE.equals(var1x.getValue(FurnaceBlock.LIT));
          }
       );
    }
@@ -1166,18 +1166,18 @@ public final class BoryaCoopSocialHelper {
    }
 
    private static final class CourierJob {
-      final class_3218 level;
+      final ServerLevel level;
       final UUID boryaUuid;
       final UUID senderUuid;
       final String senderName;
       final UUID targetUuid;
       final String targetName;
-      class_1799 parcel;
+      ItemStack parcel;
       boolean returning;
       long startTick;
       long expireTick;
 
-      CourierJob(class_3218 var1, UUID var2, UUID var3, String var4, UUID var5, String var6, class_1799 var7, long var8) {
+      CourierJob(ServerLevel var1, UUID var2, UUID var3, String var4, UUID var5, String var6, ItemStack var7, long var8) {
          this.level = var1;
          this.boryaUuid = var2;
          this.senderUuid = var3;
@@ -1193,14 +1193,14 @@ public final class BoryaCoopSocialHelper {
 
    private static final class GiftJob {
       final String pairKey;
-      final class_3218 level;
+      final ServerLevel level;
       final UUID giverUuid;
       final UUID receiverUuid;
       final int giverBagSlot;
-      final class_1792 expectedItem;
+      final Item expectedItem;
       long expireTick;
 
-      GiftJob(String var1, class_3218 var2, UUID var3, UUID var4, int var5, class_1792 var6, long var7) {
+      GiftJob(String var1, ServerLevel var2, UUID var3, UUID var4, int var5, Item var6, long var7) {
          this.pairKey = var1;
          this.level = var2;
          this.giverUuid = var3;
@@ -1223,16 +1223,16 @@ public final class BoryaCoopSocialHelper {
 
    private static final class TagGame {
       final String pairKey;
-      final class_3218 level;
+      final ServerLevel level;
       UUID runnerUuid;
       UUID chaserUuid;
-      class_243 runTarget;
+      Vec3 runTarget;
       int swaps;
       long lastSwapTick;
       long nextRunPickTick;
       long endTick;
 
-      TagGame(String var1, class_3218 var2, UUID var3, UUID var4, long var5) {
+      TagGame(String var1, ServerLevel var2, UUID var3, UUID var4, long var5) {
          this.pairKey = var1;
          this.level = var2;
          this.runnerUuid = var3;

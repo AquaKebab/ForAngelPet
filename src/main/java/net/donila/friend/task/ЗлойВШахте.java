@@ -18,20 +18,20 @@ import net.donila.friend.diary.Where;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.Placed;
 import net.donila.friend.move.Moves;
-import net.minecraft.class_1308;
-import net.minecraft.class_1309;
-import net.minecraft.class_1628;
-import net.minecraft.class_1799;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_238;
-import net.minecraft.class_243;
-import net.minecraft.class_3218;
-import net.minecraft.class_3532;
-import net.minecraft.class_2338.class_2339;
-import net.minecraft.class_2350.class_2351;
-import net.minecraft.class_2350.class_2353;
-import net.minecraft.class_2902.class_2903;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.spider.Spider;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.core.BlockPos.MutableBlockPos;
+import net.minecraft.core.Direction.Axis;
+import net.minecraft.core.Direction.Plane;
+import net.minecraft.world.level.levelgen.Heightmap.Types;
 
 public final class ЗлойВШахте {
    static final int ДАЛЬ = 20;
@@ -75,29 +75,29 @@ public final class ЗлойВШахте {
    }
 
    public static boolean свои(BoryaEntity who) {
-      if (!(who.method_37908() instanceof class_3218 мир)) {
+      if (!(who.level() instanceof ServerLevel мир)) {
          return false;
       } else {
          СвояШахта ш = who.свояШахта();
          СвояШахта.Поход п = ш.поход();
          if (п != null && (п.шаг == СвояШахта.Шаг.ВНИЗ || п.шаг == СвояШахта.Шаг.НАВЕРХ) && ш.есть() && Foe.игрок(who, 32.0) == null) {
-            class_2338 я = who.method_24515();
+            BlockPos я = who.blockPosition();
             return Where.подЗемлёй(мир, я)
-               || я.method_10264() <= ш.вход().method_10264() - 3
-                  && (вСвоёмХоде(ш, who) || мир.method_8624(class_2903.field_13203, я.method_10263(), я.method_10260()) > я.method_10264() + 2);
+               || я.getY() <= ш.вход().getY() - 3
+                  && (вСвоёмХоде(ш, who) || мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, я.getX(), я.getZ()) > я.getY() + 2);
          } else {
             return false;
          }
       }
    }
 
-   public static class_1308 злойУ(BoryaEntity who, class_2338 где, double r) {
+   public static Mob злойУ(BoryaEntity who, BlockPos где, double r) {
       if (!свои(who)) {
          return null;
       }
 
-      for (class_1308 м : who.враги().злые()) {
-         if (м.method_5805() && who.враги().знает(м) && !Fight.возьмётся(who, м) && м.method_24515().method_19771(где, r)) {
+      for (Mob м : who.враги().злые()) {
+         if (м.isAlive() && who.враги().знает(м) && !Fight.возьмётся(who, м) && м.blockPosition().closerThan(где, r)) {
             return м;
          }
       }
@@ -106,69 +106,69 @@ public final class ЗлойВШахте {
    }
 
    static boolean вСвоёмХоде(СвояШахта ш, BoryaEntity who) {
-      return ш.место(who.method_24515()) || ш.гдеЯ(who) >= 0 || ш.этажГде(who) >= 0;
+      return ш.место(who.blockPosition()) || ш.гдеЯ(who) >= 0 || ш.этажГде(who) >= 0;
    }
 
-   private static boolean открыта(class_3218 мир, class_2338 к) {
-      return мир.method_8477(к) && мир.method_8320(к).method_26220(мир, к).method_1110();
+   private static boolean открыта(ServerLevel мир, BlockPos к) {
+      return мир.isLoaded(к) && мир.getBlockState(к).getCollisionShape(мир, к).isEmpty();
    }
 
-   private static boolean пролезет(class_3218 мир, class_2339 к) {
+   private static boolean пролезет(ServerLevel мир, MutableBlockPos к) {
       if (!открыта(мир, к)) {
          return false;
       }
 
-      int y = к.method_10264();
-      boolean над = открыта(мир, к.method_33098(y + 1));
-      boolean под = над || открыта(мир, к.method_33098(y - 1));
-      к.method_33098(y);
+      int y = к.getY();
+      boolean над = открыта(мир, к.setY(y + 1));
+      boolean под = над || открыта(мир, к.setY(y - 1));
+      к.setY(y);
       return под;
    }
 
-   private static ЗлойВШахте.Поиск искать(class_3218 мир, BoryaEntity who, class_238 цель, Set<Long> закрыто, int дальше, int неБольше, int шаговНеБольше) {
-      class_2338 от = who.method_24515();
+   private static ЗлойВШахте.Поиск искать(ServerLevel мир, BoryaEntity who, AABB цель, Set<Long> закрыто, int дальше, int неБольше, int шаговНеБольше) {
+      BlockPos от = who.blockPosition();
       Set<Long> цели = new HashSet<>();
-      class_238 коробка = цель.method_1011(0.1);
+      AABB коробка = цель.deflate(0.1);
 
-      for (int x = class_3532.method_15357(коробка.field_1323); x <= class_3532.method_15357(коробка.field_1320); x++) {
-         for (int y = class_3532.method_15357(коробка.field_1322); y <= class_3532.method_15357(коробка.field_1325); y++) {
-            for (int z = class_3532.method_15357(коробка.field_1321); z <= class_3532.method_15357(коробка.field_1324); z++) {
-               цели.add(class_2338.method_10064(x, y, z));
+      for (int x = Mth.floor(коробка.minX); x <= Mth.floor(коробка.maxX); x++) {
+         for (int y = Mth.floor(коробка.minY); y <= Mth.floor(коробка.maxY); y++) {
+            for (int z = Mth.floor(коробка.minZ); z <= Mth.floor(коробка.maxZ); z++) {
+               цели.add(BlockPos.asLong(x, y, z));
             }
          }
       }
 
-      int цx = class_3532.method_15357((цель.field_1323 + цель.field_1320) / 2.0);
-      int цy = class_3532.method_15357(цель.field_1322);
-      int цz = class_3532.method_15357((цель.field_1321 + цель.field_1324) / 2.0);
+      int цx = Mth.floor((цель.minX + цель.maxX) / 2.0);
+      int цy = Mth.floor(цель.minY);
+      int цz = Mth.floor((цель.minZ + цель.maxZ) / 2.0);
       PriorityQueue<ЗлойВШахте.Узел> очередь = new PriorityQueue<>();
       Map<Long, Long> откуда = new HashMap<>();
       Map<Long, Integer> шаги = new HashMap<>();
       int номер = 0;
 
-      for (class_2338 старт : new class_2338[]{от, от.method_10084()}) {
-         long к = старт.method_10063();
+      for (BlockPos старт : new BlockPos[]{от, от.above()}) {
+         long к = старт.asLong();
          if (!закрыто.contains(к)) {
             шаги.put(к, 0);
             очередь.add(
                new ЗлойВШахте.Узел(
-                  Math.abs(старт.method_10263() - цx) + Math.abs(старт.method_10264() - цy) + Math.abs(старт.method_10260() - цz), 0, к, номер++
+                  Math.abs(старт.getX() - цx) + Math.abs(старт.getY() - цy) + Math.abs(старт.getZ() - цz), 0, к, номер++
                )
             );
          }
       }
 
-      class_2339 туда = new class_2339();
+      MutableBlockPos туда = new MutableBlockPos();
       int клеток = 0;
 
       while (!очередь.isEmpty()) {
          ЗлойВШахте.Узел у = очередь.poll();
          if (шаги.getOrDefault(у.где, Integer.MAX_VALUE) >= у.шагов) {
             if (цели.contains(у.где)) {
-               List<class_2338> путь = new ArrayList<>();
+               List<BlockPos> путь = new ArrayList<>();
 
                for (Long к = у.где; к != null; к = откуда.get(к)) {
-                  путь.add(class_2338.method_10092(к));
+                  путь.add(BlockPos.of(к));
                }
 
                Collections.reverse(путь);
@@ -179,18 +179,18 @@ public final class ЗлойВШахте {
                return new ЗлойВШахте.Поиск(ЗлойВШахте.Итог.НЕ_ЗНАЮ, null);
             }
 
-            int x = class_2338.method_10061(у.где);
-            int y = class_2338.method_10071(у.где);
-            int z = class_2338.method_10083(у.где);
+            int x = BlockPos.getX(у.где);
+            int y = BlockPos.getY(у.где);
+            int z = BlockPos.getZ(у.где);
 
-            for (class_2350 d : class_2350.values()) {
-               int nx = x + d.method_10148();
-               int ny = y + d.method_10164();
-               int nz = z + d.method_10165();
-               if (Math.abs(nx - от.method_10263()) <= дальше && Math.abs(ny - от.method_10264()) <= дальше && Math.abs(nz - от.method_10260()) <= дальше) {
-                  long к = class_2338.method_10064(nx, ny, nz);
+            for (Direction d : Direction.values()) {
+               int nx = x + d.getStepX();
+               int ny = y + d.getStepY();
+               int nz = z + d.getStepZ();
+               if (Math.abs(nx - от.getX()) <= дальше && Math.abs(ny - от.getY()) <= дальше && Math.abs(nz - от.getZ()) <= дальше) {
+                  long к = BlockPos.asLong(nx, ny, nz);
                   if (у.шагов + 1 <= шаговНеБольше && !закрыто.contains(к) && шаги.getOrDefault(к, Integer.MAX_VALUE) > у.шагов + 1) {
-                     туда.method_10103(nx, ny, nz);
+                     туда.set(nx, ny, nz);
                      if (цели.contains(к) || пролезет(мир, туда)) {
                         шаги.put(к, у.шагов + 1);
                         откуда.put(к, у.где);
@@ -205,19 +205,19 @@ public final class ЗлойВШахте {
       return new ЗлойВШахте.Поиск(ЗлойВШахте.Итог.НЕТ, null);
    }
 
-   public static boolean заСтеной(BoryaEntity who, class_1308 м) {
-      if (м != null && м.method_5805() && свои(who)) {
-         Integer верит = ЗА_СТЕНОЙ_ДО.get(м.method_5667());
+   public static boolean заСтеной(BoryaEntity who, Mob м) {
+      if (м != null && м.isAlive() && свои(who)) {
+         Integer верит = ЗА_СТЕНОЙ_ДО.get(м.getUUID());
          if (верит != null) {
-            if (who.field_6012 < верит && верит - who.field_6012 <= 200) {
+            if (who.tickCount < верит && верит - who.tickCount <= 200) {
                return true;
             }
 
-            ЗА_СТЕНОЙ_ДО.remove(м.method_5667());
+            ЗА_СТЕНОЙ_ДО.remove(м.getUUID());
          }
 
-         long[] было = ДОСТАНЕТ.get(м.method_5667());
-         if (было != null && who.field_6012 >= было[0] && who.field_6012 - было[0] < 10L) {
+         long[] было = ДОСТАНЕТ.get(м.getUUID());
+         if (было != null && who.tickCount >= было[0] && who.tickCount - было[0] < 10L) {
             return было[1] == 0L;
          }
 
@@ -225,8 +225,8 @@ public final class ЗлойВШахте {
             ДОСТАНЕТ.clear();
          }
 
-         ЗлойВШахте.Итог итог = искать((class_3218)who.method_37908(), who, м.method_5829(), Set.of(), 20, 15000, 40).итог;
-         ДОСТАНЕТ.put(м.method_5667(), new long[]{who.field_6012, итог == ЗлойВШахте.Итог.НЕТ ? 0L : 1L});
+         ЗлойВШахте.Итог итог = искать((ServerLevel)who.level(), who, м.getBoundingBox(), Set.of(), 20, 15000, 40).итог;
+         ДОСТАНЕТ.put(м.getUUID(), new long[]{who.tickCount, итог == ЗлойВШахте.Итог.НЕТ ? 0L : 1L});
          return итог == ЗлойВШахте.Итог.НЕТ;
       } else {
          return false;
@@ -234,29 +234,29 @@ public final class ЗлойВШахте {
    }
 
    private static int блоков(BoryaEntity who) {
-      int всего = Moves.canLayWith(who.method_6047()) ? who.method_6047().method_7947() : 0;
+      int всего = Moves.canLayWith(who.getMainHandItem()) ? who.getMainHandItem().getCount() : 0;
 
-      for (int i = 0; i < who.bag().method_5439(); i++) {
-         class_1799 с = who.bag().method_5438(i);
+      for (int i = 0; i < who.bag().getContainerSize(); i++) {
+         ItemStack с = who.bag().getItem(i);
          if (Moves.canLayWith(с)) {
-            всего += с.method_7947();
+            всего += с.getCount();
          }
       }
 
       return всего;
    }
 
-   private static List<class_2338> сечение(class_3218 мир, class_2338 клетка, class_2351 ось) {
-      List<class_2338> стена = new ArrayList<>();
+   private static List<BlockPos> сечение(ServerLevel мир, BlockPos клетка, Axis ось) {
+      List<BlockPos> стена = new ArrayList<>();
       Set<Long> было = new HashSet<>();
-      стена.add(клетка.method_10062());
-      было.add(клетка.method_10063());
+      стена.add(клетка.immutable());
+      было.add(клетка.asLong());
 
       for (int i = 0; i < стена.size(); i++) {
-         for (class_2350 d : class_2350.values()) {
-            if (d.method_10166() != ось) {
-               class_2338 рядом = стена.get(i).method_10093(d);
-               if (было.add(рядом.method_10063()) && открыта(мир, рядом)) {
+         for (Direction d : Direction.values()) {
+            if (d.getAxis() != ось) {
+               BlockPos рядом = стена.get(i).relative(d);
+               if (было.add(рядом.asLong()) && открыта(мир, рядом)) {
                   стена.add(рядом);
                   if (стена.size() > 4) {
                      return null;
@@ -269,7 +269,7 @@ public final class ЗлойВШахте {
       return стена;
    }
 
-   private static List<class_2338> стена(class_3218 мир, BoryaEntity who, class_238 цель, int дальше, int неБольше, int шагов) {
+   private static List<BlockPos> стена(ServerLevel мир, BoryaEntity who, AABB цель, int дальше, int неБольше, int шагов) {
       ЗлойВШахте.Поиск путь = искать(мир, who, цель, Set.of(), дальше, неБольше, шагов);
       if (путь.итог == ЗлойВШахте.Итог.НЕТ) {
          return List.of();
@@ -280,23 +280,23 @@ public final class ЗлойВШахте {
       }
 
       int есть = блоков(who);
-      class_2338 я = who.method_24515();
-      List<class_2338> лучшая = null;
+      BlockPos я = who.blockPosition();
+      List<BlockPos> лучшая = null;
 
       for (int i = 2; i <= Math.min(путь.путь.size() - 2, 8); i++) {
-         class_2338 к = путь.путь.get(i);
-         class_2338 пред = путь.путь.get(i - 1);
-         class_2351 ось = к.method_10263() != пред.method_10263()
-            ? class_2351.field_11048
-            : (к.method_10264() != пред.method_10264() ? class_2351.field_11052 : class_2351.field_11051);
-         List<class_2338> стена = сечение(мир, к, ось);
+         BlockPos к = путь.путь.get(i);
+         BlockPos пред = путь.путь.get(i - 1);
+         Axis ось = к.getX() != пред.getX()
+            ? Axis.X
+            : (к.getY() != пред.getY() ? Axis.Y : Axis.Z);
+         List<BlockPos> стена = сечение(мир, к, ось);
          if (стена != null && стена.size() <= есть && (лучшая == null || стена.size() < лучшая.size())) {
             Set<Long> закрыто = new HashSet<>();
             boolean занято = false;
 
-            for (class_2338 с : стена) {
-               закрыто.add(с.method_10063());
-               занято |= с.equals(я) || с.equals(я.method_10084()) || !мир.method_18467(class_1309.class, new class_238(с)).isEmpty();
+            for (BlockPos с : стена) {
+               закрыто.add(с.asLong());
+               занято |= с.equals(я) || с.equals(я.above()) || !мир.getEntitiesOfClass(LivingEntity.class, new AABB(с)).isEmpty();
             }
 
             if (!занято && искать(мир, who, цель, закрыто, дальше, неБольше, шагов).итог == ЗлойВШахте.Итог.НЕТ) {
@@ -312,11 +312,11 @@ public final class ЗлойВШахте {
          return null;
       }
 
-      лучшая.sort((а, б) -> Integer.compare(а.method_10264(), б.method_10264()));
+      лучшая.sort((а, б) -> Integer.compare(а.getY(), б.getY()));
       Placed твоё = Placed.of(мир);
-      List<class_2338> поставил = new ArrayList<>();
+      List<BlockPos> поставил = new ArrayList<>();
 
-      for (class_2338 с : лучшая) {
+      for (BlockPos с : лучшая) {
          if (!Burrow.поставить(who, мир, с)) {
             break;
          }
@@ -334,45 +334,45 @@ public final class ЗлойВШахте {
       return !ХОДЫ.isEmpty();
    }
 
-   static Лаз лаз(BoryaEntity who, class_3218 мир) {
-      class_2338 я = who.method_24515();
-      List<class_243> злые = new ArrayList<>();
+   static Лаз лаз(BoryaEntity who, ServerLevel мир) {
+      BlockPos я = who.blockPosition();
+      List<Vec3> злые = new ArrayList<>();
 
-      for (class_1308 м : who.враги().злые()) {
-         if (м.method_5805() && who.враги().знает(м) && !Fight.возьмётся(who, м) && м.method_24515().method_19771(я, 40.0)) {
-            злые.add(м.method_19538());
+      for (Mob м : who.враги().злые()) {
+         if (м.isAlive() && who.враги().знает(м) && !Fight.возьмётся(who, м) && м.blockPosition().closerThan(я, 40.0)) {
+            злые.add(м.position());
          }
       }
 
       return new Лаз(мир, who, who.свояШахта(), я, ХОДЫ, злые);
    }
 
-   public static void ходЗлых(BoryaEntity who, class_3218 мир, int камня) {
+   public static void ходЗлых(BoryaEntity who, ServerLevel мир, int камня) {
       СвояШахта ш = who.свояШахта();
-      class_2338 я = who.method_24515();
-      List<class_2338> места = new ArrayList<>();
+      BlockPos я = who.blockPosition();
+      List<BlockPos> места = new ArrayList<>();
 
-      for (class_1308 м : who.враги().злые()) {
-         if (м.method_5805() && who.враги().знает(м) && !Fight.возьмётся(who, м) && м.method_24515().method_19771(я, 40.0)) {
-            места.add(м.method_24515());
+      for (Mob м : who.враги().злые()) {
+         if (м.isAlive() && who.враги().знает(м) && !Fight.возьмётся(who, м) && м.blockPosition().closerThan(я, 40.0)) {
+            места.add(м.blockPosition());
          }
       }
 
-      for (class_2338 о : ш.опасные()) {
-         if (о.method_19771(я, 40.0)) {
+      for (BlockPos о : ш.опасные()) {
+         if (о.closerThan(я, 40.0)) {
             места.add(о);
          }
       }
 
-      Set<class_2338> стенки = new HashSet<>();
+      Set<BlockPos> стенки = new HashSet<>();
       List<ХодЗлого> ходы = new ArrayList<>();
       int клеток = 0;
       int общих = 0;
 
       label69:
-      for (class_2338 место : места) {
+      for (BlockPos место : места) {
          for (ХодЗлого был : ходы) {
-            if (был.есть(место) || был.есть(место.method_10084())) {
+            if (был.есть(место) || был.есть(место.above())) {
                continue label69;
             }
          }
@@ -403,43 +403,43 @@ public final class ЗлойВШахте {
          McFriend.LOGGER
             .info(
                "Боря: своя шахта — ход злых: мест {}, ходов {} (в одном ходе со мной {}), клеток {}; камень у хода не ломаю: {} бл, держу {} бл; я в {}",
-               new Object[]{места.size(), ходы.size(), общих, клеток, стенки.size(), камня, я.method_23854()}
+               new Object[]{места.size(), ходы.size(), общих, клеток, стенки.size(), камня, я.toShortString()}
             );
       }
    }
 
-   private static String имя(class_1308 м) {
-      return м.method_5864().method_5897().getString();
+   private static String имя(Mob м) {
+      return м.getType().getDescription().getString();
    }
 
-   private static String даль(BoryaEntity who, class_1308 м) {
-      return String.format(Locale.ROOT, "%.1f", м.method_5739(who));
+   private static String даль(BoryaEntity who, Mob м) {
+      return String.format(Locale.ROOT, "%.1f", м.distanceTo(who));
    }
 
-   public static boolean заложить(BoryaEntity who, class_3218 мир, class_1308 м) {
-      if (м != null && м.method_5805() && свои(who)) {
+   public static boolean заложить(BoryaEntity who, ServerLevel мир, Mob м) {
+      if (м != null && м.isAlive() && свои(who)) {
          СвояШахта ш = who.свояШахта();
          Enemies враги = who.враги();
-         if (враги.нацелился(who) != null || враги.стрелок(who) != null || !(м.method_5858(who) > 256.0) && !заСтеной(who, м)) {
-            List<class_2338> стена = стена(мир, who, м.method_5829(), 20, 15000, 40);
+         if (враги.нацелился(who) != null || враги.стрелок(who) != null || !(м.distanceToSqr(who) > 256.0) && !заСтеной(who, м)) {
+            List<BlockPos> стена = стена(мир, who, м.getBoundingBox(), 20, 15000, 40);
             if (стена == null) {
                return false;
             } else if (стена.isEmpty()) {
                McFriend.LOGGER
                   .info(
                      "Боря: своя шахта — {} в {} бл до меня не достанет (прохода нет): не бегу; я в {}",
-                     new Object[]{имя(м), даль(who, м), who.method_24515().method_23854()}
+                     new Object[]{имя(м), даль(who, м), who.blockPosition().toShortString()}
                   );
                return true;
             } else {
-               class_2338 где = м.method_24515();
+               BlockPos где = м.blockPosition();
                ш.опасно(где);
-               ш.согнал(где, стена, мир.method_8510());
-               ЗА_СТЕНОЙ_ДО.put(м.method_5667(), who.field_6012 + 200);
+               ш.согнал(где, стена, мир.getGameTime());
+               ЗА_СТЕНОЙ_ДО.put(м.getUUID(), who.tickCount + 200);
                McFriend.LOGGER
                   .info(
                      "Боря: своя шахта — {} в {} бл, отбиться не могу: закладываю ход, блоков {}, в {}; злой в {}, я в {}",
-                     new Object[]{имя(м), даль(who, м), стена.size(), стена.get(0).method_23854(), где.method_23854(), who.method_24515().method_23854()}
+                     new Object[]{имя(м), даль(who, м), стена.size(), стена.get(0).toShortString(), где.toShortString(), who.blockPosition().toShortString()}
                   );
                who.eyes().выходка(5, 1.0F);
                return true;
@@ -453,25 +453,25 @@ public final class ЗлойВШахте {
       }
    }
 
-   public static class_2338 кудаБежать(BoryaEntity who, class_3218 мир, class_1308 м) {
+   public static BlockPos кудаБежать(BoryaEntity who, ServerLevel мир, Mob м) {
       return кудаБежать(who, мир, м, false);
    }
 
-   public static class_2338 кудаБежать(BoryaEntity who, class_3218 мир, class_1308 м, boolean рядом) {
+   public static BlockPos кудаБежать(BoryaEntity who, ServerLevel мир, Mob м, boolean рядом) {
       if (м != null && свои(who)) {
-         long[] было = ОТСТУПАЛ.get(who.method_5667());
-         if (было != null && who.field_6012 < было[5] && было[5] - who.field_6012 <= 200L) {
+         long[] было = ОТСТУПАЛ.get(who.getUUID());
+         if (было != null && who.tickCount < было[5] && было[5] - who.tickCount <= 200L) {
             return null;
          }
 
          СвояШахта ш = who.свояШахта();
-         class_2338 я = who.method_24515();
-         boolean стреляет = Enemies.стрелок(м) && м.method_5805() && м.method_6057(who);
+         BlockPos я = who.blockPosition();
+         boolean стреляет = Enemies.стрелок(м) && м.isAlive() && м.hasLineOfSight(who);
          boolean подСтрелами = рядом || стреляет;
          int последняя = ш.ступени().size() - 1;
-         List<class_2338> места = new ArrayList<>();
+         List<BlockPos> места = new ArrayList<>();
          if (!вСвоёмХоде(ш, who)) {
-            class_2338 окно = ш.окно();
+            BlockPos окно = ш.окно();
             if (окно != null) {
                int этаж = ш.этажКлетки(окно);
                int w = ш.ступени().indexOf(окно);
@@ -515,14 +515,14 @@ public final class ЗлойВШахте {
             }
          }
 
-         ХодЗлого ход = ХодЗлого.от(мир, м.method_24515(), я);
-         class_2338 цель = null;
+         ХодЗлого ход = ХодЗлого.от(мир, м.blockPosition(), я);
+         BlockPos цель = null;
          int дальше = -1;
 
          label138:
-         for (class_2338 место : места) {
-            if (!место.method_19771(я, 2.5)) {
-               ЗлойВШахте.Поиск путь = искать(мир, who, new class_238(место).method_1011(0.2), Set.of(), 20, 15000, 40);
+         for (BlockPos место : места) {
+            if (!место.closerThan(я, 2.5)) {
+               ЗлойВШахте.Поиск путь = искать(мир, who, new AABB(место).deflate(0.2), Set.of(), 20, 15000, 40);
                if (путь.итог == ЗлойВШахте.Итог.ДА && (!подСтрелами || путь.путь.size() <= 8)) {
                   for (int i = 0; i < путь.путь.size(); i++) {
                      int злому = ход.шагов(путь.путь.get(i));
@@ -546,7 +546,7 @@ public final class ЗлойВШахте {
                McFriend.LOGGER
                   .info(
                      "Боря: своя шахта — {} в {} бл видит меня и стреляет: своего хода рядом нет, не бегу, закрываюсь тут; я в {}",
-                     new Object[]{имя(м), даль(who, м), я.method_23854()}
+                     new Object[]{имя(м), даль(who, м), я.toShortString()}
                   );
             }
 
@@ -561,9 +561,9 @@ public final class ЗлойВШахте {
                            ? "Боря: своя шахта — злых рядом несколько, ближний {} в {} бл: в пещеру не выхожу, отхожу в свой ход, к {}, и заложу за собой; я в {}"
                            : "Боря: своя шахта — {} в {} бл, тут не заложить: отступаю в свой ход, к {}; я в {}"
                      ),
-                  new Object[]{имя(м), даль(who, м), цель.method_23854(), я.method_23854()}
+                  new Object[]{имя(м), даль(who, м), цель.toShortString(), я.toShortString()}
                );
-            ОТСТУПАЛ.put(who.method_5667(), new long[]{who.field_6012, я.method_10263(), я.method_10264(), я.method_10260(), было == null ? 0L : было[4], 0L});
+            ОТСТУПАЛ.put(who.getUUID(), new long[]{who.tickCount, я.getX(), я.getY(), я.getZ(), было == null ? 0L : было[4], 0L});
             return цель;
          }
       } else {
@@ -571,20 +571,20 @@ public final class ЗлойВШахте {
       }
    }
 
-   public static boolean домойОтВхода(BoryaEntity who, class_3218 мир, class_1308 м, class_2338 куда) {
+   public static boolean домойОтВхода(BoryaEntity who, ServerLevel мир, Mob м, BlockPos куда) {
       СвояШахта ш = who.свояШахта();
-      if (ш.есть() && куда.method_19771(ш.вход(), 2.5)) {
+      if (ш.есть() && куда.closerThan(ш.вход(), 2.5)) {
          СвояШахта.Поход п = ш.поход();
          if (п != null && п.шаг == СвояШахта.Шаг.ВНИЗ) {
-            class_2338 где = м.method_24515();
+            BlockPos где = м.blockPosition();
             ш.опасно(где);
-            ш.согнал(где, List.of(), мир.method_8510());
+            ш.согнал(где, List.of(), мир.getGameTime());
          }
 
          McFriend.LOGGER
             .info(
                "Боря: своя шахта — {} в {} бл, отступать по своей лестнице — до самого входа ({}): бегу домой, как на земле; я в {}",
-               new Object[]{имя(м), даль(who, м), куда.method_23854(), who.method_24515().method_23854()}
+               new Object[]{имя(м), даль(who, м), куда.toShortString(), who.blockPosition().toShortString()}
             );
          return true;
       } else {
@@ -592,14 +592,14 @@ public final class ЗлойВШахте {
       }
    }
 
-   public static class_1308 многоЗлых(BoryaEntity who, class_3218 мир) {
+   public static Mob многоЗлых(BoryaEntity who, ServerLevel мир) {
       if (!свои(who)) {
          return null;
       }
 
-      List<class_1308> рядом = new ArrayList<>();
+      List<Mob> рядом = new ArrayList<>();
 
-      for (class_1308 м : who.враги().злые()) {
+      for (Mob м : who.враги().злые()) {
          if (вСчёт(who, мир, м)) {
             рядом.add(м);
          }
@@ -609,24 +609,24 @@ public final class ЗлойВШахте {
          return null;
       }
 
-      рядом.sort(Comparator.comparingDouble(мx -> мx.method_5858(who)));
+      рядом.sort(Comparator.comparingDouble(мx -> мx.distanceToSqr(who)));
       return рядом.get(0);
    }
 
-   private static boolean вСчёт(BoryaEntity who, class_3218 мир, class_1308 м) {
-      return м.method_5805()
+   private static boolean вСчёт(BoryaEntity who, ServerLevel мир, Mob м) {
+      return м.isAlive()
          && who.враги().знает(м)
          && !Fight.возьмётся(who, м)
-         && м.method_5858(who) <= 256.0
-         && Where.подЗемлёй(мир, м.method_24515())
+         && м.distanceToSqr(who) <= 256.0
+         && Where.подЗемлёй(мир, м.blockPosition())
          && дойдёт(who, мир, м);
    }
 
    public static int злыхРядом(BoryaEntity who) {
-      if (who.method_37908() instanceof class_3218 мир) {
+      if (who.level() instanceof ServerLevel мир) {
          int var5 = 0;
 
-         for (class_1308 м : who.враги().злые()) {
+         for (Mob м : who.враги().злые()) {
             if (вСчёт(who, мир, м)) {
                var5++;
             }
@@ -638,21 +638,21 @@ public final class ЗлойВШахте {
       }
    }
 
-   static boolean дойдёт(BoryaEntity who, class_3218 мир, class_1308 м) {
+   static boolean дойдёт(BoryaEntity who, ServerLevel мир, Mob м) {
       if (ПО_ВОЗДУХУ) {
          return !заСтеной(who, м);
       }
 
-      if (Enemies.стрелок(м) && м.method_6057(who)) {
+      if (Enemies.стрелок(м) && м.hasLineOfSight(who)) {
          return true;
       }
 
-      if (м instanceof class_1628) {
+      if (м instanceof Spider) {
          return !заСтеной(who, м);
       }
 
-      long[] было = ПЕШКОМ.get(м.method_5667());
-      if (было != null && who.field_6012 >= было[0] && who.field_6012 - было[0] < 20L) {
+      long[] было = ПЕШКОМ.get(м.getUUID());
+      if (было != null && who.tickCount >= было[0] && who.tickCount - было[0] < 20L) {
          return было[1] != 0L;
       }
 
@@ -660,25 +660,25 @@ public final class ЗлойВШахте {
          ПЕШКОМ.clear();
       }
 
-      boolean да = пешком(мир, м.method_24515(), who.method_24515());
-      ПЕШКОМ.put(м.method_5667(), new long[]{who.field_6012, да ? 1L : 0L});
+      boolean да = пешком(мир, м.blockPosition(), who.blockPosition());
+      ПЕШКОМ.put(м.getUUID(), new long[]{who.tickCount, да ? 1L : 0L});
       return да;
    }
 
-   private static boolean стоять(class_3218 мир, class_2339 к) {
-      int y = к.method_10264();
-      boolean да = открыта(мир, к) && открыта(мир, к.method_33098(y + 1)) && !открыта(мир, к.method_33098(y - 1));
-      к.method_33098(y);
+   private static boolean стоять(ServerLevel мир, MutableBlockPos к) {
+      int y = к.getY();
+      boolean да = открыта(мир, к) && открыта(мир, к.setY(y + 1)) && !открыта(мир, к.setY(y - 1));
+      к.setY(y);
       return да;
    }
 
-   private static boolean пешком(class_3218 мир, class_2338 от, class_2338 цель) {
-      class_2339 к = new class_2339();
+   private static boolean пешком(ServerLevel мир, BlockPos от, BlockPos цель) {
+      MutableBlockPos к = new MutableBlockPos();
       long старт = Long.MIN_VALUE;
 
       for (int dy = 0; dy <= 3 && старт == Long.MIN_VALUE; dy++) {
-         if (стоять(мир, к.method_10103(от.method_10263(), от.method_10264() - dy, от.method_10260()))) {
-            старт = к.method_10063();
+         if (стоять(мир, к.set(от.getX(), от.getY() - dy, от.getZ()))) {
+            старт = к.asLong();
          }
       }
 
@@ -695,30 +695,30 @@ public final class ЗлойВШахте {
       while (!очередь.isEmpty() && шаги.size() < 6000) {
          long тут = очередь.dequeueLong();
          int шагов = шаги.get(тут);
-         int x = class_2338.method_10061(тут);
-         int y = class_2338.method_10071(тут);
-         int z = class_2338.method_10083(тут);
-         if (Math.abs(x - цель.method_10263()) + Math.abs(z - цель.method_10260()) <= 1 && Math.abs(y - цель.method_10264()) <= 1) {
+         int x = BlockPos.getX(тут);
+         int y = BlockPos.getY(тут);
+         int z = BlockPos.getZ(тут);
+         if (Math.abs(x - цель.getX()) + Math.abs(z - цель.getZ()) <= 1 && Math.abs(y - цель.getY()) <= 1) {
             return true;
          }
 
          if (шагов < 40) {
-            boolean вверх = открыта(мир, к.method_10103(x, y + 2, z));
+            boolean вверх = открыта(мир, к.set(x, y + 2, z));
 
-            for (class_2350 d : class_2353.field_11062) {
-               int nx = x + d.method_10148();
-               int nz = z + d.method_10165();
-               if (Math.abs(nx - от.method_10263()) <= 24 && Math.abs(nz - от.method_10260()) <= 24) {
-                  if (вверх && стоять(мир, к.method_10103(nx, y + 1, nz))) {
-                     long туда = к.method_10063();
+            for (Direction d : Plane.HORIZONTAL) {
+               int nx = x + d.getStepX();
+               int nz = z + d.getStepZ();
+               if (Math.abs(nx - от.getX()) <= 24 && Math.abs(nz - от.getZ()) <= 24) {
+                  if (вверх && стоять(мир, к.set(nx, y + 1, nz))) {
+                     long туда = к.asLong();
                      if (!шаги.containsKey(туда)) {
                         шаги.put(туда, шагов + 1);
                         очередь.enqueue(туда);
                      }
-                  } else if (открыта(мир, к.method_10103(nx, y, nz)) && открыта(мир, к.method_10103(nx, y + 1, nz))) {
+                  } else if (открыта(мир, к.set(nx, y, nz)) && открыта(мир, к.set(nx, y + 1, nz))) {
                      for (int вниз = 0; вниз <= 8; вниз++) {
-                        if (!открыта(мир, к.method_10103(nx, y - вниз - 1, nz))) {
-                           long туда = class_2338.method_10064(nx, y - вниз, nz);
+                        if (!открыта(мир, к.set(nx, y - вниз - 1, nz))) {
+                           long туда = BlockPos.asLong(nx, y - вниз, nz);
                            if (!шаги.containsKey(туда)) {
                               шаги.put(туда, шагов + 1);
                               очередь.enqueue(туда);
@@ -735,45 +735,45 @@ public final class ЗлойВШахте {
       return false;
    }
 
-   public static void неДобежал(BoryaEntity who, class_2338 куда) {
-      long[] было = ОТСТУПАЛ.get(who.method_5667());
+   public static void неДобежал(BoryaEntity who, BlockPos куда) {
+      long[] было = ОТСТУПАЛ.get(who.getUUID());
       if (было != null && куда != null) {
-         class_2338 я = who.method_24515();
-         boolean наМесте = я.method_19771(new class_2338((int)было[1], (int)было[2], (int)было[3]), 1.5);
-         if (!наМесте && куда.method_19771(я, 2.5)) {
+         BlockPos я = who.blockPosition();
+         boolean наМесте = я.closerThan(new BlockPos((int)было[1], (int)было[2], (int)было[3]), 1.5);
+         if (!наМесте && куда.closerThan(я, 2.5)) {
             было[4] = 0L;
          } else {
             было[4]++;
             if (наМесте || было[4] >= 3L) {
                было[4] = 0L;
-               было[5] = who.field_6012 + 200;
+               было[5] = who.tickCount + 200;
                McFriend.LOGGER
                   .info(
                      "Боря: своя шахта — отступить не вышло ({}), до точки {} далеко: не отступаю, коробка тут; я в {}",
-                     new Object[]{наМесте ? "дороги бегом нет" : "не дошёл который раз", куда.method_23854(), я.method_23854()}
+                     new Object[]{наМесте ? "дороги бегом нет" : "не дошёл который раз", куда.toShortString(), я.toShortString()}
                   );
             }
          }
       }
    }
 
-   public static boolean наБегу(BoryaEntity who, class_3218 мир, class_1308 моб) {
+   public static boolean наБегу(BoryaEntity who, ServerLevel мир, Mob моб) {
       if (!свои(who)) {
          return false;
       }
 
       СвояШахта ш = who.свояШахта();
       Enemies враги = who.враги();
-      class_1308 гонится = враги.нацелился(who);
-      class_1308 от = гонится != null ? гонится : моб;
-      if (who.field_6012 % 5 == 0 && от != null && от.method_5805() && заложить(who, мир, от)) {
+      Mob гонится = враги.нацелился(who);
+      Mob от = гонится != null ? гонится : моб;
+      if (who.tickCount % 5 == 0 && от != null && от.isAlive() && заложить(who, мир, от)) {
          ш.спокойноС(-1L);
          return true;
       }
 
-      boolean рядом = моб != null && моб.method_5805() && моб.method_5858(who) <= 100.0 && !заСтеной(who, моб);
+      boolean рядом = моб != null && моб.isAlive() && моб.distanceToSqr(who) <= 100.0 && !заСтеной(who, моб);
       if (гонится == null && !рядом && (!who.ранен() || враги.ближний(who, 16.0) == null)) {
-         long сейчас = мир.method_8510();
+         long сейчас = мир.getGameTime();
          if (ш.спокойноС() < 0L) {
             ш.спокойноС(сейчас);
          }
@@ -791,19 +791,19 @@ public final class ЗлойВШахте {
       }
    }
 
-   private static void отстали(BoryaEntity who, class_3218 мир, class_1308 м) {
+   private static void отстали(BoryaEntity who, ServerLevel мир, Mob м) {
       СвояШахта ш = who.свояШахта();
       if (м == null) {
-         McFriend.LOGGER.info("Боря: своя шахта — за мной никто не гонится: останавливаюсь; я в {}", who.method_24515().method_23854());
+         McFriend.LOGGER.info("Боря: своя шахта — за мной никто не гонится: останавливаюсь; я в {}", who.blockPosition().toShortString());
       } else {
-         class_2338 где = м.method_24515();
-         List<class_2338> стена = м.method_5805() ? стена(мир, who, м.method_5829(), 40, 20000, 80) : null;
+         BlockPos где = м.blockPosition();
+         List<BlockPos> стена = м.isAlive() ? стена(мир, who, м.getBoundingBox(), 40, 20000, 80) : null;
          if (стена != null && !стена.isEmpty()) {
-            ЗА_СТЕНОЙ_ДО.put(м.method_5667(), who.field_6012 + 200);
+            ЗА_СТЕНОЙ_ДО.put(м.getUUID(), who.tickCount + 200);
          }
 
          ш.опасно(где);
-         ш.согнал(где, стена, мир.method_8510());
+         ш.согнал(где, стена, мир.getGameTime());
          McFriend.LOGGER
             .info(
                "Боря: своя шахта — {} отстал (до него {} бл): останавливаюсь, туда больше не пойду; {}; злой в {}, я в {}",
@@ -813,20 +813,20 @@ public final class ЗлойВШахте {
                   стена == null
                      ? "ход за собой заложить не вышло"
                      : (стена.isEmpty() ? "прохода ко мне и так нет" : "ход за собой заложил, блоков " + стена.size()),
-                  где.method_23854(),
-                  who.method_24515().method_23854()
+                  где.toShortString(),
+                  who.blockPosition().toShortString()
                }
             );
       }
    }
 
-   public static boolean изКоробкиНаверх(BoryaEntity who, class_3218 мир, boolean тихо) {
+   public static boolean изКоробкиНаверх(BoryaEntity who, ServerLevel мир, boolean тихо) {
       if (!свои(who)) {
          return false;
       }
 
       СвояШахта ш = who.свояШахта();
-      long сейчас = мир.method_8510();
+      long сейчас = мир.getGameTime();
       if (ш.коробкаС() < 0L || сейчас - ш.коробкаВидел() > 40L) {
          ш.коробкаС(сейчас);
       }
@@ -835,7 +835,7 @@ public final class ЗлойВШахте {
       if (!тихо && сейчас - ш.коробкаС() >= 600L) {
          СвояШахта.Поход п = ш.поход();
          ш.коробкаС(-1L);
-         ш.опасно(who.method_24515());
+         ш.опасно(who.blockPosition());
          if (п.бросил.isEmpty()) {
             п.бросил = "злые";
          }
@@ -845,7 +845,7 @@ public final class ЗлойВШахте {
          McFriend.LOGGER
             .info(
                "Боря: своя шахта — {} с в коробке, злые не уходят: выкапываюсь наверх и домой; руды {} из {} ({}/{}/{}), я в {}",
-               new Object[]{30L, п.всего(), п.норма, п.добыто[0], п.добыто[1], п.добыто[2], who.method_24515().method_23854()}
+               new Object[]{30L, п.всего(), п.норма, п.добыто[0], п.добыто[1], п.добыто[2], who.blockPosition().toShortString()}
             );
          return true;
       } else {
@@ -859,7 +859,7 @@ public final class ЗлойВШахте {
       НЕ_ЗНАЮ;
    }
 
-   private record Поиск(ЗлойВШахте.Итог итог, List<class_2338> путь) {
+   private record Поиск(ЗлойВШахте.Итог итог, List<BlockPos> путь) {
    }
 
    private record Узел(int оценка, int шагов, long где, int номер) implements Comparable<ЗлойВШахте.Узел> {

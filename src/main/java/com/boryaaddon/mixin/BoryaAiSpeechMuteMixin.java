@@ -5,7 +5,7 @@ import java.util.Deque;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Bubble;
 import net.donila.friend.talk.Lines;
-import net.minecraft.class_1308;
+import net.minecraft.world.entity.Mob;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class BoryaAiSpeechMuteMixin {
    @Shadow(remap = false)
    @Final
-   private class_1308 who;
+   private Mob who;
    @Shadow(remap = false)
    @Final
    private Deque<?> ждут;
@@ -26,7 +26,7 @@ public abstract class BoryaAiSpeechMuteMixin {
    @Inject(target = @Desc(value = "замолчать", args = {}), at = @At("HEAD"), cancellable = true, remap = false)
    private void boryaaddon$preventStraySilenceWhileAiActive(CallbackInfo var1) {
       if (CoreBugFixHooks.shouldMuteScriptedSpeech()) {
-         if (!(this.who instanceof BoryaEntity var2 && (!var2.method_5805() || var2.погиб() || var2.вОбмороке() || var2.method_6113()))) {
+         if (!(this.who instanceof BoryaEntity var2 && (!var2.isAlive() || var2.погиб() || var2.вОбмороке() || var2.isSleeping()))) {
             var1.cancel();
          }
       }

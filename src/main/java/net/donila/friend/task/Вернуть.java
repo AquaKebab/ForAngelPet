@@ -3,20 +3,20 @@ package net.donila.friend.task;
 import java.util.Locale;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Remark;
-import net.minecraft.class_1268;
-import net.minecraft.class_1304;
-import net.minecraft.class_1657;
-import net.minecraft.class_1799;
-import net.minecraft.class_243;
-import net.minecraft.class_3532;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.util.Mth;
 
 public final class Вернуть implements Task {
    static final int RANK = 11;
    static final int ЖДЁТ = 60;
    private Вернуть.Шаг шаг = Вернуть.Шаг.СМОТРИТ;
-   private class_1657 ты;
-   private class_243 рука;
-   private class_1799 былоВЛевой = class_1799.field_8037;
+   private Player ты;
+   private Vec3 рука;
+   private ItemStack былоВЛевой = ItemStack.EMPTY;
    private int взялВ;
    private int смотритС;
    private boolean кинул;
@@ -46,7 +46,7 @@ public final class Вернуть implements Task {
       Снаряжение.Обратно о = who.снаряжение().обратно();
       if (о == null) {
          return false;
-      } else if (who.method_37908().method_8510() - о.когда() > 60L) {
+      } else if (who.level().getGameTime() - о.когда() > 60L) {
          who.снаряжение().вернутьПоСтарому(who);
          return false;
       } else {
@@ -62,29 +62,29 @@ public final class Вернуть implements Task {
       this.кинул = false;
       this.ты = null;
       this.рука = null;
-      this.былоВЛевой = class_1799.field_8037;
+      this.былоВЛевой = ItemStack.EMPTY;
       if (о != null) {
          who.stop();
          this.ты = о.от();
-         this.взялВ = who.field_6012;
+         this.взялВ = who.tickCount;
          this.смотритС = -1;
-         this.былоВЛевой = who.method_6079();
-         who.method_5673(class_1304.field_6171, о.что().method_46651(1));
-         who.method_5946(class_1304.field_6171, 0.0F);
+         this.былоВЛевой = who.getOffhandItem();
+         who.setItemSlot(EquipmentSlot.OFFHAND, о.что().copyWithCount(1));
+         who.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
          who.показывать(true);
          this.рука = гдеРука(who);
          who.eyes().смотреть(this.рука, false);
       }
    }
 
-   private static class_243 гдеРука(BoryaEntity who) {
-      float угол = who.field_6283 * (float) (Math.PI / 180.0);
+   private static Vec3 гдеРука(BoryaEntity who) {
+      float угол = who.yBodyRot * (float) (Math.PI / 180.0);
       double вперёд = 0.55;
       double влево = 0.3;
-      return new class_243(
-         who.method_23317() - class_3532.method_15374(угол) * вперёд + class_3532.method_15362(угол) * влево,
-         who.method_23318() + who.method_17682() * 0.58,
-         who.method_23321() + class_3532.method_15362(угол) * вперёд + class_3532.method_15374(угол) * влево
+      return new Vec3(
+         who.getX() - Mth.sin(угол) * вперёд + Mth.cos(угол) * влево,
+         who.getY() + who.getBbHeight() * 0.58,
+         who.getZ() + Mth.cos(угол) * вперёд + Mth.sin(угол) * влево
       );
    }
 
@@ -92,14 +92,14 @@ public final class Вернуть implements Task {
    public void tick(BoryaEntity who) {
       if (this.шаг != Вернуть.Шаг.ГОВОРИТ) {
          if (this.смотритС < 0) {
-            if (!who.eyes().наЦели() && who.field_6012 - this.взялВ < 12) {
+            if (!who.eyes().наЦели() && who.tickCount - this.взялВ < 12) {
                return;
             }
 
-            this.смотритС = who.field_6012;
+            this.смотритС = who.tickCount;
          }
 
-         if (who.field_6012 - this.смотритС >= 10) {
+         if (who.tickCount - this.смотритС >= 10) {
             this.сказать(who);
          }
       } else {
@@ -136,15 +136,15 @@ public final class Вернуть implements Task {
    private void кинуть(BoryaEntity who) {
       this.кинул = true;
       this.убратьИзРуки(who);
-      who.method_6104(class_1268.field_5810);
+      who.swing(InteractionHand.OFF_HAND);
       who.снаряжение().вернутьСейчас(who);
    }
 
    private void убратьИзРуки(BoryaEntity who) {
       who.показывать(false);
-      who.method_5673(class_1304.field_6171, this.былоВЛевой);
-      who.method_5946(class_1304.field_6171, 0.085F);
-      this.былоВЛевой = class_1799.field_8037;
+      who.setItemSlot(EquipmentSlot.OFFHAND, this.былоВЛевой);
+      who.setDropChance(EquipmentSlot.OFFHAND, 0.085F);
+      this.былоВЛевой = ItemStack.EMPTY;
    }
 
    @Override

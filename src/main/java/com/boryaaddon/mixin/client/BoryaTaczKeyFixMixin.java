@@ -2,10 +2,10 @@ package com.boryaaddon.mixin.client;
 
 import com.boryaaddon.ai.BoryaTaczCompatHelper;
 import java.util.Map;
-import net.minecraft.class_304;
-import net.minecraft.class_310;
-import net.minecraft.class_3675;
-import net.minecraft.class_3675.class_306;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.InputConstants.Key;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -14,18 +14,18 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(value = class_304.class, remap = false)
+@Mixin(value = KeyMapping.class, remap = false)
 public abstract class BoryaTaczKeyFixMixin {
    @Shadow(remap = false)
    @Final
-   private static Map<String, class_304> field_1657;
+   private static Map<String, KeyMapping> ALL;
    @Shadow(remap = false)
    @Final
-   private static Map<class_306, class_304> field_1658;
+   private static Map<Key, KeyMapping> MAP;
    @Shadow(remap = false)
-   private class_306 field_1655;
+   private Key key;
    @Shadow(remap = false)
-   private int field_1661;
+   private int clickCount;
 
    @Unique
    private static boolean boryaaddon$isTaczKeyName(String var0) {
@@ -34,25 +34,25 @@ public abstract class BoryaTaczKeyFixMixin {
 
    @Unique
    private static boolean boryaaddon$isPlayerHoldingGun() {
-      class_310 var0 = class_310.method_1551();
-      return var0 != null && var0.field_1724 != null && BoryaTaczCompatHelper.isGun(var0.field_1724.method_6047());
+      Minecraft var0 = Minecraft.getInstance();
+      return var0 != null && var0.player != null && BoryaTaczCompatHelper.isGun(var0.player.getMainHandItem());
    }
 
    @Unique
-   private static boolean boryaaddon$isTaczSharedKey(class_306 var0, class_304 var1) {
-      if (var0 != null && !var0.equals(class_3675.field_16237)) {
-         if (var1 != null && boryaaddon$isTaczKeyName(var1.method_1431())) {
+   private static boolean boryaaddon$isTaczSharedKey(Key var0, KeyMapping var1) {
+      if (var0 != null && !var0.equals(InputConstants.UNKNOWN)) {
+         if (var1 != null && boryaaddon$isTaczKeyName(var1.getName())) {
             return true;
          }
 
-         if (field_1657 == null) {
+         if (ALL == null) {
             return false;
          }
 
-         for (class_304 var3 : field_1657.values()) {
+         for (KeyMapping var3 : ALL.values()) {
             if (var3 != null && var3 != var1) {
-               class_306 var4 = ((BoryaTaczKeyFixMixin)var3).field_1655;
-               if (var0.equals(var4) && boryaaddon$isTaczKeyName(var3.method_1431())) {
+               Key var4 = ((BoryaTaczKeyFixMixin)var3).key;
+               if (var0.equals(var4) && boryaaddon$isTaczKeyName(var3.getName())) {
                   return true;
                }
             }
@@ -65,27 +65,27 @@ public abstract class BoryaTaczKeyFixMixin {
    }
 
    @Unique
-   private static boolean boryaaddon$shouldForwardTo(class_304 var0, boolean var1, boolean var2) {
+   private static boolean boryaaddon$shouldForwardTo(KeyMapping var0, boolean var1, boolean var2) {
       if (var2) {
          return true;
       }
 
-      String var3 = var0.method_1431();
+      String var3 = var0.getName();
       return !boryaaddon$isTaczKeyName(var3) && !"key.attack".equals(var3) && !"key.use".equals(var3) ? !var1 : true;
    }
 
-   @Inject(method = "method_1420(Lnet/minecraft/class_3675$class_306;)V", at = @At("TAIL"), require = 0, remap = false)
-   private static void boryaaddon$forwardTaczSharedClick(class_306 var0, CallbackInfo var1) {
-      if (BoryaTaczCompatHelper.isTaczLoaded() && field_1657 != null && field_1658 != null) {
-         class_304 var2 = field_1658.get(var0);
+   @Inject(method = "click(Lcom/mojang/blaze3d/platform/InputConstants$Key;)V", at = @At("TAIL"), require = 0, remap = false)
+   private static void boryaaddon$forwardTaczSharedClick(Key var0, CallbackInfo var1) {
+      if (BoryaTaczCompatHelper.isTaczLoaded() && ALL != null && MAP != null) {
+         KeyMapping var2 = MAP.get(var0);
          if (boryaaddon$isTaczSharedKey(var0, var2)) {
             boolean var3 = boryaaddon$isPlayerHoldingGun();
 
-            for (class_304 var5 : field_1657.values()) {
+            for (KeyMapping var5 : ALL.values()) {
                if (var5 != null && var5 != var2) {
                   BoryaTaczKeyFixMixin var6 = (BoryaTaczKeyFixMixin)var5;
-                  if (var0.equals(var6.field_1655) && boryaaddon$shouldForwardTo(var5, var3, false)) {
-                     var6.field_1661++;
+                  if (var0.equals(var6.key) && boryaaddon$shouldForwardTo(var5, var3, false)) {
+                     var6.clickCount++;
                   }
                }
             }
@@ -93,18 +93,18 @@ public abstract class BoryaTaczKeyFixMixin {
       }
    }
 
-   @Inject(method = "method_1416(Lnet/minecraft/class_3675$class_306;Z)V", at = @At("TAIL"), require = 0, remap = false)
-   private static void boryaaddon$forwardTaczSharedSet(class_306 var0, boolean var1, CallbackInfo var2) {
-      if (BoryaTaczCompatHelper.isTaczLoaded() && field_1657 != null && field_1658 != null) {
-         class_304 var3 = field_1658.get(var0);
+   @Inject(method = "set(Lcom/mojang/blaze3d/platform/InputConstants$Key;Z)V", at = @At("TAIL"), require = 0, remap = false)
+   private static void boryaaddon$forwardTaczSharedSet(Key var0, boolean var1, CallbackInfo var2) {
+      if (BoryaTaczCompatHelper.isTaczLoaded() && ALL != null && MAP != null) {
+         KeyMapping var3 = MAP.get(var0);
          if (boryaaddon$isTaczSharedKey(var0, var3)) {
             boolean var4 = var1 && boryaaddon$isPlayerHoldingGun();
 
-            for (class_304 var6 : field_1657.values()) {
+            for (KeyMapping var6 : ALL.values()) {
                if (var6 != null && var6 != var3) {
                   BoryaTaczKeyFixMixin var7 = (BoryaTaczKeyFixMixin)var6;
-                  if (var0.equals(var7.field_1655) && boryaaddon$shouldForwardTo(var6, var4, !var1)) {
-                     var6.method_23481(var1);
+                  if (var0.equals(var7.key) && boryaaddon$shouldForwardTo(var6, var4, !var1)) {
+                     var6.setDown(var1);
                   }
                }
             }

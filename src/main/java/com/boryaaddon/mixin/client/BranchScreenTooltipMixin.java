@@ -6,12 +6,12 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import net.donila.friend.client.skills.BranchScreen;
-import net.minecraft.class_156;
-import net.minecraft.class_310;
-import net.minecraft.class_327;
-import net.minecraft.class_332;
-import net.minecraft.class_4587;
-import net.minecraft.class_8002;
+import net.minecraft.util.Util;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -71,7 +71,7 @@ public final class BranchScreenTooltipMixin {
    }
 
    @Inject(method = "render", at = @At(value = "INVOKE", target = "Ljava/util/List;sort(Ljava/util/Comparator;)V"))
-   private void boryaaddon$suppressNativeTooltip(class_332 g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+   private void boryaaddon$suppressNativeTooltip(GuiGraphics g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
       boryaaddon$ensureReflect();
       this.boryaaddon$savedHover = null;
       if (boryaaddon$fPod != null) {
@@ -87,7 +87,7 @@ public final class BranchScreenTooltipMixin {
    }
 
    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;popPose()V"))
-   private void boryaaddon$drawClampedWrappedTooltip(class_332 g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+   private void boryaaddon$drawClampedWrappedTooltip(GuiGraphics g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
       Object node = this.boryaaddon$savedHover;
       this.boryaaddon$savedHover = null;
       if (node != null && boryaaddon$fPod != null) {
@@ -99,7 +99,7 @@ public final class BranchScreenTooltipMixin {
                return;
             }
 
-            class_327 font = class_310.method_1551().field_1772;
+            Font font = Minecraft.getInstance().font;
             List<String> texts = new ArrayList<>();
             List<Integer> colors = new ArrayList<>();
 
@@ -120,7 +120,7 @@ public final class BranchScreenTooltipMixin {
             int boxW = 0;
 
             for (String line : texts) {
-               int w = font.method_1727(line);
+               int w = font.width(line);
                if (w > boxW) {
                   boxW = w;
                }
@@ -130,7 +130,7 @@ public final class BranchScreenTooltipMixin {
             int cx = (Integer)boryaaddon$mCx.invoke(null, node);
             int cy = (Integer)boryaaddon$mCy.invoke(null, node);
             long since = boryaaddon$fSince != null ? boryaaddon$fSince.getLong(this) : 0L;
-            double p = Math.min(1.0, (class_156.method_658() - since) / 160.0);
+            double p = Math.min(1.0, (Util.getMillis() - since) / 160.0);
             double c1 = 1.70158;
             double c3 = c1 + 1.0;
             double scale = Math.max(0.0, 1.0 + c3 * Math.pow(p - 1.0, 3.0) + c1 * Math.pow(p - 1.0, 2.0));
@@ -149,30 +149,30 @@ public final class BranchScreenTooltipMixin {
             drawY = Math.max(8, Math.min(drawY, 236 - boxH));
             int pivotX = drawX + boxW / 2;
             int pivotY = drawY + boxH / 2;
-            class_4587 pose = g.method_51448();
-            pose.method_22903();
-            pose.method_46416(pivotX, pivotY, 400.0F);
-            pose.method_22905((float)scale, (float)scale, 1.0F);
-            pose.method_46416(-pivotX, -pivotY, 0.0F);
-            class_8002.method_47946(g, drawX, drawY, boxW, boxH, 0);
+            PoseStack pose = g.pose();
+            pose.pushPose();
+            pose.translate(pivotX, pivotY, 400.0F);
+            pose.scale((float)scale, (float)scale, 1.0F);
+            pose.translate(-pivotX, -pivotY, 0.0F);
+            TooltipRenderUtil.renderTooltipBackground(g, drawX, drawY, boxW, boxH, 0);
             int y = drawY;
 
             for (int i = 0; i < texts.size(); i++) {
                int argb = 0xFF000000 | colors.get(i) & 16777215;
-               g.method_51433(font, texts.get(i), drawX, y, argb, true);
+               g.drawString(font, texts.get(i), drawX, y, argb, true);
                y += 10 + (i == 0 ? 2 : 0);
             }
 
-            pose.method_22909();
+            pose.popPose();
          } catch (Throwable var34) {
          }
       }
    }
 
    @Unique
-   private static void wrapParagraph(class_327 font, String text, int maxPx, List<String> outTexts, List<Integer> outColors, int color) {
+   private static void wrapParagraph(Font font, String text, int maxPx, List<String> outTexts, List<Integer> outColors, int color) {
       if (!text.isEmpty()) {
-         if (font.method_1727(text) <= maxPx) {
+         if (font.width(text) <= maxPx) {
             outTexts.add(text);
             outColors.add(color);
          } else {
@@ -184,7 +184,7 @@ public final class BranchScreenTooltipMixin {
                   cur.append(w);
                } else {
                   String cand = cur + " " + w;
-                  if (font.method_1727(cand) <= maxPx) {
+                  if (font.width(cand) <= maxPx) {
                      cur.append(' ').append(w);
                   } else {
                      outTexts.add(cur.toString());

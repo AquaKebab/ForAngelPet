@@ -5,9 +5,9 @@ import java.util.function.BooleanSupplier;
 import net.donila.friend.okno.ОкноБори;
 import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.task.Снаряжение;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_5151;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Equipable;
 
 public final class BagArmorRules {
    private static volatile BooleanSupplier clientWings = () -> false;
@@ -27,22 +27,22 @@ public final class BagArmorRules {
       }
    }
 
-   public static boolean permits(int slot, class_1799 stack, boolean clientPreview, boolean writing) {
+   public static boolean permits(int slot, ItemStack stack, boolean clientPreview, boolean writing) {
       if (stack == null || slot < 0 || slot >= 4) {
          return false;
       }
 
-      if (stack.method_7960()) {
+      if (stack.isEmpty()) {
          return writing;
       }
 
       try {
-         class_5151 equipment = class_5151.method_48957(stack);
-         if (equipment == null || equipment.method_7685() != ОкноБори.БРОНЯ[slot]) {
+         Equipable equipment = Equipable.get(stack);
+         if (equipment == null || equipment.getEquipmentSlot() != ОкноБори.БРОНЯ[slot]) {
             return false;
          }
 
-         if (stack.method_31574(class_1802.field_8833)) {
+         if (stack.is(Items.ELYTRA)) {
             return clientPreview ? clientWings.getAsBoolean() : AddonSkillsData.has(AddonSkill.END_ELYTRA_FLIGHT);
          }
 

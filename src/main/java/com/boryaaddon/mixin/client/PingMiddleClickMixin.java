@@ -1,17 +1,17 @@
 package com.boryaaddon.mixin.client;
 
 import com.boryaaddon.client.BoryaPingClient;
-import net.minecraft.class_310;
+import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(value = class_310.class, remap = false)
+@Mixin(value = Minecraft.class, remap = false)
 public abstract class PingMiddleClickMixin {
-   @Inject(method = "method_1511()V", at = @At("HEAD"), cancellable = true)
+   @Inject(method = "pickBlock()V", at = @At("HEAD"), cancellable = true)
    private void boryaaddon$openPingWheelOnMiddleClick(CallbackInfo var1) {
-      if (BoryaPingClient.tryInterceptMiddleClick((class_310)this)) {
+      if (BoryaPingClient.tryInterceptMiddleClick((Minecraft)this)) {
          var1.cancel();
       }
    }

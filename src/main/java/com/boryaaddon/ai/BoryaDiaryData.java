@@ -13,37 +13,37 @@ import java.util.UUID;
 import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentHashMap;
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_1293;
-import net.minecraft.class_1294;
-import net.minecraft.class_1588;
-import net.minecraft.class_1799;
-import net.minecraft.class_18;
-import net.minecraft.class_1802;
-import net.minecraft.class_1937;
-import net.minecraft.class_2338;
-import net.minecraft.class_2398;
-import net.minecraft.class_2487;
-import net.minecraft.class_2499;
-import net.minecraft.class_2519;
-import net.minecraft.class_2561;
-import net.minecraft.class_2586;
-import net.minecraft.class_2680;
-import net.minecraft.class_2818;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3417;
-import net.minecraft.class_3419;
-import net.minecraft.class_3922;
-import net.minecraft.class_3924;
-import net.minecraft.class_7923;
-import net.minecraft.class_9290;
-import net.minecraft.class_9334;
-import net.minecraft.class_18.class_8645;
-import net.minecraft.class_7225.class_7874;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.entity.CampfireBlockEntity;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.level.saveddata.SavedData.Factory;
+import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.server.MinecraftServer;
 
-public final class BoryaDiaryData extends class_18 {
+public final class BoryaDiaryData extends SavedData {
    private static final String DATA_NAME = "borya_diary";
    private static volatile BoryaDiaryData active;
    public static final String CH_FIRST_MEET = "first_meet";
@@ -183,8 +183,8 @@ public final class BoryaDiaryData extends class_18 {
    private static final Map<UUID, Long> LAST_PET_DIARY_TICK = new ConcurrentHashMap<>();
    private static final long PET_DIARY_COOLDOWN_TICKS = 7200L;
 
-   public static class_8645<BoryaDiaryData> factory() {
-      return new class_8645(BoryaDiaryData::new, BoryaDiaryData::load, null);
+   public static Factory<BoryaDiaryData> factory() {
+      return new Factory(BoryaDiaryData::new, BoryaDiaryData::load, null);
    }
 
    public static BoryaDiaryData get(MinecraftServer var0) {
@@ -197,12 +197,12 @@ public final class BoryaDiaryData extends class_18 {
          return var1;
       }
 
-      class_3218 var2 = var0.method_30002();
+      ServerLevel var2 = var0.method_30002();
       if (var2 == null) {
          return null;
       }
 
-      BoryaDiaryData var3 = (BoryaDiaryData)var2.method_17983().method_17924(factory(), "borya_diary");
+      BoryaDiaryData var3 = (BoryaDiaryData)var2.getDataStorage().computeIfAbsent(factory(), "borya_diary");
       active = var3;
       return var3;
    }
@@ -230,7 +230,7 @@ public final class BoryaDiaryData extends class_18 {
    public synchronized void setBetaChoice(boolean var1) {
       this.betaPrompted = true;
       this.betaEnabled = var1;
-      this.method_80();
+      this.setDirty();
    }
 
    public synchronized int getOutfitMask() {
@@ -239,7 +239,7 @@ public final class BoryaDiaryData extends class_18 {
 
    public synchronized void setOutfitMask(int var1) {
       this.outfitMask = var1 & 65535 | 16384;
-      this.method_80();
+      this.setDirty();
    }
 
    public synchronized int getExtraOutfitMask() {
@@ -253,12 +253,12 @@ public final class BoryaDiaryData extends class_18 {
    public synchronized void setExtraOutfitMask(int var1) {
       this.extraOutfitMask = var1 & 511;
       this.hasSavedExtraOutfit = true;
-      this.method_80();
+      this.setDirty();
    }
 
-   public static void sendOutfitSyncTo(class_3222 var0, boolean var1) {
-      if (var0 != null && var0.method_5682() != null) {
-         BoryaDiaryData var2 = get(var0.method_5682());
+   public static void sendOutfitSyncTo(ServerPlayer var0, boolean var1) {
+      if (var0 != null && var0.getServer() != null) {
+         BoryaDiaryData var2 = get(var0.getServer());
          int var3 = var2 != null ? var2.getOutfitMask() : 16397;
          BoryaPetNetwork.sendOutfitSyncTo(var0, var3, var1);
       }
@@ -269,7 +269,7 @@ public final class BoryaDiaryData extends class_18 {
          BoryaDiaryData var1 = get(var0);
          int var2 = var1 != null ? var1.getOutfitMask() : 16397;
 
-         for (class_3222 var4 : var0.method_3760().method_14571()) {
+         for (ServerPlayer var4 : var0.method_3760().getPlayers()) {
             BoryaPetNetwork.sendOutfitSyncTo(var4, var2, false);
          }
       }
@@ -322,20 +322,20 @@ public final class BoryaDiaryData extends class_18 {
    }
 
    private static long currentWorldDay(MinecraftServer var0) {
-      return var0 != null && var0.method_30002() != null ? Math.max(1L, var0.method_30002().method_8532() / 24000L + 1L) : 1L;
+      return var0 != null && var0.method_30002() != null ? Math.max(1L, var0.method_30002().getDayTime() / 24000L + 1L) : 1L;
    }
 
    public synchronized boolean ensureFirstMeetDay(MinecraftServer var1) {
       if (this.firstMeetDay < 0L) {
          this.firstMeetDay = currentWorldDay(var1);
-         this.method_80();
+         this.setDirty();
          return true;
       } else {
          return false;
       }
    }
 
-   public static boolean unlockChapter(MinecraftServer var0, class_3222 var1, String var2) {
+   public static boolean unlockChapter(MinecraftServer var0, ServerPlayer var1, String var2) {
       if (var0 != null && var2 != null) {
          BoryaDiaryData var3 = get(var0);
          if (var3 == null) {
@@ -360,20 +360,20 @@ public final class BoryaDiaryData extends class_18 {
             }
 
             var3.unlockedChapters.put(var2, var5);
-            var3.method_80();
+            var3.setDirty();
             var7 = true;
             var8 = var3.betaEnabled;
          }
 
          if (var7 && var8) {
-            class_3222 var9 = var1;
-            if (var9 == null && !var0.method_3760().method_14571().isEmpty()) {
-               var9 = (class_3222)var0.method_3760().method_14571().get(0);
+            ServerPlayer var9 = var1;
+            if (var9 == null && !var0.method_3760().getPlayers().isEmpty()) {
+               var9 = (ServerPlayer)var0.method_3760().getPlayers().get(0);
             }
 
-            if (var9 != null && !var9.method_14239()) {
-               var9.method_51469().method_8396(null, var9.method_24515(), class_3417.field_17481, class_3419.field_15248, 0.75F, 1.08F);
-               var9.method_43496(class_2561.method_43470("§6✦ §eДневник Бори §8» §fНовая запись: §e«" + var4.title() + "» §7(R → Дневник или /boryadiary)"));
+            if (var9 != null && !var9.hasDisconnected()) {
+               var9.level().playSound(null, var9.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.75F, 1.08F);
+               var9.sendSystemMessage(Component.literal("§6✦ §eДневник Бори §8» §fНовая запись: §e«" + var4.title() + "» §7(R → Дневник или /boryadiary)"));
                sendSyncTo(var9, false);
             }
          }
@@ -384,11 +384,11 @@ public final class BoryaDiaryData extends class_18 {
       }
    }
 
-   public static void sendSyncTo(class_3222 var0, boolean var1) {
-      if (var0 != null && var0.method_5682() != null) {
-         BoryaDiaryData var2 = get(var0.method_5682());
+   public static void sendSyncTo(ServerPlayer var0, boolean var1) {
+      if (var0 != null && var0.getServer() != null) {
+         BoryaDiaryData var2 = get(var0.getServer());
          if (var2 != null) {
-            long var3 = currentWorldDay(var0.method_5682());
+            long var3 = currentWorldDay(var0.getServer());
             ArrayList var12 = new ArrayList();
             ArrayList var13 = new ArrayList();
             boolean var5;
@@ -402,7 +402,7 @@ public final class BoryaDiaryData extends class_18 {
             synchronized (var2) {
                if (var2.firstMeetDay < 0L) {
                   var2.firstMeetDay = var3;
-                  var2.method_80();
+                  var2.setDirty();
                }
 
                var5 = var2.betaEnabled;
@@ -427,15 +427,15 @@ public final class BoryaDiaryData extends class_18 {
       }
    }
 
-   public static void onBoryaPeriodicCheck(BoryaEntity var0, class_3218 var1) {
-      if (var0 != null && var1 != null && var1.method_8503() != null) {
-         long var2 = var1.method_8510();
-         UUID var4 = var0.method_5667();
+   public static void onBoryaPeriodicCheck(BoryaEntity var0, ServerLevel var1) {
+      if (var0 != null && var1 != null && var1.getServer() != null) {
+         long var2 = var1.getGameTime();
+         UUID var4 = var0.getUUID();
          if (var2 >= NEXT_PERIODIC_TICK.getOrDefault(var4, 0L)) {
             NEXT_PERIODIC_TICK.put(var4, var2 + 100L);
-            MinecraftServer var5 = var1.method_8503();
-            class_3222 var6 = null;
-            if (var1.method_18460(var0, 24.0) instanceof class_3222 var7) {
+            MinecraftServer var5 = var1.getServer();
+            ServerPlayer var6 = null;
+            if (var1.getNearestPlayer(var0, 24.0) instanceof ServerPlayer var7) {
                var6 = var7;
             }
 
@@ -450,14 +450,14 @@ public final class BoryaDiaryData extends class_18 {
             } catch (Throwable var10) {
             }
 
-            if (class_1937.field_25180.equals(var1.method_27983())) {
+            if (Level.NETHER.equals(var1.dimension())) {
                unlockChapter(var5, var6, "nether_trip");
-            } else if (class_1937.field_25181.equals(var1.method_27983())) {
+            } else if (Level.END.equals(var1.dimension())) {
                unlockChapter(var5, var6, "end_journey");
-            } else if (class_1937.field_25179.equals(var1.method_27983())) {
+            } else if (Level.OVERWORLD.equals(var1.dimension())) {
                try {
                   if (var0.свояШахта() != null && var0.свояШахта().вПоходе()
-                     || var0.method_23318() < 32.0 && !var1.method_8311(var0.method_24515().method_10084()) && var6 != null) {
+                     || var0.getY() < 32.0 && !var1.canSeeSky(var0.blockPosition().above()) && var6 != null) {
                      unlockChapter(var5, var6, "mine_trip");
                   }
                } catch (Throwable var11) {
@@ -479,39 +479,39 @@ public final class BoryaDiaryData extends class_18 {
       }
    }
 
-   private static void maybeTellCampfireTale(BoryaEntity var0, class_3218 var1, class_3222 var2, long var3) {
-      if (var0.method_5805() && !var0.method_6113() && var0.method_5968() == null) {
-         if (!(var2.method_5858(var0) > 49.0)) {
-            long var5 = var1.method_8532() % 24000L;
-            boolean var7 = var5 >= 11500L || var1.method_8419() || !var1.method_8530();
+   private static void maybeTellCampfireTale(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, long var3) {
+      if (var0.isAlive() && !var0.isSleeping() && var0.getTarget() == null) {
+         if (!(var2.distanceToSqr(var0) > 49.0)) {
+            long var5 = var1.getDayTime() % 24000L;
+            boolean var7 = var5 >= 11500L || var1.isRaining() || !var1.isBrightOutside();
             if (var7) {
-               UUID var8 = var0.method_5667();
+               UUID var8 = var0.getUUID();
                long var9 = CAMPFIRE_NEXT_TICK.getOrDefault(var8, 0L);
                if (var3 >= var9) {
-                  class_2338 var11 = var0.method_24515();
-                  class_2338 var12 = null;
-                  int var13 = var11.method_10263() - 5 >> 4;
-                  int var14 = var11.method_10263() + 5 >> 4;
-                  int var15 = var11.method_10260() - 5 >> 4;
-                  int var16 = var11.method_10260() + 5 >> 4;
+                  BlockPos var11 = var0.blockPosition();
+                  BlockPos var12 = null;
+                  int var13 = var11.getX() - 5 >> 4;
+                  int var14 = var11.getX() + 5 >> 4;
+                  int var15 = var11.getZ() - 5 >> 4;
+                  int var16 = var11.getZ() + 5 >> 4;
 
                   label86:
                   for (int var17 = var13; var17 <= var14; var17++) {
                      for (int var18 = var15; var18 <= var16; var18++) {
-                        class_2818 var19 = var1.method_14178().method_21730(var17, var18);
+                        LevelChunk var19 = var1.getChunkSource().getChunkNow(var17, var18);
                         if (var19 != null) {
-                           for (class_2586 var21 : var19.method_12214().values()) {
-                              if (var21 instanceof class_3924) {
-                                 class_2338 var22 = var21.method_11016();
-                                 int var23 = var22.method_10264() - var11.method_10264();
+                           for (BlockEntity var21 : var19.getBlockEntities().values()) {
+                              if (var21 instanceof CampfireBlockEntity) {
+                                 BlockPos var22 = var21.getBlockPos();
+                                 int var23 = var22.getY() - var11.getY();
                                  if (var23 >= -1 && var23 <= 2) {
-                                    int var24 = var22.method_10263() - var11.method_10263();
-                                    int var25 = var22.method_10260() - var11.method_10260();
+                                    int var24 = var22.getX() - var11.getX();
+                                    int var25 = var22.getZ() - var11.getZ();
                                     if (var24 * var24 + var25 * var25 <= 25) {
-                                       class_2680 var26 = var21.method_11010();
-                                       if (var26.method_26204() instanceof class_3922
-                                          && var26.method_28498(class_3922.field_17352)
-                                          && Boolean.TRUE.equals(var26.method_11654(class_3922.field_17352))) {
+                                       BlockState var26 = var21.getBlockState();
+                                       if (var26.getBlock() instanceof CampfireBlock
+                                          && var26.hasProperty(CampfireBlock.LIT)
+                                          && Boolean.TRUE.equals(var26.getValue(CampfireBlock.LIT))) {
                                           var12 = var22;
                                           break label86;
                                        }
@@ -524,8 +524,8 @@ public final class BoryaDiaryData extends class_18 {
                   }
 
                   if (var12 != null) {
-                     if (var1.method_8390(
-                           class_1588.class, var0.method_5829().method_1014(10.0), var0x -> var0x != null && var0x.method_5805() && !var0x.method_31481()
+                     if (var1.getEntitiesOfClass(
+                           Monster.class, var0.getBoundingBox().inflate(10.0), var0x -> var0x != null && var0x.isAlive() && !var0x.isRemoved()
                         )
                         .isEmpty()) {
                         CAMPFIRE_NEXT_TICK.put(var8, var3 + 4800L);
@@ -535,21 +535,21 @@ public final class BoryaDiaryData extends class_18 {
                         String var29 = CAMPFIRE_TALES[var28];
 
                         try {
-                           var0.method_5988().method_6230(var2.method_23317(), var2.method_23320(), var2.method_23321(), 24.0F, 24.0F);
-                           CoreBugFixHooks.runWithAiSpeechAllowed(() -> AddonSpeech.speakExact(var0, var29, "радость", 4, null, var2.method_33571()));
+                           var0.getLookControl().setLookAt(var2.getX(), var2.getEyeY(), var2.getZ(), 24.0F, 24.0F);
+                           CoreBugFixHooks.runWithAiSpeechAllowed(() -> AddonSpeech.speakExact(var0, var29, "радость", 4, null, var2.getEyePosition()));
                         } catch (Throwable var27) {
                         }
 
-                        var2.method_6092(new class_1293(class_1294.field_5924, 300, 0, true, false, true));
-                        var0.method_6092(new class_1293(class_1294.field_5924, 300, 0, true, false, false));
-                        var1.method_14199(
-                           class_2398.field_11201, var0.method_23317(), var0.method_23320() + 0.35, var0.method_23321(), 4, 0.35, 0.25, 0.35, 0.02
+                        var2.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 300, 0, true, false, true));
+                        var0.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 300, 0, true, false, false));
+                        var1.sendParticles(
+                           ParticleTypes.HEART, var0.getX(), var0.getEyeY() + 0.35, var0.getZ(), 4, 0.35, 0.25, 0.35, 0.02
                         );
-                        var1.method_14199(
-                           class_2398.field_17430, var12.method_10263() + 0.5, var12.method_10264() + 0.9, var12.method_10260() + 0.5, 5, 0.2, 0.15, 0.2, 0.02
+                        var1.sendParticles(
+                           ParticleTypes.CAMPFIRE_COSY_SMOKE, var12.getX() + 0.5, var12.getY() + 0.9, var12.getZ() + 0.5, 5, 0.2, 0.15, 0.2, 0.02
                         );
-                        var1.method_8396(null, var12, class_3417.field_17483, class_3419.field_15245, 0.9F, 1.05F);
-                        unlockChapter(var1.method_8503(), var2, "campfire_tales");
+                        var1.playSound(null, var12, SoundEvents.CAMPFIRE_CRACKLE, SoundSource.BLOCKS, 0.9F, 1.05F);
+                        unlockChapter(var1.getServer(), var2, "campfire_tales");
                      }
                   }
                }
@@ -558,41 +558,41 @@ public final class BoryaDiaryData extends class_18 {
       }
    }
 
-   private static void maybeGiveFriendshipAmulet(BoryaEntity var0, class_3218 var1, class_3222 var2) {
-      if (var0.method_5805() && !var0.method_6113() && var0.method_5968() == null) {
-         if (!(var2.method_5858(var0) > 36.0)) {
-            BoryaDiaryData var3 = get(var1.method_8503());
+   private static void maybeGiveFriendshipAmulet(BoryaEntity var0, ServerLevel var1, ServerPlayer var2) {
+      if (var0.isAlive() && !var0.isSleeping() && var0.getTarget() == null) {
+         if (!(var2.distanceToSqr(var0) > 36.0)) {
+            BoryaDiaryData var3 = get(var1.getServer());
             if (var3 != null) {
                boolean var4;
                synchronized (var3) {
                   var4 = !var3.amuletGifted && var3.unlockedChapters.size() >= 5;
                   if (var4) {
                      var3.amuletGifted = true;
-                     var3.method_80();
+                     var3.setDirty();
                   }
                }
 
                if (var4) {
-                  class_1799 var5 = new class_1799(class_1802.field_27063);
-                  var5.method_57379(class_9334.field_49631, class_2561.method_43470("§d✦ Талисман дружбы Бори"));
-                  var5.method_57379(class_9334.field_49641, true);
-                  var5.method_57379(
-                     class_9334.field_49632,
-                     new class_9290(
+                  ItemStack var5 = new ItemStack(Items.AMETHYST_SHARD);
+                  var5.set(DataComponents.CUSTOM_NAME, Component.literal("§d✦ Талисман дружбы Бори"));
+                  var5.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+                  var5.set(
+                     DataComponents.LORE,
+                     new ItemLore(
                         List.of(
-                           class_2561.method_43470("§7Памятный кристалл от твоего пушистого напарника."),
-                           class_2561.method_43470("§eХранит тепло ваших совместных приключений.")
+                           Component.literal("§7Памятный кристалл от твоего пушистого напарника."),
+                           Component.literal("§eХранит тепло ваших совместных приключений.")
                         )
                      )
                   );
-                  if (!var2.method_31548().method_7394(var5)) {
-                     var2.method_7328(var5, false);
+                  if (!var2.getInventory().add(var5)) {
+                     var2.drop(var5, false);
                   }
 
-                  var1.method_8396(null, var2.method_24515(), class_3417.field_14627, class_3419.field_15248, 0.9F, 1.25F);
-                  var1.method_8396(null, var2.method_24515(), class_3417.field_26980, class_3419.field_15248, 1.0F, 1.15F);
-                  var1.method_14199(class_2398.field_11201, var0.method_23317(), var0.method_23320() + 0.4, var0.method_23321(), 8, 0.45, 0.3, 0.45, 0.03);
-                  var1.method_14199(class_2398.field_11224, var2.method_23317(), var2.method_23320() + 0.5, var2.method_23321(), 5, 0.4, 0.3, 0.4, 0.1);
+                  var1.playSound(null, var2.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.9F, 1.25F);
+                  var1.playSound(null, var2.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0F, 1.15F);
+                  var1.sendParticles(ParticleTypes.HEART, var0.getX(), var0.getEyeY() + 0.4, var0.getZ(), 8, 0.45, 0.3, 0.45, 0.03);
+                  var1.sendParticles(ParticleTypes.NOTE, var2.getX(), var2.getEyeY() + 0.5, var2.getZ(), 5, 0.4, 0.3, 0.4, 0.1);
 
                   try {
                      CoreBugFixHooks.runWithAiSpeechAllowed(
@@ -602,96 +602,96 @@ public final class BoryaDiaryData extends class_18 {
                            "радость",
                            9,
                            null,
-                           var2.method_33571()
+                           var2.getEyePosition()
                         )
                      );
                   } catch (Throwable var7) {
                   }
 
-                  unlockChapter(var1.method_8503(), var2, "amulet_gift");
+                  unlockChapter(var1.getServer(), var2, "amulet_gift");
                }
             }
          }
       }
    }
 
-   public static void onHomeMarked(class_3218 var0, class_3222 var1) {
-      if (var0 != null && var0.method_8503() != null) {
-         unlockChapter(var0.method_8503(), var1, "our_home");
+   public static void onHomeMarked(ServerLevel var0, ServerPlayer var1) {
+      if (var0 != null && var0.getServer() != null) {
+         unlockChapter(var0.getServer(), var1, "our_home");
       }
    }
 
-   public static void onPetInteraction(class_3218 var0, class_3222 var1) {
-      if (var0 != null && var0.method_8503() != null) {
+   public static void onPetInteraction(ServerLevel var0, ServerPlayer var1) {
+      if (var0 != null && var0.getServer() != null) {
          if (var1 != null) {
-            long var2 = var0.method_8510();
-            Long var4 = LAST_PET_DIARY_TICK.get(var1.method_5667());
+            long var2 = var0.getGameTime();
+            Long var4 = LAST_PET_DIARY_TICK.get(var1.getUUID());
             if (var4 != null && var2 - var4 >= 0L && var2 - var4 < 7200L) {
                return;
             }
 
-            LAST_PET_DIARY_TICK.put(var1.method_5667(), var2);
+            LAST_PET_DIARY_TICK.put(var1.getUUID(), var2);
          }
 
-         BoryaDiaryData var7 = get(var0.method_8503());
+         BoryaDiaryData var7 = get(var0.getServer());
          if (var7 != null) {
             int var3;
             synchronized (var7) {
                var7.totalPets++;
                var3 = var7.totalPets;
-               var7.method_80();
+               var7.setDirty();
             }
 
             if (var3 >= 12) {
-               unlockChapter(var0.method_8503(), var1, "true_friends");
+               unlockChapter(var0.getServer(), var1, "true_friends");
             }
          }
       }
    }
 
-   public static void onFriendHugOrHighFive(class_3218 var0, class_3222 var1) {
-      if (var0 != null && var0.method_8503() != null) {
-         unlockChapter(var0.method_8503(), var1, "true_friends");
+   public static void onFriendHugOrHighFive(ServerLevel var0, ServerPlayer var1) {
+      if (var0 != null && var0.getServer() != null) {
+         unlockChapter(var0.getServer(), var1, "true_friends");
       }
    }
 
-   public static void onDiamondFound(class_3218 var0, class_3222 var1) {
-      if (var0 != null && var0.method_8503() != null) {
-         BoryaDiaryData var2 = get(var0.method_8503());
+   public static void onDiamondFound(ServerLevel var0, ServerPlayer var1) {
+      if (var0 != null && var0.getServer() != null) {
+         BoryaDiaryData var2 = get(var0.getServer());
          if (var2 != null) {
             synchronized (var2) {
                var2.diamondsFound++;
-               var2.method_80();
+               var2.setDirty();
             }
 
-            unlockChapter(var0.method_8503(), var1, "first_diamond");
+            unlockChapter(var0.getServer(), var1, "first_diamond");
          }
       }
    }
 
-   public static void onMobVictory(class_3218 var0, class_3222 var1) {
-      if (var0 != null && var0.method_8503() != null) {
-         BoryaDiaryData var2 = get(var0.method_8503());
+   public static void onMobVictory(ServerLevel var0, ServerPlayer var1) {
+      if (var0 != null && var0.getServer() != null) {
+         BoryaDiaryData var2 = get(var0.getServer());
          if (var2 != null) {
             int var3;
             synchronized (var2) {
                var2.mobsDefeated++;
                var3 = var2.mobsDefeated;
-               var2.method_80();
+               var2.setDirty();
             }
 
             if (var3 >= 5) {
-               unlockChapter(var0.method_8503(), var1, "combat_hero");
+               unlockChapter(var0.getServer(), var1, "combat_hero");
             }
          }
       }
    }
 
-   public static void onGiftGiven(class_3218 var0, class_3222 var1, class_1799 var2, boolean var3, boolean var4) {
-      if (var0 != null && var0.method_8503() != null && var2 != null && !var2.method_7960()) {
-         BoryaDiaryData var5 = get(var0.method_8503());
+   public static void onGiftGiven(ServerLevel var0, ServerPlayer var1, ItemStack var2, boolean var3, boolean var4) {
+      if (var0 != null && var0.getServer() != null && var2 != null && !var2.isEmpty()) {
+         BoryaDiaryData var5 = get(var0.getServer());
          if (var5 != null) {
-            class_2960 var6 = class_7923.field_41178.method_10221(var2.method_7909());
+            Identifier var6 = BuiltInRegistries.ITEM.getKey(var2.getItem());
             String var7 = var6 != null ? var6.toString().toLowerCase(Locale.ROOT) : "";
             synchronized (var5) {
                var5.totalGifts++;
@@ -703,68 +703,68 @@ public final class BoryaDiaryData extends class_18 {
                   var5.discoveredDisliked.add(var7);
                }
 
-               var5.method_80();
+               var5.setDirty();
             }
 
             if ("minecraft:diamond".equals(var7) || "minecraft:diamond_block".equals(var7)) {
                onDiamondFound(var0, var1);
             } else if (var3 && !"minecraft:string".equals(var7) && !"minecraft:feather".equals(var7)) {
-               unlockChapter(var0.method_8503(), var1, "tasty_dinner");
+               unlockChapter(var0.getServer(), var1, "tasty_dinner");
             }
          }
       }
    }
 
-   public synchronized class_2487 method_75(class_2487 var1, class_7874 var2) {
-      var1.method_10556("betaPrompted", this.betaPrompted);
-      var1.method_10556("betaEnabled", this.betaEnabled);
-      var1.method_10556("amuletGifted", this.amuletGifted);
-      var1.method_10569("outfitMask", this.outfitMask & 65535);
-      var1.method_10569("extraOutfitMask", this.extraOutfitMask & 511);
-      var1.method_10556("hasSavedExtraOutfit", this.hasSavedExtraOutfit);
-      var1.method_10544("firstMeetDay", this.firstMeetDay);
-      var1.method_10569("totalPets", this.totalPets);
-      var1.method_10569("totalGifts", this.totalGifts);
-      var1.method_10569("mobsDefeated", this.mobsDefeated);
-      var1.method_10569("diamondsFound", this.diamondsFound);
-      class_2499 var3 = new class_2499();
+   public synchronized CompoundTag save(CompoundTag var1, Provider var2) {
+      var1.putBoolean("betaPrompted", this.betaPrompted);
+      var1.putBoolean("betaEnabled", this.betaEnabled);
+      var1.putBoolean("amuletGifted", this.amuletGifted);
+      var1.putInt("outfitMask", this.outfitMask & 65535);
+      var1.putInt("extraOutfitMask", this.extraOutfitMask & 511);
+      var1.putBoolean("hasSavedExtraOutfit", this.hasSavedExtraOutfit);
+      var1.putLong("firstMeetDay", this.firstMeetDay);
+      var1.putInt("totalPets", this.totalPets);
+      var1.putInt("totalGifts", this.totalGifts);
+      var1.putInt("mobsDefeated", this.mobsDefeated);
+      var1.putInt("diamondsFound", this.diamondsFound);
+      ListTag var3 = new ListTag();
 
       for (Entry var5 : this.unlockedChapters.entrySet()) {
-         class_2487 var6 = new class_2487();
-         var6.method_10582("id", (String)var5.getKey());
-         var6.method_10544("day", (Long)var5.getValue());
+         CompoundTag var6 = new CompoundTag();
+         var6.putString("id", (String)var5.getKey());
+         var6.putLong("day", (Long)var5.getValue());
          var3.add(var6);
       }
 
-      var1.method_10566("unlockedChapters", var3);
-      class_2499 var8 = new class_2499();
+      var1.put("unlockedChapters", var3);
+      ListTag var8 = new ListTag();
 
       for (String var11 : this.discoveredLiked) {
-         var8.add(class_2519.method_23256(var11));
+         var8.add(StringTag.valueOf(var11));
       }
 
-      var1.method_10566("discoveredLiked", var8);
-      class_2499 var10 = new class_2499();
+      var1.put("discoveredLiked", var8);
+      ListTag var10 = new ListTag();
 
       for (String var7 : this.discoveredDisliked) {
-         var10.add(class_2519.method_23256(var7));
+         var10.add(StringTag.valueOf(var7));
       }
 
-      var1.method_10566("discoveredDisliked", var10);
+      var1.put("discoveredDisliked", var10);
       return var1;
    }
 
-   private static BoryaDiaryData load(class_2487 var0, class_7874 var1) {
+   private static BoryaDiaryData load(CompoundTag var0, Provider var1) {
       BoryaDiaryData var2 = new BoryaDiaryData();
       if (var0 == null) {
          return var2;
       }
 
-      var2.betaPrompted = var0.method_10577("betaPrompted");
-      var2.betaEnabled = var0.method_10577("betaEnabled");
-      var2.amuletGifted = var0.method_10577("amuletGifted");
-      if (var0.method_10545("outfitMask")) {
-         int var3 = var0.method_10550("outfitMask") & 65535;
+      var2.betaPrompted = var0.getBoolean("betaPrompted");
+      var2.betaEnabled = var0.getBoolean("betaEnabled");
+      var2.amuletGifted = var0.getBoolean("amuletGifted");
+      if (var0.contains("outfitMask")) {
+         int var3 = var0.getInt("outfitMask") & 65535;
          if ((var3 & 16384) == 0) {
             var3 = var3 & 7 | 8 | 16384;
          }
@@ -774,45 +774,45 @@ public final class BoryaDiaryData extends class_18 {
          var2.outfitMask = 16397;
       }
 
-      if (var0.method_10545("extraOutfitMask")) {
-         var2.extraOutfitMask = var0.method_10550("extraOutfitMask") & 511;
-         var2.hasSavedExtraOutfit = var0.method_10577("hasSavedExtraOutfit") || var2.extraOutfitMask != 0;
+      if (var0.contains("extraOutfitMask")) {
+         var2.extraOutfitMask = var0.getInt("extraOutfitMask") & 511;
+         var2.hasSavedExtraOutfit = var0.getBoolean("hasSavedExtraOutfit") || var2.extraOutfitMask != 0;
       }
 
-      var2.firstMeetDay = var0.method_10545("firstMeetDay") ? var0.method_10537("firstMeetDay") : -1L;
-      var2.totalPets = var0.method_10550("totalPets");
-      var2.totalGifts = var0.method_10550("totalGifts");
-      var2.mobsDefeated = var0.method_10550("mobsDefeated");
-      var2.diamondsFound = var0.method_10550("diamondsFound");
-      if (var0.method_10573("unlockedChapters", 9)) {
-         class_2499 var9 = var0.method_10554("unlockedChapters", 10);
+      var2.firstMeetDay = var0.contains("firstMeetDay") ? var0.getLong("firstMeetDay") : -1L;
+      var2.totalPets = var0.getInt("totalPets");
+      var2.totalGifts = var0.getInt("totalGifts");
+      var2.mobsDefeated = var0.getInt("mobsDefeated");
+      var2.diamondsFound = var0.getInt("diamondsFound");
+      if (var0.contains("unlockedChapters", 9)) {
+         ListTag var9 = var0.getList("unlockedChapters", 10);
 
          for (int var4 = 0; var4 < var9.size(); var4++) {
-            class_2487 var5 = var9.method_10602(var4);
-            String var6 = var5.method_10558("id");
-            long var7 = Math.max(1L, var5.method_10537("day"));
+            CompoundTag var5 = var9.getCompound(var4);
+            String var6 = var5.getString("id");
+            long var7 = Math.max(1L, var5.getLong("day"));
             if (var6 != null && !var6.isBlank()) {
                var2.unlockedChapters.put(var6, var7);
             }
          }
       }
 
-      if (var0.method_10573("discoveredLiked", 9)) {
-         class_2499 var10 = var0.method_10554("discoveredLiked", 8);
+      if (var0.contains("discoveredLiked", 9)) {
+         ListTag var10 = var0.getList("discoveredLiked", 8);
 
          for (int var12 = 0; var12 < var10.size(); var12++) {
-            String var14 = var10.method_10608(var12);
+            String var14 = var10.getString(var12);
             if (var14 != null && !var14.isBlank()) {
                var2.discoveredLiked.add(var14);
             }
          }
       }
 
-      if (var0.method_10573("discoveredDisliked", 9)) {
-         class_2499 var11 = var0.method_10554("discoveredDisliked", 8);
+      if (var0.contains("discoveredDisliked", 9)) {
+         ListTag var11 = var0.getList("discoveredDisliked", 8);
 
          for (int var13 = 0; var13 < var11.size(); var13++) {
-            String var15 = var11.method_10608(var13);
+            String var15 = var11.getString(var13);
             if (var15 != null && !var15.isBlank()) {
                var2.discoveredDisliked.add(var15);
             }

@@ -2,21 +2,21 @@ package com.boryaaddon.ai;
 
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.task.Теснота;
-import net.minecraft.class_1297;
-import net.minecraft.class_1421;
-import net.minecraft.class_2338;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ambient.AmbientCreature;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 
 public final class BoryaBatAndMineGuard {
    private BoryaBatAndMineGuard() {
    }
 
-   public static boolean isAmbientNonAnimal(class_1297 var0) {
-      return var0 instanceof class_1421;
+   public static boolean isAmbientNonAnimal(Entity var0) {
+      return var0 instanceof AmbientCreature;
    }
 
-   private static boolean isPosUnderground(class_3218 var0, class_2338 var1) {
+   private static boolean isPosUnderground(ServerLevel var0, BlockPos var1) {
       if (var0 != null && var1 != null) {
          try {
             if (Теснота.подЗемлёй(var0, var1)) {
@@ -25,18 +25,18 @@ public final class BoryaBatAndMineGuard {
          } catch (Throwable var3) {
          }
 
-         return var1.method_10264() < 54 && !var0.method_8311(var1.method_10084());
+         return var1.getY() < 54 && !var0.canSeeSky(var1.above());
       } else {
          return false;
       }
    }
 
    public static boolean shouldSuppressMineAsk(BoryaEntity var0) {
-      if (!(var0 != null && var0.method_37908() instanceof class_3218 var1)) {
+      if (!(var0 != null && var0.level() instanceof ServerLevel var1)) {
          return false;
       }
 
-      if (isPosUnderground(var1, var0.method_24515())) {
+      if (isPosUnderground(var1, var0.blockPosition())) {
          return true;
       }
 
@@ -55,8 +55,8 @@ public final class BoryaBatAndMineGuard {
       }
 
       try {
-         class_3222 var6 = CoreBugFixHooks.findOwnedNearestPlayer(var1, var0, 28.0);
-         if (var6 != null && isPosUnderground(var1, var6.method_24515())) {
+         ServerPlayer var6 = CoreBugFixHooks.findOwnedNearestPlayer(var1, var0, 28.0);
+         if (var6 != null && isPosUnderground(var1, var6.blockPosition())) {
             return true;
          }
       } catch (Throwable var3) {

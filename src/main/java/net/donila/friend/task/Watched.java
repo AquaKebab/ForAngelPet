@@ -1,9 +1,9 @@
 package net.donila.friend.task;
 
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_1301;
-import net.minecraft.class_1657;
-import net.minecraft.class_243;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 
 public final class Watched {
    public static final double ДАЛЬ = 16.0;
@@ -14,11 +14,11 @@ public final class Watched {
    private int молчит = 40;
    private boolean смотрит;
    private boolean началось;
-   private class_1657 кто;
+   private Player кто;
 
    public void tick(BoryaEntity who) {
-      class_1657 игрок = who.method_37908()
-         .method_8604(who.method_23317(), who.method_23318(), who.method_23321(), 16.0, кто -> class_1301.field_6155.test(кто) && кто.method_5805());
+      Player игрок = who.level()
+         .getNearestPlayer(who.getX(), who.getY(), who.getZ(), 16.0, кто -> EntitySelector.NO_SPECTATORS.test(кто) && кто.isAlive());
       int было = this.копилка;
       this.молчит = who.bubble().говорит() ? 0 : Math.min(40, this.молчит + 1);
       this.кто = игрок;
@@ -40,16 +40,16 @@ public final class Watched {
       return this.началось;
    }
 
-   public class_1657 кто() {
+   public Player кто() {
       return this.кто;
    }
 
-   static boolean смотритНа(class_1657 игрок, BoryaEntity who) {
-      if (игрок != null && игрок.method_5805() && !игрок.method_7325()) {
-         class_243 туда = who.method_33571().method_1020(игрок.method_33571());
-         double даль = туда.method_1033();
+   static boolean смотритНа(Player игрок, BoryaEntity who) {
+      if (игрок != null && игрок.isAlive() && !игрок.isSpectator()) {
+         Vec3 туда = who.getEyePosition().subtract(игрок.getEyePosition());
+         double даль = туда.length();
          if (!(даль < 0.5) && !(даль > 16.0)) {
-            double косинус = игрок.method_5828(1.0F).method_1026(туда.method_1021(1.0 / даль));
+            double косинус = игрок.getViewVector(1.0F).dot(туда.scale(1.0 / даль));
             double угол = Math.toDegrees(Math.acos(Math.max(-1.0, Math.min(1.0, косинус))));
             return угол > Math.toDegrees(Math.atan2(0.6, даль)) ? false : Sights.видно(игрок, who);
          } else {

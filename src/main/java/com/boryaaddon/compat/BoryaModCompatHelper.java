@@ -13,25 +13,25 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.donila.friend.entity.BoryaEntity;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.class_1263;
-import net.minecraft.class_1268;
-import net.minecraft.class_1269;
-import net.minecraft.class_1297;
-import net.minecraft.class_1657;
-import net.minecraft.class_1799;
-import net.minecraft.class_1937;
-import net.minecraft.class_2248;
-import net.minecraft.class_2338;
-import net.minecraft.class_2398;
-import net.minecraft.class_2680;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3417;
-import net.minecraft.class_3419;
-import net.minecraft.class_4174;
-import net.minecraft.class_7923;
-import net.minecraft.class_9334;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.MinecraftServer;
 
 public final class BoryaModCompatHelper {
@@ -88,20 +88,20 @@ public final class BoryaModCompatHelper {
       NEXT_BACKPACK_LINE_TICK.clear();
    }
 
-   public static boolean isProtectedModdedBlock(class_2680 var0) {
-      if (var0 != null && !var0.method_26215()) {
-         class_2248 var1 = var0.method_26204();
-         class_2960 var2 = class_7923.field_41175.method_10221(var1);
+   public static boolean isProtectedModdedBlock(BlockState var0) {
+      if (var0 != null && !var0.isAir()) {
+         Block var1 = var0.getBlock();
+         Identifier var2 = BuiltInRegistries.BLOCK.getKey(var1);
          if (var2 == null) {
             return false;
          } else {
-            String var3 = var2.method_12836();
+            String var3 = var2.getNamespace();
             if (HAS_CREATE && "create".equals(var3)) {
                return true;
             } else if (HAS_SOPHISTICATED_BACKPACKS && "sophisticatedbackpacks".equals(var3)) {
                return true;
             } else if (HAS_FARMERS_DELIGHT && "farmersdelight".equals(var3)) {
-               String var4 = var2.method_12832();
+               String var4 = var2.getPath();
                return FD_PROTECTED_PATHS.contains(var4) || var4.endsWith("_cabinet") || var4.contains("pot") || var4.contains("stove");
             } else {
                return false;
@@ -112,33 +112,33 @@ public final class BoryaModCompatHelper {
       }
    }
 
-   public static boolean isModdedProtectedItem(class_1799 var0) {
-      if (var0 != null && !var0.method_7960()) {
-         class_2960 var1 = class_7923.field_41178.method_10221(var0.method_7909());
+   public static boolean isModdedProtectedItem(ItemStack var0) {
+      if (var0 != null && !var0.isEmpty()) {
+         Identifier var1 = BuiltInRegistries.ITEM.getKey(var0.getItem());
          if (var1 == null) {
             return false;
          }
 
-         String var2 = var1.method_12836();
+         String var2 = var1.getNamespace();
          return "sophisticatedbackpacks".equals(var2) || "playercollars".equals(var2) || "tacz".equals(var2);
       } else {
          return false;
       }
    }
 
-   public static boolean isModdedFood(class_1799 var0) {
-      if (var0 != null && !var0.method_7960()) {
-         class_4174 var1 = (class_4174)var0.method_57824(class_9334.field_50075);
+   public static boolean isModdedFood(ItemStack var0) {
+      if (var0 != null && !var0.isEmpty()) {
+         FoodProperties var1 = (FoodProperties)var0.get(DataComponents.FOOD);
          if (var1 == null) {
             return false;
          }
 
-         class_2960 var2 = class_7923.field_41178.method_10221(var0.method_7909());
+         Identifier var2 = BuiltInRegistries.ITEM.getKey(var0.getItem());
          if (var2 == null) {
             return false;
          }
 
-         String var3 = var2.method_12836();
+         String var3 = var2.getNamespace();
          return "farmersdelight".equals(var3) || "create".equals(var3);
       } else {
          return false;
@@ -170,42 +170,42 @@ public final class BoryaModCompatHelper {
       return false;
    }
 
-   public static class_1269 onPlayerUseEntity(class_1657 var0, class_1937 var1, class_1268 var2, class_1297 var3) {
-      if (!(var1 instanceof class_3218 var4 && var0 instanceof class_3222 var5 && var3 instanceof BoryaEntity var6)) {
-         return class_1269.field_5811;
-      } else if (var2 == class_1268.field_5808 && !var6.погиб() && !var6.вОбмороке()) {
-         class_1799 var7 = var5.method_5998(var2);
-         if (var7.method_7960()) {
-            return class_1269.field_5811;
+   public static InteractionResult onPlayerUseEntity(Player var0, Level var1, InteractionHand var2, Entity var3) {
+      if (!(var1 instanceof ServerLevel var4 && var0 instanceof ServerPlayer var5 && var3 instanceof BoryaEntity var6)) {
+         return InteractionResult.PASS;
+      } else if (var2 == InteractionHand.MAIN_HAND && !var6.погиб() && !var6.вОбмороке()) {
+         ItemStack var7 = var5.getItemInHand(var2);
+         if (var7.isEmpty()) {
+            return InteractionResult.PASS;
          }
 
-         class_2960 var8 = class_7923.field_41178.method_10221(var7.method_7909());
-         String var9 = var8 != null ? var8.method_12836() : "";
+         Identifier var8 = BuiltInRegistries.ITEM.getKey(var7.getItem());
+         String var9 = var8 != null ? var8.getNamespace() : "";
          if (HAS_PLAYER_COLLARS && "playercollars".equals(var9)) {
-            long var14 = var4.method_8510();
-            long var12 = NEXT_COLLAR_LINE_TICK.getOrDefault(var6.method_5667(), 0L);
+            long var14 = var4.getGameTime();
+            long var12 = NEXT_COLLAR_LINE_TICK.getOrDefault(var6.getUUID(), 0L);
             if (var14 >= var12 && !var6.неДоРазговоров()) {
-               NEXT_COLLAR_LINE_TICK.put(var6.method_5667(), var14 + 1200L);
-               PortalAndDimensionHelper.facePointSmoothly(var6, var5.method_33571());
+               NEXT_COLLAR_LINE_TICK.put(var6.getUUID(), var14 + 1200L);
+               PortalAndDimensionHelper.facePointSmoothly(var6, var5.getEyePosition());
                AddonSpeech.speakExact(
-                  var6, "Ого, модный ошейник?! Если с колокольчиком и без поводка — я не против!", "удивление", 9, null, var5.method_33571()
+                  var6, "Ого, модный ошейник?! Если с колокольчиком и без поводка — я не против!", "удивление", 9, null, var5.getEyePosition()
                );
             }
 
-            return class_1269.field_5811;
+            return InteractionResult.PASS;
          } else {
-            if (isModdedFood(var7) && (var6.method_6032() < var6.method_6063() - 0.5F || var6.meters().value("сытость") < 9.2)) {
-               class_4174 var10 = (class_4174)var7.method_57824(class_9334.field_50075);
+            if (isModdedFood(var7) && (var6.getHealth() < var6.getMaxHealth() - 0.5F || var6.meters().value("сытость") < 9.2)) {
+               FoodProperties var10 = (FoodProperties)var7.get(DataComponents.FOOD);
                if (var10 != null) {
                   feedBoryaFromStack(var6, var4, var7, var10, var5);
-                  return class_1269.field_5812;
+                  return InteractionResult.SUCCESS;
                }
             }
 
-            return class_1269.field_5811;
+            return InteractionResult.PASS;
          }
       } else {
-         return class_1269.field_5811;
+         return InteractionResult.PASS;
       }
    }
 
@@ -215,66 +215,66 @@ public final class BoryaModCompatHelper {
          if (var1 % 10L == 0L) {
             for (BoryaEntity var4 : CoreBugFixHooks.getAllLiveBoryas()) {
                if (var4 != null
-                  && var4.method_5805()
-                  && !var4.method_31481()
+                  && var4.isAlive()
+                  && !var4.isRemoved()
                   && !var4.погиб()
                   && !var4.вОбмороке()
-                  && var4.method_37908() instanceof class_3218 var5) {
-                  tickSingleBoryaCompat(var4, var5, var5.method_8510());
+                  && var4.level() instanceof ServerLevel var5) {
+                  tickSingleBoryaCompat(var4, var5, var5.getGameTime());
                }
             }
          }
       }
    }
 
-   private static void tickSingleBoryaCompat(BoryaEntity var0, class_3218 var1, long var2) {
-      UUID var4 = var0.method_5667();
-      if (var0.method_5765() && var0.method_5854() instanceof class_3222 var8) {
-         var0.method_5942().method_6340();
-         var0.method_5980(null);
-         var0.field_6017 = 0.0F;
+   private static void tickSingleBoryaCompat(BoryaEntity var0, ServerLevel var1, long var2) {
+      UUID var4 = var0.getUUID();
+      if (var0.isPassenger() && var0.getVehicle() instanceof ServerPlayer var8) {
+         var0.getNavigation().stop();
+         var0.setTarget(null);
+         var0.fallDistance = 0.0F;
          if (var2 >= NEXT_CARRY_LINE_TICK.getOrDefault(var4, 0L) && !var0.неДоРазговоров()) {
             NEXT_CARRY_LINE_TICK.put(var4, var2 + 800L);
-            AddonSpeech.speakExact(var0, "Мурр, на ручках так удобно! Только смотри не урони меня!", "радость", 9, null, var8.method_33571());
+            AddonSpeech.speakExact(var0, "Мурр, на ручках так удобно! Только смотри не урони меня!", "радость", 9, null, var8.getEyePosition());
          }
       } else {
          if ((HAS_FARMERS_DELIGHT || HAS_CREATE) && var2 >= NEXT_FD_EAT_TICK.getOrDefault(var4, 0L)) {
             NEXT_FD_EAT_TICK.put(var4, var2 + 100L);
-            if (var0.meters().value("сытость") < 6.0 || var0.method_6032() < var0.method_6063() * 0.65F) {
+            if (var0.meters().value("сытость") < 6.0 || var0.getHealth() < var0.getMaxHealth() * 0.65F) {
                tryEatModdedFoodFromBag(var0, var1);
             }
          }
 
          if (HAS_FARMERS_DELIGHT && var2 >= NEXT_FD_COMMENT_TICK.getOrDefault(var4, 0L) && !var0.неДоРазговоров()) {
             NEXT_FD_COMMENT_TICK.put(var4, var2 + 2400L);
-            if (hasNearbyFdCookware(var1, var0.method_24515(), 6)) {
-               class_3222 var5 = findNearestPlayer(var1, var0, 14.0);
+            if (hasNearbyFdCookware(var1, var0.blockPosition(), 6)) {
+               ServerPlayer var5 = findNearestPlayer(var1, var0, 14.0);
                if (var5 != null) {
-                  AddonSpeech.speakExact(var0, "Ммм, как вкусно пахнет из котелка! Останется тарелочка и для меня?", "радость", 9, null, var5.method_33571());
+                  AddonSpeech.speakExact(var0, "Ммм, как вкусно пахнет из котелка! Останется тарелочка и для меня?", "радость", 9, null, var5.getEyePosition());
                }
             }
          }
 
          if (HAS_SOPHISTICATED_BACKPACKS && var2 >= NEXT_BACKPACK_LINE_TICK.getOrDefault(var4, 0L) && !var0.неДоРазговоров()) {
             NEXT_BACKPACK_LINE_TICK.put(var4, var2 + 4800L);
-            class_3222 var7 = findNearestPlayer(var1, var0, 8.0);
+            ServerPlayer var7 = findNearestPlayer(var1, var0, 8.0);
             if (var7 != null && holdsNamespace(var7, "sophisticatedbackpacks")) {
                AddonSpeech.speakExact(
-                  var0, "Ого, какой вместительный рюкзак! Туда, наверное, целый склад рыбы влезет!", "удивление", 6, null, var7.method_33571()
+                  var0, "Ого, какой вместительный рюкзак! Туда, наверное, целый склад рыбы влезет!", "удивление", 6, null, var7.getEyePosition()
                );
             }
          }
       }
    }
 
-   private static void tryEatModdedFoodFromBag(BoryaEntity var0, class_3218 var1) {
+   private static void tryEatModdedFoodFromBag(BoryaEntity var0, ServerLevel var1) {
       if (!CoreBugFixHooks.isAnimatedEating(var0) && !CoreBugFixHooks.isNativeEatTaskActive(var0)) {
-         class_1263 var2 = var0.bag();
+         Container var2 = var0.bag();
          if (var2 != null) {
-            for (int var3 = 0; var3 < var2.method_5439(); var3++) {
-               class_1799 var4 = var2.method_5438(var3);
+            for (int var3 = 0; var3 < var2.getContainerSize(); var3++) {
+               ItemStack var4 = var2.getItem(var3);
                if (isModdedFood(var4)) {
-                  class_4174 var5 = (class_4174)var4.method_57824(class_9334.field_50075);
+                  FoodProperties var5 = (FoodProperties)var4.get(DataComponents.FOOD);
                   if (var5 != null) {
                      CoreBugFixHooks.startAnimatedEat(var0, var1, var3, false, null, null);
                      return;
@@ -285,19 +285,19 @@ public final class BoryaModCompatHelper {
       }
    }
 
-   private static void feedBoryaFromStack(BoryaEntity var0, class_3218 var1, class_1799 var2, class_4174 var3, class_3222 var4) {
+   private static void feedBoryaFromStack(BoryaEntity var0, ServerLevel var1, ItemStack var2, FoodProperties var3, ServerPlayer var4) {
       int var5 = Math.max(2, var3.comp_2491());
       double var6 = var0.meters().value("сытость");
       var0.meters().set("сытость", Math.min(10.0, var6 + var5 * 0.5));
-      var0.method_6025(Math.max(1.5F, var5 * 0.65F));
+      var0.heal(Math.max(1.5F, var5 * 0.65F));
       var0.meters().set("отношения", Math.min(10.0, var0.meters().value("отношения") + 0.35));
-      class_1799 var8 = var3.comp_2794().<class_1799>map(class_1799::method_7972).orElse(class_1799.field_8037);
-      if (var4 == null || !var4.method_31549().field_7477) {
-         var2.method_7934(1);
-         if (!var8.method_7960()) {
+      ItemStack var8 = var3.comp_2794().<ItemStack>map(ItemStack::copy).orElse(ItemStack.EMPTY);
+      if (var4 == null || !var4.getAbilities().instabuild) {
+         var2.shrink(1);
+         if (!var8.isEmpty()) {
             if (var4 != null) {
-               if (!var4.method_31548().method_7394(var8)) {
-                  var4.method_7328(var8, false);
+               if (!var4.getInventory().add(var8)) {
+                  var4.drop(var8, false);
                }
             } else {
                AddonBoryaState.stowOrDrop(var0, var8);
@@ -305,24 +305,24 @@ public final class BoryaModCompatHelper {
          }
       }
 
-      var1.method_8396(null, var0.method_24515(), class_3417.field_20614, class_3419.field_15254, 0.8F, 1.05F);
-      var1.method_14199(class_2398.field_11201, var0.method_23317(), var0.method_23318() + 1.0, var0.method_23321(), 5, 0.3, 0.3, 0.3, 0.02);
+      var1.playSound(null, var0.blockPosition(), SoundEvents.GENERIC_EAT, SoundSource.NEUTRAL, 0.8F, 1.05F);
+      var1.sendParticles(ParticleTypes.HEART, var0.getX(), var0.getY() + 1.0, var0.getZ(), 5, 0.3, 0.3, 0.3, 0.02);
       if (var4 != null && !var0.неДоРазговоров()) {
-         PortalAndDimensionHelper.facePointSmoothly(var0, var4.method_33571());
-         AddonSpeech.speakExact(var0, "Омномном!! Это было обалденно вкусно, спасибо!", "радость", 9, null, var4.method_33571());
+         PortalAndDimensionHelper.facePointSmoothly(var0, var4.getEyePosition());
+         AddonSpeech.speakExact(var0, "Омномном!! Это было обалденно вкусно, спасибо!", "радость", 9, null, var4.getEyePosition());
       }
    }
 
-   private static boolean hasNearbyFdCookware(class_3218 var0, class_2338 var1, int var2) {
+   private static boolean hasNearbyFdCookware(ServerLevel var0, BlockPos var1, int var2) {
       for (int var3 = -var2; var3 <= var2; var3++) {
          for (int var4 = -var2; var4 <= var2; var4++) {
             for (int var5 = -2; var5 <= 2; var5++) {
-               class_2338 var6 = var1.method_10069(var3, var5, var4);
-               if (var0.method_8477(var6)) {
-                  class_2960 var7 = class_7923.field_41175.method_10221(var0.method_8320(var6).method_26204());
+               BlockPos var6 = var1.offset(var3, var5, var4);
+               if (var0.isLoaded(var6)) {
+                  Identifier var7 = BuiltInRegistries.BLOCK.getKey(var0.getBlockState(var6).getBlock());
                   if (var7 != null
-                     && "farmersdelight".equals(var7.method_12836())
-                     && ("cooking_pot".equals(var7.method_12832()) || "skillet".equals(var7.method_12832()))) {
+                     && "farmersdelight".equals(var7.getNamespace())
+                     && ("cooking_pot".equals(var7.getPath()) || "skillet".equals(var7.getPath()))) {
                      return true;
                   }
                }
@@ -333,19 +333,19 @@ public final class BoryaModCompatHelper {
       return false;
    }
 
-   private static boolean holdsNamespace(class_3222 var0, String var1) {
-      class_2960 var2 = class_7923.field_41178.method_10221(var0.method_6047().method_7909());
-      class_2960 var3 = class_7923.field_41178.method_10221(var0.method_6079().method_7909());
-      return var2 != null && var1.equals(var2.method_12836()) || var3 != null && var1.equals(var3.method_12836());
+   private static boolean holdsNamespace(ServerPlayer var0, String var1) {
+      Identifier var2 = BuiltInRegistries.ITEM.getKey(var0.getMainHandItem().getItem());
+      Identifier var3 = BuiltInRegistries.ITEM.getKey(var0.getOffhandItem().getItem());
+      return var2 != null && var1.equals(var2.getNamespace()) || var3 != null && var1.equals(var3.getNamespace());
    }
 
-   private static class_3222 findNearestPlayer(class_3218 var0, BoryaEntity var1, double var2) {
+   private static ServerPlayer findNearestPlayer(ServerLevel var0, BoryaEntity var1, double var2) {
       double var4 = var2 * var2;
-      class_3222 var6 = null;
+      ServerPlayer var6 = null;
 
-      for (class_3222 var8 : var0.method_18456()) {
-         if (!var8.method_7325()) {
-            double var9 = var8.method_5858(var1);
+      for (ServerPlayer var8 : var0.players()) {
+         if (!var8.isSpectator()) {
+            double var9 = var8.distanceToSqr(var1);
             if (var9 < var4) {
                var4 = var9;
                var6 = var8;

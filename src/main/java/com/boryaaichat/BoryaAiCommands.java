@@ -6,10 +6,10 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import java.util.List;
 import java.util.Locale;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.minecraft.class_2168;
-import net.minecraft.class_2170;
-import net.minecraft.class_2561;
-import net.minecraft.class_3222;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.MinecraftServer;
 
 public final class BoryaAiCommands {
@@ -24,16 +24,16 @@ public final class BoryaAiCommands {
       });
    }
 
-   private static void registerBoryaDirect(CommandDispatcher<class_2168> var0) {
+   private static void registerBoryaDirect(CommandDispatcher<CommandSourceStack> var0) {
       var0.register(
-         (LiteralArgumentBuilder)class_2170.method_9247("borya").then(class_2170.method_9244("message", StringArgumentType.greedyString()).executes(var0x -> {
-            class_3222 var1 = ((class_2168)var0x.getSource()).method_44023();
+         (LiteralArgumentBuilder)Commands.literal("borya").then(Commands.argument("message", StringArgumentType.greedyString()).executes(var0x -> {
+            ServerPlayer var1 = ((CommandSourceStack)var0x.getSource()).getPlayer();
             if (var1 == null) {
-               ((class_2168)var0x.getSource()).method_9213(class_2561.method_43470("Команда только для игрока."));
+               ((CommandSourceStack)var0x.getSource()).sendFailure(Component.literal("Команда только для игрока."));
                return 0;
             } else {
                String var2 = StringArgumentType.getString(var0x, "message");
-               var1.method_43496(class_2561.method_43470("§7[Ты -> Боре] §f" + var2));
+               var1.sendSystemMessage(Component.literal("§7[Ты -> Боре] §f" + var2));
                BoryaAiChatManager.handleChat(var1, var2, true);
                return 1;
             }
@@ -41,23 +41,23 @@ public final class BoryaAiCommands {
       );
    }
 
-   private static void registerBoryaAiConfig(CommandDispatcher<class_2168> var0) {
+   private static void registerBoryaAiConfig(CommandDispatcher<CommandSourceStack> var0) {
       var0.register(
-         (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)class_2170.method_9247(
+         (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal(
                                                                   "boryaai"
                                                                )
-                                                               .executes(var0x -> sendStatus((class_2168)var0x.getSource())))
-                                                            .then(class_2170.method_9247("status").executes(var0x -> sendStatus((class_2168)var0x.getSource()))))
+                                                               .executes(var0x -> sendStatus((CommandSourceStack)var0x.getSource())))
+                                                            .then(Commands.literal("status").executes(var0x -> sendStatus((CommandSourceStack)var0x.getSource()))))
                                                          .then(
-                                                            ((LiteralArgumentBuilder)class_2170.method_9247("on").requires(var0x -> var0x.method_9259(2)))
+                                                            ((LiteralArgumentBuilder)Commands.literal("on").requires(var0x -> var0x.hasPermission(2)))
                                                                .executes(
                                                                   var0x -> {
                                                                      BoryaAiConfig var1 = BoryaAiConfig.get();
                                                                      var1.enabled = true;
                                                                      var1.save();
-                                                                     ((class_2168)var0x.getSource())
-                                                                        .method_9226(
-                                                                           () -> class_2561.method_43470(
+                                                                     ((CommandSourceStack)var0x.getSource())
+                                                                        .sendSuccess(
+                                                                           () -> Component.literal(
                                                                               "§a[Боря ИИ] Живой ИИ-чат ВКЛЮЧЕН! §7Провайдер: §f" + var1.provider
                                                                            ),
                                                                            false
@@ -67,15 +67,15 @@ public final class BoryaAiCommands {
                                                                )
                                                          ))
                                                       .then(
-                                                         ((LiteralArgumentBuilder)class_2170.method_9247("off").requires(var0x -> var0x.method_9259(2)))
+                                                         ((LiteralArgumentBuilder)Commands.literal("off").requires(var0x -> var0x.hasPermission(2)))
                                                             .executes(
                                                                var0x -> {
                                                                   BoryaAiConfig var1 = BoryaAiConfig.get();
                                                                   var1.enabled = false;
                                                                   var1.save();
-                                                                  ((class_2168)var0x.getSource())
-                                                                     .method_9226(
-                                                                        () -> class_2561.method_43470(
+                                                                  ((CommandSourceStack)var0x.getSource())
+                                                                     .sendSuccess(
+                                                                        () -> Component.literal(
                                                                            "§e[Боря ИИ] ИИ-чат ВЫКЛЮЧЕН. §7Боря вернулся к обычным оффлайн-репликам."
                                                                         ),
                                                                         false
@@ -85,18 +85,18 @@ public final class BoryaAiCommands {
                                                             )
                                                       ))
                                                    .then(
-                                                      ((LiteralArgumentBuilder)((LiteralArgumentBuilder)class_2170.method_9247("proactive")
-                                                               .requires(var0x -> var0x.method_9259(2)))
+                                                      ((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("proactive")
+                                                               .requires(var0x -> var0x.hasPermission(2)))
                                                             .then(
-                                                               class_2170.method_9247("on")
+                                                               Commands.literal("on")
                                                                   .executes(
                                                                      var0x -> {
                                                                         BoryaAiConfig var1 = BoryaAiConfig.get();
                                                                         var1.proactiveReplies = true;
                                                                         var1.save();
-                                                                        ((class_2168)var0x.getSource())
-                                                                           .method_9226(
-                                                                              () -> class_2561.method_43470(
+                                                                        ((CommandSourceStack)var0x.getSource())
+                                                                           .sendSuccess(
+                                                                              () -> Component.literal(
                                                                                  "§a[Боря ИИ] Самостоятельные реплики Бори на события ВКЛЮЧЕНЫ."
                                                                               ),
                                                                               false
@@ -106,15 +106,15 @@ public final class BoryaAiCommands {
                                                                   )
                                                             ))
                                                          .then(
-                                                            class_2170.method_9247("off")
+                                                            Commands.literal("off")
                                                                .executes(
                                                                   var0x -> {
                                                                      BoryaAiConfig var1 = BoryaAiConfig.get();
                                                                      var1.proactiveReplies = false;
                                                                      var1.save();
-                                                                     ((class_2168)var0x.getSource())
-                                                                        .method_9226(
-                                                                           () -> class_2561.method_43470(
+                                                                     ((CommandSourceStack)var0x.getSource())
+                                                                        .sendSuccess(
+                                                                           () -> Component.literal(
                                                                               "§e[Боря ИИ] Самостоятельные реплики ВЫКЛЮЧЕНЫ (отвечает только когда пишешь сам)."
                                                                            ),
                                                                            false
@@ -125,14 +125,14 @@ public final class BoryaAiCommands {
                                                          )
                                                    ))
                                                 .then(
-                                                   class_2170.method_9247("memory")
+                                                   Commands.literal("memory")
                                                       .executes(
                                                          var0x -> {
-                                                            class_3222 var1 = ((class_2168)var0x.getSource()).method_44023();
+                                                            ServerPlayer var1 = ((CommandSourceStack)var0x.getSource()).getPlayer();
                                                             if (var1 == null) {
-                                                               ((class_2168)var0x.getSource())
-                                                                  .method_9226(
-                                                                     () -> class_2561.method_43470(
+                                                               ((CommandSourceStack)var0x.getSource())
+                                                                  .sendSuccess(
+                                                                     () -> Component.literal(
                                                                         "§7[Боря ИИ] Всего фактов в памяти: §e" + BoryaAiMemory.totalFactCount()
                                                                      ),
                                                                      false
@@ -140,11 +140,11 @@ public final class BoryaAiCommands {
                                                                return 1;
                                                             }
 
-                                                            List var2 = BoryaAiMemory.getFactsForPlayer(var1.method_5667());
+                                                            List var2 = BoryaAiMemory.getFactsForPlayer(var1.getUUID());
                                                             if (var2.isEmpty()) {
-                                                               ((class_2168)var0x.getSource())
-                                                                  .method_9226(
-                                                                     () -> class_2561.method_43470(
+                                                               ((CommandSourceStack)var0x.getSource())
+                                                                  .sendSuccess(
+                                                                     () -> Component.literal(
                                                                         "§7[Боря ИИ] Боря пока не запомнил личных фактов. Расскажи ему о себе в чате!"
                                                                      ),
                                                                      false
@@ -160,8 +160,8 @@ public final class BoryaAiCommands {
                                                                }
 
                                                                var3.append("\n§8Сбросить всё: /boryaai forget");
-                                                               ((class_2168)var0x.getSource())
-                                                                  .method_9226(() -> class_2561.method_43470(var3.toString()), false);
+                                                               ((CommandSourceStack)var0x.getSource())
+                                                                  .sendSuccess(() -> Component.literal(var3.toString()), false);
                                                             }
 
                                                             return 1;
@@ -169,9 +169,9 @@ public final class BoryaAiCommands {
                                                       )
                                                 ))
                                              .then(
-                                                ((LiteralArgumentBuilder)class_2170.method_9247("personality").requires(var0x -> var0x.method_9259(2)))
+                                                ((LiteralArgumentBuilder)Commands.literal("personality").requires(var0x -> var0x.hasPermission(2)))
                                                    .then(
-                                                      class_2170.method_9244("preset", StringArgumentType.greedyString())
+                                                      Commands.argument("preset", StringArgumentType.greedyString())
                                                          .suggests((var0x, var1) -> {
                                                             for (String var5 : new String[]{"default", "tsundere", "sarcastic", "cute", "warrior"}) {
                                                                var1.suggest(var5);
@@ -198,9 +198,9 @@ public final class BoryaAiCommands {
 
                                                                var2.save();
                                                                BoryaAiClient.clearAllHistory();
-                                                               ((class_2168)var0x.getSource())
-                                                                  .method_9226(
-                                                                     () -> class_2561.method_43470(
+                                                               ((CommandSourceStack)var0x.getSource())
+                                                                  .sendSuccess(
+                                                                     () -> Component.literal(
                                                                         "§a[Боря ИИ] Характер обновлён: §e"
                                                                            + var2.personalityPreset
                                                                            + " §7(история диалога сброшена, факты сохранены)"
@@ -213,9 +213,9 @@ public final class BoryaAiCommands {
                                                    )
                                              ))
                                           .then(
-                                             ((LiteralArgumentBuilder)class_2170.method_9247("provider").requires(var0x -> var0x.method_9259(2)))
+                                             ((LiteralArgumentBuilder)Commands.literal("provider").requires(var0x -> var0x.hasPermission(2)))
                                                 .then(
-                                                   class_2170.method_9244("name", StringArgumentType.word())
+                                                   Commands.argument("name", StringArgumentType.word())
                                                       .suggests(
                                                          (var0x, var1) -> {
                                                             for (String var5 : new String[]{
@@ -244,18 +244,18 @@ public final class BoryaAiCommands {
                                                             String var1 = StringArgumentType.getString(var0x, "name");
                                                             BoryaAiConfig var2 = BoryaAiConfig.get();
                                                             if (!var2.applyProviderPreset(var1)) {
-                                                               ((class_2168)var0x.getSource())
-                                                                  .method_9213(
-                                                                     class_2561.method_43470(
+                                                               ((CommandSourceStack)var0x.getSource())
+                                                                  .sendFailure(
+                                                                     Component.literal(
                                                                         "§cНеизвестный провайдер. Доступны: free, pollinations, groq, gemini, openrouter, cerebras, sambanova, mistral, nvidia, deepseek, openai, ollama, custom"
                                                                      )
                                                                   );
                                                                return 0;
                                                             } else {
                                                                BoryaAiClient.resetCircuitBreakers();
-                                                               ((class_2168)var0x.getSource())
-                                                                  .method_9226(
-                                                                     () -> class_2561.method_43470(
+                                                               ((CommandSourceStack)var0x.getSource())
+                                                                  .sendSuccess(
+                                                                     () -> Component.literal(
                                                                         "§a[Боря ИИ] Провайдер: §f"
                                                                            + var2.provider
                                                                            + " §7| Модель: §f"
@@ -280,9 +280,9 @@ public final class BoryaAiCommands {
                                                 )
                                           ))
                                        .then(
-                                          ((LiteralArgumentBuilder)class_2170.method_9247("key").requires(var0x -> var0x.method_9259(2)))
+                                          ((LiteralArgumentBuilder)Commands.literal("key").requires(var0x -> var0x.hasPermission(2)))
                                              .then(
-                                                class_2170.method_9244("apikey", StringArgumentType.greedyString())
+                                                Commands.argument("apikey", StringArgumentType.greedyString())
                                                    .executes(
                                                       var0x -> {
                                                          String var1 = StringArgumentType.getString(var0x, "apikey").trim();
@@ -292,9 +292,9 @@ public final class BoryaAiCommands {
                                                             var2.autoDetectProviderForNewKey();
                                                             var2.save();
                                                             BoryaAiClient.resetCircuitBreakers();
-                                                            ((class_2168)var0x.getSource())
-                                                               .method_9226(
-                                                                  () -> class_2561.method_43470(
+                                                            ((CommandSourceStack)var0x.getSource())
+                                                               .sendSuccess(
+                                                                  () -> Component.literal(
                                                                      "§a[Боря ИИ] API-ключ сохранён: §f"
                                                                         + var2.maskedKey()
                                                                         + " §7| Провайдер: §f"
@@ -305,8 +305,8 @@ public final class BoryaAiCommands {
                                                          } else {
                                                             var2.apiKey = "";
                                                             var2.save();
-                                                            ((class_2168)var0x.getSource())
-                                                               .method_9226(() -> class_2561.method_43470("§e[Боря ИИ] API-ключ очищен."), false);
+                                                            ((CommandSourceStack)var0x.getSource())
+                                                               .sendSuccess(() -> Component.literal("§e[Боря ИИ] API-ключ очищен."), false);
                                                          }
 
                                                          return 1;
@@ -315,56 +315,56 @@ public final class BoryaAiCommands {
                                              )
                                        ))
                                     .then(
-                                       ((LiteralArgumentBuilder)class_2170.method_9247("model").requires(var0x -> var0x.method_9259(2)))
-                                          .then(class_2170.method_9244("modelName", StringArgumentType.greedyString()).executes(var0x -> {
+                                       ((LiteralArgumentBuilder)Commands.literal("model").requires(var0x -> var0x.hasPermission(2)))
+                                          .then(Commands.argument("modelName", StringArgumentType.greedyString()).executes(var0x -> {
                                              String var1 = StringArgumentType.getString(var0x, "modelName").trim();
                                              BoryaAiConfig var2 = BoryaAiConfig.get();
                                              var2.model = var1;
                                              var2.save();
-                                             ((class_2168)var0x.getSource())
-                                                .method_9226(() -> class_2561.method_43470("§a[Боря ИИ] Модель: §f" + var2.effectiveModel()), false);
+                                             ((CommandSourceStack)var0x.getSource())
+                                                .sendSuccess(() -> Component.literal("§a[Боря ИИ] Модель: §f" + var2.effectiveModel()), false);
                                              return 1;
                                           }))
                                     ))
                                  .then(
-                                    ((LiteralArgumentBuilder)class_2170.method_9247("url").requires(var0x -> var0x.method_9259(2)))
-                                       .then(class_2170.method_9244("endpointUrl", StringArgumentType.greedyString()).executes(var0x -> {
+                                    ((LiteralArgumentBuilder)Commands.literal("url").requires(var0x -> var0x.hasPermission(2)))
+                                       .then(Commands.argument("endpointUrl", StringArgumentType.greedyString()).executes(var0x -> {
                                           String var1 = StringArgumentType.getString(var0x, "endpointUrl").trim();
                                           if (!var1.startsWith("http://") && !var1.startsWith("https://")) {
-                                             ((class_2168)var0x.getSource())
-                                                .method_9213(class_2561.method_43470("§cURL должен начинаться с http:// или https://"));
+                                             ((CommandSourceStack)var0x.getSource())
+                                                .sendFailure(Component.literal("§cURL должен начинаться с http:// или https://"));
                                              return 0;
                                           } else {
                                              BoryaAiConfig var2 = BoryaAiConfig.get();
                                              var2.provider = "custom";
                                              var2.apiUrl = var1;
                                              var2.save();
-                                             ((class_2168)var0x.getSource())
-                                                .method_9226(() -> class_2561.method_43470("§a[Боря ИИ] Кастомный URL сохранён: §f" + var1), false);
+                                             ((CommandSourceStack)var0x.getSource())
+                                                .sendSuccess(() -> Component.literal("§a[Боря ИИ] Кастомный URL сохранён: §f" + var1), false);
                                              return 1;
                                           }
                                        }))
                                  ))
                               .then(
-                                 ((LiteralArgumentBuilder)((LiteralArgumentBuilder)class_2170.method_9247("actions").requires(var0x -> var0x.method_9259(2)))
-                                       .then(class_2170.method_9247("on").executes(var0x -> {
+                                 ((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("actions").requires(var0x -> var0x.hasPermission(2)))
+                                       .then(Commands.literal("on").executes(var0x -> {
                                           BoryaAiConfig var1 = BoryaAiConfig.get();
                                           var1.allowActions = true;
                                           var1.save();
-                                          ((class_2168)var0x.getSource())
-                                             .method_9226(() -> class_2561.method_43470("§a[Боря ИИ] Выполнение приказов из речи ВКЛЮЧЕНО."), false);
+                                          ((CommandSourceStack)var0x.getSource())
+                                             .sendSuccess(() -> Component.literal("§a[Боря ИИ] Выполнение приказов из речи ВКЛЮЧЕНО."), false);
                                           return 1;
                                        })))
                                     .then(
-                                       class_2170.method_9247("off")
+                                       Commands.literal("off")
                                           .executes(
                                              var0x -> {
                                                 BoryaAiConfig var1 = BoryaAiConfig.get();
                                                 var1.allowActions = false;
                                                 var1.save();
-                                                ((class_2168)var0x.getSource())
-                                                   .method_9226(
-                                                      () -> class_2561.method_43470("§e[Боря ИИ] Выполнение приказов из речи ВЫКЛЮЧЕНО (только болтовня)."),
+                                                ((CommandSourceStack)var0x.getSource())
+                                                   .sendSuccess(
+                                                      () -> Component.literal("§e[Боря ИИ] Выполнение приказов из речи ВЫКЛЮЧЕНО (только болтовня)."),
                                                       false
                                                    );
                                                 return 1;
@@ -373,25 +373,25 @@ public final class BoryaAiCommands {
                                     )
                               ))
                            .then(
-                              ((LiteralArgumentBuilder)((LiteralArgumentBuilder)class_2170.method_9247("echo").requires(var0x -> var0x.method_9259(2)))
-                                    .then(class_2170.method_9247("on").executes(var0x -> {
+                              ((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("echo").requires(var0x -> var0x.hasPermission(2)))
+                                    .then(Commands.literal("on").executes(var0x -> {
                                        BoryaAiConfig var1 = BoryaAiConfig.get();
                                        var1.showChatEcho = true;
                                        var1.save();
-                                       ((class_2168)var0x.getSource())
-                                          .method_9226(() -> class_2561.method_43470("§a[Боря ИИ] Дублирование ответов Бори в чат ВКЛЮЧЕНО."), false);
+                                       ((CommandSourceStack)var0x.getSource())
+                                          .sendSuccess(() -> Component.literal("§a[Боря ИИ] Дублирование ответов Бори в чат ВКЛЮЧЕНО."), false);
                                        return 1;
                                     })))
                                  .then(
-                                    class_2170.method_9247("off")
+                                    Commands.literal("off")
                                        .executes(
                                           var0x -> {
                                              BoryaAiConfig var1 = BoryaAiConfig.get();
                                              var1.showChatEcho = false;
                                              var1.save();
-                                             ((class_2168)var0x.getSource())
-                                                .method_9226(
-                                                   () -> class_2561.method_43470("§e[Боря ИИ] Дублирование в чат ВЫКЛЮЧЕНО (только облачко Бори)."), false
+                                             ((CommandSourceStack)var0x.getSource())
+                                                .sendSuccess(
+                                                   () -> Component.literal("§e[Боря ИИ] Дублирование в чат ВЫКЛЮЧЕНО (только облачко Бори)."), false
                                                 );
                                              return 1;
                                           }
@@ -399,19 +399,19 @@ public final class BoryaAiCommands {
                                  )
                            ))
                         .then(
-                           class_2170.method_9247("clear")
+                           Commands.literal("clear")
                               .executes(
                                  var0x -> {
-                                    class_3222 var1 = ((class_2168)var0x.getSource()).method_44023();
+                                    ServerPlayer var1 = ((CommandSourceStack)var0x.getSource()).getPlayer();
                                     if (var1 != null) {
-                                       BoryaAiMemory.clearHistoryForPlayer(var1.method_5667(), false);
+                                       BoryaAiMemory.clearHistoryForPlayer(var1.getUUID(), false);
                                     } else {
                                        BoryaAiMemory.clearAll(false);
                                     }
 
-                                    ((class_2168)var0x.getSource())
-                                       .method_9226(
-                                          () -> class_2561.method_43470(
+                                    ((CommandSourceStack)var0x.getSource())
+                                       .sendSuccess(
+                                          () -> Component.literal(
                                              "§a[Боря ИИ] История диалога очищена! §7(Личные факты сохранены; удалить всё: /boryaai forget)"
                                           ),
                                           false
@@ -420,29 +420,29 @@ public final class BoryaAiCommands {
                                  }
                               )
                         ))
-                     .then(class_2170.method_9247("forget").executes(var0x -> {
-                        class_3222 var1 = ((class_2168)var0x.getSource()).method_44023();
+                     .then(Commands.literal("forget").executes(var0x -> {
+                        ServerPlayer var1 = ((CommandSourceStack)var0x.getSource()).getPlayer();
                         if (var1 != null) {
-                           BoryaAiMemory.clearHistoryForPlayer(var1.method_5667(), true);
+                           BoryaAiMemory.clearHistoryForPlayer(var1.getUUID(), true);
                         } else {
                            BoryaAiMemory.clearAll(true);
                         }
 
-                        ((class_2168)var0x.getSource()).method_9226(() -> class_2561.method_43470("§e[Боря ИИ] Боря забыл всю историю и личные факты."), false);
+                        ((CommandSourceStack)var0x.getSource()).sendSuccess(() -> Component.literal("§e[Боря ИИ] Боря забыл всю историю и личные факты."), false);
                         return 1;
                      })))
-                  .then(((LiteralArgumentBuilder)class_2170.method_9247("reload").requires(var0x -> var0x.method_9259(2))).executes(var0x -> {
+                  .then(((LiteralArgumentBuilder)Commands.literal("reload").requires(var0x -> var0x.hasPermission(2))).executes(var0x -> {
                      BoryaAiConfig.reload();
-                     ((class_2168)var0x.getSource()).method_9226(() -> class_2561.method_43470("§a[Боря ИИ] Конфиг перезагружен!"), false);
-                     return sendStatus((class_2168)var0x.getSource());
+                     ((CommandSourceStack)var0x.getSource()).sendSuccess(() -> Component.literal("§a[Боря ИИ] Конфиг перезагружен!"), false);
+                     return sendStatus((CommandSourceStack)var0x.getSource());
                   })))
                .then(
-                  class_2170.method_9247("help")
+                  Commands.literal("help")
                      .executes(
                         var0x -> {
-                           ((class_2168)var0x.getSource())
-                              .method_9226(
-                                 () -> class_2561.method_43470(
+                           ((CommandSourceStack)var0x.getSource())
+                              .sendSuccess(
+                                 () -> Component.literal(
                                     "§6=== Боря ИИ v3.3 — Шпаргалка ===\n§7Пиши в чат, §f/borya <текст> §7или §aзажми [U] и говори в микрофон§7:\n§e• §f«сломай этот блок» / «поставь верстак» / «поставь факел»\n§e• §f«сходи в шахту за алмазами» / «наруби дерева» / «порыбачь»\n§e• §f«дай еды» / «возьми меч» / «обними» / «дай пять»\n§7Голосовой ввод: §f/boryavoice §7| Настройки: §fESC → Настройки → ИИ-чат Бори\n§7Свой API-ключ: §aGroq / Gemini / OpenRouter §7(опционально, по умолчанию всё бесплатно)"
                                  ),
                                  false
@@ -452,19 +452,19 @@ public final class BoryaAiCommands {
                      )
                ))
             .then(
-               class_2170.method_9247("test")
+               Commands.literal("test")
                   .executes(
                      var0x -> {
-                        class_2168 var1 = (class_2168)var0x.getSource();
-                        MinecraftServer var2 = var1.method_9211();
-                        var1.method_9226(() -> class_2561.method_43470("§7[Боря ИИ] Проверяю связь с ИИ v3.0..."), false);
+                        CommandSourceStack var1 = (CommandSourceStack)var0x.getSource();
+                        MinecraftServer var2 = var1.getServer();
+                        var1.sendSuccess(() -> Component.literal("§7[Боря ИИ] Проверяю связь с ИИ v3.0..."), false);
                         BoryaAiClient.testPingAsync()
                            .whenComplete(
                               (var2x, var3) -> var2.execute(
                                  () -> {
                                     if (var3 == null && var2x != null && var2x.ok()) {
-                                       var1.method_9226(
-                                          () -> class_2561.method_43470(
+                                       var1.sendSuccess(
+                                          () -> Component.literal(
                                              "§a[Боря ИИ] Связь ОК (§f"
                                                 + var2x.latencyMs()
                                                 + "мс§a, модель: §f"
@@ -476,7 +476,7 @@ public final class BoryaAiCommands {
                                        );
                                     } else {
                                        String var3x = var3 != null ? var3.getMessage() : (var2x != null ? var2x.error() : "ошибка");
-                                       var1.method_9213(class_2561.method_43470("§c[Боря ИИ] Ошибка связи: §f" + var3x));
+                                       var1.sendFailure(Component.literal("§c[Боря ИИ] Ошибка связи: §f" + var3x));
                                     }
                                  }
                               )
@@ -488,11 +488,11 @@ public final class BoryaAiCommands {
       );
    }
 
-   private static int sendStatus(class_2168 var0) {
+   private static int sendStatus(CommandSourceStack var0) {
       BoryaAiConfig var1 = BoryaAiConfig.get();
-      class_3222 var2 = var0.method_44023();
-      int var3 = var2 != null ? BoryaAiMemory.turnCountForPlayer(var2.method_5667()) : 0;
-      int var4 = var2 != null ? BoryaAiMemory.getFactsForPlayer(var2.method_5667()).size() : BoryaAiMemory.totalFactCount();
+      ServerPlayer var2 = var0.getPlayer();
+      int var3 = var2 != null ? BoryaAiMemory.turnCountForPlayer(var2.getUUID()) : 0;
+      int var4 = var2 != null ? BoryaAiMemory.getFactsForPlayer(var2.getUUID()).size() : BoryaAiMemory.totalFactCount();
       String var5 = "§6=== Боря: Живой ИИ-чат v3.3 ===\n§7Состояние: "
          + (var1.enabled ? "§aВКЛЮЧЕН" : "§cВЫКЛЮЧЕН")
          + " §7| Голос [U]: "
@@ -512,64 +512,64 @@ public final class BoryaAiCommands {
          + " §7репл., §e"
          + var4
          + " §7фактов\n§7Команды: §f/boryaai help §7| §f/boryavoice §7| §f/boryaai memory §7| §f/boryaai test";
-      var0.method_9226(() -> class_2561.method_43470(var5), false);
+      var0.sendSuccess(() -> Component.literal(var5), false);
       return 1;
    }
 
-   private static void registerBoryaVoice(CommandDispatcher<class_2168> var0) {
+   private static void registerBoryaVoice(CommandDispatcher<CommandSourceStack> var0) {
       var0.register(
-         (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)class_2170.method_9247(
+         (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal(
                                  "boryavoice"
                               )
-                              .executes(var0x -> sendVoiceStatus((class_2168)var0x.getSource())))
-                           .then(class_2170.method_9247("status").executes(var0x -> sendVoiceStatus((class_2168)var0x.getSource()))))
-                        .then(class_2170.method_9247("on").executes(var0x -> {
+                              .executes(var0x -> sendVoiceStatus((CommandSourceStack)var0x.getSource())))
+                           .then(Commands.literal("status").executes(var0x -> sendVoiceStatus((CommandSourceStack)var0x.getSource()))))
+                        .then(Commands.literal("on").executes(var0x -> {
                            BoryaAiConfig var1 = BoryaAiConfig.get();
                            var1.voiceEnabled = true;
                            var1.save();
-                           ((class_2168)var0x.getSource())
-                              .method_9226(() -> class_2561.method_43470("§a[Боря Голос] Голосовой ввод (клавиша [U]) ВКЛЮЧЕН!"), false);
+                           ((CommandSourceStack)var0x.getSource())
+                              .sendSuccess(() -> Component.literal("§a[Боря Голос] Голосовой ввод (клавиша [U]) ВКЛЮЧЕН!"), false);
                            return 1;
                         })))
-                     .then(class_2170.method_9247("off").executes(var0x -> {
+                     .then(Commands.literal("off").executes(var0x -> {
                         BoryaAiConfig var1 = BoryaAiConfig.get();
                         var1.voiceEnabled = false;
                         var1.save();
-                        ((class_2168)var0x.getSource()).method_9226(() -> class_2561.method_43470("§e[Боря Голос] Голосовой ввод ВЫКЛЮЧЕН."), false);
+                        ((CommandSourceStack)var0x.getSource()).sendSuccess(() -> Component.literal("§e[Боря Голос] Голосовой ввод ВЫКЛЮЧЕН."), false);
                         return 1;
                      })))
-                  .then(((LiteralArgumentBuilder)class_2170.method_9247("echo").then(class_2170.method_9247("on").executes(var0x -> {
+                  .then(((LiteralArgumentBuilder)Commands.literal("echo").then(Commands.literal("on").executes(var0x -> {
                      BoryaAiConfig var1 = BoryaAiConfig.get();
                      var1.voiceShowEcho = true;
                      var1.save();
-                     ((class_2168)var0x.getSource())
-                        .method_9226(() -> class_2561.method_43470("§a[Боря Голос] Показ распознанной фразы в чате ВКЛЮЧЕН."), false);
+                     ((CommandSourceStack)var0x.getSource())
+                        .sendSuccess(() -> Component.literal("§a[Боря Голос] Показ распознанной фразы в чате ВКЛЮЧЕН."), false);
                      return 1;
-                  }))).then(class_2170.method_9247("off").executes(var0x -> {
+                  }))).then(Commands.literal("off").executes(var0x -> {
                      BoryaAiConfig var1 = BoryaAiConfig.get();
                      var1.voiceShowEcho = false;
                      var1.save();
-                     ((class_2168)var0x.getSource())
-                        .method_9226(() -> class_2561.method_43470("§e[Боря Голос] Показ распознанной фразы в чате ВЫКЛЮЧЕН."), false);
+                     ((CommandSourceStack)var0x.getSource())
+                        .sendSuccess(() -> Component.literal("§e[Боря Голос] Показ распознанной фразы в чате ВЫКЛЮЧЕН."), false);
                      return 1;
                   }))))
-               .then(((LiteralArgumentBuilder)class_2170.method_9247("hud").then(class_2170.method_9247("on").executes(var0x -> {
+               .then(((LiteralArgumentBuilder)Commands.literal("hud").then(Commands.literal("on").executes(var0x -> {
                   BoryaAiConfig var1 = BoryaAiConfig.get();
                   var1.voiceHudEnabled = true;
                   var1.save();
-                  ((class_2168)var0x.getSource()).method_9226(() -> class_2561.method_43470("§a[Боря Голос] Индикатор микрофона на экране ВКЛЮЧЕН."), false);
+                  ((CommandSourceStack)var0x.getSource()).sendSuccess(() -> Component.literal("§a[Боря Голос] Индикатор микрофона на экране ВКЛЮЧЕН."), false);
                   return 1;
-               }))).then(class_2170.method_9247("off").executes(var0x -> {
+               }))).then(Commands.literal("off").executes(var0x -> {
                   BoryaAiConfig var1 = BoryaAiConfig.get();
                   var1.voiceHudEnabled = false;
                   var1.save();
-                  ((class_2168)var0x.getSource()).method_9226(() -> class_2561.method_43470("§e[Боря Голос] Индикатор микрофона на экране ВЫКЛЮЧЕН."), false);
+                  ((CommandSourceStack)var0x.getSource()).sendSuccess(() -> Component.literal("§e[Боря Голос] Индикатор микрофона на экране ВЫКЛЮЧЕН."), false);
                   return 1;
                }))))
             .then(
-               ((LiteralArgumentBuilder)class_2170.method_9247("url").requires(var0x -> var0x.method_9259(2)))
+               ((LiteralArgumentBuilder)Commands.literal("url").requires(var0x -> var0x.hasPermission(2)))
                   .then(
-                     class_2170.method_9244("endpoint", StringArgumentType.greedyString())
+                     Commands.argument("endpoint", StringArgumentType.greedyString())
                         .executes(
                            var0x -> {
                               String var1 = StringArgumentType.getString(var0x, "endpoint").trim();
@@ -577,20 +577,20 @@ public final class BoryaAiCommands {
                               if ("reset".equalsIgnoreCase(var1) || "default".equalsIgnoreCase(var1)) {
                                  var2.voiceSttUrl = "https://doxologong-cloud-borya-proxy-c3fd.twc1.net/v1/stt";
                                  var2.save();
-                                 ((class_2168)var0x.getSource())
-                                    .method_9226(
-                                       () -> class_2561.method_43470("§a[Боря Голос] Восстановлен стандартный STT-сервер: §f" + var2.voiceSttUrl), false
+                                 ((CommandSourceStack)var0x.getSource())
+                                    .sendSuccess(
+                                       () -> Component.literal("§a[Боря Голос] Восстановлен стандартный STT-сервер: §f" + var2.voiceSttUrl), false
                                     );
                                  return 1;
                               } else if (!var1.startsWith("http://") && !var1.startsWith("https://")) {
-                                 ((class_2168)var0x.getSource())
-                                    .method_9213(class_2561.method_43470("§cURL должен начинаться с http:// или https:// (или напиши reset)"));
+                                 ((CommandSourceStack)var0x.getSource())
+                                    .sendFailure(Component.literal("§cURL должен начинаться с http:// или https:// (или напиши reset)"));
                                  return 0;
                               } else {
                                  var2.voiceSttUrl = var1;
                                  var2.save();
-                                 ((class_2168)var0x.getSource())
-                                    .method_9226(() -> class_2561.method_43470("§a[Боря Голос] STT-сервер обновлён: §f" + var2.voiceSttUrl), false);
+                                 ((CommandSourceStack)var0x.getSource())
+                                    .sendSuccess(() -> Component.literal("§a[Боря Голос] STT-сервер обновлён: §f" + var2.voiceSttUrl), false);
                                  return 1;
                               }
                            }
@@ -600,11 +600,11 @@ public final class BoryaAiCommands {
       );
    }
 
-   private static int sendVoiceStatus(class_2168 var0) {
+   private static int sendVoiceStatus(CommandSourceStack var0) {
       BoryaAiConfig var1 = BoryaAiConfig.get();
       String var2 = var1.voiceMicName != null && !var1.voiceMicName.isBlank() ? var1.voiceMicName : "Авто (системный)";
-      var0.method_9226(
-         () -> class_2561.method_43470(
+      var0.sendSuccess(
+         () -> Component.literal(
             "§6=== Боря: Голосовой ввод v3.3 ===\n§7Состояние: "
                + (var1.voiceEnabled ? "§aВКЛЮЧЕН" : "§cВЫКЛЮЧЕН")
                + " §7| Клавиша: §e[U] §8(менять в Управлении)\n§7Микрофон: §b"

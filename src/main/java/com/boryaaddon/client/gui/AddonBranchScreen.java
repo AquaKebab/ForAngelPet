@@ -17,57 +17,57 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import net.donila.friend.client.skills.SkillsScreen;
-import net.minecraft.class_1109;
-import net.minecraft.class_124;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_2561;
-import net.minecraft.class_2960;
-import net.minecraft.class_332;
-import net.minecraft.class_3414;
-import net.minecraft.class_3417;
-import net.minecraft.class_3532;
-import net.minecraft.class_437;
-import net.minecraft.class_5481;
-import net.minecraft.class_7833;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.ChatFormatting;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.util.FormattedCharSequence;
+import com.mojang.math.Axis;
 
-public final class AddonBranchScreen extends class_437 {
-   private static final class_2960 STEPS_TEX = class_2960.method_60655("mcfriend", "textures/gui/skills/fight/steps.png");
-   private static final class_2960 WINDOW_SHADOW_TEX = class_2960.method_60655("mcfriend", "textures/gui/skills/fight/window_shadow.png");
-   private static final class_2960 CHAIN_TEX = class_2960.method_60655("mcfriend", "textures/gui/skills/fight/chain.png");
-   private static final class_2960 WALL_LOCK_TEX = class_2960.method_60655("mcfriend", "textures/gui/skills/fight/lock_wall_0.png");
-   private static final class_2960 MINE_LANTERN_LIGHT = class_2960.method_60655("mcfriend", "textures/gui/skills/mine/lantern_light.png");
-   private static final class_2960 MINE_HOOK_LEFT = class_2960.method_60655("mcfriend", "textures/gui/skills/mine/hook_left.png");
-   private static final class_2960 MINE_HOOK_RIGHT = class_2960.method_60655("mcfriend", "textures/gui/skills/mine/hook_right.png");
-   private static final class_2960 MINE_CHAIN_LINK = class_2960.method_60655("mcfriend", "textures/gui/skills/mine/chain_link.png");
-   private static final class_2960 MINE_CHAIN_EDGE = class_2960.method_60655("mcfriend", "textures/gui/skills/mine/chain_edge.png");
-   private final class_2960 themeFrameTex;
-   private final class_2960 themeHeaderTex;
-   private final class_2960 themeHangingTex;
-   private final class_2960 themePlaqueIconTex;
-   private final class_2960 themePropBlTex;
-   private final class_2960 themePropBrTex;
-   private final class_2960 themeCornerTlTex;
-   private final class_2960 themeCornerTrTex;
-   private final class_2960 themeCornerBlTex;
-   private final class_2960 themeCornerBrTex;
-   private static final class_2960 MEDAL_SHADOW = class_2960.method_60655("mcfriend", "skills/branch_shadow");
-   private static final class_2960 MEDAL_GOLD = class_2960.method_60655("mcfriend", "skills/branch_gold_0");
-   private static final class_2960 MEDAL_GOLD_HOVER = class_2960.method_60655("mcfriend", "skills/branch_gold_1");
-   private static final class_2960 MEDAL_EMPTY = class_2960.method_60655("mcfriend", "skills/branch_empty_0");
-   private static final class_2960 MEDAL_EMPTY_HOVER = class_2960.method_60655("mcfriend", "skills/branch_empty_1");
-   private static final class_2960 MEDAL_LOCKED = class_2960.method_60655("mcfriend", "skills/branch_locked_0");
-   private static final class_2960 MEDAL_LOCKED_HOVER = class_2960.method_60655("mcfriend", "skills/branch_locked_1");
-   private static final class_2960 GLOW_SPRITE = class_2960.method_60655("mcfriend", "skills/glow");
-   private static final class_2960 PLUS_SPRITE = class_2960.method_60655("mcfriend", "skills/plus");
-   private static final class_2960 SMALL_LOCK_SPRITE = class_2960.method_60656("container/cartography_table/locked");
-   private static final class_2960 XP_BG = class_2960.method_60656("hud/experience_bar_background");
-   private static final class_2960 XP_FILL = class_2960.method_60656("hud/experience_bar_progress");
-   private static final class_3414 SND_RISER = class_3414.method_47908(class_2960.method_60655("mcfriend", "skills.riser"));
-   private static final class_3414 SND_AMETHYST = class_3414.method_47908(class_2960.method_60655("mcfriend", "skills.amethyst"));
-   private static final class_3414 SND_STONE_HIT = class_3414.method_47908(class_2960.method_60655("mcfriend", "skills.stone_hit"));
-   private static final class_3414 SND_PURR = class_3414.method_47908(class_2960.method_60655("mcfriend", "skills.purr"));
+public final class AddonBranchScreen extends Screen {
+   private static final Identifier STEPS_TEX = Identifier.fromNamespaceAndPath("mcfriend", "textures/gui/skills/fight/steps.png");
+   private static final Identifier WINDOW_SHADOW_TEX = Identifier.fromNamespaceAndPath("mcfriend", "textures/gui/skills/fight/window_shadow.png");
+   private static final Identifier CHAIN_TEX = Identifier.fromNamespaceAndPath("mcfriend", "textures/gui/skills/fight/chain.png");
+   private static final Identifier WALL_LOCK_TEX = Identifier.fromNamespaceAndPath("mcfriend", "textures/gui/skills/fight/lock_wall_0.png");
+   private static final Identifier MINE_LANTERN_LIGHT = Identifier.fromNamespaceAndPath("mcfriend", "textures/gui/skills/mine/lantern_light.png");
+   private static final Identifier MINE_HOOK_LEFT = Identifier.fromNamespaceAndPath("mcfriend", "textures/gui/skills/mine/hook_left.png");
+   private static final Identifier MINE_HOOK_RIGHT = Identifier.fromNamespaceAndPath("mcfriend", "textures/gui/skills/mine/hook_right.png");
+   private static final Identifier MINE_CHAIN_LINK = Identifier.fromNamespaceAndPath("mcfriend", "textures/gui/skills/mine/chain_link.png");
+   private static final Identifier MINE_CHAIN_EDGE = Identifier.fromNamespaceAndPath("mcfriend", "textures/gui/skills/mine/chain_edge.png");
+   private final Identifier themeFrameTex;
+   private final Identifier themeHeaderTex;
+   private final Identifier themeHangingTex;
+   private final Identifier themePlaqueIconTex;
+   private final Identifier themePropBlTex;
+   private final Identifier themePropBrTex;
+   private final Identifier themeCornerTlTex;
+   private final Identifier themeCornerTrTex;
+   private final Identifier themeCornerBlTex;
+   private final Identifier themeCornerBrTex;
+   private static final Identifier MEDAL_SHADOW = Identifier.fromNamespaceAndPath("mcfriend", "skills/branch_shadow");
+   private static final Identifier MEDAL_GOLD = Identifier.fromNamespaceAndPath("mcfriend", "skills/branch_gold_0");
+   private static final Identifier MEDAL_GOLD_HOVER = Identifier.fromNamespaceAndPath("mcfriend", "skills/branch_gold_1");
+   private static final Identifier MEDAL_EMPTY = Identifier.fromNamespaceAndPath("mcfriend", "skills/branch_empty_0");
+   private static final Identifier MEDAL_EMPTY_HOVER = Identifier.fromNamespaceAndPath("mcfriend", "skills/branch_empty_1");
+   private static final Identifier MEDAL_LOCKED = Identifier.fromNamespaceAndPath("mcfriend", "skills/branch_locked_0");
+   private static final Identifier MEDAL_LOCKED_HOVER = Identifier.fromNamespaceAndPath("mcfriend", "skills/branch_locked_1");
+   private static final Identifier GLOW_SPRITE = Identifier.fromNamespaceAndPath("mcfriend", "skills/glow");
+   private static final Identifier PLUS_SPRITE = Identifier.fromNamespaceAndPath("mcfriend", "skills/plus");
+   private static final Identifier SMALL_LOCK_SPRITE = Identifier.withDefaultNamespace("container/cartography_table/locked");
+   private static final Identifier XP_BG = Identifier.withDefaultNamespace("hud/experience_bar_background");
+   private static final Identifier XP_FILL = Identifier.withDefaultNamespace("hud/experience_bar_progress");
+   private static final SoundEvent SND_RISER = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath("mcfriend", "skills.riser"));
+   private static final SoundEvent SND_AMETHYST = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath("mcfriend", "skills.amethyst"));
+   private static final SoundEvent SND_STONE_HIT = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath("mcfriend", "skills.stone_hit"));
+   private static final SoundEvent SND_PURR = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath("mcfriend", "skills.purr"));
    private static final int BOARD_W = 370;
    private static final int BOARD_H = 244;
    private static final float CX = 185.0F;
@@ -107,7 +107,7 @@ public final class AddonBranchScreen extends class_437 {
    private static final double NODE_LOCK_STAGGER = 300.0;
    private static final double GRAVITY = 900.0;
    private static final double TAKE_FLASH_MS = 760.0;
-   private static final Map<AddonSkill, class_1792[]> FAN_ITEMS = new EnumMap<>(AddonSkill.class);
+   private static final Map<AddonSkill, Item[]> FAN_ITEMS = new EnumMap<>(AddonSkill.class);
    private final SkillsScreen parent;
    private final AddonBranch branch;
    private final List<AddonSkill> skills;
@@ -145,7 +145,7 @@ public final class AddonBranchScreen extends class_437 {
    private int shakeWallCol = -1;
 
    public AddonBranchScreen(SkillsScreen var1, AddonBranch var2) {
-      super(class_2561.method_43470(var2.ruTitle));
+      super(Component.literal(var2.ruTitle));
       this.parent = var1;
       this.branch = var2;
       String var3 = var2.id;
@@ -162,15 +162,15 @@ public final class AddonBranchScreen extends class_437 {
       this.skills = AddonSkill.forBranch(var2);
 
       for (AddonSkill var5 : this.skills) {
-         int var6 = COL_X[class_3532.method_15340(var5.gridX, 0, COL_X.length - 1)];
-         int var7 = ROW_Y[class_3532.method_15340(var5.gridY, 0, ROW_Y.length - 1)];
+         int var6 = COL_X[Mth.clamp(var5.gridX, 0, COL_X.length - 1)];
+         int var7 = ROW_Y[Mth.clamp(var5.gridY, 0, ROW_Y.length - 1)];
          this.nodeCenters.put(var5.id, new int[]{var6, var7});
          this.springs.put(var5.id, new AddonBranchScreen.HoverSpring());
       }
 
       AddonClientState.ClientBranch var8 = AddonClientState.get(var2);
       this.locallyUnlocked.addAll(var8.unlocked);
-      this.shownWallTier = class_3532.method_15340(Math.max(var8.shownTier, var8.tier(var2)), 1, 5);
+      this.shownWallTier = Mth.clamp(Math.max(var8.shownTier, var8.tier(var2)), 1, 5);
       this.initAmbientMotes();
       this.initButterflies();
    }
@@ -239,8 +239,8 @@ public final class AddonBranchScreen extends class_437 {
       }
    }
 
-   protected void method_25426() {
-      super.method_25426();
+   protected void init() {
+      super.init();
       this.openTimeMs = System.currentTimeMillis();
       this.lastFrameMs = this.openTimeMs;
       this.openSoundsFired.clear();
@@ -255,14 +255,14 @@ public final class AddonBranchScreen extends class_437 {
    }
 
    private void computeLayout() {
-      float var1 = (this.field_22789 - 78.0F) / 370.0F;
-      float var2 = (this.field_22790 - 36.0F) / 244.0F;
-      this.boardScale = class_3532.method_15363(Math.min(var1, var2), 0.5F, 1.15F);
-      this.boardOx = (this.field_22789 - 370.0F * this.boardScale) * 0.5F;
-      this.boardOy = (this.field_22790 - 244.0F * this.boardScale) * 0.5F + 4.0F * this.boardScale;
+      float var1 = (this.width - 78.0F) / 370.0F;
+      float var2 = (this.height - 36.0F) / 244.0F;
+      this.boardScale = Mth.clamp(Math.min(var1, var2), 0.5F, 1.15F);
+      this.boardOx = (this.width - 370.0F * this.boardScale) * 0.5F;
+      this.boardOy = (this.height - 244.0F * this.boardScale) * 0.5F + 4.0F * this.boardScale;
    }
 
-   public boolean method_25421() {
+   public boolean isPauseScreen() {
       return false;
    }
 
@@ -288,7 +288,7 @@ public final class AddonBranchScreen extends class_437 {
          }
       }
 
-      var5 = class_3532.method_15340(var5, 1, 5);
+      var5 = Mth.clamp(var5, 1, 5);
       if (var5 > this.shownWallTier) {
          this.shownWallTier = var5;
          AddonClientState.markLocalTierSeen(this.branch, this.shownWallTier);
@@ -296,25 +296,25 @@ public final class AddonBranchScreen extends class_437 {
       }
    }
 
-   public void method_25419() {
+   public void onClose() {
       if (this.activeWall != null || this.activeTake != null) {
          this.skipAllBranchAnimations();
       }
 
-      if (this.field_22787 != null) {
+      if (this.minecraft != null) {
          this.playUiSound(SND_STONE_HIT, 0.25F, 0.9F);
-         this.field_22787.method_1507(this.parent);
+         this.minecraft.setScreen(this.parent);
       }
    }
 
-   public boolean method_25404(int var1, int var2, int var3) {
+   public boolean keyPressed(int var1, int var2, int var3) {
       if (var1 != 32 && var1 != 257 && var1 != 335
          || this.activeWall == null && this.activeTake == null && !(System.currentTimeMillis() - this.openTimeMs < 1100.0)) {
-         if (SkillsScreen.клавиша != null && SkillsScreen.клавиша.method_1417(var1, var2)) {
-            this.method_25419();
+         if (SkillsScreen.клавиша != null && SkillsScreen.клавиша.matches(var1, var2)) {
+            this.onClose();
             return true;
          } else {
-            return super.method_25404(var1, var2, var3);
+            return super.keyPressed(var1, var2, var3);
          }
       } else {
          this.skipAllBranchAnimations();
@@ -322,9 +322,9 @@ public final class AddonBranchScreen extends class_437 {
       }
    }
 
-   private void playUiSound(class_3414 var1, float var2, float var3) {
-      if (this.field_22787 != null) {
-         this.field_22787.method_1483().method_4873(class_1109.method_4757(var1, var3, var2));
+   private void playUiSound(SoundEvent var1, float var2, float var3) {
+      if (this.minecraft != null) {
+         this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(var1, var3, var2));
       }
    }
 
@@ -334,11 +334,11 @@ public final class AddonBranchScreen extends class_437 {
       }
    }
 
-   public void method_25394(class_332 var1, int var2, int var3, float var4) {
-      this.method_25420(var1, var2, var3, var4);
+   public void render(GuiGraphics var1, int var2, int var3, float var4) {
+      this.renderBackground(var1, var2, var3, var4);
       this.computeLayout();
       long var5 = System.currentTimeMillis();
-      float var7 = class_3532.method_15363((float)(var5 - this.lastFrameMs) / 1000.0F, 0.001F, 0.05F);
+      float var7 = Mth.clamp((float)(var5 - this.lastFrameMs) / 1000.0F, 0.001F, 0.05F);
       this.lastFrameMs = var5;
       double var8 = var5 - this.openTimeMs;
       this.fireOpenSoundOnce("corners", 35.0, var8, () -> this.playUiSound(SND_STONE_HIT, 0.25F, 0.95F));
@@ -399,29 +399,29 @@ public final class AddonBranchScreen extends class_437 {
       double var52 = var51[0];
       double var22 = var51[1];
       boolean var24 = var8 < 360.0;
-      var1.method_51448().method_22903();
-      var1.method_51448().method_46416(this.boardOx, this.boardOy, 0.0F);
-      var1.method_51448().method_22905(this.boardScale, this.boardScale, 1.0F);
+      var1.pose().pushPose();
+      var1.pose().translate(this.boardOx, this.boardOy, 0.0F);
+      var1.pose().scale(this.boardScale, this.boardScale, 1.0F);
       RenderSystem.enableBlend();
       RenderSystem.defaultBlendFunc();
-      var1.method_51448().method_22903();
-      var1.method_51448().method_46416(185.0F, 122.0F, 0.0F);
-      var1.method_51448().method_22905((float)(var52 / 185.0), (float)(var22 / 122.0), 1.0F);
-      var1.method_25293(WINDOW_SHADOW_TEX, -205, -142, 410, 284, 0.0F, 0.0F, 820, 568, 820, 568);
-      var1.method_51448().method_22909();
+      var1.pose().pushPose();
+      var1.pose().translate(185.0F, 122.0F, 0.0F);
+      var1.pose().scale((float)(var52 / 185.0), (float)(var22 / 122.0), 1.0F);
+      var1.blit(WINDOW_SHADOW_TEX, -205, -142, 410, 284, 0.0F, 0.0F, 820, 568, 820, 568);
+      var1.pose().popPose();
       double var25 = 185.0 - var52 + 9.0;
       double var27 = 122.0 - var22 + 9.0;
       double var29 = 185.0 + var52 - 9.0;
       double var31 = 122.0 + var22 - 9.0;
       if (var29 > var25 && var31 > var27) {
-         var1.method_25294(Math.round((float)var25), Math.round((float)var27), Math.round((float)var29), Math.round((float)var31), -15856112);
+         var1.fill(Math.round((float)var25), Math.round((float)var27), Math.round((float)var29), Math.round((float)var31), -15856112);
          int var33 = Math.round(this.boardOx + (float)var25 * this.boardScale);
          int var34 = Math.round(this.boardOy + (float)var27 * this.boardScale);
          int var35 = Math.round(this.boardOx + (float)var29 * this.boardScale);
          int var36 = Math.round(this.boardOy + (float)var31 * this.boardScale);
-         var1.method_44379(var33, var34, var35, var36);
+         var1.enableScissor(var33, var34, var35, var36);
          int var37 = Math.round((float)var27);
-         var1.method_25290(this.themeHeaderTex, 9, var37, 0.0F, 0.0F, 352, 40, 352, 40);
+         var1.blit(this.themeHeaderTex, 9, var37, 0.0F, 0.0F, 352, 40, 352, 40);
          if (!var24) {
             float var38;
             float var39;
@@ -459,14 +459,14 @@ public final class AddonBranchScreen extends class_437 {
                   var40 = 1.0F;
             }
 
-            float var41 = 0.42F + 0.1F * class_3532.method_15374((float)var5 / 280.0F);
-            float var42 = 0.42F + 0.1F * class_3532.method_15374((float)var5 / 280.0F + 1.9F);
+            float var41 = 0.42F + 0.1F * Mth.sin((float)var5 / 280.0F);
+            float var42 = 0.42F + 0.1F * Mth.sin((float)var5 / 280.0F + 1.9F);
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             RenderSystem.setShaderColor(var38, var39, var40, var41);
-            var1.method_25293(MINE_LANTERN_LIGHT, 4, var37 + 23 - 26, 52, 52, 0.0F, 0.0F, 208, 208, 208, 208);
+            var1.blit(MINE_LANTERN_LIGHT, 4, var37 + 23 - 26, 52, 52, 0.0F, 0.0F, 208, 208, 208, 208);
             RenderSystem.setShaderColor(var38, var39, var40, var42);
-            var1.method_25293(MINE_LANTERN_LIGHT, 314, var37 + 23 - 26, 52, 52, 0.0F, 0.0F, 208, 208, 208, 208);
+            var1.blit(MINE_LANTERN_LIGHT, 314, var37 + 23 - 26, 52, 52, 0.0F, 0.0F, 208, 208, 208, 208);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
          }
 
@@ -477,7 +477,7 @@ public final class AddonBranchScreen extends class_437 {
                int var67 = var57 == 4 ? 352 : 1 + (var57 + 1) * 70;
                int var43 = var67 - var65;
                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, (float)smoothstep(var60));
-               var1.method_25293(STEPS_TEX, 9 + var65, 49, var43, 186, var65 * 4, 0.0F, var43 * 4, 744, 1408, 744);
+               var1.blit(STEPS_TEX, 9 + var65, 49, var43, 186, var65 * 4, 0.0F, var43 * 4, 744, 1408, 744);
             }
          }
 
@@ -518,7 +518,7 @@ public final class AddonBranchScreen extends class_437 {
          }
 
          this.renderColumnVeils(var1, var5, var8);
-         var1.method_44380();
+         var1.disableScissor();
       }
 
       if (var8 >= 330.0) {
@@ -526,18 +526,18 @@ public final class AddonBranchScreen extends class_437 {
          int var54 = Math.round(this.boardOy + 49.0F * this.boardScale);
          int var55 = Math.round(this.boardOx + 361.0F * this.boardScale);
          int var56 = Math.round(this.boardOy + 235.0F * this.boardScale);
-         var1.method_44379(var53, var54, var55, var56);
+         var1.enableScissor(var53, var54, var55, var56);
          this.renderWallChains(var1, var5, var8);
-         var1.method_44380();
+         var1.disableScissor();
       }
 
       if (!var24) {
-         var1.method_51448().method_22903();
-         var1.method_51448().method_46416(0.0F, 0.0F, 250.0F);
+         var1.pose().pushPose();
+         var1.pose().translate(0.0F, 0.0F, 250.0F);
          RenderSystem.enableBlend();
          RenderSystem.defaultBlendFunc();
-         var1.method_25290(this.themeFrameTex, -2, -2, 0.0F, 0.0F, 374, 248, 374, 248);
-         var1.method_51448().method_22909();
+         var1.blit(this.themeFrameTex, -2, -2, 0.0F, 0.0F, 374, 248, 374, 248);
+         var1.pose().popPose();
          this.renderSwingingLanterns(var1, var5, var8);
       } else {
          this.drawUnfoldingFrameAndCorners(var1, var52, var22);
@@ -551,12 +551,12 @@ public final class AddonBranchScreen extends class_437 {
          this.renderWallPadlocks(var1, var5, var8);
       }
 
-      var1.method_51448().method_22903();
-      var1.method_51448().method_46416(0.0F, 0.0F, 300.0F);
+      var1.pose().pushPose();
+      var1.pose().translate(0.0F, 0.0F, 300.0F);
       this.renderShardsAndSparks(var1, var5);
       this.renderFloatingHearts(var1, var5);
-      var1.method_51448().method_22909();
-      var1.method_51448().method_22909();
+      var1.pose().popPose();
+      var1.pose().popPose();
       if (this.hoveredWallCol >= 1) {
          this.renderWallLockTooltip(var1, this.hoveredWallCol, var2, var3);
       } else if (this.hoveredSkill != null) {
@@ -566,13 +566,13 @@ public final class AddonBranchScreen extends class_437 {
       }
    }
 
-   private void drawUnfoldingFrameAndCorners(class_332 var1, double var2, double var4) {
+   private void drawUnfoldingFrameAndCorners(GuiGraphics var1, double var2, double var4) {
       int var6 = Math.round((float)(185.0 - var2));
       int var7 = Math.round((float)(122.0 - var4));
       int var8 = Math.round((float)(185.0 + var2));
       int var9 = Math.round((float)(122.0 + var4));
-      var1.method_51448().method_22903();
-      var1.method_51448().method_46416(0.0F, 0.0F, 224.0F);
+      var1.pose().pushPose();
+      var1.pose().translate(0.0F, 0.0F, 224.0F);
 
       int var11 = switch (this.branch) {
          case HERD -> -8696789;
@@ -592,37 +592,37 @@ public final class AddonBranchScreen extends class_437 {
       int var13 = Math.max(0, var8 - var6);
       int var14 = Math.max(0, var9 - var7);
       if (var13 > 18) {
-         var1.method_25294(var6 + 8, var7, var8 - 8, var7 + 9, var12);
-         var1.method_25294(var6 + 8, var7, var8 - 8, var7 + 1, -16119284);
-         var1.method_25294(var6 + 8, var7 + 2, var8 - 8, var7 + 7, var11);
-         var1.method_25294(var6 + 8, var7 + 8, var8 - 8, var7 + 9, -16119284);
-         var1.method_25294(var6 + 8, var9 - 9, var8 - 8, var9, var12);
-         var1.method_25294(var6 + 8, var9 - 9, var8 - 8, var9 - 8, -16119284);
-         var1.method_25294(var6 + 8, var9 - 7, var8 - 8, var9 - 2, var11);
-         var1.method_25294(var6 + 8, var9 - 1, var8 - 8, var9, -16119284);
+         var1.fill(var6 + 8, var7, var8 - 8, var7 + 9, var12);
+         var1.fill(var6 + 8, var7, var8 - 8, var7 + 1, -16119284);
+         var1.fill(var6 + 8, var7 + 2, var8 - 8, var7 + 7, var11);
+         var1.fill(var6 + 8, var7 + 8, var8 - 8, var7 + 9, -16119284);
+         var1.fill(var6 + 8, var9 - 9, var8 - 8, var9, var12);
+         var1.fill(var6 + 8, var9 - 9, var8 - 8, var9 - 8, -16119284);
+         var1.fill(var6 + 8, var9 - 7, var8 - 8, var9 - 2, var11);
+         var1.fill(var6 + 8, var9 - 1, var8 - 8, var9, -16119284);
       }
 
       if (var14 > 18) {
-         var1.method_25294(var6, var7 + 8, var6 + 9, var9 - 8, var12);
-         var1.method_25294(var6, var7 + 8, var6 + 1, var9 - 8, -16119284);
-         var1.method_25294(var6 + 2, var7 + 8, var6 + 7, var9 - 8, var11);
-         var1.method_25294(var6 + 8, var7 + 8, var6 + 9, var9 - 8, -16119284);
-         var1.method_25294(var8 - 9, var7 + 8, var8, var9 - 8, var12);
-         var1.method_25294(var8 - 9, var7 + 8, var8 - 8, var9 - 8, -16119284);
-         var1.method_25294(var8 - 7, var7 + 8, var8 - 2, var9 - 8, var11);
-         var1.method_25294(var8 - 1, var7 + 8, var8, var9 - 8, -16119284);
+         var1.fill(var6, var7 + 8, var6 + 9, var9 - 8, var12);
+         var1.fill(var6, var7 + 8, var6 + 1, var9 - 8, -16119284);
+         var1.fill(var6 + 2, var7 + 8, var6 + 7, var9 - 8, var11);
+         var1.fill(var6 + 8, var7 + 8, var6 + 9, var9 - 8, -16119284);
+         var1.fill(var8 - 9, var7 + 8, var8, var9 - 8, var12);
+         var1.fill(var8 - 9, var7 + 8, var8 - 8, var9 - 8, -16119284);
+         var1.fill(var8 - 7, var7 + 8, var8 - 2, var9 - 8, var11);
+         var1.fill(var8 - 1, var7 + 8, var8, var9 - 8, -16119284);
       }
 
       RenderSystem.enableBlend();
       RenderSystem.defaultBlendFunc();
-      var1.method_25290(this.themeCornerTlTex, var6 - 2, var7 - 2, 0.0F, 0.0F, 24, 24, 24, 24);
-      var1.method_25290(this.themeCornerTrTex, var8 - 22, var7 - 2, 0.0F, 0.0F, 24, 24, 24, 24);
-      var1.method_25290(this.themeCornerBlTex, var6 - 2, var9 - 22, 0.0F, 0.0F, 24, 24, 24, 24);
-      var1.method_25290(this.themeCornerBrTex, var8 - 22, var9 - 22, 0.0F, 0.0F, 24, 24, 24, 24);
-      var1.method_51448().method_22909();
+      var1.blit(this.themeCornerTlTex, var6 - 2, var7 - 2, 0.0F, 0.0F, 24, 24, 24, 24);
+      var1.blit(this.themeCornerTrTex, var8 - 22, var7 - 2, 0.0F, 0.0F, 24, 24, 24, 24);
+      var1.blit(this.themeCornerBlTex, var6 - 2, var9 - 22, 0.0F, 0.0F, 24, 24, 24, 24);
+      var1.blit(this.themeCornerBrTex, var8 - 22, var9 - 22, 0.0F, 0.0F, 24, 24, 24, 24);
+      var1.pose().popPose();
    }
 
-   private void renderCornerProps(class_332 var1, long var2, double var4, double var6, double var8) {
+   private void renderCornerProps(GuiGraphics var1, long var2, double var4, double var6, double var8) {
       boolean var10 = var2 < this.blinkUntilMs;
       double var11 = clamp01((var4 - 330.0) / 180.0);
       double var13 = clamp01((var4 - 610.0) / 180.0);
@@ -631,36 +631,36 @@ public final class AddonBranchScreen extends class_437 {
          byte var16 = 10;
          short var17 = 179;
          if (this.branch == AddonBranch.FRIEND && var11 >= 0.7) {
-            float var18 = 0.56F + 0.14F * class_3532.method_15374((float)var2 / 90.0F) + 0.08F * class_3532.method_15362((float)var2 / 55.0F);
+            float var18 = 0.56F + 0.14F * Mth.sin((float)var2 / 90.0F) + 0.08F * Mth.cos((float)var2 / 55.0F);
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             RenderSystem.setShaderColor(1.0F, 0.58F, 0.2F, var18 * var15);
-            var1.method_25293(MINE_LANTERN_LIGHT, var16 - 24, var17 - 18, 108, 108, 0.0F, 0.0F, 208, 208, 208, 208);
+            var1.blit(MINE_LANTERN_LIGHT, var16 - 24, var17 - 18, 108, 108, 0.0F, 0.0F, 208, 208, 208, 208);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
          }
 
          RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, var15);
-         var1.method_25290(this.themePropBlTex, var16, var17, 0.0F, 0.0F, 68, 56, 68, 56);
+         var1.blit(this.themePropBlTex, var16, var17, 0.0F, 0.0F, 68, 56, 68, 56);
          RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
          if (this.branch == AddonBranch.FRIEND && var11 >= 0.85) {
-            float var40 = class_3532.method_15374((float)var2 / 85.0F);
-            float var19 = class_3532.method_15362((float)var2 / 58.0F);
+            float var40 = Mth.sin((float)var2 / 85.0F);
+            float var19 = Mth.cos((float)var2 / 58.0F);
             int var20 = var16 + 27;
             int var21 = var17 + 36;
             int var22 = 11 + Math.round(var40 * 2.5F);
             int var23 = 7 + Math.round(var19 * 2.0F);
-            var1.method_25294(var20 - 5, var21 - var23, var20 + 1, var21 + 2, -570468078);
-            var1.method_25294(var20 + 5, var21 - var23 + 1, var20 + 11, var21 + 2, -570468078);
-            var1.method_25294(var20 - 3, var21 - var22 + 2, var20 + 9, var21 + 2, -285243876);
-            var1.method_25294(var20 - 1, var21 - var22 + 1, var20 + 7, var21 + 1, -167785926);
-            var1.method_25294(var20 + 1, var21 - var22 + 5 + Math.round(var19), var20 + 5, var21, -1844);
+            var1.fill(var20 - 5, var21 - var23, var20 + 1, var21 + 2, -570468078);
+            var1.fill(var20 + 5, var21 - var23 + 1, var20 + 11, var21 + 2, -570468078);
+            var1.fill(var20 - 3, var21 - var22 + 2, var20 + 9, var21 + 2, -285243876);
+            var1.fill(var20 - 1, var21 - var22 + 1, var20 + 7, var21 + 1, -167785926);
+            var1.fill(var20 + 1, var21 - var22 + 5 + Math.round(var19), var20 + 5, var21, -1844);
 
             for (int var24 = 0; var24 < 4; var24++) {
                float var25 = (float)((var2 + var24 * 340L) % 1360L) / 1360.0F;
-               int var26 = var20 + 3 + Math.round(class_3532.method_15374(var25 * 6.28F + var24 * 1.7F) * 6.5F);
+               int var26 = var20 + 3 + Math.round(Mth.sin(var25 * 6.28F + var24 * 1.7F) * 6.5F);
                int var27 = var21 - 6 - Math.round(var25 * 30.0F);
                int var28 = (int)((1.0F - var25) * 235.0F) << 24;
-               var1.method_25294(var26, var27, var26 + 2, var27 + 2, var28 | (var24 % 2 == 0 ? 16769882 : 16747556));
+               var1.fill(var26, var27, var26 + 2, var27 + 2, var28 | (var24 % 2 == 0 ? 16769882 : 16747556));
             }
          }
       }
@@ -670,7 +670,7 @@ public final class AddonBranchScreen extends class_437 {
          short var38 = 291;
          short var39 = 179;
          RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, var37);
-         var1.method_25290(this.themePropBrTex, var38, var39, 0.0F, 0.0F, 68, 56, 68, 56);
+         var1.blit(this.themePropBrTex, var38, var39, 0.0F, 0.0F, 68, 56, 68, 56);
          RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
          if (this.branch == AddonBranch.FRIEND && var13 >= 0.85) {
             int var41 = var38 + 46;
@@ -680,36 +680,36 @@ public final class AddonBranchScreen extends class_437 {
                for (int var49 : new int[]{-8, 2}) {
                   int var50 = var41 + var49;
                   int var52 = var42 - 1;
-                  var1.method_25294(var50, var52 + 1, var50 + 6, var52 + 2, -862150);
-                  var1.method_25294(var50 + 1, var52 - 1, var50 + 5, var52 + 1, -862150);
-                  var1.method_25294(var50 + 2, var52 - 2, var50 + 4, var52, -2919);
+                  var1.fill(var50, var52 + 1, var50 + 6, var52 + 2, -862150);
+                  var1.fill(var50 + 1, var52 - 1, var50 + 5, var52 + 1, -862150);
+                  var1.fill(var50 + 2, var52 - 2, var50 + 4, var52, -2919);
                }
             } else if (var10) {
-               var1.method_25294(var41 - 8, var42 + 1, var41 - 2, var42 + 2, -3559900);
-               var1.method_25294(var41 + 2, var42 + 1, var41 + 8, var42 + 2, -3559900);
+               var1.fill(var41 - 8, var42 + 1, var41 - 2, var42 + 2, -3559900);
+               var1.fill(var41 + 2, var42 + 1, var41 + 8, var42 + 2, -3559900);
             } else {
                double var45 = var6 - var41;
                double var48 = var8 - var42;
                double var51 = Math.max(1.0, Math.hypot(var45, var48));
-               int var53 = class_3532.method_15340((int)Math.round(var45 / var51 * 1.4), -1, 1);
-               int var54 = class_3532.method_15340((int)Math.round(var48 / var51 * 1.4), -1, 1);
+               int var53 = Mth.clamp((int)Math.round(var45 / var51 * 1.4), -1, 1);
+               int var54 = Mth.clamp((int)Math.round(var48 / var51 * 1.4), -1, 1);
 
                for (int var32 : new int[]{-8, 2}) {
                   int var33 = var41 + var32;
                   int var34 = var42 - 3;
-                  var1.method_25294(var33, var34, var33 + 6, var34 + 6, -862150);
-                  var1.method_25294(var33, var34, var33 + 6, var34 + 1, -3446);
+                  var1.fill(var33, var34, var33 + 6, var34 + 6, -862150);
+                  var1.fill(var33, var34, var33 + 6, var34 + 1, -3446);
                   int var35 = var33 + 2 + var53;
                   int var36 = var34 + 1 + var54;
-                  var1.method_25294(var35, var36, var35 + 2, var36 + 4, -15856110);
-                  var1.method_25294(var33 + 1, var34 + 1, var33 + 2, var34 + 2, -810);
+                  var1.fill(var35, var36, var35 + 2, var36 + 4, -15856110);
+                  var1.fill(var33 + 1, var34 + 1, var33 + 2, var34 + 2, -810);
                }
             }
          }
       }
    }
 
-   private void renderSwingingLanterns(class_332 var1, long var2, double var4) {
+   private void renderSwingingLanterns(GuiGraphics var1, long var2, double var4) {
       double var6 = clamp01((var4 - 320.0) / 260.0);
       if (!(var6 <= 0.0)) {
          float var8 = (float)overshoot(var6, 1.3);
@@ -752,43 +752,43 @@ public final class AddonBranchScreen extends class_437 {
          double var12 = var2 / 1000.0;
 
          for (AddonBranchScreen.VerletLantern var17 : new AddonBranchScreen.VerletLantern[]{this.leftLantern, this.rightLantern}) {
-            var1.method_51448().method_22903();
-            var1.method_51448().method_46416(0.0F, 0.0F, 260.0F);
+            var1.pose().pushPose();
+            var1.pose().translate(0.0F, 0.0F, 260.0F);
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             if (var17.side < 0) {
-               var1.method_25290(MINE_HOOK_LEFT, -11, 150, 0.0F, 0.0F, 11, 8, 11, 8);
+               var1.blit(MINE_HOOK_LEFT, -11, 150, 0.0F, 0.0F, 11, 8, 11, 8);
             } else {
-               var1.method_25290(MINE_HOOK_RIGHT, 370, 150, 0.0F, 0.0F, 11, 8, 11, 8);
+               var1.blit(MINE_HOOK_RIGHT, 370, 150, 0.0F, 0.0F, 11, 8, 11, 8);
             }
 
             for (int var18 = 0; var18 < 3; var18++) {
                double var19 = (var17.x[var18] + var17.x[var18 + 1]) * 0.5;
                double var21 = (var17.y[var18] + var17.y[var18 + 1]) * 0.5;
                float var23 = (float)(Math.atan2(var17.y[var18 + 1] - var17.y[var18], var17.x[var18 + 1] - var17.x[var18]) - (Math.PI / 2));
-               var1.method_51448().method_22903();
-               var1.method_51448().method_46416((float)var19, (float)var21, 0.0F);
-               var1.method_51448().method_22907(class_7833.field_40718.rotation(var23));
-               var1.method_51448().method_22905(var8, var8, 1.0F);
-               class_2960 var24 = var18 % 2 == 0 ? MINE_CHAIN_LINK : MINE_CHAIN_EDGE;
+               var1.pose().pushPose();
+               var1.pose().translate((float)var19, (float)var21, 0.0F);
+               var1.pose().mulPose(Axis.ZP.rotation(var23));
+               var1.pose().scale(var8, var8, 1.0F);
+               Identifier var24 = var18 % 2 == 0 ? MINE_CHAIN_LINK : MINE_CHAIN_EDGE;
                int var25 = var18 % 2 == 0 ? 8 : 4;
-               var1.method_25290(var24, -3, -var25 / 2, 0.0F, 0.0F, 6, var25, 6, var25);
-               var1.method_51448().method_22909();
+               var1.blit(var24, -3, -var25 / 2, 0.0F, 0.0F, 6, var25, 6, var25);
+               var1.pose().popPose();
             }
 
             byte var26 = 4;
             float var27 = (float)(Math.atan2(var17.y[var26] - var17.y[var26 - 1], var17.x[var26] - var17.x[var26 - 1]) - (Math.PI / 2));
-            var1.method_51448().method_22903();
-            var1.method_51448().method_46416((float)var17.x[var26 - 1], (float)var17.y[var26 - 1], 0.0F);
-            var1.method_51448().method_22907(class_7833.field_40718.rotation(var27));
-            var1.method_51448().method_22905(var8, var8, 1.0F);
-            float var20 = 0.55F + 0.14F * class_3532.method_15374((float)(var12 * 3.6 + (var17.side < 0 ? 0.0 : 2.1)));
+            var1.pose().pushPose();
+            var1.pose().translate((float)var17.x[var26 - 1], (float)var17.y[var26 - 1], 0.0F);
+            var1.pose().mulPose(Axis.ZP.rotation(var27));
+            var1.pose().scale(var8, var8, 1.0F);
+            float var20 = 0.55F + 0.14F * Mth.sin((float)(var12 * 3.6 + (var17.side < 0 ? 0.0 : 2.1)));
             RenderSystem.setShaderColor(var9, var10, var11, var20);
-            var1.method_25293(MINE_LANTERN_LIGHT, -46, -26, 92, 92, 0.0F, 0.0F, 208, 208, 208, 208);
+            var1.blit(MINE_LANTERN_LIGHT, -46, -26, 92, 92, 0.0F, 0.0F, 208, 208, 208, 208);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            var1.method_25290(this.themeHangingTex, -13, -2, 0.0F, 0.0F, 26, 34, 26, 34);
-            var1.method_51448().method_22909();
-            var1.method_51448().method_22909();
+            var1.blit(this.themeHangingTex, -13, -2, 0.0F, 0.0F, 26, 34, 26, 34);
+            var1.pose().popPose();
+            var1.pose().popPose();
          }
       }
    }
@@ -808,7 +808,7 @@ public final class AddonBranchScreen extends class_437 {
    private void emitLanternInteraction(float var1, float var2, long var3, boolean var5) {
       switch (this.branch) {
          case HERD:
-            this.playUiSound(class_3417.field_17265, var5 ? 0.3F : 0.16F, 1.55F + this.rng.nextFloat() * 0.18F);
+            this.playUiSound(SoundEvents.BELL_BLOCK, var5 ? 0.3F : 0.16F, 1.55F + this.rng.nextFloat() * 0.18F);
 
             for (int var9 = 0; var9 < (var5 ? 10 : 5); var9++) {
                this.sparks
@@ -827,7 +827,7 @@ public final class AddonBranchScreen extends class_437 {
             }
             break;
          case GARDEN:
-            this.playUiSound(class_3417.field_28567, var5 ? 0.45F : 0.25F, 1.15F + this.rng.nextFloat() * 0.2F);
+            this.playUiSound(SoundEvents.AZALEA_LEAVES_HIT, var5 ? 0.45F : 0.25F, 1.15F + this.rng.nextFloat() * 0.2F);
             int[] var6 = new int[]{-6357146, -4488, -34136, -1};
 
             for (int var13 = 0; var13 < (var5 ? 12 : 6); var13++) {
@@ -865,7 +865,7 @@ public final class AddonBranchScreen extends class_437 {
             }
             break;
          case FISH:
-            this.playUiSound(class_3417.field_15065, var5 ? 0.55F : 0.3F, 1.05F + this.rng.nextFloat() * 0.25F);
+            this.playUiSound(SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, var5 ? 0.55F : 0.3F, 1.05F + this.rng.nextFloat() * 0.25F);
 
             for (int var11 = 0; var11 < (var5 ? 12 : 6); var11++) {
                this.sparks
@@ -884,7 +884,7 @@ public final class AddonBranchScreen extends class_437 {
             }
             break;
          case NETHER:
-            this.playUiSound(class_3417.field_15013, var5 ? 0.28F : 0.15F, 1.35F + this.rng.nextFloat() * 0.25F);
+            this.playUiSound(SoundEvents.FIRECHARGE_USE, var5 ? 0.28F : 0.15F, 1.35F + this.rng.nextFloat() * 0.25F);
 
             for (int var10 = 0; var10 < (var5 ? 14 : 7); var10++) {
                this.sparks
@@ -924,11 +924,11 @@ public final class AddonBranchScreen extends class_437 {
       }
    }
 
-   private void renderButterflies(class_332 var1, float var2, long var3) {
+   private void renderButterflies(GuiGraphics var1, float var2, long var3) {
       if (!this.butterflies.isEmpty()) {
          for (AddonBranchScreen.Butterfly var6 : this.butterflies) {
             var6.x = var6.x + var6.vx * var2;
-            var6.y = var6.y + (var6.vy + class_3532.method_15374((float)var3 / 320.0F + var6.phase) * 16.0F) * var2;
+            var6.y = var6.y + (var6.vy + Mth.sin((float)var3 / 320.0F + var6.phase) * 16.0F) * var2;
             if (var6.x < 22.0F) {
                var6.x = 22.0F;
                var6.vx = Math.abs(var6.vx);
@@ -951,18 +951,18 @@ public final class AddonBranchScreen extends class_437 {
 
             int var7 = Math.round(var6.x);
             int var8 = Math.round(var6.y);
-            boolean var9 = class_3532.method_15374((float)var3 / 68.0F + var6.phase) > 0.0F;
+            boolean var9 = Mth.sin((float)var3 / 68.0F + var6.phase) > 0.0F;
             int var10 = var9 ? -2 : 0;
-            var1.method_25294(var7 - 3, var8 + var10, var7 - 1, var8 + var10 + 3, var6.wingEdge);
-            var1.method_25294(var7 - 2, var8 + var10, var7 - 1, var8 + var10 + 2, var6.wingMain);
-            var1.method_25294(var7 + 1, var8 + var10, var7 + 3, var8 + var10 + 3, var6.wingEdge);
-            var1.method_25294(var7 + 1, var8 + var10, var7 + 2, var8 + var10 + 2, var6.wingMain);
-            var1.method_25294(var7 - 1, var8, var7 + 1, var8 + 2, -15068142);
+            var1.fill(var7 - 3, var8 + var10, var7 - 1, var8 + var10 + 3, var6.wingEdge);
+            var1.fill(var7 - 2, var8 + var10, var7 - 1, var8 + var10 + 2, var6.wingMain);
+            var1.fill(var7 + 1, var8 + var10, var7 + 3, var8 + var10 + 3, var6.wingEdge);
+            var1.fill(var7 + 1, var8 + var10, var7 + 2, var8 + var10 + 2, var6.wingMain);
+            var1.fill(var7 - 1, var8, var7 + 1, var8 + 2, -15068142);
          }
       }
    }
 
-   private void renderFloatingHearts(class_332 var1, long var2) {
+   private void renderFloatingHearts(GuiGraphics var1, long var2) {
       Iterator var4 = this.floatingHearts.iterator();
 
       while (var4.hasNext()) {
@@ -971,23 +971,23 @@ public final class AddonBranchScreen extends class_437 {
          if (var6 > 1.15F) {
             var4.remove();
          } else {
-            float var7 = var5.x0 + var5.vx * var6 + class_3532.method_15374(var6 * 7.0F) * 3.0F;
+            float var7 = var5.x0 + var5.vx * var6 + Mth.sin(var6 * 7.0F) * 3.0F;
             float var8 = var5.y0 + var5.vy * var6;
-            float var9 = 1.0F - class_3532.method_15363((var6 - 0.65F) / 0.5F, 0.0F, 1.0F);
+            float var9 = 1.0F - Mth.clamp((var6 - 0.65F) / 0.5F, 0.0F, 1.0F);
             int var10 = (int)(var9 * 255.0F) << 24;
             int var11 = var10 | var5.col & 16777215;
             int var12 = Math.round(var7);
             int var13 = Math.round(var8);
-            var1.method_25294(var12 - 2, var13 - 1, var12, var13 + 1, var11);
-            var1.method_25294(var12 + 1, var13 - 1, var12 + 3, var13 + 1, var11);
-            var1.method_25294(var12 - 1, var13, var12 + 2, var13 + 2, var11);
-            var1.method_25294(var12, var13 + 2, var12 + 1, var13 + 3, var11);
+            var1.fill(var12 - 2, var13 - 1, var12, var13 + 1, var11);
+            var1.fill(var12 + 1, var13 - 1, var12 + 3, var13 + 1, var11);
+            var1.fill(var12 - 1, var13, var12 + 2, var13 + 2, var11);
+            var1.fill(var12, var13 + 2, var12 + 1, var13 + 3, var11);
          }
       }
    }
 
    private void renderSkillNode(
-      class_332 var1, AddonSkill var2, int var3, int var4, int var5, double var6, double var8, AddonClientState.ClientBranch var10, long var11, double var13
+      GuiGraphics var1, AddonSkill var2, int var3, int var4, int var5, double var6, double var8, AddonClientState.ClientBranch var10, long var11, double var13
    ) {
       double var15 = 420.0 + var2.gridX * 80.0 + var2.gridY * 30.0;
       if (!(var13 < var15)) {
@@ -1017,14 +1017,14 @@ public final class AddonBranchScreen extends class_437 {
                if (var36 >= 0.0 && var36 < 250.0) {
                   double var38 = var36 / 250.0;
                   float var40 = (float)(1.3 + 2.0 * var38);
-                  var33 += class_3532.method_15374((float)(var36 * 0.16)) * var40;
-                  var34 += class_3532.method_15362((float)(var36 * 0.21)) * var40 * 0.65F;
+                  var33 += Mth.sin((float)(var36 * 0.16)) * var40;
+                  var34 += Mth.cos((float)(var36 * 0.21)) * var40 * 0.65F;
                }
             }
 
             if (var2.id.equals(this.shakeSkillId) && var11 < this.shakeLockUntil) {
                float var44 = (float)(this.shakeLockUntil - var11) / 240.0F;
-               var33 += class_3532.method_15374(var44 * 30.0F) * 3.0F * var44;
+               var33 += Mth.sin(var44 * 30.0F) * 3.0F * var44;
             }
 
             float var45 = 0.0F;
@@ -1055,104 +1055,104 @@ public final class AddonBranchScreen extends class_437 {
                }
             }
 
-            var1.method_51448().method_22903();
-            var1.method_51448().method_46416(var4 + var33, var5 + var34, 0.0F);
-            var1.method_51448().method_22905(var26, var26, 1.0F);
+            var1.pose().pushPose();
+            var1.pose().translate(var4 + var33, var5 + var34, 0.0F);
+            var1.pose().scale(var26, var26, 1.0F);
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             if (var32) {
-               float var46 = 0.45F + 0.35F * class_3532.method_15374((float)(var13 / 260.0 + var3));
+               float var46 = 0.45F + 0.35F * Mth.sin((float)(var13 / 260.0 + var3));
                RenderSystem.setShaderColor(1.0F, 0.94F, 0.62F, var46);
-               var1.method_52706(GLOW_SPRITE, -26, -26, 52, 52);
+               var1.blitSprite(GLOW_SPRITE, -26, -26, 52, 52);
                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             }
 
-            var1.method_52706(MEDAL_SHADOW, -21, -19, 42, 42);
+            var1.blitSprite(MEDAL_SHADOW, -21, -19, 42, 42);
             if (var27) {
-               class_2960 var48 = var24 ? MEDAL_GOLD_HOVER : MEDAL_GOLD;
+               Identifier var48 = var24 ? MEDAL_GOLD_HOVER : MEDAL_GOLD;
                float[] var50 = tierMedalTint(var2.gridX);
                RenderSystem.setShaderColor(var50[0], var50[1], var50[2], 1.0F);
-               var1.method_52706(var48, -19, -19, 38, 38);
+               var1.blitSprite(var48, -19, -19, 38, 38);
                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             } else {
-               class_2960 var47 = !var29 && var30 ? (var24 ? MEDAL_EMPTY_HOVER : MEDAL_EMPTY) : (var24 ? MEDAL_LOCKED_HOVER : MEDAL_LOCKED);
-               var1.method_52706(var47, -19, -19, 38, 38);
+               Identifier var47 = !var29 && var30 ? (var24 ? MEDAL_EMPTY_HOVER : MEDAL_EMPTY) : (var24 ? MEDAL_LOCKED_HOVER : MEDAL_LOCKED);
+               var1.blitSprite(var47, -19, -19, 38, 38);
             }
 
             boolean var49 = var29 || !var27 && !var30;
             if (!var49 && var25 > 0.01F) {
-               class_1792[] var51 = FAN_ITEMS.get(var2);
+               Item[] var51 = FAN_ITEMS.get(var2);
                if (var51 != null && var51.length >= 2) {
-                  float var55 = class_3532.method_15363(var25, 0.0F, 1.15F);
-                  var1.method_51448().method_22903();
-                  var1.method_51448().method_46416(-10.5F * var55, -3.5F * var55, 0.0F);
-                  var1.method_51448().method_22907(class_7833.field_40718.rotationDegrees(-24.0F * var55));
-                  var1.method_51448().method_22905(0.76F * var55, 0.76F * var55, 1.0F);
-                  var1.method_51427(new class_1799(var51[0]), -8, -8);
-                  var1.method_51448().method_22909();
-                  var1.method_51448().method_22903();
-                  var1.method_51448().method_46416(10.5F * var55, -3.5F * var55, 0.0F);
-                  var1.method_51448().method_22907(class_7833.field_40718.rotationDegrees(24.0F * var55));
-                  var1.method_51448().method_22905(0.76F * var55, 0.76F * var55, 1.0F);
-                  var1.method_51427(new class_1799(var51[1]), -8, -8);
-                  var1.method_51448().method_22909();
+                  float var55 = Mth.clamp(var25, 0.0F, 1.15F);
+                  var1.pose().pushPose();
+                  var1.pose().translate(-10.5F * var55, -3.5F * var55, 0.0F);
+                  var1.pose().mulPose(Axis.ZP.rotationDegrees(-24.0F * var55));
+                  var1.pose().scale(0.76F * var55, 0.76F * var55, 1.0F);
+                  var1.renderItem(new ItemStack(var51[0]), -8, -8);
+                  var1.pose().popPose();
+                  var1.pose().pushPose();
+                  var1.pose().translate(10.5F * var55, -3.5F * var55, 0.0F);
+                  var1.pose().mulPose(Axis.ZP.rotationDegrees(24.0F * var55));
+                  var1.pose().scale(0.76F * var55, 0.76F * var55, 1.0F);
+                  var1.renderItem(new ItemStack(var51[1]), -8, -8);
+                  var1.pose().popPose();
                }
             }
 
-            var1.method_51448().method_22903();
-            var1.method_51448().method_46416(0.0F, 0.0F, 10.0F);
-            var1.method_51448().method_22905(1.16F, 1.16F, 1.0F);
-            var1.method_51427(new class_1799(var2.iconItem), -8, -8);
-            var1.method_51448().method_22909();
+            var1.pose().pushPose();
+            var1.pose().translate(0.0F, 0.0F, 10.0F);
+            var1.pose().scale(1.16F, 1.16F, 1.0F);
+            var1.renderItem(new ItemStack(var2.iconItem), -8, -8);
+            var1.pose().popPose();
             if (var49) {
-               var1.method_51448().method_22903();
-               var1.method_51448().method_46416(0.0F, 0.0F, 200.0F);
-               var1.method_25294(-14, -14, 14, 14, -1727197932);
+               var1.pose().pushPose();
+               var1.pose().translate(0.0F, 0.0F, 200.0F);
+               var1.fill(-14, -14, 14, 14, -1727197932);
                if (var29) {
                   RenderSystem.enableBlend();
                   RenderSystem.defaultBlendFunc();
-                  var1.method_52706(SMALL_LOCK_SPRITE, -5, -7, 10, 14);
+                  var1.blitSprite(SMALL_LOCK_SPRITE, -5, -7, 10, 14);
                }
 
-               var1.method_51448().method_22909();
+               var1.pose().popPose();
             }
 
             if (var27) {
                long var52 = (var11 + var3 * 670L) % 4200L;
                if (var52 < 380L) {
                   float var56 = (float)var52 / 380.0F;
-                  int var59 = Math.round(class_3532.method_16439(var56, -14.0F, 14.0F));
-                  var1.method_51448().method_22903();
-                  var1.method_51448().method_46416(0.0F, 0.0F, 205.0F);
-                  var1.method_25294(var59 - 2, -13, var59 + 2, 13, 1157626056);
-                  var1.method_51448().method_22909();
+                  int var59 = Math.round(Mth.lerp(var56, -14.0F, 14.0F));
+                  var1.pose().pushPose();
+                  var1.pose().translate(0.0F, 0.0F, 205.0F);
+                  var1.fill(var59 - 2, -13, var59 + 2, 13, 1157626056);
+                  var1.pose().popPose();
                }
             }
 
             if (var32) {
-               float var53 = class_3532.method_15374((float)(var13 / 210.0 + var3)) * 1.8F;
-               var1.method_51448().method_22903();
-               var1.method_51448().method_46416(0.0F, var53, 210.0F);
+               float var53 = Mth.sin((float)(var13 / 210.0 + var3)) * 1.8F;
+               var1.pose().pushPose();
+               var1.pose().translate(0.0F, var53, 210.0F);
                RenderSystem.enableBlend();
                RenderSystem.defaultBlendFunc();
-               var1.method_52706(PLUS_SPRITE, 8, -19, 11, 11);
-               var1.method_51448().method_22909();
+               var1.blitSprite(PLUS_SPRITE, 8, -19, 11, 11);
+               var1.pose().popPose();
             }
 
             if (var45 > 0.02F) {
                int var54 = (int)(var45 * 215.0F) << 24;
-               var1.method_51448().method_22903();
-               var1.method_51448().method_46416(0.0F, 0.0F, 215.0F);
-               var1.method_25294(-16, -16, 16, 16, var54 | 16775372);
-               var1.method_51448().method_22909();
+               var1.pose().pushPose();
+               var1.pose().translate(0.0F, 0.0F, 215.0F);
+               var1.fill(-16, -16, 16, 16, var54 | 16775372);
+               var1.pose().popPose();
             }
 
-            var1.method_51448().method_22909();
+            var1.pose().popPose();
          }
       }
    }
 
-   private void renderColumnVeils(class_332 var1, long var2, double var4) {
+   private void renderColumnVeils(GuiGraphics var1, long var2, double var4) {
       for (int var6 = 1; var6 <= 4; var6++) {
          double var7 = clamp01((var4 - (330.0 + var6 * 70.0)) / 180.0);
          if (!(var7 <= 0.0)) {
@@ -1172,18 +1172,18 @@ public final class AddonBranchScreen extends class_437 {
             var9 *= (float)smoothstep(var7);
             if (var9 > 0.01F) {
                int var15 = (int)(var9 * 255.0F) << 24 | 394762;
-               var1.method_51448().method_22903();
-               var1.method_51448().method_46416(0.0F, 0.0F, 225.0F);
-               var1.method_25294(COL_LEFT[var6], 49, COL_RIGHT[var6], 235, var15);
-               var1.method_51448().method_22909();
+               var1.pose().pushPose();
+               var1.pose().translate(0.0F, 0.0F, 225.0F);
+               var1.fill(COL_LEFT[var6], 49, COL_RIGHT[var6], 235, var15);
+               var1.pose().popPose();
             }
          }
       }
    }
 
-   private void renderWallChains(class_332 var1, long var2, double var4) {
-      var1.method_51448().method_22903();
-      var1.method_51448().method_46416(0.0F, 0.0F, 240.0F);
+   private void renderWallChains(GuiGraphics var1, long var2, double var4) {
+      var1.pose().pushPose();
+      var1.pose().translate(0.0F, 0.0F, 240.0F);
       RenderSystem.enableBlend();
       RenderSystem.defaultBlendFunc();
 
@@ -1212,18 +1212,18 @@ public final class AddonBranchScreen extends class_437 {
             int var18 = Math.round((float)var9);
 
             for (int var14 = var18 - 12; var14 > 37; var14 -= 12) {
-               var1.method_25290(CHAIN_TEX, var12, var14, 0.0F, 0.0F, 6, 12, 6, 12);
+               var1.blit(CHAIN_TEX, var12, var14, 0.0F, 0.0F, 6, 12, 6, 12);
             }
          }
       }
 
       RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-      var1.method_51448().method_22909();
+      var1.pose().popPose();
    }
 
-   private void renderWallPadlocks(class_332 var1, long var2, double var4) {
-      var1.method_51448().method_22903();
-      var1.method_51448().method_46416(0.0F, 0.0F, 275.0F);
+   private void renderWallPadlocks(GuiGraphics var1, long var2, double var4) {
+      var1.pose().pushPose();
+      var1.pose().translate(0.0F, 0.0F, 275.0F);
 
       for (int var6 = 1; var6 <= 4; var6++) {
          double var7 = clamp01((var4 - (330.0 + var6 * 70.0)) / 180.0);
@@ -1237,8 +1237,8 @@ public final class AddonBranchScreen extends class_437 {
                   var9 = true;
                   double var14 = var12 / 450.0;
                   float var16 = (float)(1.5 + 2.4 * var14);
-                  var10 = class_3532.method_15374((float)(var12 * 0.19)) * var16;
-                  var11 = class_3532.method_15362((float)(var12 * 0.25)) * var16 * 0.7F;
+                  var10 = Mth.sin((float)(var12 * 0.19)) * var16;
+                  var11 = Mth.cos((float)(var12 * 0.25)) * var16 * 0.7F;
                }
             } else if (this.isWallClosedVisual(var6)) {
                var9 = true;
@@ -1250,42 +1250,42 @@ public final class AddonBranchScreen extends class_437 {
                boolean var23 = this.hoveredWallCol == var6;
                if (this.shakeWallCol == var6 && var2 < this.shakeLockUntil) {
                   float var15 = (float)(this.shakeLockUntil - var2) / 240.0F;
-                  var10 += class_3532.method_15374(var15 * 30.0F) * 3.0F * var15;
+                  var10 += Mth.sin(var15 * 30.0F) * 3.0F * var15;
                }
 
                int var24 = COL_LEFT[var6];
                float var25 = (float)smoothstep(var7) * (var23 ? 1.12F : 1.0F);
-               var1.method_51448().method_22903();
-               var1.method_51448().method_46416(var24 + var10, 142.0F + var11, 0.0F);
-               var1.method_51448().method_22905(var25, var25, 1.0F);
+               var1.pose().pushPose();
+               var1.pose().translate(var24 + var10, 142.0F + var11, 0.0F);
+               var1.pose().scale(var25, var25, 1.0F);
                RenderSystem.enableBlend();
                RenderSystem.defaultBlendFunc();
                if (var13 == 0) {
-                  float var17 = 0.55F + 0.35F * class_3532.method_15374((float)var2 / 180.0F);
+                  float var17 = 0.55F + 0.35F * Mth.sin((float)var2 / 180.0F);
                   RenderSystem.setShaderColor(1.0F, 0.9F, 0.45F, var17);
-                  var1.method_52706(GLOW_SPRITE, -22, -22, 44, 44);
+                  var1.blitSprite(GLOW_SPRITE, -22, -22, 44, 44);
                   RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                }
 
-               var1.method_25290(WALL_LOCK_TEX, -10, -14, 0.0F, 0.0F, 20, 28, 20, 28);
-               var1.method_25294(-7, -1, 7, 11, -6380113);
-               var1.method_25294(-6, 0, 6, 10, -5195838);
+               var1.blit(WALL_LOCK_TEX, -10, -14, 0.0F, 0.0F, 20, 28, 20, 28);
+               var1.fill(-7, -1, 7, 11, -6380113);
+               var1.fill(-6, 0, 6, 10, -5195838);
                String var26 = String.valueOf(var13);
-               int var18 = this.field_22793.method_1727(var26);
+               int var18 = this.font.width(var26);
                int var19 = -var18 / 2;
                byte var20 = 1;
                int var21 = var13 == 0 ? -8323296 : -1;
-               var1.method_51433(this.field_22793, var26, var19 - 1, var20, -16777216, false);
-               var1.method_51433(this.field_22793, var26, var19 + 1, var20, -16777216, false);
-               var1.method_51433(this.field_22793, var26, var19, var20 - 1, -16777216, false);
-               var1.method_51433(this.field_22793, var26, var19, var20 + 1, -16777216, false);
-               var1.method_51433(this.field_22793, var26, var19, var20, var21, false);
-               var1.method_51448().method_22909();
+               var1.drawString(this.font, var26, var19 - 1, var20, -16777216, false);
+               var1.drawString(this.font, var26, var19 + 1, var20, -16777216, false);
+               var1.drawString(this.font, var26, var19, var20 - 1, -16777216, false);
+               var1.drawString(this.font, var26, var19, var20 + 1, -16777216, false);
+               var1.drawString(this.font, var26, var19, var20, var21, false);
+               var1.pose().popPose();
             }
          }
       }
 
-      var1.method_51448().method_22909();
+      var1.pose().popPose();
    }
 
    private void tickTakeAnim(long var1) {
@@ -1293,7 +1293,7 @@ public final class AddonBranchScreen extends class_437 {
          double var3 = var1 - this.activeTake.t0;
          if (!this.activeTake.chimePlayed && var3 >= 30.0) {
             this.activeTake.chimePlayed = true;
-            this.playUiSound(class_3417.field_14627, 0.24F, 1.12F);
+            this.playUiSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.24F, 1.12F);
          }
 
          if (var3 >= 760.0) {
@@ -1322,7 +1322,7 @@ public final class AddonBranchScreen extends class_437 {
 
          if (!this.activeWall.chainSoundPlayed && var3 >= 530.0) {
             this.activeWall.chainSoundPlayed = true;
-            this.playUiSound(class_3417.field_24065, 0.68F, 1.12F);
+            this.playUiSound(SoundEvents.CHAIN_BREAK, 0.68F, 1.12F);
          }
 
          boolean var5 = var3 > 1530.0;
@@ -1376,14 +1376,14 @@ public final class AddonBranchScreen extends class_437 {
       }
    }
 
-   public boolean method_25402(double var1, double var3, int var5) {
+   public boolean mouseClicked(double var1, double var3, int var5) {
       if (this.activeWall != null || this.activeTake != null) {
          this.skipAllBranchAnimations();
          return true;
       }
 
       if (var5 != 0) {
-         return super.method_25402(var1, var3, var5);
+         return super.mouseClicked(var1, var3, var5);
       }
 
       long var6 = System.currentTimeMillis();
@@ -1424,7 +1424,7 @@ public final class AddonBranchScreen extends class_437 {
 
          return true;
       } else if (this.branch == AddonBranch.HERD && var8 >= 12.0 && var8 <= 76.0 && var10 >= 183.0 && var10 <= 235.0) {
-         this.playUiSound(class_3417.field_14720, 0.35F, 1.15F);
+         this.playUiSound(SoundEvents.GRASS_HIT, 0.35F, 1.15F);
 
          for (int var27 = 0; var27 < 10; var27++) {
             this.sparks
@@ -1444,7 +1444,7 @@ public final class AddonBranchScreen extends class_437 {
 
          return true;
       } else if (this.branch == AddonBranch.GARDEN && var8 >= 12.0 && var8 <= 76.0 && var10 >= 183.0 && var10 <= 235.0) {
-         this.playUiSound(class_3417.field_28567, 0.4F, 1.1F);
+         this.playUiSound(SoundEvents.AZALEA_LEAVES_HIT, 0.4F, 1.1F);
          int[] var26 = new int[]{-8656770, -7335, -36712, -10303233};
 
          for (int var31 = 0; var31 < 12; var31++) {
@@ -1521,7 +1521,7 @@ public final class AddonBranchScreen extends class_437 {
                }
             }
 
-            return super.method_25402(var1, var3, var5);
+            return super.mouseClicked(var1, var3, var5);
          }
       } else {
          return true;
@@ -1571,8 +1571,8 @@ public final class AddonBranchScreen extends class_437 {
       for (int var6 = 0; var6 < 32; var6++) {
          float var7 = (float)(var6 * (Math.PI / 16) + (this.rng.nextFloat() - 0.5F) * 0.22F);
          float var8 = 46.0F + this.rng.nextFloat() * 88.0F;
-         float var9 = class_3532.method_15362(var7) * var8;
-         float var10 = class_3532.method_15374(var7) * var8 - 22.0F;
+         float var9 = Mth.cos(var7) * var8;
+         float var10 = Mth.sin(var7) * var8 - 22.0F;
          float var11 = 0.45F + this.rng.nextFloat() * 0.38F;
          int var12 = this.rng.nextFloat() < 0.45F ? 3 : 2;
          this.sparks.add(new AddonBranchScreen.Spark(var1, var2, var9, var10, var11, var12, var5[this.rng.nextInt(var5.length)], var3));
@@ -1600,8 +1600,8 @@ public final class AddonBranchScreen extends class_437 {
                new AddonBranchScreen.Spark(
                   var1,
                   var2,
-                  class_3532.method_15362(var15) * var16,
-                  class_3532.method_15374(var15) * var16 - 16.0F,
+                  Mth.cos(var15) * var16,
+                  Mth.sin(var15) * var16 - 16.0F,
                   0.45F,
                   2,
                   var14 % 2 == 0 ? -2904 : this.branch.accentColor,
@@ -1611,9 +1611,9 @@ public final class AddonBranchScreen extends class_437 {
       }
    }
 
-   private void renderAmbientMotes(class_332 var1, float var2, long var3) {
+   private void renderAmbientMotes(GuiGraphics var1, float var2, long var3) {
       for (AddonBranchScreen.AmbientMote var6 : this.ambientMotes) {
-         var6.x = var6.x + (var6.vx + class_3532.method_15374((float)var3 / 900.0F + var6.phase) * 4.0F) * var2;
+         var6.x = var6.x + (var6.vx + Mth.sin((float)var3 / 900.0F + var6.phase) * 4.0F) * var2;
          var6.y = var6.y + var6.vy * var2;
          if (var6.x < 14.0F) {
             var6.x = 354.0F;
@@ -1631,15 +1631,15 @@ public final class AddonBranchScreen extends class_437 {
             var6.y = 53.0F;
          }
 
-         float var7 = 0.24F + 0.2F * class_3532.method_15374((float)var3 / 500.0F + var6.phase);
+         float var7 = 0.24F + 0.2F * Mth.sin((float)var3 / 500.0F + var6.phase);
          int var8 = (int)(var7 * 255.0F) << 24 | var6.rgb & 16777215;
          int var9 = Math.round(var6.x);
          int var10 = Math.round(var6.y);
-         var1.method_25294(var9, var10, var9 + var6.size, var10 + var6.size, var8);
+         var1.fill(var9, var10, var9 + var6.size, var10 + var6.size, var8);
       }
    }
 
-   private void renderPipePulses(class_332 var1, long var2) {
+   private void renderPipePulses(GuiGraphics var1, long var2) {
       Iterator var4 = this.pipePulses.iterator();
 
       while (var4.hasNext()) {
@@ -1652,14 +1652,14 @@ public final class AddonBranchScreen extends class_437 {
                float[] var7 = samplePipePoint(var5.x1, var5.y1, var5.x2, var5.y2, var6);
                int var8 = Math.round(var7[0]);
                int var9 = Math.round(var7[1]);
-               var1.method_25294(var8 - 4, var9 - 4, var8 + 5, var9 + 5, 1996488704 | this.branch.accentColor & 16777215);
-               var1.method_25294(var8 - 2, var9 - 2, var8 + 3, var9 + 3, -1854);
+               var1.fill(var8 - 4, var9 - 4, var8 + 5, var9 + 5, 1996488704 | this.branch.accentColor & 16777215);
+               var1.fill(var8 - 2, var9 - 2, var8 + 3, var9 + 3, -1854);
             }
          }
       }
    }
 
-   private void renderShardsAndSparks(class_332 var1, long var2) {
+   private void renderShardsAndSparks(GuiGraphics var1, long var2) {
       Iterator var4 = this.shards.iterator();
 
       while (var4.hasNext()) {
@@ -1670,12 +1670,12 @@ public final class AddonBranchScreen extends class_437 {
          } else {
             float var7 = var5.x0 + var5.vx * var6;
             float var8 = var5.y0 + var5.vy * var6 + 450.0F * var6 * var6;
-            float var9 = 1.0F - class_3532.method_15363((var6 - 0.48F) / 0.37F, 0.0F, 1.0F);
+            float var9 = 1.0F - Mth.clamp((var6 - 0.48F) / 0.37F, 0.0F, 1.0F);
             int var10 = (int)(var9 * 255.0F) << 24 | var5.rgb & 16777215;
             int var11 = Math.round(var7);
             int var12 = Math.round(var8);
-            var1.method_25294(var11, var12, var11 + var5.w, var12 + var5.h, var10);
-            var1.method_25294(var11, var12, var11 + var5.w, var12 + 1, (int)(var9 * 180.0F) << 24 | 1381656);
+            var1.fill(var11, var12, var11 + var5.w, var12 + var5.h, var10);
+            var1.fill(var11, var12, var11 + var5.w, var12 + 1, (int)(var9 * 180.0F) << 24 | 1381656);
          }
       }
 
@@ -1693,26 +1693,26 @@ public final class AddonBranchScreen extends class_437 {
             int var20 = (int)(var19 * 255.0F) << 24 | var15.rgb & 16777215;
             int var21 = Math.round(var17);
             int var13 = Math.round(var18);
-            var1.method_25294(var21, var13, var21 + var15.size, var13 + var15.size, var20);
+            var1.fill(var21, var13, var21 + var15.size, var13 + var15.size, var20);
          }
       }
    }
 
-   private static void drawShockwaveRing(class_332 var0, int var1, int var2, float var3, float var4, int var5) {
-      int var6 = (int)(class_3532.method_15363(var4, 0.0F, 1.0F) * 215.0F) << 24 | var5 & 16777215;
+   private static void drawShockwaveRing(GuiGraphics var0, int var1, int var2, float var3, float var4, int var5) {
+      int var6 = (int)(Mth.clamp(var4, 0.0F, 1.0F) * 215.0F) << 24 | var5 & 16777215;
       byte var7 = 28;
 
       for (int var8 = 0; var8 < var7; var8++) {
          float var9 = (float)(var8 * ((Math.PI * 2) / var7));
-         int var10 = var1 + Math.round(class_3532.method_15362(var9) * var3);
-         int var11 = var2 + Math.round(class_3532.method_15374(var9) * var3);
-         var0.method_25294(var10 - 1, var11 - 1, var10 + 1, var11 + 1, var6);
+         int var10 = var1 + Math.round(Mth.cos(var9) * var3);
+         int var11 = var2 + Math.round(Mth.sin(var9) * var3);
+         var0.fill(var10 - 1, var11 - 1, var10 + 1, var11 + 1, var6);
       }
    }
 
    private static float[] samplePipePoint(int var0, int var1, int var2, int var3, float var4) {
       if (var1 == var3) {
-         return new float[]{class_3532.method_16439(var4, var0, var2), var1};
+         return new float[]{Mth.lerp(var4, var0, var2), var1};
       }
 
       int var5 = (var0 + var2) / 2;
@@ -1722,16 +1722,16 @@ public final class AddonBranchScreen extends class_437 {
       float var9 = Math.max(1.0F, var6 + var7 + var8);
       float var10 = var4 * var9;
       if (var10 <= var6) {
-         return new float[]{class_3532.method_16439(var10 / Math.max(1.0F, var6), var0, var5), var1};
+         return new float[]{Mth.lerp(var10 / Math.max(1.0F, var6), var0, var5), var1};
       }
 
       var10 -= var6;
       if (var10 <= var7) {
-         return new float[]{var5, class_3532.method_16439(var10 / Math.max(1.0F, var7), var1, var3)};
+         return new float[]{var5, Mth.lerp(var10 / Math.max(1.0F, var7), var1, var3)};
       }
 
       var10 -= var7;
-      return new float[]{class_3532.method_16439(var10 / Math.max(1.0F, var8), var5, var2), var3};
+      return new float[]{Mth.lerp(var10 / Math.max(1.0F, var8), var5, var2), var3};
    }
 
    private static double clamp01(double var0) {
@@ -1796,10 +1796,10 @@ public final class AddonBranchScreen extends class_437 {
       };
    }
 
-   private void drawTitlePlaque(class_332 var1, String var2, double var3) {
+   private void drawTitlePlaque(GuiGraphics var1, String var2, double var3) {
       double var5 = clamp01((var3 - 250.0) / 420.0);
-      float var7 = (float)class_3532.method_16436(overshoot(var5, 1.4), -32.0, -10.0);
-      int var8 = this.field_22793.method_1727(var2);
+      float var7 = (float)Mth.lerp(overshoot(var5, 1.4), -32.0, -10.0);
+      int var8 = this.font.width(var2);
       float var9 = 1.25F;
       int var10 = Math.round(var8 * var9);
       int var11 = Math.max(114, var10 + 48);
@@ -1848,103 +1848,103 @@ public final class AddonBranchScreen extends class_437 {
             var17 = -14545354;
       }
 
-      var1.method_51448().method_22903();
-      var1.method_51448().method_46416(0.0F, var7, 275.0F);
-      var1.method_25294(var12, 0, var13, 26, -16777216);
-      var1.method_25294(var12 + 1, 1, var13 - 1, 25, var14);
-      var1.method_25294(var12 + 2, 2, var13 - 2, 24, var15);
-      var1.method_25294(var12 + 3, 3, var13 - 3, 23, var16);
-      var1.method_25294(var12 + 4, 4, var13 - 4, 22, var17);
+      var1.pose().pushPose();
+      var1.pose().translate(0.0F, var7, 275.0F);
+      var1.fill(var12, 0, var13, 26, -16777216);
+      var1.fill(var12 + 1, 1, var13 - 1, 25, var14);
+      var1.fill(var12 + 2, 2, var13 - 2, 24, var15);
+      var1.fill(var12 + 3, 3, var13 - 3, 23, var16);
+      var1.fill(var12 + 4, 4, var13 - 4, 22, var17);
       RenderSystem.enableBlend();
       RenderSystem.defaultBlendFunc();
-      var1.method_25290(this.themePlaqueIconTex, var12 + 6, 6, 0.0F, 0.0F, 14, 14, 14, 14);
-      var1.method_25290(this.themePlaqueIconTex, var13 - 20, 6, 0.0F, 0.0F, 14, 14, 14, 14);
-      var1.method_51448().method_22903();
-      var1.method_51448().method_46416(185.0F, 8.0F, 0.0F);
-      var1.method_51448().method_22905(var9, var9, 1.0F);
-      var1.method_25300(this.field_22793, var2, 0, 0, -1);
-      var1.method_51448().method_22909();
-      var1.method_51448().method_22909();
+      var1.blit(this.themePlaqueIconTex, var12 + 6, 6, 0.0F, 0.0F, 14, 14, 14, 14);
+      var1.blit(this.themePlaqueIconTex, var13 - 20, 6, 0.0F, 0.0F, 14, 14, 14, 14);
+      var1.pose().pushPose();
+      var1.pose().translate(185.0F, 8.0F, 0.0F);
+      var1.pose().scale(var9, var9, 1.0F);
+      var1.drawCenteredString(this.font, var2, 0, 0, -1);
+      var1.pose().popPose();
+      var1.pose().popPose();
    }
 
-   private void drawXpBar(class_332 var1, AddonClientState.ClientBranch var2) {
+   private void drawXpBar(GuiGraphics var1, AddonClientState.ClientBranch var2) {
       byte var3 = 94;
       byte var4 = 38;
-      var1.method_52706(XP_BG, var3, var4, 182, 5);
+      var1.blitSprite(XP_BG, var3, var4, 182, 5);
       int var5 = Math.round(182.0F * var2.xpFraction(this.branch));
       if (var5 > 0) {
-         var1.method_52708(XP_FILL, 182, 5, 0, 0, var3, var4, var5, 5);
+         var1.blitSprite(XP_FILL, 182, 5, 0, 0, var3, var4, var5, 5);
       }
 
       String var6 = String.valueOf(var2.level);
-      int var7 = 185 - this.field_22793.method_1727(var6) / 2;
+      int var7 = 185 - this.font.width(var6) / 2;
       byte var8 = 26;
-      var1.method_51433(this.field_22793, var6, var7 - 1, var8, -16777216, false);
-      var1.method_51433(this.field_22793, var6, var7 + 1, var8, -16777216, false);
-      var1.method_51433(this.field_22793, var6, var7, var8 - 1, -16777216, false);
-      var1.method_51433(this.field_22793, var6, var7, var8 + 1, -16777216, false);
-      var1.method_51433(this.field_22793, var6, var7, var8, -8323296, false);
+      var1.drawString(this.font, var6, var7 - 1, var8, -16777216, false);
+      var1.drawString(this.font, var6, var7 + 1, var8, -16777216, false);
+      var1.drawString(this.font, var6, var7, var8 - 1, -16777216, false);
+      var1.drawString(this.font, var6, var7, var8 + 1, -16777216, false);
+      var1.drawString(this.font, var6, var7, var8, -8323296, false);
       int var9 = this.availablePointsVisual(var2);
       if (var9 > 0) {
          String var10 = "Очки: " + var9;
-         int var11 = 264 - this.field_22793.method_1727(var10);
+         int var11 = 264 - this.font.width(var10);
          byte var12 = 24;
-         var1.method_51433(this.field_22793, var10, var11 - 1, var12, -16777216, false);
-         var1.method_51433(this.field_22793, var10, var11 + 1, var12, -16777216, false);
-         var1.method_51433(this.field_22793, var10, var11, var12 - 1, -16777216, false);
-         var1.method_51433(this.field_22793, var10, var11, var12 + 1, -16777216, false);
-         var1.method_51433(this.field_22793, var10, var11, var12, -8323296, false);
+         var1.drawString(this.font, var10, var11 - 1, var12, -16777216, false);
+         var1.drawString(this.font, var10, var11 + 1, var12, -16777216, false);
+         var1.drawString(this.font, var10, var11, var12 - 1, -16777216, false);
+         var1.drawString(this.font, var10, var11, var12 + 1, -16777216, false);
+         var1.drawString(this.font, var10, var11, var12, -8323296, false);
       }
    }
 
-   private static void drawPipe(class_332 var0, int var1, int var2, int var3, int var4, boolean var5) {
+   private static void drawPipe(GuiGraphics var0, int var1, int var2, int var3, int var4, boolean var5) {
       int var6 = -435681270;
       int var7 = var5 ? -657928 : -10921630;
       if (var2 == var4) {
          int var8 = Math.min(var1, var3);
          int var9 = Math.max(var1, var3);
-         var0.method_25294(var8, var2 - 2, var9, var2 + 3, var6);
-         var0.method_25294(var8, var2 - 1, var9, var2 + 2, var7);
+         var0.fill(var8, var2 - 2, var9, var2 + 3, var6);
+         var0.fill(var8, var2 - 1, var9, var2 + 2, var7);
       } else {
          int var10 = (var1 + var3) / 2;
-         var0.method_25294(Math.min(var1, var10) - 2, var2 - 2, Math.max(var1, var10) + 3, var2 + 3, var6);
-         var0.method_25294(var10 - 2, Math.min(var2, var4) - 2, var10 + 3, Math.max(var2, var4) + 3, var6);
-         var0.method_25294(Math.min(var10, var3) - 2, var4 - 2, Math.max(var10, var3) + 3, var4 + 3, var6);
-         var0.method_25294(Math.min(var1, var10) - 1, var2 - 1, Math.max(var1, var10) + 2, var2 + 2, var7);
-         var0.method_25294(var10 - 1, Math.min(var2, var4) - 1, var10 + 2, Math.max(var2, var4) + 2, var7);
-         var0.method_25294(Math.min(var10, var3) - 1, var4 - 1, Math.max(var10, var3) + 2, var4 + 2, var7);
+         var0.fill(Math.min(var1, var10) - 2, var2 - 2, Math.max(var1, var10) + 3, var2 + 3, var6);
+         var0.fill(var10 - 2, Math.min(var2, var4) - 2, var10 + 3, Math.max(var2, var4) + 3, var6);
+         var0.fill(Math.min(var10, var3) - 2, var4 - 2, Math.max(var10, var3) + 3, var4 + 3, var6);
+         var0.fill(Math.min(var1, var10) - 1, var2 - 1, Math.max(var1, var10) + 2, var2 + 2, var7);
+         var0.fill(var10 - 1, Math.min(var2, var4) - 1, var10 + 2, Math.max(var2, var4) + 2, var7);
+         var0.fill(Math.min(var10, var3) - 1, var4 - 1, Math.max(var10, var3) + 2, var4 + 2, var7);
       }
    }
 
-   private void renderWallLockTooltip(class_332 var1, int var2, int var3, int var4) {
+   private void renderWallLockTooltip(GuiGraphics var1, int var2, int var3, int var4) {
       int var5 = var2 + 1;
       int var6 = AddonSkillsData.remainingForTier(this.branch, this.locallyUnlocked, var5);
       ArrayList var7 = new ArrayList();
       short var8 = 210;
       if (var6 == 0) {
          var7.addAll(
-            this.field_22793
-               .method_1728(
-                  class_2561.method_43470("Ступень " + var5 + " готова!").method_27695(new class_124[]{class_124.field_1065, class_124.field_1067}), var8
+            this.font
+               .split(
+                  Component.literal("Ступень " + var5 + " готова!").withStyle(new ChatFormatting[]{ChatFormatting.GOLD, ChatFormatting.BOLD}), var8
                )
          );
-         var7.addAll(this.field_22793.method_1728(class_2561.method_43470("Нажми, чтобы сломать замок").method_27692(class_124.field_1060), var8));
+         var7.addAll(this.font.split(Component.literal("Нажми, чтобы сломать замок").withStyle(ChatFormatting.GREEN), var8));
       } else {
          var7.addAll(
-            this.field_22793
-               .method_1728(
-                  class_2561.method_43470("Ступень " + var5 + " заперта").method_27695(new class_124[]{class_124.field_1080, class_124.field_1067}), var8
+            this.font
+               .split(
+                  Component.literal("Ступень " + var5 + " заперта").withStyle(new ChatFormatting[]{ChatFormatting.GRAY, ChatFormatting.BOLD}), var8
                )
          );
          var7.addAll(
-            this.field_22793.method_1728(class_2561.method_43470("Открой ещё навыков до этой стены: " + var6).method_27692(class_124.field_1061), var8)
+            this.font.split(Component.literal("Открой ещё навыков до этой стены: " + var6).withStyle(ChatFormatting.RED), var8)
          );
       }
 
-      var1.method_51447(this.field_22793, var7, var3, var4);
+      var1.setTooltipForNextFrame(this.font, var7, var3, var4);
    }
 
-   private void renderSkillTooltip(class_332 var1, AddonSkill var2, AddonClientState.ClientBranch var3, int var4, int var5) {
+   private void renderSkillTooltip(GuiGraphics var1, AddonSkill var2, AddonClientState.ClientBranch var3, int var4, int var5) {
       boolean var6 = this.locallyUnlocked.contains(var2.id);
       boolean var7 = this.isWallClosedVisual(var2.gridX);
       int var8 = AddonSkillsData.remainingForTier(this.branch, this.locallyUnlocked, var2.tier);
@@ -1953,67 +1953,67 @@ public final class AddonBranchScreen extends class_437 {
       ArrayList var11 = new ArrayList();
       short var12 = 215;
       var11.addAll(
-         this.field_22793
-            .method_1728(
-               class_2561.method_43470(var2.title).method_27695(new class_124[]{var7 ? class_124.field_1080 : class_124.field_1068, class_124.field_1067}),
+         this.font
+            .split(
+               Component.literal(var2.title).withStyle(new ChatFormatting[]{var7 ? ChatFormatting.GRAY : ChatFormatting.WHITE, ChatFormatting.BOLD}),
                var12
             )
       );
       if (var6) {
-         var11.addAll(this.field_22793.method_1728(class_2561.method_43470("Открыт").method_27692(class_124.field_1060), var12));
+         var11.addAll(this.font.split(Component.literal("Открыт").withStyle(ChatFormatting.GREEN), var12));
       } else if (var7) {
          var11.addAll(
-            this.field_22793
-               .method_1728(class_2561.method_43470("Заперто цепью (осталось открыть навыков: " + var8 + ")").method_27692(class_124.field_1061), var12)
+            this.font
+               .split(Component.literal("Заперто цепью (осталось открыть навыков: " + var8 + ")").withStyle(ChatFormatting.RED), var12)
          );
       } else if (!var9) {
          var11.addAll(
-            this.field_22793.method_1728(class_2561.method_43470("Сначала открой: " + this.joinParentNames(var2)).method_27692(class_124.field_1061), var12)
+            this.font.split(Component.literal("Сначала открой: " + this.joinParentNames(var2)).withStyle(ChatFormatting.RED), var12)
          );
       } else if (var10 > 0) {
-         var11.addAll(this.field_22793.method_1728(class_2561.method_43470("Нажми, чтобы открыть (1 очко)").method_27692(class_124.field_1065), var12));
+         var11.addAll(this.font.split(Component.literal("Нажми, чтобы открыть (1 очко)").withStyle(ChatFormatting.GOLD), var12));
       } else {
          var11.addAll(
-            this.field_22793.method_1728(class_2561.method_43470("Нет свободных очков. Прокачай уровень ветки!").method_27692(class_124.field_1061), var12)
+            this.font.split(Component.literal("Нет свободных очков. Прокачай уровень ветки!").withStyle(ChatFormatting.RED), var12)
          );
       }
 
-      var11.add(class_5481.field_26385);
-      var11.addAll(this.field_22793.method_1728(class_2561.method_43470(var2.effect).method_27692(var7 ? class_124.field_1063 : class_124.field_1080), var12));
+      var11.add(FormattedCharSequence.EMPTY);
+      var11.addAll(this.font.split(Component.literal(var2.effect).withStyle(var7 ? ChatFormatting.DARK_GRAY : ChatFormatting.GRAY), var12));
       if (!var7) {
-         var11.add(class_5481.field_26385);
+         var11.add(FormattedCharSequence.EMPTY);
          var11.addAll(
-            this.field_22793.method_1728(class_2561.method_43470(var2.story).method_27695(new class_124[]{class_124.field_1063, class_124.field_1056}), var12)
+            this.font.split(Component.literal(var2.story).withStyle(new ChatFormatting[]{ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC}), var12)
          );
       }
 
-      var1.method_51447(this.field_22793, var11, var4, var5);
+      var1.setTooltipForNextFrame(this.font, var11, var4, var5);
    }
 
-   private void renderXpTooltip(class_332 var1, AddonClientState.ClientBranch var2, int var3, int var4) {
+   private void renderXpTooltip(GuiGraphics var1, AddonClientState.ClientBranch var2, int var3, int var4) {
       ArrayList var5 = new ArrayList();
       short var6 = 220;
       int var7 = AddonSkillsData.maxLevelFor(this.branch);
       var5.addAll(
-         this.field_22793
-            .method_1728(
-               class_2561.method_43470(this.branch.ruTitle + " · Уровень " + var2.level + "/" + var7)
-                  .method_27695(new class_124[]{class_124.field_1060, class_124.field_1067}),
+         this.font
+            .split(
+               Component.literal(this.branch.ruTitle + " · Уровень " + var2.level + "/" + var7)
+                  .withStyle(new ChatFormatting[]{ChatFormatting.GREEN, ChatFormatting.BOLD}),
                var6
             )
       );
       if (var2.level < var7) {
          var5.addAll(
-            this.field_22793
-               .method_1728(class_2561.method_43470("Опыт: " + var2.xp + " / " + var2.xpNeeded(this.branch)).method_27692(class_124.field_1054), var6)
+            this.font
+               .split(Component.literal("Опыт: " + var2.xp + " / " + var2.xpNeeded(this.branch)).withStyle(ChatFormatting.YELLOW), var6)
          );
       } else {
-         var5.addAll(this.field_22793.method_1728(class_2561.method_43470("Максимальный уровень!").method_27692(class_124.field_1065), var6));
+         var5.addAll(this.font.split(Component.literal("Максимальный уровень!").withStyle(ChatFormatting.GOLD), var6));
       }
 
-      var5.add(class_5481.field_26385);
-      var5.addAll(this.field_22793.method_1728(class_2561.method_43470(this.branch.xpHint).method_27692(class_124.field_1080), var6));
-      var1.method_51447(this.field_22793, var5, var3, var4);
+      var5.add(FormattedCharSequence.EMPTY);
+      var5.addAll(this.font.split(Component.literal(this.branch.xpHint).withStyle(ChatFormatting.GRAY), var6));
+      var1.setTooltipForNextFrame(this.font, var5, var3, var4);
    }
 
    private String joinParentNames(AddonSkill var1) {
@@ -2032,50 +2032,50 @@ public final class AddonBranchScreen extends class_437 {
    }
 
    static {
-      FAN_ITEMS.put(AddonSkill.HERD_FEED, new class_1792[]{class_1802.field_8179, class_1802.field_8317});
-      FAN_ITEMS.put(AddonSkill.HERD_EGGS, new class_1792[]{class_1802.field_8153, class_1802.field_19044});
-      FAN_ITEMS.put(AddonSkill.HERD_SHEAR, new class_1792[]{class_1802.field_19044, class_1802.field_19050});
-      FAN_ITEMS.put(AddonSkill.HERD_AUTO, new class_1792[]{class_1802.field_8861, class_1802.field_8106});
-      FAN_ITEMS.put(AddonSkill.HERD_MILK, new class_1792[]{class_1802.field_8861, class_1802.field_8186});
-      FAN_ITEMS.put(AddonSkill.HERD_CARE, new class_1792[]{class_1802.field_8279, class_1802.field_8479});
-      FAN_ITEMS.put(AddonSkill.HERD_BOUNTY, new class_1792[]{class_1802.field_8463, class_1802.field_19044});
-      FAN_ITEMS.put(AddonSkill.GARDEN_HARVEST, new class_1792[]{class_1802.field_8861, class_1802.field_8179});
-      FAN_ITEMS.put(AddonSkill.GARDEN_REPLANT, new class_1792[]{class_1802.field_8309, class_1802.field_8567});
-      FAN_ITEMS.put(AddonSkill.GARDEN_BERRIES, new class_1792[]{class_1802.field_28659, class_1802.field_8497});
-      FAN_ITEMS.put(AddonSkill.GARDEN_BONEMEAL, new class_1792[]{class_1802.field_8606, class_1802.field_8861});
-      FAN_ITEMS.put(AddonSkill.GARDEN_AUTO, new class_1792[]{class_1802.field_8861, class_1802.field_8609});
-      FAN_ITEMS.put(AddonSkill.GARDEN_TILL, new class_1792[]{class_1802.field_8317, class_1802.field_8705});
-      FAN_ITEMS.put(AddonSkill.GARDEN_GREEN_THUMB, new class_1792[]{class_1802.field_17535, class_1802.field_8880});
-      FAN_ITEMS.put(AddonSkill.GARDEN_GOLDEN, new class_1792[]{class_1802.field_8861, class_1802.field_8324});
-      FAN_ITEMS.put(AddonSkill.FRIEND_WARMTH, new class_1792[]{class_1802.field_8810, class_1802.field_8176});
-      FAN_ITEMS.put(AddonSkill.FRIEND_TEAMWORK, new class_1792[]{class_1802.field_8255, class_1802.field_8802});
-      FAN_ITEMS.put(AddonSkill.FRIEND_ORE_SENSE, new class_1792[]{class_1802.field_8477, class_1802.field_8695});
-      FAN_ITEMS.put(AddonSkill.FRIEND_SHIELD, new class_1792[]{class_1802.field_8463, class_1802.field_8523});
-      FAN_ITEMS.put(AddonSkill.FRIEND_GIFT, new class_1792[]{class_1802.field_8880, class_1802.field_16998});
-      FAN_ITEMS.put(AddonSkill.FRIEND_SHARE_FOOD, new class_1792[]{class_1802.field_8279, class_1802.field_8261});
-      FAN_ITEMS.put(AddonSkill.FRIEND_LUCK, new class_1792[]{class_1802.field_8802, class_1802.field_8255});
-      FAN_ITEMS.put(AddonSkill.FRIEND_SOULBOUND, new class_1792[]{class_1802.field_8288, class_1802.field_8687});
-      FAN_ITEMS.put(AddonSkill.FISH_CAST, new class_1792[]{class_1802.field_8429, class_1802.field_8209});
-      FAN_ITEMS.put(AddonSkill.FISH_QUICK, new class_1792[]{class_1802.field_8429, class_1802.field_8557});
-      FAN_ITEMS.put(AddonSkill.FISH_COOK, new class_1792[]{class_1802.field_8373, class_1802.field_17346});
-      FAN_ITEMS.put(AddonSkill.FISH_TREASURE, new class_1792[]{class_1802.field_8448, class_1802.field_8175});
-      FAN_ITEMS.put(AddonSkill.FISH_STASH, new class_1792[]{class_1802.field_8106, class_1802.field_8378});
-      FAN_ITEMS.put(AddonSkill.FISH_COOP, new class_1792[]{class_1802.field_8378, class_1802.field_8323});
-      FAN_ITEMS.put(AddonSkill.FISH_MASTER, new class_1792[]{class_1802.field_8598, class_1802.field_8547});
-      FAN_ITEMS.put(AddonSkill.NETHER_PORTAL_COURAGE, new class_1792[]{class_1802.field_8281, class_1802.field_8884});
-      FAN_ITEMS.put(AddonSkill.NETHER_HEAT_FUR, new class_1792[]{class_1802.field_8354, class_1802.field_8183});
-      FAN_ITEMS.put(AddonSkill.NETHER_GHAST_SENSE, new class_1792[]{class_1802.field_8814, class_1802.field_8070});
-      FAN_ITEMS.put(AddonSkill.NETHER_GOLD_FRIEND, new class_1792[]{class_1802.field_8187, class_1802.field_8135});
-      FAN_ITEMS.put(AddonSkill.NETHER_QUARTZ_NOSE, new class_1792[]{class_1802.field_8155, class_1802.field_22019});
-      FAN_ITEMS.put(AddonSkill.NETHER_PIGLIN_BARTER, new class_1792[]{class_1802.field_8695, class_1802.field_8634});
-      FAN_ITEMS.put(AddonSkill.NETHER_LORD, new class_1792[]{class_1802.field_22020, class_1802.field_8894});
-      FAN_ITEMS.put(AddonSkill.END_PORTAL_STEP, new class_1792[]{class_1802.field_8634, class_1802.field_20399});
-      FAN_ITEMS.put(AddonSkill.END_VOID_BALANCE, new class_1792[]{class_1802.field_8233, class_1802.field_8449});
-      FAN_ITEMS.put(AddonSkill.END_SHULKER_DODGE, new class_1792[]{class_1802.field_8815, class_1802.field_20393});
-      FAN_ITEMS.put(AddonSkill.END_SLOW_FALL, new class_1792[]{class_1802.field_8153, class_1802.field_8614});
-      FAN_ITEMS.put(AddonSkill.END_TREASURE_SENSE, new class_1792[]{class_1802.field_8056, class_1802.field_8106});
-      FAN_ITEMS.put(AddonSkill.END_ELYTRA_FLIGHT, new class_1792[]{class_1802.field_8639, class_1802.field_8833});
-      FAN_ITEMS.put(AddonSkill.END_CHAMPION, new class_1792[]{class_1802.field_8712, class_1802.field_8301});
+      FAN_ITEMS.put(AddonSkill.HERD_FEED, new Item[]{Items.CARROT, Items.WHEAT_SEEDS});
+      FAN_ITEMS.put(AddonSkill.HERD_EGGS, new Item[]{Items.FEATHER, Items.WHITE_WOOL});
+      FAN_ITEMS.put(AddonSkill.HERD_SHEAR, new Item[]{Items.WHITE_WOOL, Items.PINK_WOOL});
+      FAN_ITEMS.put(AddonSkill.HERD_AUTO, new Item[]{Items.WHEAT, Items.CHEST});
+      FAN_ITEMS.put(AddonSkill.HERD_MILK, new Item[]{Items.WHEAT, Items.BEETROOT});
+      FAN_ITEMS.put(AddonSkill.HERD_CARE, new Item[]{Items.APPLE, Items.SUGAR});
+      FAN_ITEMS.put(AddonSkill.HERD_BOUNTY, new Item[]{Items.GOLDEN_APPLE, Items.WHITE_WOOL});
+      FAN_ITEMS.put(AddonSkill.GARDEN_HARVEST, new Item[]{Items.WHEAT, Items.CARROT});
+      FAN_ITEMS.put(AddonSkill.GARDEN_REPLANT, new Item[]{Items.BEETROOT_SEEDS, Items.POTATO});
+      FAN_ITEMS.put(AddonSkill.GARDEN_BERRIES, new Item[]{Items.GLOW_BERRIES, Items.MELON_SLICE});
+      FAN_ITEMS.put(AddonSkill.GARDEN_BONEMEAL, new Item[]{Items.BONE, Items.WHEAT});
+      FAN_ITEMS.put(AddonSkill.GARDEN_AUTO, new Item[]{Items.WHEAT, Items.IRON_HOE});
+      FAN_ITEMS.put(AddonSkill.GARDEN_TILL, new Item[]{Items.WHEAT_SEEDS, Items.WATER_BUCKET});
+      FAN_ITEMS.put(AddonSkill.GARDEN_GREEN_THUMB, new Item[]{Items.OAK_SAPLING, Items.POPPY});
+      FAN_ITEMS.put(AddonSkill.GARDEN_GOLDEN, new Item[]{Items.WHEAT, Items.BONE_MEAL});
+      FAN_ITEMS.put(AddonSkill.FRIEND_WARMTH, new Item[]{Items.TORCH, Items.COOKED_BEEF});
+      FAN_ITEMS.put(AddonSkill.FRIEND_TEAMWORK, new Item[]{Items.SHIELD, Items.DIAMOND_SWORD});
+      FAN_ITEMS.put(AddonSkill.FRIEND_ORE_SENSE, new Item[]{Items.DIAMOND, Items.GOLD_INGOT});
+      FAN_ITEMS.put(AddonSkill.FRIEND_SHIELD, new Item[]{Items.GOLDEN_APPLE, Items.IRON_CHESTPLATE});
+      FAN_ITEMS.put(AddonSkill.FRIEND_GIFT, new Item[]{Items.POPPY, Items.SWEET_BERRIES});
+      FAN_ITEMS.put(AddonSkill.FRIEND_SHARE_FOOD, new Item[]{Items.APPLE, Items.COOKED_PORKCHOP});
+      FAN_ITEMS.put(AddonSkill.FRIEND_LUCK, new Item[]{Items.DIAMOND_SWORD, Items.SHIELD});
+      FAN_ITEMS.put(AddonSkill.FRIEND_SOULBOUND, new Item[]{Items.TOTEM_OF_UNDYING, Items.EMERALD});
+      FAN_ITEMS.put(AddonSkill.FISH_CAST, new Item[]{Items.COD, Items.SALMON});
+      FAN_ITEMS.put(AddonSkill.FISH_QUICK, new Item[]{Items.COD, Items.CLOCK});
+      FAN_ITEMS.put(AddonSkill.FISH_COOK, new Item[]{Items.COOKED_COD, Items.CAMPFIRE});
+      FAN_ITEMS.put(AddonSkill.FISH_TREASURE, new Item[]{Items.NAME_TAG, Items.SADDLE});
+      FAN_ITEMS.put(AddonSkill.FISH_STASH, new Item[]{Items.CHEST, Items.FISHING_ROD});
+      FAN_ITEMS.put(AddonSkill.FISH_COOP, new Item[]{Items.FISHING_ROD, Items.PUFFERFISH});
+      FAN_ITEMS.put(AddonSkill.FISH_MASTER, new Item[]{Items.ENCHANTED_BOOK, Items.TRIDENT});
+      FAN_ITEMS.put(AddonSkill.NETHER_PORTAL_COURAGE, new Item[]{Items.OBSIDIAN, Items.FLINT_AND_STEEL});
+      FAN_ITEMS.put(AddonSkill.NETHER_HEAT_FUR, new Item[]{Items.MAGMA_BLOCK, Items.BLAZE_POWDER});
+      FAN_ITEMS.put(AddonSkill.NETHER_GHAST_SENSE, new Item[]{Items.FIRE_CHARGE, Items.GHAST_TEAR});
+      FAN_ITEMS.put(AddonSkill.NETHER_GOLD_FRIEND, new Item[]{Items.LAVA_BUCKET, Items.MAGMA_CREAM});
+      FAN_ITEMS.put(AddonSkill.NETHER_QUARTZ_NOSE, new Item[]{Items.QUARTZ, Items.ANCIENT_DEBRIS});
+      FAN_ITEMS.put(AddonSkill.NETHER_PIGLIN_BARTER, new Item[]{Items.GOLD_INGOT, Items.ENDER_PEARL});
+      FAN_ITEMS.put(AddonSkill.NETHER_LORD, new Item[]{Items.NETHERITE_INGOT, Items.BLAZE_ROD});
+      FAN_ITEMS.put(AddonSkill.END_PORTAL_STEP, new Item[]{Items.ENDER_PEARL, Items.END_STONE});
+      FAN_ITEMS.put(AddonSkill.END_VOID_BALANCE, new Item[]{Items.CHORUS_FRUIT, Items.ENDER_EYE});
+      FAN_ITEMS.put(AddonSkill.END_SHULKER_DODGE, new Item[]{Items.SHULKER_SHELL, Items.PURPUR_BLOCK});
+      FAN_ITEMS.put(AddonSkill.END_SLOW_FALL, new Item[]{Items.FEATHER, Items.PHANTOM_MEMBRANE});
+      FAN_ITEMS.put(AddonSkill.END_TREASURE_SENSE, new Item[]{Items.END_ROD, Items.CHEST});
+      FAN_ITEMS.put(AddonSkill.END_ELYTRA_FLIGHT, new Item[]{Items.FIREWORK_ROCKET, Items.ELYTRA});
+      FAN_ITEMS.put(AddonSkill.END_CHAMPION, new Item[]{Items.DRAGON_HEAD, Items.END_CRYSTAL});
    }
 
    private static final class AmbientMote {
@@ -2130,10 +2130,10 @@ public final class AddonBranchScreen extends class_437 {
          }
 
          float var4 = this.hovered ? 210.0F : 160.0F;
-         float var5 = class_3532.method_15363((float)(var1 - this.changeMs) / var4, 0.0F, 1.0F);
+         float var5 = Mth.clamp((float)(var1 - this.changeMs) / var4, 0.0F, 1.0F);
          float var6 = this.hovered ? (float)AddonBranchScreen.overshoot(var5, 1.35) : 1.0F - (1.0F - var5) * (1.0F - var5);
-         this.progress = class_3532.method_16439(var6, this.from, this.hovered ? 1.0F : 0.0F);
-         return class_3532.method_15363(this.progress, 0.0F, 1.35F);
+         this.progress = Mth.lerp(var6, this.from, this.hovered ? 1.0F : 0.0F);
+         return Mth.clamp(this.progress, 0.0F, 1.35F);
       }
    }
 
@@ -2284,8 +2284,8 @@ public final class AddonBranchScreen extends class_437 {
          double var25 = Math.hypot(var5 - var37, var7 - var23);
          if (var25 < 20.0 && Math.hypot(var9, var11) > 0.6) {
             double var27 = (1.0 - var25 / 20.0) * 0.42;
-            double var29 = class_3532.method_15350(var9 * var27, -7.5, 7.5);
-            double var31 = class_3532.method_15350(var11 * var27 * 0.4, -3.5, 3.5);
+            double var29 = Mth.clamp(var9 * var27, -7.5, 7.5);
+            double var31 = Mth.clamp(var11 * var27 * 0.4, -3.5, 3.5);
             this.px[4] = this.px[4] - var29;
             this.py[4] = this.py[4] - var31;
             this.px[3] = this.px[3] - var29 * 0.5;

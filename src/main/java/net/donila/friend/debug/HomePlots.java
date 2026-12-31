@@ -22,32 +22,32 @@ import net.donila.friend.home.Placed;
 import net.donila.friend.home.Structures;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_2168;
-import net.minecraft.class_2170;
-import net.minecraft.class_2172;
-import net.minecraft.class_2244;
-import net.minecraft.class_2246;
-import net.minecraft.class_2248;
-import net.minecraft.class_2323;
-import net.minecraft.class_2338;
-import net.minecraft.class_2349;
-import net.minecraft.class_2350;
-import net.minecraft.class_2399;
-import net.minecraft.class_2561;
-import net.minecraft.class_2595;
-import net.minecraft.class_2625;
-import net.minecraft.class_2680;
-import net.minecraft.class_2742;
-import net.minecraft.class_2756;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3341;
-import net.minecraft.class_3449;
-import net.minecraft.class_2338.class_2339;
-import net.minecraft.class_2902.class_2903;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.core.BlockPos.MutableBlockPos;
+import net.minecraft.world.level.levelgen.Heightmap.Types;
 
 public final class HomePlots {
    public static final int ШАГ = 20;
@@ -57,39 +57,39 @@ public final class HomePlots {
    private static final int ЯКОРЕЙ = 15;
    static final int ТИХО = 18;
    private static final int ВЫСОТА = 12;
-   private static final class_2248[][] МАТЕРИАЛЫ = new class_2248[][]{
-      {class_2246.field_10566, class_2246.field_10566, class_2246.field_10253, class_2246.field_10515},
-      {class_2246.field_10445, class_2246.field_10445, class_2246.field_10340, class_2246.field_10115, class_2246.field_29031, class_2246.field_9989},
-      {class_2246.field_10161, class_2246.field_10161, class_2246.field_9975, class_2246.field_10148, class_2246.field_10431, class_2246.field_10037},
+   private static final Block[][] МАТЕРИАЛЫ = new Block[][]{
+      {Blocks.DIRT, Blocks.DIRT, Blocks.COARSE_DIRT, Blocks.NETHERRACK},
+      {Blocks.COBBLESTONE, Blocks.COBBLESTONE, Blocks.STONE, Blocks.ANDESITE, Blocks.COBBLED_DEEPSLATE, Blocks.MOSSY_COBBLESTONE},
+      {Blocks.OAK_PLANKS, Blocks.OAK_PLANKS, Blocks.SPRUCE_PLANKS, Blocks.BIRCH_PLANKS, Blocks.OAK_LOG, Blocks.SPRUCE_LOG},
       {
-            class_2246.field_10056,
-            class_2246.field_10104,
-            class_2246.field_10446,
-            class_2246.field_10107,
-            class_2246.field_10415,
-            class_2246.field_10153,
-            class_2246.field_10093,
-            class_2246.field_9979,
-            class_2246.field_28900,
-            class_2246.field_37557
+            Blocks.STONE_BRICKS,
+            Blocks.BRICKS,
+            Blocks.WHITE_WOOL,
+            Blocks.WHITE_CONCRETE,
+            Blocks.TERRACOTTA,
+            Blocks.QUARTZ_BLOCK,
+            Blocks.POLISHED_ANDESITE,
+            Blocks.SANDSTONE,
+            Blocks.DEEPSLATE_BRICKS,
+            Blocks.MUD_BRICKS
       }
    };
-   private static final class_2248[] КРЫШИ = new class_2248[]{
-      class_2246.field_10161,
-      class_2246.field_9975,
-      class_2246.field_10056,
-      class_2246.field_10445,
-      class_2246.field_10119,
-      class_2246.field_10071,
-      class_2246.field_10566
+   private static final Block[] КРЫШИ = new Block[]{
+      Blocks.OAK_PLANKS,
+      Blocks.SPRUCE_PLANKS,
+      Blocks.STONE_BRICKS,
+      Blocks.COBBLESTONE,
+      Blocks.OAK_SLAB,
+      Blocks.SPRUCE_SLAB,
+      Blocks.DIRT
    };
-   private static final class_2248[] КРОВАТИ = new class_2248[]{
-      class_2246.field_10069, class_2246.field_10527, class_2246.field_10561, class_2246.field_10356, class_2246.field_10120, class_2246.field_10288
+   private static final Block[] КРОВАТИ = new Block[]{
+      Blocks.RED_BED, Blocks.BLUE_BED, Blocks.GREEN_BED, Blocks.YELLOW_BED, Blocks.WHITE_BED, Blocks.BROWN_BED
    };
-   private static final class_2248[] КОВРЫ = new class_2248[]{
-      class_2246.field_10536, class_2246.field_10043, class_2246.field_10338, class_2246.field_10512, class_2246.field_10466, class_2246.field_10473
+   private static final Block[] КОВРЫ = new Block[]{
+      Blocks.RED_CARPET, Blocks.BLUE_CARPET, Blocks.GREEN_CARPET, Blocks.YELLOW_CARPET, Blocks.WHITE_CARPET, Blocks.BROWN_CARPET
    };
-   private static final class_2248[] ГОРШКИ = new class_2248[]{class_2246.field_10151, class_2246.field_10354, class_2246.field_10128, class_2246.field_10468};
+   private static final Block[] ГОРШКИ = new Block[]{Blocks.POTTED_POPPY, Blocks.POTTED_DANDELION, Blocks.POTTED_FERN, Blocks.POTTED_OAK_SAPLING};
    private static final String[] ДОМА = new String[]{"поле.txt", "участки.tsv", "итог.tsv"};
    private static final String[] ПЕЩЕРЫ = new String[]{"пещеры.txt", "пещеры-участки.tsv", "итог-пещеры.tsv"};
 
@@ -101,32 +101,32 @@ public final class HomePlots {
          CommandRegistrationCallback.EVENT
             .register(
                (CommandRegistrationCallback)(dispatcher, registry, environment) -> dispatcher.register(
-                  (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)class_2170.method_9247(
+                  (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal(
                                        "калибровка"
                                     )
-                                    .requires(кто -> кто.method_9259(2)))
+                                    .requires(кто -> кто.hasPermission(2)))
                                  .then(
-                                    ((LiteralArgumentBuilder)class_2170.method_9247("строить").executes(c -> строить((class_2168)c.getSource(), 1L)))
+                                    ((LiteralArgumentBuilder)Commands.literal("строить").executes(c -> строить((CommandSourceStack)c.getSource(), 1L)))
                                        .then(
-                                          class_2170.method_9244("зерно", LongArgumentType.longArg())
-                                             .executes(c -> строить((class_2168)c.getSource(), LongArgumentType.getLong(c, "зерно")))
+                                          Commands.argument("зерно", LongArgumentType.longArg())
+                                             .executes(c -> строить((CommandSourceStack)c.getSource(), LongArgumentType.getLong(c, "зерно")))
                                        )
                                  ))
                               .then(
-                                 ((LiteralArgumentBuilder)class_2170.method_9247("пещеры").executes(c -> пещеры((class_2168)c.getSource(), 1L)))
+                                 ((LiteralArgumentBuilder)Commands.literal("пещеры").executes(c -> пещеры((CommandSourceStack)c.getSource(), 1L)))
                                     .then(
-                                       class_2170.method_9244("зерно", LongArgumentType.longArg())
-                                          .executes(c -> пещеры((class_2168)c.getSource(), LongArgumentType.getLong(c, "зерно")))
+                                       Commands.argument("зерно", LongArgumentType.longArg())
+                                          .executes(c -> пещеры((CommandSourceStack)c.getSource(), LongArgumentType.getLong(c, "зерно")))
                                     )
                               ))
-                           .then(class_2170.method_9247("итог").executes(c -> итог((class_2168)c.getSource()))))
-                        .then(class_2170.method_9247("сброс").executes(c -> сброс((class_2168)c.getSource()))))
+                           .then(Commands.literal("итог").executes(c -> итог((CommandSourceStack)c.getSource()))))
+                        .then(Commands.literal("сброс").executes(c -> сброс((CommandSourceStack)c.getSource()))))
                      .then(
-                        class_2170.method_9247("постройка")
+                        Commands.literal("постройка")
                            .then(
-                              class_2170.method_9244("имя", StringArgumentType.word())
-                                 .suggests((c, b) -> class_2172.method_9265(Structures.имена(), b))
-                                 .executes(c -> постройка((class_2168)c.getSource(), StringArgumentType.getString(c, "имя")))
+                              Commands.argument("имя", StringArgumentType.word())
+                                 .suggests((c, b) -> SharedSuggestionProvider.suggest(Structures.имена(), b))
+                                 .executes(c -> постройка((CommandSourceStack)c.getSource(), StringArgumentType.getString(c, "имя")))
                            )
                      )
                )
@@ -134,9 +134,9 @@ public final class HomePlots {
       }
    }
 
-   private static int сброс(class_2168 кто) throws CommandSyntaxException {
-      class_3222 игрок = кто.method_9207();
-      List<BoryaEntity> бори = игрок.method_51469().method_18467(BoryaEntity.class, игрок.method_5829().method_1014(64.0));
+   private static int сброс(CommandSourceStack кто) throws CommandSyntaxException {
+      ServerPlayer игрок = кто.getPlayerOrException();
+      List<BoryaEntity> бори = игрок.level().getEntitiesOfClass(BoryaEntity.class, игрок.getBoundingBox().inflate(64.0));
 
       for (BoryaEntity боря : бори) {
          боря.событияДома().сбросить();
@@ -144,8 +144,8 @@ public final class HomePlots {
       }
 
       int сколько = бори.size();
-      кто.method_9226(
-         () -> class_2561.method_43470(
+      кто.sendSuccess(
+         () -> Component.literal(
             сколько == 0 ? "[калибровка] Бори рядом нет — сбрасывать некому" : "[калибровка] события дома и Борин дом сброшены — можно проверять заново"
          ),
          false
@@ -153,27 +153,27 @@ public final class HomePlots {
       return сколько;
    }
 
-   private static int постройка(class_2168 кто, String имя) throws CommandSyntaxException {
-      class_3222 игрок = кто.method_9207();
-      class_2338 где = игрок.method_24515().method_10069(8, 0, 8);
-      class_3449 начало = Structures.поставить(игрок.method_51469(), class_2960.method_60656(имя), где);
+   private static int постройка(CommandSourceStack кто, String имя) throws CommandSyntaxException {
+      ServerPlayer игрок = кто.getPlayerOrException();
+      BlockPos где = игрок.blockPosition().offset(8, 0, 8);
+      StructureStart начало = Structures.поставить(игрок.level(), Identifier.withDefaultNamespace(имя), где);
       if (начало == null) {
-         кто.method_9213(class_2561.method_43470("[калибровка] не встала: " + имя));
+         кто.sendFailure(Component.literal("[калибровка] не встала: " + имя));
          return 0;
       } else {
-         class_3341 рамка = начало.method_14969();
-         кто.method_9226(
-            () -> class_2561.method_43470(
+         BoundingBox рамка = начало.getBoundingBox();
+         кто.sendSuccess(
+            () -> Component.literal(
                String.format(
                   Locale.ROOT,
                   "[калибровка] %s: от %d %d %d до %d %d %d",
                   имя,
-                  рамка.method_35415(),
-                  рамка.method_35416(),
-                  рамка.method_35417(),
-                  рамка.method_35418(),
-                  рамка.method_35419(),
-                  рамка.method_35420()
+                  рамка.minX(),
+                  рамка.minY(),
+                  рамка.minZ(),
+                  рамка.maxX(),
+                  рамка.maxY(),
+                  рамка.maxZ()
                )
             ),
             false
@@ -182,26 +182,26 @@ public final class HomePlots {
       }
    }
 
-   private static int строить(class_2168 кто, long зерно) throws CommandSyntaxException {
-      class_3222 игрок = кто.method_9207();
-      class_3218 мир = игрок.method_51469();
-      class_2338 начало = прежнее(мир, ДОМА[0]);
+   private static int строить(CommandSourceStack кто, long зерно) throws CommandSyntaxException {
+      ServerPlayer игрок = кто.getPlayerOrException();
+      ServerLevel мир = игрок.level();
+      BlockPos начало = прежнее(мир, ДОМА[0]);
       if (начало == null) {
-         int x = игрок.method_31477() + 3;
-         int z = игрок.method_31479() + 3;
-         начало = new class_2338(x, мир.method_8624(class_2903.field_13203, x, z), z);
+         int x = игрок.getBlockX() + 3;
+         int z = игрок.getBlockZ() + 3;
+         начало = new BlockPos(x, мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
       }
 
       int плохо = записать(кто, мир, ДОМА, начало, зерно, поле(мир, начало, 10, 10, зерно));
-      class_2338 н = начало;
-      кто.method_9226(
-         () -> class_2561.method_43470(
+      BlockPos н = начало;
+      кто.sendSuccess(
+         () -> Component.literal(
             String.format(
                Locale.ROOT,
                "[калибровка] 100 участков от %d %d %d%s. На белый бетон у таблички — шерсть: зелёная — дом, красная — не дом, жёлтая — не знаю. F9 лучше выключить. Потом /калибровка итог",
-               н.method_10263(),
-               н.method_10264(),
-               н.method_10260(),
+               н.getX(),
+               н.getY(),
+               н.getZ(),
                плохо == 0 ? "" : ", не встало блоков: " + плохо
             )
          ),
@@ -210,32 +210,32 @@ public final class HomePlots {
       return 1;
    }
 
-   private static int пещеры(class_2168 кто, long зерно) throws CommandSyntaxException {
-      class_3222 игрок = кто.method_9207();
-      class_3218 мир = игрок.method_51469();
-      class_2338 начало = прежнее(мир, ПЕЩЕРЫ[0]);
-      class_2338 дома = прежнее(мир, ДОМА[0]);
+   private static int пещеры(CommandSourceStack кто, long зерно) throws CommandSyntaxException {
+      ServerPlayer игрок = кто.getPlayerOrException();
+      ServerLevel мир = игрок.level();
+      BlockPos начало = прежнее(мир, ПЕЩЕРЫ[0]);
+      BlockPos дома = прежнее(мир, ДОМА[0]);
       if (начало == null && дома != null) {
-         начало = дома.method_10069(0, 0, -130);
+         начало = дома.offset(0, 0, -130);
       }
 
       if (начало == null) {
-         int x = игрок.method_31477() + 3;
-         int z = игрок.method_31479() + 3;
-         начало = new class_2338(x, мир.method_8624(class_2903.field_13203, x, z), z);
+         int x = игрок.getBlockX() + 3;
+         int z = игрок.getBlockZ() + 3;
+         начало = new BlockPos(x, мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
       }
 
       int плохо = записать(кто, мир, ПЕЩЕРЫ, начало, зерно, поле(мир, начало, 6, 6, (угол, номер) -> CavePlots.построить(мир, угол, номер, зерно)));
-      class_2338 н = начало;
-      кто.method_9226(
-         () -> class_2561.method_43470(
+      BlockPos н = начало;
+      кто.sendSuccess(
+         () -> Component.literal(
             String.format(
                Locale.ROOT,
                "[калибровка] %d пещерных участков от %d %d %d%s. Шерсть — так же. В этот раз можно заглядывать в сундуки. Потом /калибровка итог",
                36,
-               н.method_10263(),
-               н.method_10264(),
-               н.method_10260(),
+               н.getX(),
+               н.getY(),
+               н.getZ(),
                плохо == 0 ? "" : ", не встало блоков: " + плохо
             )
          ),
@@ -244,7 +244,7 @@ public final class HomePlots {
       return 1;
    }
 
-   private static int записать(class_2168 кто, class_3218 мир, String[] файлы, class_2338 начало, long зерно, List<HomePlots.Участок> участки) {
+   private static int записать(CommandSourceStack кто, ServerLevel мир, String[] файлы, BlockPos начало, long зерно, List<HomePlots.Участок> участки) {
       int неВстало = 0;
       StringBuilder опись = new StringBuilder("номер\tописание\n");
 
@@ -260,29 +260,29 @@ public final class HomePlots {
             String.format(
                Locale.ROOT,
                "%s\n%d\n%d %d %d\n%d\n",
-               мир.method_8503().method_27728().method_150(),
-               мир.method_8412(),
-               начало.method_10263(),
-               начало.method_10264(),
-               начало.method_10260(),
+               мир.getServer().method_27728().getLevelName(),
+               мир.getSeed(),
+               начало.getX(),
+               начало.getY(),
+               начало.getZ(),
                зерно
             ),
             StandardCharsets.UTF_8
          );
          Files.writeString(папка.resolve(файлы[1]), опись.toString(), StandardCharsets.UTF_8);
       } catch (IOException e) {
-         кто.method_9213(class_2561.method_43470("[калибровка] не записать: " + e.getMessage()));
+         кто.sendFailure(Component.literal("[калибровка] не записать: " + e.getMessage()));
       }
 
       return неВстало;
    }
 
-   private static int итог(class_2168 кто) {
-      class_3218 мир = кто.method_9225();
-      class_2338 дома = прежнее(мир, ДОМА[0]);
-      class_2338 пещеры = прежнее(мир, ПЕЩЕРЫ[0]);
+   private static int итог(CommandSourceStack кто) {
+      ServerLevel мир = кто.getLevel();
+      BlockPos дома = прежнее(мир, ДОМА[0]);
+      BlockPos пещеры = прежнее(мир, ПЕЩЕРЫ[0]);
       if (дома == null && пещеры == null) {
-         кто.method_9213(class_2561.method_43470("[калибровка] полей в этом мире нет — сперва /калибровка строить"));
+         кто.sendFailure(Component.literal("[калибровка] полей в этом мире нет — сперва /калибровка строить"));
          return 0;
       }
 
@@ -297,7 +297,7 @@ public final class HomePlots {
       return 1;
    }
 
-   private static void итог(class_2168 кто, class_3218 мир, String[] файлы, class_2338 начало, int ряд) {
+   private static void итог(CommandSourceStack кто, ServerLevel мир, String[] файлы, BlockPos начало, int ряд) {
       List<HomePlots.Строка> строки = итог(мир, начало, ряд, ряд);
       Map<Integer, String> описания = new HashMap<>();
       int да = 0;
@@ -333,15 +333,15 @@ public final class HomePlots {
 
          Files.writeString(папка.resolve(файлы[2]), s.toString(), StandardCharsets.UTF_8);
       } catch (IOException e) {
-         кто.method_9213(class_2561.method_43470("[калибровка] не записать: " + e.getMessage()));
+         кто.sendFailure(Component.literal("[калибровка] не записать: " + e.getMessage()));
          return;
       }
 
       int зелёных = да;
       int красных = нет;
       int жёлтых = незнаю;
-      кто.method_9226(
-         () -> class_2561.method_43470(
+      кто.sendSuccess(
+         () -> Component.literal(
             String.format(
                Locale.ROOT,
                "[калибровка] %s: дом — %d, не дом — %d, не знаю — %d, без ответа — %d. Записано в run/mcfriend/калибровка/%s",
@@ -357,16 +357,16 @@ public final class HomePlots {
       );
    }
 
-   private static class_2338 прежнее(class_3218 мир, String имя) {
+   private static BlockPos прежнее(ServerLevel мир, String имя) {
       try {
          Path файл = папка().resolve(имя);
          if (!Files.exists(файл)) {
             return null;
          } else {
             List<String> s = Files.readAllLines(файл, StandardCharsets.UTF_8);
-            if (s.size() >= 3 && s.get(0).equals(мир.method_8503().method_27728().method_150()) && s.get(1).trim().equals(Long.toString(мир.method_8412()))) {
+            if (s.size() >= 3 && s.get(0).equals(мир.getServer().method_27728().getLevelName()) && s.get(1).trim().equals(Long.toString(мир.getSeed()))) {
                String[] ч = s.get(2).trim().split(" ");
-               return new class_2338(Integer.parseInt(ч[0]), Integer.parseInt(ч[1]), Integer.parseInt(ч[2]));
+               return new BlockPos(Integer.parseInt(ч[0]), Integer.parseInt(ч[1]), Integer.parseInt(ч[2]));
             } else {
                return null;
             }
@@ -382,21 +382,21 @@ public final class HomePlots {
       return папка;
    }
 
-   public static List<HomePlots.Участок> поле(class_3218 мир, class_2338 начало, int столбцов, int строк, long зерно) {
+   public static List<HomePlots.Участок> поле(ServerLevel мир, BlockPos начало, int столбцов, int строк, long зерно) {
       return поле(мир, начало, столбцов, строк, (угол, номер) -> построить(мир, угол, номер, проект(зерно, номер)));
    }
 
-   public static List<HomePlots.Участок> поле(class_3218 мир, class_2338 начало, int столбцов, int строк, HomePlots.Строитель строитель) {
+   public static List<HomePlots.Участок> поле(ServerLevel мир, BlockPos начало, int столбцов, int строк, HomePlots.Строитель строитель) {
       int ширина = столбцов * 20;
       int глубина = строк * 20;
       очистить(мир, начало, ширина + 1, глубина + 1);
-      List<class_2338> забор = new ArrayList<>();
+      List<BlockPos> забор = new ArrayList<>();
 
       for (int x = 0; x <= ширина; x++) {
          for (int z = 0; z <= глубина; z++) {
             if (x % 20 == 0 || z % 20 == 0) {
-               class_2338 p = начало.method_10069(x, 0, z);
-               мир.method_8652(p, class_2246.field_10620.method_9564(), 18);
+               BlockPos p = начало.offset(x, 0, z);
+               мир.setBlock(p, Blocks.OAK_FENCE.defaultBlockState(), 18);
                забор.add(p);
             }
          }
@@ -408,7 +408,7 @@ public final class HomePlots {
       for (int j = 0; j < строк; j++) {
          for (int i = 0; i < столбцов; i++) {
             int номер = j * столбцов + i + 1;
-            class_2338 угол = начало.method_10069(i * 20, 0, j * 20);
+            BlockPos угол = начало.offset(i * 20, 0, j * 20);
             подставка(мир, угол, номер);
             участки.add(строитель.построить(угол, номер));
          }
@@ -417,32 +417,32 @@ public final class HomePlots {
       return участки;
    }
 
-   public static List<HomePlots.Строка> итог(class_3218 мир, class_2338 начало, int столбцов, int строк) {
+   public static List<HomePlots.Строка> итог(ServerLevel мир, BlockPos начало, int столбцов, int строк) {
       Placed отметки = Placed.of(мир);
       List<HomePlots.Строка> строки = new ArrayList<>();
 
       for (int j = 0; j < строк; j++) {
          for (int i = 0; i < столбцов; i++) {
             int номер = j * столбцов + i + 1;
-            class_2338 угол = начало.method_10069(i * 20, 0, j * 20);
+            BlockPos угол = начало.offset(i * 20, 0, j * 20);
 
-            for (int cx = угол.method_10263() >> 4; cx <= угол.method_10263() + 20 >> 4; cx++) {
-               for (int cz = угол.method_10260() >> 4; cz <= угол.method_10260() + 20 >> 4; cz++) {
-                  мир.method_8497(cx, cz);
+            for (int cx = угол.getX() >> 4; cx <= угол.getX() + 20 >> 4; cx++) {
+               for (int cz = угол.getZ() >> 4; cz <= угол.getZ() + 20 >> 4; cz++) {
+                  мир.getChunk(cx, cz);
                }
             }
 
-            class_2338 шерсть = угол.method_10069(2, 1, 2);
-            class_2680 s = мир.method_8320(шерсть);
-            Double ответ = !s.method_27852(class_2246.field_10170) && !s.method_27852(class_2246.field_10028)
-               ? (s.method_27852(class_2246.field_10314) ? 0.0 : (s.method_27852(class_2246.field_10490) ? 0.5 : null))
+            BlockPos шерсть = угол.offset(2, 1, 2);
+            BlockState s = мир.getBlockState(шерсть);
+            Double ответ = !s.is(Blocks.GREEN_WOOL) && !s.is(Blocks.LIME_WOOL)
+               ? (s.is(Blocks.RED_WOOL) ? 0.0 : (s.is(Blocks.YELLOW_WOOL) ? 0.5 : null))
                : 1.0;
             boolean отмечена = отметки.есть(шерсть);
             if (отмечена) {
                отметки.снять(шерсть);
             }
 
-            class_2338 центр = угол.method_10069(10, 0, 10);
+            BlockPos центр = угол.offset(10, 0, 10);
             List<HomeGuess.Оценка> все = HomeGuess.оценить(мир, центр, 9);
             if (отмечена) {
                отметки.отметить(шерсть);
@@ -451,7 +451,7 @@ public final class HomePlots {
             HomeGuess.Оценка своя = все.isEmpty() ? null : все.get(0);
 
             for (HomeGuess.Оценка о : все) {
-               if (HomeGuess.внутри(о.зона(), центр.method_10263() + 0.5, центр.method_10260() + 0.5)) {
+               if (HomeGuess.внутри(о.зона(), центр.getX() + 0.5, центр.getZ() + 0.5)) {
                   своя = о;
                   break;
                }
@@ -505,50 +505,50 @@ public final class HomePlots {
       return s.append('\t').append(описание == null ? "" : описание).toString();
    }
 
-   public static void очистить(class_3218 мир, class_2338 начало, int ширина, int глубина) {
-      class_2680 воздух = class_2246.field_10124.method_9564();
-      class_2680 трава = class_2246.field_10219.method_9564();
-      class_2339 p = new class_2339();
+   public static void очистить(ServerLevel мир, BlockPos начало, int ширина, int глубина) {
+      BlockState воздух = Blocks.AIR.defaultBlockState();
+      BlockState трава = Blocks.GRASS_BLOCK.defaultBlockState();
+      MutableBlockPos p = new MutableBlockPos();
 
       for (int x = 0; x < ширина; x++) {
          for (int z = 0; z < глубина; z++) {
-            p.method_10103(начало.method_10263() + x, начало.method_10264() - 1, начало.method_10260() + z);
-            if (!мир.method_8320(p).method_27852(class_2246.field_10219)) {
-               мир.method_8652(p, трава, 18);
+            p.set(начало.getX() + x, начало.getY() - 1, начало.getZ() + z);
+            if (!мир.getBlockState(p).is(Blocks.GRASS_BLOCK)) {
+               мир.setBlock(p, трава, 18);
             }
 
             for (int y = 0; y <= 12; y++) {
-               p.method_33098(начало.method_10264() + y);
-               if (!мир.method_8320(p).method_26215()) {
-                  мир.method_8652(p, воздух, 18);
+               p.setY(начало.getY() + y);
+               if (!мир.getBlockState(p).isAir()) {
+                  мир.setBlock(p, воздух, 18);
                }
             }
          }
       }
    }
 
-   private static void подставка(class_3218 мир, class_2338 угол, int номер) {
-      мир.method_8652(угол.method_10069(2, 0, 2), class_2246.field_10107.method_9564(), 18);
-      class_2338 знак = угол.method_10069(2, 0, 3);
-      мир.method_8652(знак, class_2246.field_10121.method_9564(), 18);
-      if (мир.method_8321(знак) instanceof class_2625 табличка) {
-         табличка.method_49840(
-            табличка.method_49853()
-               .method_49857(0, class_2561.method_43470("участок " + номер))
-               .method_49857(1, class_2561.method_43470("зелёная — дом"))
-               .method_49857(2, class_2561.method_43470("красная — нет"))
-               .method_49857(3, class_2561.method_43470("жёлтая — не знаю")),
+   private static void подставка(ServerLevel мир, BlockPos угол, int номер) {
+      мир.setBlock(угол.offset(2, 0, 2), Blocks.WHITE_CONCRETE.defaultBlockState(), 18);
+      BlockPos знак = угол.offset(2, 0, 3);
+      мир.setBlock(знак, Blocks.OAK_SIGN.defaultBlockState(), 18);
+      if (мир.getBlockEntity(знак) instanceof SignBlockEntity табличка) {
+         табличка.setText(
+            табличка.getFrontText()
+               .setMessage(0, Component.literal("участок " + номер))
+               .setMessage(1, Component.literal("зелёная — дом"))
+               .setMessage(2, Component.literal("красная — нет"))
+               .setMessage(3, Component.literal("жёлтая — не знаю")),
             true
          );
       }
    }
 
-   static void сомкнуть(class_3218 мир, List<class_2338> где) {
-      for (class_2338 p : где) {
-         class_2680 было = мир.method_8320(p);
-         class_2680 стало = class_2248.method_9510(было, мир, p);
+   static void сомкнуть(ServerLevel мир, List<BlockPos> где) {
+      for (BlockPos p : где) {
+         BlockState было = мир.getBlockState(p);
+         BlockState стало = Block.updateFromNeighbourShapes(было, мир, p);
          if (стало != было) {
-            мир.method_8652(p, стало, 18);
+            мир.setBlock(p, стало, 18);
          }
       }
    }
@@ -607,20 +607,20 @@ public final class HomePlots {
             п.в = h < 0.3 ? 2 : (h < 0.85 ? 3 : 4);
             if (r.nextDouble() < 0.25) {
                if (r.nextBoolean()) {
-                  п.углы = r.nextBoolean() ? class_2246.field_10431 : class_2246.field_10037;
+                  п.углы = r.nextBoolean() ? Blocks.OAK_LOG : Blocks.SPRUCE_LOG;
                } else {
-                  п.низ = r.nextBoolean() ? class_2246.field_10445 : class_2246.field_10056;
+                  п.низ = r.nextBoolean() ? Blocks.COBBLESTONE : Blocks.STONE_BRICKS;
                }
             }
 
             double кр = r.nextDouble();
-            п.крыша = кр < 0.2 ? null : (кр < 0.65 ? п.стена : (кр < 0.9 ? КРЫШИ[r.nextInt(КРЫШИ.length)] : class_2246.field_10033));
+            п.крыша = кр < 0.2 ? null : (кр < 0.65 ? п.стена : (кр < 0.9 ? КРЫШИ[r.nextInt(КРЫШИ.length)] : Blocks.GLASS));
             double вх = r.nextDouble();
             п.вход = вх < 0.1 ? HomePlots.Вход.НЕТ : (вх < 0.4 ? HomePlots.Вход.ПРОЁМ : (вх < 0.9 ? HomePlots.Вход.ДВЕРЬ : HomePlots.Вход.ЖЕЛЕЗНАЯ));
             double ок = r.nextDouble();
             п.окна = ок < 0.5 ? HomePlots.Окна.НЕТ : (ок < 0.75 ? HomePlots.Окна.СТЕКЛО : HomePlots.Окна.ПАНЕЛИ);
             double пл = r.nextDouble();
-            п.пол = пл < 0.6 ? null : (пл < 0.8 ? class_2246.field_10161 : (пл < 0.9 ? class_2246.field_10445 : class_2246.field_10056));
+            п.пол = пл < 0.6 ? null : (пл < 0.8 ? Blocks.OAK_PLANKS : (пл < 0.9 ? Blocks.COBBLESTONE : Blocks.STONE_BRICKS));
             п.кровать = r.nextDouble() < 0.5;
             double сн = r.nextDouble();
             п.сундук = сн < 0.45 ? -1 : (сн < 0.65 ? 0 : 1);
@@ -654,7 +654,7 @@ public final class HomePlots {
             п.свет = r.nextDouble() < 0.3;
             break;
          case ЗАГОН:
-            п.стена = class_2246.field_10620;
+            п.стена = Blocks.OAK_FENCE;
             break;
          case СТОЛБ:
             п.стена = материал(r, r.nextInt(2));
@@ -664,7 +664,7 @@ public final class HomePlots {
             п.ш = 5;
             п.г = 5;
             double пл = r.nextDouble();
-            п.пол = пл < 0.3 ? null : (пл < 0.65 ? class_2246.field_10161 : (пл < 0.85 ? class_2246.field_10445 : class_2246.field_10056));
+            п.пол = пл < 0.3 ? null : (пл < 0.65 ? Blocks.OAK_PLANKS : (пл < 0.85 ? Blocks.COBBLESTONE : Blocks.STONE_BRICKS));
             п.кровать = r.nextDouble() < 0.7;
             п.сундук = r.nextDouble() < 0.6 ? r.nextInt(2) : -1;
             п.верстак = r.nextDouble() < 0.5;
@@ -693,8 +693,8 @@ public final class HomePlots {
       return п;
    }
 
-   private static class_2248 материал(Random r, int группа) {
-      class_2248[] ряд = МАТЕРИАЛЫ[группа];
+   private static Block материал(Random r, int группа) {
+      Block[] ряд = МАТЕРИАЛЫ[группа];
       return ряд[r.nextInt(ряд.length)];
    }
 
@@ -706,11 +706,11 @@ public final class HomePlots {
             п.ш = 7;
             break;
          case 2:
-            коробка(п, 5, 5, 3, class_2246.field_10161, null, HomePlots.Вход.ПРОЁМ, HomePlots.Окна.НЕТ);
+            коробка(п, 5, 5, 3, Blocks.OAK_PLANKS, null, HomePlots.Вход.ПРОЁМ, HomePlots.Окна.НЕТ);
             п.сундук = 0;
             break;
          case 3:
-            коробка(п, 5, 5, 3, class_2246.field_10161, class_2246.field_10161, HomePlots.Вход.ДВЕРЬ, HomePlots.Окна.СТЕКЛО);
+            коробка(п, 5, 5, 3, Blocks.OAK_PLANKS, Blocks.OAK_PLANKS, HomePlots.Вход.ДВЕРЬ, HomePlots.Окна.СТЕКЛО);
             п.кровать = true;
             п.сундук = 1;
             п.верстак = true;
@@ -720,23 +720,23 @@ public final class HomePlots {
             п.горшки = true;
             break;
          case 4:
-            коробка(п, 3, 3, 2, class_2246.field_10566, null, HomePlots.Вход.НЕТ, HomePlots.Окна.НЕТ);
+            коробка(п, 3, 3, 2, Blocks.DIRT, null, HomePlots.Вход.НЕТ, HomePlots.Окна.НЕТ);
             п.кровать = true;
             п.сундук = 1;
             break;
          case 5:
-            коробка(п, 3, 3, 3, class_2246.field_10566, class_2246.field_10566, HomePlots.Вход.ДВЕРЬ, HomePlots.Окна.НЕТ);
+            коробка(п, 3, 3, 3, Blocks.DIRT, Blocks.DIRT, HomePlots.Вход.ДВЕРЬ, HomePlots.Окна.НЕТ);
             п.кровать = true;
             п.сундук = 1;
             п.верстак = true;
             п.свет = true;
             break;
          case 6:
-            коробка(п, 3, 3, 3, class_2246.field_10445, class_2246.field_10445, HomePlots.Вход.ДВЕРЬ, HomePlots.Окна.НЕТ);
+            коробка(п, 3, 3, 3, Blocks.COBBLESTONE, Blocks.COBBLESTONE, HomePlots.Вход.ДВЕРЬ, HomePlots.Окна.НЕТ);
             п.кровать = true;
             break;
          case 7:
-            коробка(п, 5, 5, 3, class_2246.field_10445, class_2246.field_10445, HomePlots.Вход.ДВЕРЬ, HomePlots.Окна.ПАНЕЛИ);
+            коробка(п, 5, 5, 3, Blocks.COBBLESTONE, Blocks.COBBLESTONE, HomePlots.Вход.ДВЕРЬ, HomePlots.Окна.ПАНЕЛИ);
             п.кровать = true;
             п.сундук = 1;
             п.верстак = true;
@@ -745,32 +745,32 @@ public final class HomePlots {
             п.ковры = true;
             break;
          case 8:
-            коробка(п, 5, 5, 3, class_2246.field_10056, class_2246.field_10056, HomePlots.Вход.ДВЕРЬ, HomePlots.Окна.СТЕКЛО);
+            коробка(п, 5, 5, 3, Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, HomePlots.Вход.ДВЕРЬ, HomePlots.Окна.СТЕКЛО);
             break;
          case 9:
-            коробка(п, 3, 3, 3, class_2246.field_10033, class_2246.field_10033, HomePlots.Вход.ДВЕРЬ, HomePlots.Окна.НЕТ);
+            коробка(п, 3, 3, 3, Blocks.GLASS, Blocks.GLASS, HomePlots.Вход.ДВЕРЬ, HomePlots.Окна.НЕТ);
             п.кровать = true;
             break;
          case 10:
-            коробка(п, 3, 3, 3, class_2246.field_10161, class_2246.field_10161, HomePlots.Вход.ДВЕРЬ, HomePlots.Окна.НЕТ);
+            коробка(п, 3, 3, 3, Blocks.OAK_PLANKS, Blocks.OAK_PLANKS, HomePlots.Вход.ДВЕРЬ, HomePlots.Окна.НЕТ);
             п.кровать = true;
             break;
          case 11:
-            коробка(п, 1, 2, 2, class_2246.field_10566, class_2246.field_10566, HomePlots.Вход.НЕТ, HomePlots.Окна.НЕТ);
+            коробка(п, 1, 2, 2, Blocks.DIRT, Blocks.DIRT, HomePlots.Вход.НЕТ, HomePlots.Окна.НЕТ);
             п.кровать = true;
             break;
          case 12:
-            коробка(п, 3, 3, 3, class_2246.field_10515, class_2246.field_10515, HomePlots.Вход.ПРОЁМ, HomePlots.Окна.НЕТ);
+            коробка(п, 3, 3, 3, Blocks.NETHERRACK, Blocks.NETHERRACK, HomePlots.Вход.ПРОЁМ, HomePlots.Окна.НЕТ);
             п.кровать = true;
             п.сундук = 1;
             break;
          case 13:
-            коробка(п, 5, 5, 3, class_2246.field_10431, class_2246.field_10161, HomePlots.Вход.ДВЕРЬ, HomePlots.Окна.СТЕКЛО);
+            коробка(п, 5, 5, 3, Blocks.OAK_LOG, Blocks.OAK_PLANKS, HomePlots.Вход.ДВЕРЬ, HomePlots.Окна.СТЕКЛО);
             п.кровать = true;
             п.сундук = 1;
             break;
          case 14:
-            коробка(п, 5, 5, 3, class_2246.field_10161, class_2246.field_10161, HomePlots.Вход.ДВЕРЬ, HomePlots.Окна.СТЕКЛО);
+            коробка(п, 5, 5, 3, Blocks.OAK_PLANKS, Blocks.OAK_PLANKS, HomePlots.Вход.ДВЕРЬ, HomePlots.Окна.СТЕКЛО);
             п.сундук = 1;
             п.верстак = true;
             п.печь = true;
@@ -791,7 +791,7 @@ public final class HomePlots {
       return п;
    }
 
-   private static void коробка(HomePlots.Проект п, int ш, int г, int в, class_2248 стена, class_2248 крыша, HomePlots.Вход вход, HomePlots.Окна окна) {
+   private static void коробка(HomePlots.Проект п, int ш, int г, int в, Block стена, Block крыша, HomePlots.Вход вход, HomePlots.Окна окна) {
       п.вид = HomePlots.Вид.ДОМ;
       п.ш = ш;
       п.г = г;
@@ -802,7 +802,7 @@ public final class HomePlots {
       п.окна = окна;
    }
 
-   public static HomePlots.Участок построить(class_3218 мир, class_2338 угол, int номер, HomePlots.Проект п) {
+   public static HomePlots.Участок построить(ServerLevel мир, BlockPos угол, int номер, HomePlots.Проект п) {
       HomePlots.Стройка с = new HomePlots.Стройка(мир, угол);
 
       String что = switch (п.вид) {
@@ -819,8 +819,8 @@ public final class HomePlots {
       };
       сомкнуть(мир, с.свои);
 
-      for (class_2338 p : с.свои) {
-         if (мир.method_8320(p).method_26215()) {
+      for (BlockPos p : с.свои) {
+         if (мир.getBlockState(p).isAir()) {
             с.неВстало++;
          }
       }
@@ -839,7 +839,7 @@ public final class HomePlots {
       if (п.пол != null) {
          for (int x = ix0; x <= ix1; x++) {
             for (int z = iz0; z <= iz1; z++) {
-               с.блок(x, -1, z, п.пол.method_9564());
+               с.блок(x, -1, z, п.пол.defaultBlockState());
             }
          }
       }
@@ -858,10 +858,10 @@ public final class HomePlots {
                         && !угол
                         && (y == 1 || y == 4 && п.в >= 6)
                         && (север && x == дверьX && п.ш >= 3 || (запад || восток) && z == iz0 + п.г / 2 && п.г >= 3);
-                     class_2248 б = окно
-                        ? (п.окна == HomePlots.Окна.СТЕКЛО ? class_2246.field_10033 : class_2246.field_10285)
+                     Block б = окно
+                        ? (п.окна == HomePlots.Окна.СТЕКЛО ? Blocks.GLASS : Blocks.GLASS_PANE)
                         : (угол && п.углы != null ? п.углы : (y == 0 && п.низ != null ? п.низ : п.стена));
-                     с.блок(x, y, z, б.method_9564());
+                     с.блок(x, y, z, б.defaultBlockState());
                   }
                }
             }
@@ -869,20 +869,20 @@ public final class HomePlots {
       }
 
       if (вход && п.вход != HomePlots.Вход.ПРОЁМ) {
-         дверь(с, дверьX, iz1 + 1, п.вход == HomePlots.Вход.ЖЕЛЕЗНАЯ ? class_2246.field_9973 : class_2246.field_10149);
+         дверь(с, дверьX, iz1 + 1, п.вход == HomePlots.Вход.ЖЕЛЕЗНАЯ ? Blocks.IRON_DOOR : Blocks.OAK_DOOR);
       }
 
       if (п.крыша != null) {
          for (int x = ix0 - 1; x <= ix1 + 1; x++) {
             for (int z = iz0 - 1; z <= iz1 + 1; z++) {
-               с.блок(x, п.в, z, п.крыша.method_9564());
+               с.блок(x, п.в, z, п.крыша.defaultBlockState());
             }
          }
       }
 
       if (лестница) {
          for (int y = 0; y < п.в; y++) {
-            с.блок(ix0, y, iz0, (class_2680)class_2246.field_9983.method_9564().method_11657(class_2399.field_11253, class_2350.field_11035));
+            с.блок(ix0, y, iz0, (BlockState)Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH));
          }
 
          с.занять(ix0, iz0);
@@ -933,7 +933,7 @@ public final class HomePlots {
 
       for (int y = 0; y < п.в; y++) {
          for (int x = x0; x < x0 + п.ш; x++) {
-            с.блок(x, y, 10, п.стена.method_9564());
+            с.блок(x, y, 10, п.стена.defaultBlockState());
          }
       }
 
@@ -943,9 +943,9 @@ public final class HomePlots {
    private static String угол(HomePlots.Стройка с, HomePlots.Проект п) {
       for (int y = 0; y < п.в; y++) {
          for (int i = 7; i <= 13; i++) {
-            с.блок(i, y, 7, п.стена.method_9564());
+            с.блок(i, y, 7, п.стена.defaultBlockState());
             if (i > 7) {
-               с.блок(7, y, i, п.стена.method_9564());
+               с.блок(7, y, i, п.стена.defaultBlockState());
             }
          }
       }
@@ -960,9 +960,9 @@ public final class HomePlots {
             boolean край = x == 7 || x == 13 || z == 7 || z == 13;
             if (край) {
                if (x == 10 && z == 13) {
-                  с.блок(x, 0, z, (class_2680)class_2246.field_10188.method_9564().method_11657(class_2349.field_11177, class_2350.field_11035));
+                  с.блок(x, 0, z, (BlockState)Blocks.OAK_FENCE_GATE.defaultBlockState().setValue(FenceGateBlock.FACING, Direction.SOUTH));
                } else {
-                  с.блок(x, 0, z, class_2246.field_10620.method_9564());
+                  с.блок(x, 0, z, Blocks.OAK_FENCE.defaultBlockState());
                }
             }
          }
@@ -973,7 +973,7 @@ public final class HomePlots {
 
    private static String столб(HomePlots.Стройка с, HomePlots.Проект п) {
       for (int y = 0; y < п.в; y++) {
-         с.блок(10, y, 10, п.стена.method_9564());
+         с.блок(10, y, 10, п.стена.defaultBlockState());
       }
 
       return String.format(Locale.ROOT, "столб высотой %d; %s", п.в, имя(п.стена));
@@ -983,7 +983,7 @@ public final class HomePlots {
       if (п.пол != null) {
          for (int x = 8; x <= 12; x++) {
             for (int z = 8; z <= 12; z++) {
-               с.блок(x, -1, z, п.пол.method_9564());
+               с.блок(x, -1, z, п.пол.defaultBlockState());
             }
          }
       }
@@ -1005,7 +1005,7 @@ public final class HomePlots {
    private static String кровать(HomePlots.Стройка с, HomePlots.Проект п) {
       кровать(с, 10, 10, КРОВАТИ[п.цвет]);
       if (п.свет) {
-         с.блок(12, 0, 10, class_2246.field_10336.method_9564());
+         с.блок(12, 0, 10, Blocks.TORCH.defaultBlockState());
       }
 
       return п.свет ? "кровать в поле, рядом факел" : "кровать в поле";
@@ -1029,24 +1029,24 @@ public final class HomePlots {
          }
       }
 
-      мебель(с, п.верстак, class_2246.field_9980, "верстак", ix0, iz0, ix1, iz1, ix1, iz0 + 1);
-      мебель(с, п.печь, class_2246.field_10181, "печь", ix0, iz0, ix1, iz1, ix1 - 1, iz0);
+      мебель(с, п.верстак, Blocks.CRAFTING_TABLE, "верстак", ix0, iz0, ix1, iz1, ix1, iz0 + 1);
+      мебель(с, п.печь, Blocks.FURNACE, "печь", ix0, iz0, ix1, iz1, ix1 - 1, iz0);
       if (п.полки) {
-         мебель(с, true, class_2246.field_10504, "книжные полки", ix0, iz0, ix1, iz1, ix0 + 1, iz0);
-         мебель(с, true, class_2246.field_10504, null, ix0, iz0, ix1, iz1, ix0 + 2, iz0);
+         мебель(с, true, Blocks.BOOKSHELF, "книжные полки", ix0, iz0, ix1, iz1, ix0 + 1, iz0);
+         мебель(с, true, Blocks.BOOKSHELF, null, ix0, iz0, ix1, iz1, ix0 + 2, iz0);
       }
 
-      мебель(с, п.свет, п.фонарь ? class_2246.field_16541 : class_2246.field_10336, п.фонарь ? "фонарь" : "факел", ix0, iz0, ix1, iz1, ix0, iz1);
+      мебель(с, п.свет, п.фонарь ? Blocks.LANTERN : Blocks.TORCH, п.фонарь ? "фонарь" : "факел", ix0, iz0, ix1, iz1, ix0, iz1);
       мебель(с, п.горшки, ГОРШКИ[п.цвет % ГОРШКИ.length], "горшок с цветком", ix0, iz0, ix1, iz1, ix1, iz1);
-      мебель(с, п.знамя, class_2246.field_10154, "знамя", ix0, iz0, ix1, iz1, ix0 + 1, iz1);
-      мебель(с, п.свечи, class_2246.field_27099, "свеча", ix0, iz0, ix1, iz1, ix1 - 1, iz1);
+      мебель(с, п.знамя, Blocks.WHITE_BANNER, "знамя", ix0, iz0, ix1, iz1, ix0 + 1, iz1);
+      мебель(с, п.свечи, Blocks.CANDLE, "свеча", ix0, iz0, ix1, iz1, ix1 - 1, iz1);
       if (п.ковры) {
          int ковров = 0;
 
          for (int x = ix0; x <= ix1; x++) {
             for (int z = iz0; z <= iz1; z++) {
                if (!с.стоит(x, z)) {
-                  с.блок(x, 0, z, КОВРЫ[п.цвет].method_9564());
+                  с.блок(x, 0, z, КОВРЫ[п.цвет].defaultBlockState());
                   с.занять(x, z);
                   ковров++;
                }
@@ -1059,11 +1059,11 @@ public final class HomePlots {
       }
    }
 
-   private static void мебель(HomePlots.Стройка с, boolean надо, class_2248 б, String слово, int ix0, int iz0, int ix1, int iz1, int x, int z) {
+   private static void мебель(HomePlots.Стройка с, boolean надо, Block б, String слово, int ix0, int iz0, int ix1, int iz1, int x, int z) {
       if (надо) {
          int[] к = с.место(ix0, iz0, ix1, iz1, x, z);
          if (к != null) {
-            с.блок(к[0], 0, к[1], б.method_9564());
+            с.блок(к[0], 0, к[1], б.defaultBlockState());
             if (слово != null) {
                с.обстановка.add(слово);
             }
@@ -1072,34 +1072,34 @@ public final class HomePlots {
    }
 
    static void сундук(HomePlots.Стройка с, int x, int z, boolean вещи) {
-      с.блок(x, 0, z, class_2246.field_10034.method_9564());
+      с.блок(x, 0, z, Blocks.CHEST.defaultBlockState());
       с.занять(x, z);
-      if (вещи && с.мир.method_8321(с.угол.method_10069(x, 0, z)) instanceof class_2595 ящик) {
-         ящик.method_5447(0, new class_1799(class_1802.field_8229, 6));
-         ящик.method_5447(1, new class_1799(class_1802.field_20412, 32));
+      if (вещи && с.мир.getBlockEntity(с.угол.offset(x, 0, z)) instanceof ChestBlockEntity ящик) {
+         ящик.setItem(0, new ItemStack(Items.BREAD, 6));
+         ящик.setItem(1, new ItemStack(Items.COBBLESTONE, 32));
       }
 
       с.обстановка.add(вещи ? "сундук с вещами" : "пустой сундук");
    }
 
-   static void кровать(HomePlots.Стройка с, int x, int z, class_2248 кровать) {
-      class_2680 голова = (class_2680)((class_2680)кровать.method_9564().method_11657(class_2244.field_11177, class_2350.field_11043))
-         .method_11657(class_2244.field_9967, class_2742.field_12560);
+   static void кровать(HomePlots.Стройка с, int x, int z, Block кровать) {
+      BlockState голова = (BlockState)((BlockState)кровать.defaultBlockState().setValue(BedBlock.FACING, Direction.NORTH))
+         .setValue(BedBlock.PART, BedPart.HEAD);
       с.блок(x, 0, z, голова);
-      с.блок(x, 0, z + 1, (class_2680)голова.method_11657(class_2244.field_9967, class_2742.field_12557));
+      с.блок(x, 0, z + 1, (BlockState)голова.setValue(BedBlock.PART, BedPart.FOOT));
       с.занять(x, z);
       с.занять(x, z + 1);
    }
 
-   static void дверь(HomePlots.Стройка с, int x, int z, class_2248 дверь) {
-      class_2680 низ = (class_2680)((class_2680)дверь.method_9564().method_11657(class_2323.field_10938, class_2350.field_11043))
-         .method_11657(class_2323.field_10946, class_2756.field_12607);
+   static void дверь(HomePlots.Стройка с, int x, int z, Block дверь) {
+      BlockState низ = (BlockState)((BlockState)дверь.defaultBlockState().setValue(DoorBlock.FACING, Direction.NORTH))
+         .setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER);
       с.блок(x, 0, z, низ);
-      с.блок(x, 1, z, (class_2680)низ.method_11657(class_2323.field_10946, class_2756.field_12609));
+      с.блок(x, 1, z, (BlockState)низ.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
    }
 
-   static String имя(class_2248 б) {
-      return б.method_9518().getString();
+   static String имя(Block б) {
+      return б.getName().getString();
    }
 
    public enum Вид {
@@ -1133,11 +1133,11 @@ public final class HomePlots {
       public int ш = 3;
       public int г = 3;
       public int в = 3;
-      public class_2248 стена = class_2246.field_10161;
-      public class_2248 углы;
-      public class_2248 низ;
-      public class_2248 крыша;
-      public class_2248 пол;
+      public Block стена = Blocks.OAK_PLANKS;
+      public Block углы;
+      public Block низ;
+      public Block крыша;
+      public Block пол;
       public HomePlots.Вход вход = HomePlots.Вход.ДВЕРЬ;
       public HomePlots.Окна окна = HomePlots.Окна.НЕТ;
       public boolean кровать;
@@ -1155,29 +1155,29 @@ public final class HomePlots {
    }
 
    public interface Строитель {
-      HomePlots.Участок построить(class_2338 var1, int var2);
+      HomePlots.Участок построить(BlockPos var1, int var2);
    }
 
    static final class Стройка {
-      final class_3218 мир;
-      final class_2338 угол;
+      final ServerLevel мир;
+      final BlockPos угол;
       final Placed отметки;
-      final List<class_2338> свои = new ArrayList<>();
+      final List<BlockPos> свои = new ArrayList<>();
       final List<String> обстановка = new ArrayList<>();
       private final Set<Integer> занято = new HashSet<>();
       private final Set<Integer> проход = new HashSet<>();
       int неВстало;
 
-      Стройка(class_3218 мир, class_2338 угол) {
+      Стройка(ServerLevel мир, BlockPos угол) {
          this.мир = мир;
          this.угол = угол;
          this.отметки = Placed.of(мир);
       }
 
-      void блок(int x, int y, int z, class_2680 state) {
-         class_2338 p = this.угол.method_10069(x, y, z);
-         this.мир.method_8652(p, state, 18);
-         if (this.мир.method_8320(p).method_27852(state.method_26204())) {
+      void блок(int x, int y, int z, BlockState state) {
+         BlockPos p = this.угол.offset(x, y, z);
+         this.мир.setBlock(p, state, 18);
+         if (this.мир.getBlockState(p).is(state.getBlock())) {
             this.отметки.отметить(p);
             this.свои.add(p);
          } else {

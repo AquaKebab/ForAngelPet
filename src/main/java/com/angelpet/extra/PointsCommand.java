@@ -16,10 +16,10 @@ import net.donila.friend.skills.BoryaProgress;
 import net.donila.friend.skills.WorldSkills;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.minecraft.class_2168;
-import net.minecraft.class_2170;
-import net.minecraft.class_2561;
-import net.minecraft.class_3222;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.MinecraftServer;
 
 public final class PointsCommand implements ModInitializer {
@@ -29,28 +29,28 @@ public final class PointsCommand implements ModInitializer {
       CommandRegistrationCallback.EVENT.register((CommandRegistrationCallback)(var0, var1, var2) -> register(var0));
    }
 
-   private static void register(CommandDispatcher<class_2168> var0) {
-      LiteralArgumentBuilder var1 = (LiteralArgumentBuilder)class_2170.method_9247("points").requires(var0x -> var0x.method_9259(2));
+   private static void register(CommandDispatcher<CommandSourceStack> var0) {
+      LiteralArgumentBuilder var1 = (LiteralArgumentBuilder)Commands.literal("points").requires(var0x -> var0x.hasPermission(2));
       var1.then(mode("give", true));
       var1.then(mode("take", false));
       var0.register(var1);
    }
 
-   private static ArgumentBuilder<class_2168, ?> mode(String var0, boolean var1) {
-      RequiredArgumentBuilder var2 = class_2170.method_9244("amount", IntegerArgumentType.integer(0, 1000));
+   private static ArgumentBuilder<CommandSourceStack, ?> mode(String var0, boolean var1) {
+      RequiredArgumentBuilder var2 = Commands.argument("amount", IntegerArgumentType.integer(0, 1000));
       var2.executes(var1x -> run(var1x, var1, "all"));
 
       for (String var6 : BRANCHES) {
-         var2.then(class_2170.method_9247(var6).executes(var2x -> run(var2x, var1, var6)));
+         var2.then(Commands.literal(var6).executes(var2x -> run(var2x, var1, var6)));
       }
 
-      var2.then(class_2170.method_9247("all").executes(var1x -> run(var1x, var1, "all")));
-      return class_2170.method_9247(var0).then(var2);
+      var2.then(Commands.literal("all").executes(var1x -> run(var1x, var1, "all")));
+      return Commands.literal(var0).then(var2);
    }
 
-   private static int run(CommandContext<class_2168> var0, boolean var1, String var2) {
-      class_2168 var3 = (class_2168)var0.getSource();
-      MinecraftServer var4 = var3.method_9211();
+   private static int run(CommandContext<CommandSourceStack> var0, boolean var1, String var2) {
+      CommandSourceStack var3 = (CommandSourceStack)var0.getSource();
+      MinecraftServer var4 = var3.getServer();
       int var5 = IntegerArgumentType.getInteger(var0, "amount");
       int var6 = 0;
       StringBuilder var7 = new StringBuilder();
@@ -72,7 +72,7 @@ public final class PointsCommand implements ModInitializer {
 
       syncFightMine(var4);
       String var16 = (var1 ? "§a+" : "§c-") + var6 + " §fочков §7(" + (var8 ? "все ветки" : var2) + ")§f  " + var7;
-      var3.method_9226(() -> class_2561.method_43470(var16), true);
+      var3.sendSuccess(() -> Component.literal(var16), true);
       return var6;
    }
 
@@ -121,7 +121,7 @@ public final class PointsCommand implements ModInitializer {
                   }
                }
 
-               var7.method_80();
+               var7.setDirty();
                AddonNetworking.syncToAll(var0, var7);
                return var9;
             }
@@ -130,7 +130,7 @@ public final class PointsCommand implements ModInitializer {
 
    private static void syncFightMine(MinecraftServer var0) {
       try {
-         for (class_3222 var2 : var0.method_3760().method_14571()) {
+         for (ServerPlayer var2 : var0.method_3760().getPlayers()) {
             try {
                WorldSkillsRelay.send(var2, var0);
             } catch (Throwable var4) {

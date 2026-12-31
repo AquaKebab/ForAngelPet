@@ -7,18 +7,18 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_1657;
-import net.minecraft.class_1747;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_2248;
-import net.minecraft.class_2338;
-import net.minecraft.class_243;
-import net.minecraft.class_2680;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_7923;
-import net.minecraft.class_9334;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.component.DataComponents;
 
 public final class BoryaCuriosityHelper {
    private static final Random RNG = new Random();
@@ -95,11 +95,11 @@ public final class BoryaCuriosityHelper {
       STATES.clear();
    }
 
-   public static void tick(BoryaEntity var0, class_3218 var1, class_3222 var2, long var3) {
+   public static void tick(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, long var3) {
       if (var3 % 5L == 0L) {
          if (var0 != null && var1 != null && var2 != null) {
             if (!BoryaCombatHelper.isUnavailable(var0) && !var0.неДоРазговоров()) {
-               if (var0.method_5968() == null
+               if (var0.getTarget() == null
                   && !BoryaOrderController.isExclusiveAddonMovementActive(var0)
                   && !ElytraFlightHelper.isFlying(var0)
                   && !PortalAndDimensionHelper.hasActivePlayerCommand(var0, var3)
@@ -108,17 +108,17 @@ public final class BoryaCuriosityHelper {
                   && !PiglinBarterHelper.isBarteringActive(var0)
                   && !DragonFightHelper.isControllingBorya(var0)
                   && !GhastAndCommandFixes.isWalkingToComeHereSpot(var0)) {
-                  BoryaCuriosityHelper.CuriosityState var5 = STATES.computeIfAbsent(var0.method_5667(), var2x -> {
+                  BoryaCuriosityHelper.CuriosityState var5 = STATES.computeIfAbsent(var0.getUUID(), var2x -> {
                      BoryaCuriosityHelper.CuriosityState var3x = new BoryaCuriosityHelper.CuriosityState();
                      var3x.nextAmbientBlockTick = var3 + 300L + RNG.nextInt(300);
                      var3x.nextHeldReactionTick = var3 + 160L;
                      return var3x;
                   });
-                  double var6 = var0.method_5858(var2);
-                  if (var6 <= 30.25 && var0.method_6057(var2)) {
-                     class_1799 var8 = var2.method_6047();
-                     if (!var8.method_7960()) {
-                        String var9 = itemPath(var8.method_7909());
+                  double var6 = var0.distanceToSqr(var2);
+                  if (var6 <= 30.25 && var0.hasLineOfSight(var2)) {
+                     ItemStack var8 = var2.getMainHandItem();
+                     if (!var8.isEmpty()) {
+                        String var9 = itemPath(var8.getItem());
                         if (var9.equals(var5.lastHeldPath)) {
                            var5.heldStableTicks += 4;
                         } else {
@@ -133,7 +133,7 @@ public final class BoryaCuriosityHelper {
                               var5.heldStableTicks = 0;
                               var5.nextHeldReactionTick = var3 + 800L + RNG.nextInt(500);
                               var5.nextAmbientBlockTick = Math.max(var5.nextAmbientBlockTick, var3 + 600L);
-                              speakReaction(var0, var10, var2.method_33571());
+                              speakReaction(var0, var10, var2.getEyePosition());
                               return;
                            }
                         }
@@ -163,22 +163,22 @@ public final class BoryaCuriosityHelper {
       }
    }
 
-   public static void onGiftGiven(BoryaEntity var0, class_1657 var1, class_1799 var2) {
+   public static void onGiftGiven(BoryaEntity var0, Player var1, ItemStack var2) {
       if (!BoryaMultiplayerHelper.handleSpecialGiftReaction(var0, var1, var2)) {
-         if (var0 != null && var2 != null && !var2.method_7960()) {
-            if (var0.method_37908() instanceof class_3218 var3) {
+         if (var0 != null && var2 != null && !var2.isEmpty()) {
+            if (var0.level() instanceof ServerLevel var3) {
                if (!BoryaCombatHelper.isUnavailable(var0)) {
-                  long var10 = var3.method_8510();
-                  BoryaCuriosityHelper.CuriosityState var6 = STATES.computeIfAbsent(var0.method_5667(), var0x -> new BoryaCuriosityHelper.CuriosityState());
+                  long var10 = var3.getGameTime();
+                  BoryaCuriosityHelper.CuriosityState var6 = STATES.computeIfAbsent(var0.getUUID(), var0x -> new BoryaCuriosityHelper.CuriosityState());
                   if (var10 >= var6.nextGiftReactionTick) {
-                     String var7 = itemPath(var2.method_7909());
+                     String var7 = itemPath(var2.getItem());
                      BoryaCuriosityHelper.Reaction var8 = classifyItem(var7, var2);
                      if (var8 != null && !var6.seenKeys.contains(var8.key)) {
                         var6.seenKeys.add(var8.key);
                         var6.nextGiftReactionTick = var10 + 500L;
                         var6.nextHeldReactionTick = Math.max(var6.nextHeldReactionTick, var10 + 600L);
                         var6.nextAmbientBlockTick = Math.max(var6.nextAmbientBlockTick, var10 + 700L);
-                        class_243 var9 = var1 != null ? var1.method_33571() : null;
+                        Vec3 var9 = var1 != null ? var1.getEyePosition() : null;
                         speakReaction(var0, var8, var9);
                      }
                   }
@@ -188,17 +188,17 @@ public final class BoryaCuriosityHelper {
       }
    }
 
-   public static void inspectExplicitBlock(BoryaEntity var0, class_3218 var1, class_2338 var2) {
+   public static void inspectExplicitBlock(BoryaEntity var0, ServerLevel var1, BlockPos var2) {
       BoryaInspectDialogueHelper.inspectBlock(var0, var1, var2);
    }
 
-   public static void inspectExplicitItem(BoryaEntity var0, class_1799 var1, class_243 var2) {
+   public static void inspectExplicitItem(BoryaEntity var0, ItemStack var1, Vec3 var2) {
       BoryaInspectDialogueHelper.inspectItem(var0, var1, var2);
    }
 
-   private static boolean tryNoticeInterestingNearbyBlock(BoryaEntity var0, class_3218 var1, BoryaCuriosityHelper.CuriosityState var2, long var3) {
-      class_2338 var5 = var0.method_24515();
-      class_2338 var6 = null;
+   private static boolean tryNoticeInterestingNearbyBlock(BoryaEntity var0, ServerLevel var1, BoryaCuriosityHelper.CuriosityState var2, long var3) {
+      BlockPos var5 = var0.blockPosition();
+      BlockPos var6 = null;
       BoryaCuriosityHelper.Reaction var7 = null;
       int var8 = -1;
 
@@ -206,10 +206,10 @@ public final class BoryaCuriosityHelper {
          for (int var10 = -2; var10 <= 3; var10++) {
             for (int var11 = -5; var11 <= 5; var11++) {
                if (var9 != 0 || var11 != 0 || var10 > 0) {
-                  class_2338 var12 = var5.method_10069(var9, var10, var11);
-                  class_2680 var13 = var1.method_8320(var12);
-                  if (!var13.method_26215()) {
-                     class_2248 var14 = var13.method_26204();
+                  BlockPos var12 = var5.offset(var9, var10, var11);
+                  BlockState var13 = var1.getBlockState(var12);
+                  if (!var13.isAir()) {
+                     Block var14 = var13.getBlock();
                      String var15 = blockPath(var14);
                      if (!MUNDANE_AMBIENT_BLOCKS.contains(var15)) {
                         BoryaCuriosityHelper.Reaction var16 = classifyAmbientBlock(var15, var14, var13);
@@ -232,7 +232,7 @@ public final class BoryaCuriosityHelper {
          var2.seenKeys.add(var7.key);
          var2.nextAmbientBlockTick = var3 + 1600L + RNG.nextInt(1000);
          var2.nextHeldReactionTick = Math.max(var2.nextHeldReactionTick, var3 + 500L);
-         class_243 var18 = class_243.method_24953(var6);
+         Vec3 var18 = Vec3.atCenterOf(var6);
          speakReaction(var0, var7, var18);
          return true;
       } else {
@@ -240,7 +240,7 @@ public final class BoryaCuriosityHelper {
       }
    }
 
-   private static void speakReaction(BoryaEntity var0, BoryaCuriosityHelper.Reaction var1, class_243 var2) {
+   private static void speakReaction(BoryaEntity var0, BoryaCuriosityHelper.Reaction var1, Vec3 var2) {
       String var3 = var1.lines[RNG.nextInt(var1.lines.length)];
       if (var2 != null) {
          var0.eyes().разглядывать(var2, 55);
@@ -254,23 +254,23 @@ public final class BoryaCuriosityHelper {
       return var0.startsWith("cat:") ? 1 : 5;
    }
 
-   private static String itemPath(class_1792 var0) {
+   private static String itemPath(Item var0) {
       try {
-         return class_7923.field_41178.method_10221(var0).method_12832().toLowerCase(Locale.ROOT);
+         return BuiltInRegistries.ITEM.getKey(var0).getPath().toLowerCase(Locale.ROOT);
       } catch (Throwable var2) {
          return "";
       }
    }
 
-   private static String blockPath(class_2248 var0) {
+   private static String blockPath(Block var0) {
       try {
-         return class_7923.field_41175.method_10221(var0).method_12832().toLowerCase(Locale.ROOT);
+         return BuiltInRegistries.BLOCK.getKey(var0).getPath().toLowerCase(Locale.ROOT);
       } catch (Throwable var2) {
          return "";
       }
    }
 
-   private static BoryaCuriosityHelper.Reaction classifyAmbientBlock(String var0, class_2248 var1, class_2680 var2) {
+   private static BoryaCuriosityHelper.Reaction classifyAmbientBlock(String var0, Block var1, BlockState var2) {
       BoryaCuriosityHelper.Reaction var3 = matchCurated(var0);
       if (var3 != null) {
          return var3;
@@ -308,7 +308,7 @@ public final class BoryaCuriosityHelper {
             6,
             new String[]{"Ого, какой узор на плитке! Прям глаза разбегаются разглядывать!", "Ничего себе рисунок на блоке — красиво выложено!"}
          );
-      } else if (var2.method_26213() >= 12 && !var0.contains("fire") && !var0.contains("torch")) {
+      } else if (var2.getLightEmission() >= 12 && !var0.contains("fire") && !var0.contains("torch")) {
          String var4 = safeBlockName(var1);
          return new BoryaCuriosityHelper.Reaction(
             "cat:bright_" + var0,
@@ -324,7 +324,7 @@ public final class BoryaCuriosityHelper {
       }
    }
 
-   private static BoryaCuriosityHelper.Reaction classifyItem(String var0, class_1799 var1) {
+   private static BoryaCuriosityHelper.Reaction classifyItem(String var0, ItemStack var1) {
       if (var0 != null && !var0.isEmpty()) {
          BoryaCuriosityHelper.Reaction var2 = matchCurated(var0);
          if (var2 != null) {
@@ -548,7 +548,7 @@ public final class BoryaCuriosityHelper {
                6,
                new String[]{"Ого, морской коралл! Какой яркий, только без воды он быстро сереет!", "Красивый коралл! Прямо кусочек океана в руке."}
             );
-         } else if (var1.method_57824(class_9334.field_50075) != null) {
+         } else if (var1.get(DataComponents.FOOD) != null) {
             String var4 = safeItemName(var1);
             return new BoryaCuriosityHelper.Reaction(
                "cat:food_" + var0,
@@ -558,7 +558,7 @@ public final class BoryaCuriosityHelper {
             );
          } else {
             String var3 = safeItemName(var1);
-            return var1.method_7909() instanceof class_1747
+            return var1.getItem() instanceof BlockItem
                ? new BoryaCuriosityHelper.Reaction(
                   "cat:misc_block_" + var0,
                   "вопрос",
@@ -1383,21 +1383,21 @@ public final class BoryaCuriosityHelper {
       return var1 > 0 ? var0.substring(0, var1) : var0;
    }
 
-   private static String safeItemName(class_1799 var0) {
+   private static String safeItemName(ItemStack var0) {
       try {
-         String var1 = var0.method_7964().getString();
+         String var1 = var0.getHoverName().getString();
          if (var1 != null && !var1.isBlank()) {
             return var1;
          }
       } catch (Throwable var2) {
       }
 
-      return itemPath(var0.method_7909()).replace('_', ' ');
+      return itemPath(var0.getItem()).replace('_', ' ');
    }
 
-   private static String safeBlockName(class_2248 var0) {
+   private static String safeBlockName(Block var0) {
       try {
-         String var1 = var0.method_9518().getString();
+         String var1 = var0.getName().getString();
          if (var1 != null && !var1.isBlank()) {
             return var1;
          }

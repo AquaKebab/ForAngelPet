@@ -9,77 +9,77 @@ import net.donila.friend.move.Terrain;
 import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.task.Постройки;
-import net.minecraft.class_1299;
-import net.minecraft.class_1304;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_1937;
-import net.minecraft.class_1972;
-import net.minecraft.class_2246;
-import net.minecraft.class_2333;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_2384;
-import net.minecraft.class_2404;
-import net.minecraft.class_2423;
-import net.minecraft.class_243;
-import net.minecraft.class_2561;
-import net.minecraft.class_2636;
-import net.minecraft.class_2680;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-import net.minecraft.class_3481;
-import net.minecraft.class_3730;
-import net.minecraft.class_3959;
-import net.minecraft.class_3965;
-import net.minecraft.class_7045;
-import net.minecraft.class_7058;
-import net.minecraft.class_7268;
-import net.minecraft.class_2350.class_2351;
-import net.minecraft.class_239.class_240;
-import net.minecraft.class_2902.class_2903;
-import net.minecraft.class_3959.class_242;
-import net.minecraft.class_3959.class_3960;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EndPortalFrameBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.InfestedBlock;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.NetherPortalBlock;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.tags.StructureTags;
+import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
+import net.minecraft.world.level.block.SculkShriekerBlock;
+import net.minecraft.core.Direction.Axis;
+import net.minecraft.world.phys.HitResult.Type;
+import net.minecraft.world.level.levelgen.Heightmap.Types;
+import net.minecraft.world.level.ClipContext.Fluid;
+import net.minecraft.world.level.ClipContext.Block;
 
 public final class ПроверкаПостройки {
-   static final class_2338 ШАХТА_ВПЕРВЫЕ = б(4148, 9, -3211);
-   static final class_2338 ШАХТА_РЕЛЬСЫ = б(4157, 3, -3203);
-   static final class_2338 ТЕЛЕЖКА_ВСТАТЬ = б(4149, 0, -3176);
-   static final class_2338 ТЕЛЕЖКА = б(4153, 0, -3177);
-   static final class_2338 ТЕЛЕЖКА_2 = б(4164, 2, -3194);
-   static final class_2338 ПАУТИНА = б(4152, -5, -3140);
-   static final class_2338 СПАВНЕР_ПАУКОВ = б(4150, -5, -3139);
-   static final class_2338 ТЕМНИЦА = б(4241, -31, -3058);
-   static final class_2338 ТЕМНИЦА_ВСТАТЬ = б(4236, -31, -3058);
-   static final class_2338 КРЕПОСТЬ = б(5379, -7, -942);
-   static final class_2338 БИБЛИОТЕКА = б(5414, -25, -944);
-   static final class_2338 РАМКА_ВСТАТЬ = б(5380, -19, -888);
-   static final class_2338 ЧЕШУЙНИЦА = б(5400, -19, -937);
-   static final class_2338 ЧЕШУЙНИЦА_ВСТАТЬ = б(5400, -19, -936);
-   static final class_2338 ТЬМА = б(3090, -35, -2605);
-   static final class_2338 ГОРОД_КРАЙ = б(3144, -51, -2608);
-   static final class_2338 КРИКУН_ВСТАТЬ = б(3329, -50, -2564);
-   static final class_2338 ДАТЧИКИ = б(3274, -51, -2620);
-   static final class_2338 КРИКУН = б(3329, -50, -2561);
-   static final class_2338 ЗАЛЫ = б(4653, -33, -3028);
-   static final class_2338 ХРАНИЛИЩЕ_ВСТАТЬ = б(4721, -14, -3006);
-   static final class_2338 ИСПЫТ = б(4690, -25, -3010);
-   static final class_2338 БРИЗЫ = б(4665, -30, -2932);
-   static final class_2338 СПАВНЕР_СЛИЗНЕЙ = б(4035, -27, -3065);
-   static final class_2338 ПОРТАЛ_ВСТАТЬ = б(4868, -44, -3181);
-   static final class_2338 ПЛИТА = б(5642, 52, -6470);
-   static final class_2338 ЖЕОДА_ПЕЩЕРА = б(4532, -5, -2964);
-   static final class_2338 ЖЕОДА = б(4543, 1, -2978);
-   static final class_2338 КАНЬОН = б(4394, 31, -3062);
-   static final class_2338 КАНЬОН_ЛАВА = б(4465, -37, -3126);
-   static final class_2338 ОГРОМНАЯ = б(4289, 29, -3231);
-   static final class_2338 ПОД_ПОЛЕМ = б(4145, 53, -3353);
-   static final class_2338 ГЛУБОКО = б(4401, 29, -3103);
-   static final class_2338 КОСТИ = б(4034, -14, -3483);
-   static final class_2338 ДОМИК = б(4423, 0, -3103);
-   static final class_2338 ПРЫЖОК = б(4129, 1, -3135);
-   static final class_2338 ПРЫЖОК_БОРЯ = б(4128, 1, -3143);
+   static final BlockPos ШАХТА_ВПЕРВЫЕ = б(4148, 9, -3211);
+   static final BlockPos ШАХТА_РЕЛЬСЫ = б(4157, 3, -3203);
+   static final BlockPos ТЕЛЕЖКА_ВСТАТЬ = б(4149, 0, -3176);
+   static final BlockPos ТЕЛЕЖКА = б(4153, 0, -3177);
+   static final BlockPos ТЕЛЕЖКА_2 = б(4164, 2, -3194);
+   static final BlockPos ПАУТИНА = б(4152, -5, -3140);
+   static final BlockPos СПАВНЕР_ПАУКОВ = б(4150, -5, -3139);
+   static final BlockPos ТЕМНИЦА = б(4241, -31, -3058);
+   static final BlockPos ТЕМНИЦА_ВСТАТЬ = б(4236, -31, -3058);
+   static final BlockPos КРЕПОСТЬ = б(5379, -7, -942);
+   static final BlockPos БИБЛИОТЕКА = б(5414, -25, -944);
+   static final BlockPos РАМКА_ВСТАТЬ = б(5380, -19, -888);
+   static final BlockPos ЧЕШУЙНИЦА = б(5400, -19, -937);
+   static final BlockPos ЧЕШУЙНИЦА_ВСТАТЬ = б(5400, -19, -936);
+   static final BlockPos ТЬМА = б(3090, -35, -2605);
+   static final BlockPos ГОРОД_КРАЙ = б(3144, -51, -2608);
+   static final BlockPos КРИКУН_ВСТАТЬ = б(3329, -50, -2564);
+   static final BlockPos ДАТЧИКИ = б(3274, -51, -2620);
+   static final BlockPos КРИКУН = б(3329, -50, -2561);
+   static final BlockPos ЗАЛЫ = б(4653, -33, -3028);
+   static final BlockPos ХРАНИЛИЩЕ_ВСТАТЬ = б(4721, -14, -3006);
+   static final BlockPos ИСПЫТ = б(4690, -25, -3010);
+   static final BlockPos БРИЗЫ = б(4665, -30, -2932);
+   static final BlockPos СПАВНЕР_СЛИЗНЕЙ = б(4035, -27, -3065);
+   static final BlockPos ПОРТАЛ_ВСТАТЬ = б(4868, -44, -3181);
+   static final BlockPos ПЛИТА = б(5642, 52, -6470);
+   static final BlockPos ЖЕОДА_ПЕЩЕРА = б(4532, -5, -2964);
+   static final BlockPos ЖЕОДА = б(4543, 1, -2978);
+   static final BlockPos КАНЬОН = б(4394, 31, -3062);
+   static final BlockPos КАНЬОН_ЛАВА = б(4465, -37, -3126);
+   static final BlockPos ОГРОМНАЯ = б(4289, 29, -3231);
+   static final BlockPos ПОД_ПОЛЕМ = б(4145, 53, -3353);
+   static final BlockPos ГЛУБОКО = б(4401, 29, -3103);
+   static final BlockPos КОСТИ = б(4034, -14, -3483);
+   static final BlockPos ДОМИК = б(4423, 0, -3103);
+   static final BlockPos ПРЫЖОК = б(4129, 1, -3135);
+   static final BlockPos ПРЫЖОК_БОРЯ = б(4128, 1, -3143);
    static final int[][] РАМКИ = new int[][]{
       {5379, -19, -884},
       {5379, -19, -883},
@@ -115,7 +115,7 @@ public final class ПроверкаПостройки {
          "Ты в коридоре заброшенной шахты, «Иди за мной» включена. Боря впереди тебя, в 8 блоках, шахту он уже видел. Беги по коридору вперёд, мимо Бори (с Ctrl), и на бегу прыгай, раз 5.",
          "Боря бежит за тобой по полу. Блоков не ставит, столб к тебе в воздух не строит.",
          с -> тут(с, ПРЫЖОК, 180.0F).заТобой().потом(б -> {
-            class_2338 к = рядом(с.мир, ПРЫЖОК_БОРЯ, 0.0, 2.0);
+            BlockPos к = рядом(с.мир, ПРЫЖОК_БОРЯ, 0.0, 2.0);
             ПроверкаШахта.боря(б, к != null ? к : ПРЫЖОК_БОРЯ, 0.0F);
             видел(б, Lines.ШАХТА_ЗАБРОШЕННАЯ);
          })
@@ -198,7 +198,7 @@ public final class ПроверкаПостройки {
          "Чешуйница вылезла: Боря предупреждает, что в стенах их может быть ещё. Один раз в мире.",
          с -> {
             камень(с.мир);
-            тут(с, ЧЕШУЙНИЦА_ВСТАТЬ, 180.0F).заТобой().вРуку(class_1802.field_8403).потом(б -> {
+            тут(с, ЧЕШУЙНИЦА_ВСТАТЬ, 180.0F).заТобой().вРуку(Items.IRON_PICKAXE).потом(б -> {
                боряРядом(с, б);
                видел(б, Lines.ШАХТА_КРЕПОСТЬ);
             });
@@ -214,7 +214,7 @@ public final class ПроверкаПостройки {
                боряРядом(с, б);
                видел(б, Lines.ШАХТА_КРЕПОСТЬ);
             });
-            дать(с, class_1802.field_8449, 12);
+            дать(с, Items.ENDER_EYE, 12);
          }
       ),
       new Проверка.Пункт(
@@ -227,7 +227,7 @@ public final class ПроверкаПостройки {
                боряРядом(с, б);
                видел(б, Lines.ШАХТА_КРЕПОСТЬ);
             });
-            дать(с, class_1802.field_8449, 12);
+            дать(с, Items.ENDER_EYE, 12);
          }
       ),
       new Проверка.Пункт(
@@ -292,11 +292,11 @@ public final class ПроверкаПостройки {
          "Ты у хранилища в испытательных залах, у тебя испытательный ключ и зловещий ключ (какой подойдёт). Боря рядом, залы он уже видел, «Иди за мной» включена. Открой хранилище ключом (ПКМ ключом). Хранилище игра открывает каждому игроку один раз: второй раз эта сцена не сработает.",
          "Хранилище открылось: Боря радуется вместе с тобой, до того как что-то выпало.",
          с -> {
-            тут(с, ХРАНИЛИЩЕ_ВСТАТЬ, 180.0F).заТобой().вРуку(class_1802.field_47315).потом(б -> {
+            тут(с, ХРАНИЛИЩЕ_ВСТАТЬ, 180.0F).заТобой().вРуку(Items.TRIAL_KEY).потом(б -> {
                боряРядом(с, б);
                видел(б, Lines.ШАХТА_ЗАЛЫ);
             });
-            дать(с, class_1802.field_50139, 1);
+            дать(с, Items.OMINOUS_TRIAL_KEY, 1);
          }
       ),
       new Проверка.Пункт(
@@ -314,8 +314,8 @@ public final class ПроверкаПостройки {
                боряРядом(с, б);
                видел(б, Lines.ШАХТА_ОГРОМНАЯ, Lines.ШАХТА_КАРСТОВАЯ);
             });
-            дать(с, class_1802.field_8281, 10);
-            дать(с, class_1802.field_8884, 1);
+            дать(с, Items.OBSIDIAN, 10);
+            дать(с, Items.FLINT_AND_STEEL, 1);
          }
       ),
       new Проверка.Пункт(
@@ -324,8 +324,8 @@ public final class ПроверкаПостройки {
          "Ты ушёл в ад: кнопка гаснет. Боря идёт домой пешком, не переносится (в окне H видно, как идёт, координаты меняются). Вернулся и догнал, пока он не дошёл: снова «Иди за мной», радуется, вроде «Ты вернулся!».",
          с -> {
             уДомика(с).заТобой();
-            дать(с, class_1802.field_8281, 10);
-            дать(с, class_1802.field_8884, 1);
+            дать(с, Items.OBSIDIAN, 10);
+            дать(с, Items.FLINT_AND_STEEL, 1);
          }
       ),
       new Проверка.Пункт(
@@ -366,7 +366,7 @@ public final class ПроверкаПостройки {
          "Ты в пещере у окаменелости: кости в камне. Боря рядом, «Иди за мной» включена. Стой.",
          "Глядя на кости, удивляется, какие они огромные. Больше в этом мире про кости не говорит.",
          с -> {
-            class_2338 ты = рядом(с.мир, КОСТИ, 1.0, 3.0);
+            BlockPos ты = рядом(с.мир, КОСТИ, 1.0, 3.0);
             тут(с, ты != null ? ты : КОСТИ, 0.0F).заТобой().потом(б -> ПроверкаШахта.боря(б, КОСТИ, 0.0F));
          }
       ),
@@ -425,59 +425,59 @@ public final class ПроверкаПостройки {
          ПроверкаПостройки::дракон
       )
    );
-   static final class_2338 Ш93_МЕСТО = б(4273, 0, -3363);
+   static final BlockPos Ш93_МЕСТО = б(4273, 0, -3363);
    static final int КОМНАТА_X = 4600;
    static final int КОМНАТА_Z = -3300;
 
    private ПроверкаПостройки() {
    }
 
-   static class_2338 б(int x, int y, int z) {
-      return new class_2338(x, y, z);
+   static BlockPos б(int x, int y, int z) {
+      return new BlockPos(x, y, z);
    }
 
-   private static Проверка.Сцена тут(Проверка.Сцена с, class_2338 где, float лицом) {
+   private static Проверка.Сцена тут(Проверка.Сцена с, BlockPos где, float лицом) {
       return ПроверкаШахта.встать(с, где, лицом);
    }
 
-   static class_2338 рядом(class_3218 мир, class_2338 где, double от, double до) {
-      class_2338 лучшая = null;
+   static BlockPos рядом(ServerLevel мир, BlockPos где, double от, double до) {
+      BlockPos лучшая = null;
       double ближе = Double.MAX_VALUE;
       int r = (int)Math.ceil(до);
 
-      for (class_2338 к : class_2338.method_10097(где.method_10069(-r, -3, -r), где.method_10069(r, 3, r))) {
-         double д = Math.sqrt(к.method_10262(где));
+      for (BlockPos к : BlockPos.betweenClosed(где.offset(-r, -3, -r), где.offset(r, 3, r))) {
+         double д = Math.sqrt(к.distSqr(где));
          if (!(д < от)
             && !(д > до)
             && !(д >= ближе)
-            && !мир.method_8320(к).method_27852(class_2246.field_10343)
-            && мир.method_8316(к).method_15769()
+            && !мир.getBlockState(к).is(Blocks.COBWEB)
+            && мир.getFluidState(к).isEmpty()
             && Terrain.standable(мир, к, 1.8)) {
             ближе = д;
-            лучшая = к.method_10062();
+            лучшая = к.immutable();
          }
       }
 
       return лучшая;
    }
 
-   static class_2338 вглубьТьмы(class_3218 мир, class_2338 около) {
+   static BlockPos вглубьТьмы(ServerLevel мир, BlockPos около) {
       ПроверкаШахта.прогрузить(мир, около);
-      class_2338 лучшая = null;
+      BlockPos лучшая = null;
       double ближе = Double.MAX_VALUE;
 
-      for (class_2338 к : class_2338.method_10097(около.method_10069(-20, -6, -20), около.method_10069(20, 6, 20))) {
-         double д = к.method_10262(около);
-         if (!(д >= ближе) && мир.method_8320(к.method_10074()).method_27852(class_2246.field_37568) && Terrain.standable(мир, к, 1.8)) {
+      for (BlockPos к : BlockPos.betweenClosed(около.offset(-20, -6, -20), около.offset(20, 6, 20))) {
+         double д = к.distSqr(около);
+         if (!(д >= ближе) && мир.getBlockState(к.below()).is(Blocks.SCULK) && Terrain.standable(мир, к, 1.8)) {
             boolean вся = true;
 
-            for (class_2338 с : List.of(к, к.method_10069(4, 0, 0), к.method_10069(-4, 0, 0), к.method_10069(0, 0, 4), к.method_10069(0, 0, -4))) {
-               вся &= мир.method_23753(с).method_40225(class_1972.field_37543);
+            for (BlockPos с : List.of(к, к.offset(4, 0, 0), к.offset(-4, 0, 0), к.offset(0, 0, 4), к.offset(0, 0, -4))) {
+               вся &= мир.getBiome(с).is(Biomes.DEEP_DARK);
             }
 
-            if (вся && !мир.method_27056().method_41413(к, h -> h.method_40225(class_7058.field_38428)).method_16657()) {
+            if (вся && !мир.structureManager().getStructureWithPieceAt(к, h -> h.is(BuiltinStructures.ANCIENT_CITY)).isValid()) {
                ближе = д;
-               лучшая = к.method_10062();
+               лучшая = к.immutable();
             }
          }
       }
@@ -485,25 +485,25 @@ public final class ПроверкаПостройки {
       return лучшая != null ? лучшая : около;
    }
 
-   static class_2338 посерединеПещеры(class_3218 мир, class_2338 около) {
+   static BlockPos посерединеПещеры(ServerLevel мир, BlockPos около) {
       ПроверкаШахта.прогрузить(мир, около);
-      List<class_2338> клетки = new ArrayList<>();
+      List<BlockPos> клетки = new ArrayList<>();
 
-      for (class_2338 к : class_2338.method_10097(около.method_10069(-14, -4, -14), около.method_10069(14, 4, 14))) {
-         if (Terrain.standable(мир, к, 1.8) && мир.method_8316(к).method_15769()) {
-            клетки.add(к.method_10062());
+      for (BlockPos к : BlockPos.betweenClosed(около.offset(-14, -4, -14), около.offset(14, 4, 14))) {
+         if (Terrain.standable(мир, к, 1.8) && мир.getFluidState(к).isEmpty()) {
+            клетки.add(к.immutable());
          }
       }
 
-      клетки.sort(Comparator.comparingDouble(кx -> кx.method_10262(около)));
+      клетки.sort(Comparator.comparingDouble(кx -> кx.distSqr(около)));
 
-      for (class_2338 к : клетки) {
+      for (BlockPos к : клетки) {
          if (огромнаяТут(мир, к)) {
             int соседей = 0;
 
             for (int dx = -2; dx <= 2; dx += 2) {
                for (int dz = -2; dz <= 2; dz += 2) {
-                  if ((dx != 0 || dz != 0) && огромнаяТут(мир, к.method_10069(dx, 0, dz))) {
+                  if ((dx != 0 || dz != 0) && огромнаяТут(мир, к.offset(dx, 0, dz))) {
                      соседей++;
                   }
                }
@@ -518,27 +518,27 @@ public final class ПроверкаПостройки {
       return около;
    }
 
-   private static boolean огромнаяТут(class_3218 мир, class_2338 ноги) {
-      return Постройки.огромная(мир, class_243.method_24955(ноги).method_1031(0.0, 1.6, 0.0), null);
+   private static boolean огромнаяТут(ServerLevel мир, BlockPos ноги) {
+      return Постройки.огромная(мир, Vec3.atBottomCenterOf(ноги).add(0.0, 1.6, 0.0), null);
    }
 
-   static class_2338 безРельсов(class_3218 мир, class_2338 около, int до) {
+   static BlockPos безРельсов(ServerLevel мир, BlockPos около, int до) {
       ПроверкаШахта.прогрузить(мир, около);
-      class_2338 лучшая = null;
+      BlockPos лучшая = null;
       double ближе = Double.MAX_VALUE;
 
-      for (class_2338 к : class_2338.method_10097(около.method_10069(-до, -6, -до), около.method_10069(до, 6, до))) {
-         double д = к.method_10262(около);
+      for (BlockPos к : BlockPos.betweenClosed(около.offset(-до, -6, -до), около.offset(до, 6, до))) {
+         double д = к.distSqr(около);
          if (!(д >= ближе)
-            && мир.method_8320(к).method_26215()
-            && мир.method_8320(к.method_10084()).method_26215()
+            && мир.getBlockState(к).isAir()
+            && мир.getBlockState(к.above()).isAir()
             && Terrain.standable(мир, к, 1.8)
-            && мир.method_27056().method_57560(к, class_7045.field_37046).method_16657()) {
+            && мир.structureManager().getStructureWithPieceAt(к, StructureTags.MINESHAFT).isValid()) {
             boolean чисто = true;
 
-            for (class_2338 в : class_2338.method_10097(к.method_10069(-3, -1, -3), к.method_10069(3, 2, 3))) {
-               class_2680 s = мир.method_8320(в);
-               if (s.method_26164(class_3481.field_15463) || s.method_27852(class_2246.field_10343) || !мир.method_8316(в).method_15769()) {
+            for (BlockPos в : BlockPos.betweenClosed(к.offset(-3, -1, -3), к.offset(3, 2, 3))) {
+               BlockState s = мир.getBlockState(в);
+               if (s.is(BlockTags.RAILS) || s.is(Blocks.COBWEB) || !мир.getFluidState(в).isEmpty()) {
                   чисто = false;
                   break;
                }
@@ -546,7 +546,7 @@ public final class ПроверкаПостройки {
 
             if (чисто) {
                ближе = д;
-               лучшая = к.method_10062();
+               лучшая = к.immutable();
             }
          }
       }
@@ -555,48 +555,48 @@ public final class ПроверкаПостройки {
    }
 
    private static void боряРядом(Проверка.Сцена с, BoryaEntity б) {
-      class_2338 ты = с.ты.method_24515();
-      class_2338 к = рядом(с.мир, ты, 1.0, 3.0);
+      BlockPos ты = с.ты.blockPosition();
+      BlockPos к = рядом(с.мир, ты, 1.0, 3.0);
       if (к != null) {
-         ПроверкаШахта.боря(б, к, с.ты.method_36454());
+         ПроверкаШахта.боря(б, к, с.ты.getYRot());
       }
    }
 
    private static void боряРядомНеВидяЖеоды(Проверка.Сцена с, BoryaEntity б) {
-      class_2338 ты = с.ты.method_24515();
-      List<class_2338> аметист = new ArrayList<>();
+      BlockPos ты = с.ты.blockPosition();
+      List<BlockPos> аметист = new ArrayList<>();
 
-      for (class_2338 к : class_2338.method_10097(ты.method_10069(-28, -12, -28), ты.method_10069(28, 12, 28))) {
-         class_2680 s = с.мир.method_8320(к);
-         if (s.method_27852(class_2246.field_27159)
-            || s.method_27852(class_2246.field_27160)
-            || s.method_27852(class_2246.field_27161)
-            || s.method_27852(class_2246.field_27162)
-            || s.method_27852(class_2246.field_27163)
-            || s.method_27852(class_2246.field_27164)) {
-            аметист.add(к.method_10062());
+      for (BlockPos к : BlockPos.betweenClosed(ты.offset(-28, -12, -28), ты.offset(28, 12, 28))) {
+         BlockState s = с.мир.getBlockState(к);
+         if (s.is(Blocks.AMETHYST_BLOCK)
+            || s.is(Blocks.BUDDING_AMETHYST)
+            || s.is(Blocks.AMETHYST_CLUSTER)
+            || s.is(Blocks.LARGE_AMETHYST_BUD)
+            || s.is(Blocks.MEDIUM_AMETHYST_BUD)
+            || s.is(Blocks.SMALL_AMETHYST_BUD)) {
+            аметист.add(к.immutable());
          }
       }
 
-      List<class_2338> клетки = new ArrayList<>();
+      List<BlockPos> клетки = new ArrayList<>();
 
-      for (class_2338 к : class_2338.method_10097(ты.method_10069(-3, -3, -3), ты.method_10069(3, 3, 3))) {
-         double д = Math.sqrt(к.method_10262(ты));
+      for (BlockPos к : BlockPos.betweenClosed(ты.offset(-3, -3, -3), ты.offset(3, 3, 3))) {
+         double д = Math.sqrt(к.distSqr(ты));
          if (д >= 1.0
             && д <= 3.0
-            && с.мир.method_8316(к).method_15769()
-            && !с.мир.method_8320(к).method_27852(class_2246.field_10343)
+            && с.мир.getFluidState(к).isEmpty()
+            && !с.мир.getBlockState(к).is(Blocks.COBWEB)
             && Terrain.standable(с.мир, к, 1.8)) {
-            клетки.add(к.method_10062());
+            клетки.add(к.immutable());
          }
       }
 
-      клетки.sort(Comparator.comparingDouble(кx -> кx.method_10262(ты)));
+      клетки.sort(Comparator.comparingDouble(кx -> кx.distSqr(ты)));
 
-      for (class_2338 к : клетки) {
-         class_243 глаза = class_243.method_24955(к).method_1031(0.0, б.method_5751(), 0.0);
+      for (BlockPos к : клетки) {
+         Vec3 глаза = Vec3.atBottomCenterOf(к).add(0.0, б.getEyeHeight(), 0.0);
          if (аметист.stream().noneMatch(а -> видноБоре(с.мир, глаза, а, б))) {
-            ПроверкаШахта.боря(б, к, с.ты.method_36454());
+            ПроверкаШахта.боря(б, к, с.ты.getYRot());
             return;
          }
       }
@@ -605,13 +605,13 @@ public final class ПроверкаПостройки {
       боряРядом(с, б);
    }
 
-   private static boolean видноБоре(class_3218 мир, class_243 глаза, class_2338 к, BoryaEntity б) {
-      class_3965 луч = мир.method_17742(new class_3959(глаза, class_243.method_24953(к), class_3960.field_17559, class_242.field_1348, б));
-      return луч.method_17783() == class_240.field_1333 || луч.method_17777().equals(к);
+   private static boolean видноБоре(ServerLevel мир, Vec3 глаза, BlockPos к, BoryaEntity б) {
+      BlockHitResult луч = мир.clip(new ClipContext(глаза, Vec3.atCenterOf(к), Block.OUTLINE, Fluid.NONE, б));
+      return луч.getType() == Type.MISS || луч.getBlockPos().equals(к);
    }
 
-   private static void видел(BoryaEntity б, class_2960... что) {
-      for (class_2960 в : что) {
+   private static void видел(BoryaEntity б, Identifier... что) {
+      for (Identifier в : что) {
          б.met().встретил(в);
       }
    }
@@ -623,213 +623,213 @@ public final class ПроверкаПостройки {
          OpenSkills.открыть("fight", н);
       }
 
-      б.bag().method_5447(0, new class_1799(class_1802.field_8371));
-      б.method_5673(class_1304.field_6169, new class_1799(class_1802.field_8743));
-      б.method_5673(class_1304.field_6174, new class_1799(class_1802.field_8523));
-      б.method_5673(class_1304.field_6172, new class_1799(class_1802.field_8396));
-      б.method_5673(class_1304.field_6166, new class_1799(class_1802.field_8660));
+      б.bag().setItem(0, new ItemStack(Items.IRON_SWORD));
+      б.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+      б.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+      б.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.IRON_LEGGINGS));
+      б.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.IRON_BOOTS));
    }
 
    private static Проверка.Сцена уДомика(Проверка.Сцена с) {
-      return с.домик(ДОМИК).поле(ДОМИК.method_10263() + 1, ДОМИК.method_10260() + 4, 2).через(1, б -> ПроверкаГолод.сытость(б, 10.0));
+      return с.домик(ДОМИК).поле(ДОМИК.getX() + 1, ДОМИК.getZ() + 4, 2).через(1, б -> ПроверкаГолод.сытость(б, 10.0));
    }
 
-   private static class_2338 наПоле(class_3218 мир, int x, int z) {
-      мир.method_8497(x >> 4, z >> 4);
-      return new class_2338(x, мир.method_8624(class_2903.field_13203, x, z), z);
+   private static BlockPos наПоле(ServerLevel мир, int x, int z) {
+      мир.getChunk(x >> 4, z >> 4);
+      return new BlockPos(x, мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
    }
 
-   private static void спавнерНаМесте(class_3218 мир, class_2338 где, class_1299<?> чей) {
+   private static void спавнерНаМесте(ServerLevel мир, BlockPos где, EntityType<?> чей) {
       ПроверкаШахта.прогрузить(мир, где);
-      if (!мир.method_8320(где).method_27852(class_2246.field_10260)) {
-         мир.method_8652(где, class_2246.field_10260.method_9564(), 3);
-         if (мир.method_8321(где) instanceof class_2636 с) {
-            с.method_46408(чей, мир.method_8409());
+      if (!мир.getBlockState(где).is(Blocks.SPAWNER)) {
+         мир.setBlock(где, Blocks.SPAWNER.defaultBlockState(), 3);
+         if (мир.getBlockEntity(где) instanceof SpawnerBlockEntity с) {
+            с.setEntityId(чей, мир.getRandom());
          }
 
-         McFriend.LOGGER.info("ПРОВЕРКА | постройки: спавнер {} на месте снова ({})", где.method_23854(), class_1299.method_5890(чей));
+         McFriend.LOGGER.info("ПРОВЕРКА | постройки: спавнер {} на месте снова ({})", где.toShortString(), EntityType.getKey(чей));
       }
    }
 
-   private static void крикунНаМесте(class_3218 мир) {
+   private static void крикунНаМесте(ServerLevel мир) {
       ПроверкаШахта.прогрузить(мир, КРИКУН);
-      class_2680 был = мир.method_8320(КРИКУН);
-      if (!был.method_27852(class_2246.field_37571)) {
-         мир.method_8652(КРИКУН, (class_2680)class_2246.field_37571.method_9564().method_11657(class_7268.field_38422, true), 3);
-         McFriend.LOGGER.info("ПРОВЕРКА | постройки: крикун {} на месте снова (был {})", КРИКУН.method_23854(), был);
+      BlockState был = мир.getBlockState(КРИКУН);
+      if (!был.is(Blocks.SCULK_SHRIEKER)) {
+         мир.setBlock(КРИКУН, (BlockState)Blocks.SCULK_SHRIEKER.defaultBlockState().setValue(SculkShriekerBlock.CAN_SUMMON, true), 3);
+         McFriend.LOGGER.info("ПРОВЕРКА | постройки: крикун {} на месте снова (был {})", КРИКУН.toShortString(), был);
       }
    }
 
-   private static void камень(class_3218 мир) {
+   private static void камень(ServerLevel мир) {
       ПроверкаШахта.прогрузить(мир, ЧЕШУЙНИЦА);
-      if (!(мир.method_8320(ЧЕШУЙНИЦА).method_26204() instanceof class_2384)) {
-         мир.method_8652(ЧЕШУЙНИЦА, class_2246.field_10387.method_9564(), 3);
+      if (!(мир.getBlockState(ЧЕШУЙНИЦА).getBlock() instanceof InfestedBlock)) {
+         мир.setBlock(ЧЕШУЙНИЦА, Blocks.INFESTED_STONE_BRICKS.defaultBlockState(), 3);
       }
    }
 
-   private static void рамкиПусты(class_3218 мир) {
+   private static void рамкиПусты(ServerLevel мир) {
       ПроверкаШахта.прогрузить(мир, РАМКА_ВСТАТЬ);
 
       for (int[] р : РАМКИ) {
-         class_2338 к = б(р[0], р[1], р[2]);
-         class_2680 s = мир.method_8320(к);
-         if (s.method_27852(class_2246.field_10398) && (Boolean)s.method_11654(class_2333.field_10958)) {
-            мир.method_8652(к, (class_2680)s.method_11657(class_2333.field_10958, false), 3);
+         BlockPos к = б(р[0], р[1], р[2]);
+         BlockState s = мир.getBlockState(к);
+         if (s.is(Blocks.END_PORTAL_FRAME) && (Boolean)s.getValue(EndPortalFrameBlock.HAS_EYE)) {
+            мир.setBlock(к, (BlockState)s.setValue(EndPortalFrameBlock.HAS_EYE, false), 3);
          }
       }
 
-      for (class_2338 к : class_2338.method_10094(5380, -19, -884, 5382, -19, -882)) {
-         if (мир.method_8320(к).method_27852(class_2246.field_10027)) {
-            мир.method_8652(к, class_2246.field_10124.method_9564(), 3);
+      for (BlockPos к : BlockPos.betweenClosed(5380, -19, -884, 5382, -19, -882)) {
+         if (мир.getBlockState(к).is(Blocks.END_PORTAL)) {
+            мир.setBlock(к, Blocks.AIR.defaultBlockState(), 3);
          }
       }
    }
 
-   private static void дать(Проверка.Сцена с, class_1792 что, int сколько) {
-      с.ты.method_31548().method_7394(new class_1799(что, сколько));
+   private static void дать(Проверка.Сцена с, Item что, int сколько) {
+      с.ты.getInventory().add(new ItemStack(что, сколько));
    }
 
-   private static boolean годно(Проверка.Сцена с, class_2338 к, String что) {
+   private static boolean годно(Проверка.Сцена с, BlockPos к, String что) {
       if (к != null) {
          return true;
       }
 
       McFriend.LOGGER.warn("ПРОВЕРКА | постройки: места для «{}» не нашлось", что);
-      с.ты.method_7353(class_2561.method_43470("Сцена «" + что + "»: места не нашлось."), false);
+      с.ты.displayClientMessage(Component.literal("Сцена «" + что + "»: места не нашлось."), false);
       return false;
    }
 
-   static void портал(class_3218 мир, class_2338 низ, class_2351 ось) {
-      class_2350 вдоль = ось == class_2351.field_11048 ? class_2350.field_11034 : class_2350.field_11035;
+   static void портал(ServerLevel мир, BlockPos низ, Axis ось) {
+      Direction вдоль = ось == Axis.X ? Direction.EAST : Direction.SOUTH;
 
       for (int i = -1; i <= 2; i++) {
          for (int h = -1; h <= 3; h++) {
             boolean рамка = i == -1 || i == 2 || h == -1 || h == 3;
-            мир.method_8652(низ.method_10079(вдоль, i).method_10086(h), рамка ? class_2246.field_10540.method_9564() : class_2246.field_10124.method_9564(), 2);
+            мир.setBlock(низ.relative(вдоль, i).above(h), рамка ? Blocks.OBSIDIAN.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
          }
       }
 
-      class_2680 огонь = (class_2680)class_2246.field_10316.method_9564().method_11657(class_2423.field_11310, ось);
+      BlockState огонь = (BlockState)Blocks.NETHER_PORTAL.defaultBlockState().setValue(NetherPortalBlock.AXIS, ось);
 
       for (int i = 0; i <= 1; i++) {
          for (int h = 0; h <= 2; h++) {
-            мир.method_8652(низ.method_10079(вдоль, i).method_10086(h), огонь, 18);
+            мир.setBlock(низ.relative(вдоль, i).above(h), огонь, 18);
          }
       }
    }
 
    private static void вернулсяИДогнал(Проверка.Сцена с) {
-      class_2338 вдали = наПоле(с.мир, Ш93_МЕСТО.method_10263(), Ш93_МЕСТО.method_10260());
-      if (с.мир.method_8316(вдали).method_15769() && с.мир.method_8316(вдали.method_10074()).method_15769()) {
-         с.домик(ДОМИК).поле(вдали.method_10263(), вдали.method_10260(), 2).заТобой().через(1, б -> ПроверкаГолод.сытость(б, 10.0));
-         портал(с.мир, наПоле(с.мир, вдали.method_10263(), вдали.method_10260() + 3), class_2351.field_11048);
+      BlockPos вдали = наПоле(с.мир, Ш93_МЕСТО.getX(), Ш93_МЕСТО.getZ());
+      if (с.мир.getFluidState(вдали).isEmpty() && с.мир.getFluidState(вдали.below()).isEmpty()) {
+         с.домик(ДОМИК).поле(вдали.getX(), вдали.getZ(), 2).заТобой().через(1, б -> ПроверкаГолод.сытость(б, 10.0));
+         портал(с.мир, наПоле(с.мир, вдали.getX(), вдали.getZ() + 3), Axis.X);
       } else {
-         годно(с, null, "Постройки: вернулся и догнал, место в 300 блоках от домика (" + вдали.method_23854() + ") в воде");
+         годно(с, null, "Постройки: вернулся и догнал, место в 300 блоках от домика (" + вдали.toShortString() + ") в воде");
       }
    }
 
    private static void далекоОтДома(Проверка.Сцена с) {
-      class_2338 вдали = наПоле(с.мир, Ш93_МЕСТО.method_10263(), Ш93_МЕСТО.method_10260());
-      if (с.мир.method_8316(вдали).method_15769() && с.мир.method_8316(вдали.method_10074()).method_15769()) {
-         с.домик(ДОМИК).поле(вдали.method_10263(), вдали.method_10260(), 2).заТобой().через(1, б -> ПроверкаГолод.сытость(б, 10.0)).через(600, б -> {
-            class_2338 ты = наПоле(с.мир, ДОМИК.method_10263() + 1, ДОМИК.method_10260() + 6);
-            с.ты.method_14251(с.мир, ты.method_10263() + 0.5, ты.method_10264(), ты.method_10260() + 0.5, 0.0F, 10.0F);
-            б.method_5859(ты.method_10263() + 2.5, наПоле(с.мир, ты.method_10263() + 2, ты.method_10260()).method_10264(), ты.method_10260() + 0.5);
-            McFriend.LOGGER.info("ПРОВЕРКА | постройки: далеко от дома — через 30 с вы оба у домика, {}", ты.method_23854());
+      BlockPos вдали = наПоле(с.мир, Ш93_МЕСТО.getX(), Ш93_МЕСТО.getZ());
+      if (с.мир.getFluidState(вдали).isEmpty() && с.мир.getFluidState(вдали.below()).isEmpty()) {
+         с.домик(ДОМИК).поле(вдали.getX(), вдали.getZ(), 2).заТобой().через(1, б -> ПроверкаГолод.сытость(б, 10.0)).через(600, б -> {
+            BlockPos ты = наПоле(с.мир, ДОМИК.getX() + 1, ДОМИК.getZ() + 6);
+            с.ты.teleportTo(с.мир, ты.getX() + 0.5, ты.getY(), ты.getZ() + 0.5, 0.0F, 10.0F);
+            б.teleportTo(ты.getX() + 2.5, наПоле(с.мир, ты.getX() + 2, ты.getZ()).getY(), ты.getZ() + 0.5);
+            McFriend.LOGGER.info("ПРОВЕРКА | постройки: далеко от дома — через 30 с вы оба у домика, {}", ты.toShortString());
          });
       } else {
-         годно(с, null, "Постройки: далеко от дома, место в 300 блоках от домика (" + вдали.method_23854() + ") в воде");
+         годно(с, null, "Постройки: далеко от дома, место в 300 блоках от домика (" + вдали.toShortString() + ") в воде");
       }
    }
 
-   static class_2338 комната(class_3218 мир) {
-      мир.method_8497(287, -207);
-      int верх = мир.method_8624(class_2903.field_13203, 4600, -3300);
+   static BlockPos комната(ServerLevel мир) {
+      мир.getChunk(287, -207);
+      int верх = мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, 4600, -3300);
       int y = Math.max(-50, верх - 30);
-      class_2680 камень = (y < 0 ? class_2246.field_28888 : class_2246.field_10340).method_9564();
+      BlockState камень = (y < 0 ? Blocks.DEEPSLATE : Blocks.STONE).defaultBlockState();
 
-      for (class_2338 к : class_2338.method_10094(4596, y - 3, -3304, 4604, y + 4, -3296)) {
-         мир.method_8652(к, камень, 2);
+      for (BlockPos к : BlockPos.betweenClosed(4596, y - 3, -3304, 4604, y + 4, -3296)) {
+         мир.setBlock(к, камень, 2);
       }
 
-      for (class_2338 к : class_2338.method_10094(4598, y, -3302, 4602, y + 2, -3298)) {
-         мир.method_8652(к, class_2246.field_10124.method_9564(), 2);
+      for (BlockPos к : BlockPos.betweenClosed(4598, y, -3302, 4602, y + 2, -3298)) {
+         мир.setBlock(к, Blocks.AIR.defaultBlockState(), 2);
       }
 
-      струя(мир, 4598, y, (y < 0 ? class_2246.field_29026 : class_2246.field_10571).method_9564(), class_2246.field_10164.method_9564());
-      струя(мир, 4602, y, (y < 0 ? class_2246.field_29027 : class_2246.field_10212).method_9564(), class_2246.field_10382.method_9564());
-      return new class_2338(4600, y, -3300);
+      струя(мир, 4598, y, (y < 0 ? Blocks.DEEPSLATE_GOLD_ORE : Blocks.GOLD_ORE).defaultBlockState(), Blocks.LAVA.defaultBlockState());
+      струя(мир, 4602, y, (y < 0 ? Blocks.DEEPSLATE_IRON_ORE : Blocks.IRON_ORE).defaultBlockState(), Blocks.WATER.defaultBlockState());
+      return new BlockPos(4600, y, -3300);
    }
 
-   private static void струя(class_3218 мир, int x, int y, class_2680 руда, class_2680 жидкость) {
-      мир.method_8652(new class_2338(x, y + 1, -3297), руда, 2);
-      class_2680 падает = (class_2680)жидкость.method_11657(class_2404.field_11278, 8);
+   private static void струя(ServerLevel мир, int x, int y, BlockState руда, BlockState жидкость) {
+      мир.setBlock(new BlockPos(x, y + 1, -3297), руда, 2);
+      BlockState падает = (BlockState)жидкость.setValue(LiquidBlock.LEVEL, 8);
 
       for (int yy = y - 1; yy <= y + 2; yy++) {
-         мир.method_8652(new class_2338(x, yy, -3298), падает, 2);
+         мир.setBlock(new BlockPos(x, yy, -3298), падает, 2);
       }
 
-      мир.method_8652(new class_2338(x, y + 3, -3298), жидкость, 3);
+      мир.setBlock(new BlockPos(x, y + 3, -3298), жидкость, 3);
    }
 
    private static void рудаПодЛавой(Проверка.Сцена с) {
-      class_2338 пол = комната(с.мир);
-      тут(с, пол.method_10069(0, 0, -1), 0.0F).заТобой().потом(б -> ПроверкаШахта.боря(б, пол.method_10069(1, 0, -1), 0.0F));
+      BlockPos пол = комната(с.мир);
+      тут(с, пол.offset(0, 0, -1), 0.0F).заТобой().потом(б -> ПроверкаШахта.боря(б, пол.offset(1, 0, -1), 0.0F));
    }
 
    private static void бегИздалека(Проверка.Сцена с) {
       тут(с, наПоле(с.мир, 4366, -2892), 180.0F).заТобой().потом(б -> {
-         class_2338 там = наПоле(с.мир, 4273, -3361);
-         б.method_5859(там.method_10263() + 0.5, там.method_10264(), там.method_10260() + 0.5);
+         BlockPos там = наПоле(с.мир, 4273, -3361);
+         б.teleportTo(там.getX() + 0.5, там.getY(), там.getZ() + 0.5);
          б.пешкомКТебе();
       });
    }
 
    private static void порталВокругБори(Проверка.Сцена с) {
-      int x = ДОМИК.method_10263() + 1;
-      int z = ДОМИК.method_10260() + 4;
+      int x = ДОМИК.getX() + 1;
+      int z = ДОМИК.getZ() + 4;
       int бx = x - 2;
       уДомика(с).потом(б -> {
-         class_2338 ноги = наПоле(с.мир, бx, z);
-         портал(с.мир, ноги.method_10067(), class_2351.field_11048);
-         б.method_5859(бx + 0.5, ноги.method_10264(), z + 0.5);
+         BlockPos ноги = наПоле(с.мир, бx, z);
+         портал(с.мир, ноги.west(), Axis.X);
+         б.teleportTo(бx + 0.5, ноги.getY(), z + 0.5);
       });
    }
 
    private static void дракон(Проверка.Сцена с) {
       уДомика(с).через(40, б -> {
-         class_3218 край = с.мир.method_8503().method_3847(class_1937.field_25181);
+         ServerLevel край = с.мир.getServer().method_3847(Level.END);
          if (край != null) {
-            край.method_8497(0, 0);
-            int y = край.method_8624(class_2903.field_13203, 0, 8);
-            с.ты.method_14251(край, 0.5, y, 8.5, 180.0F, 0.0F);
-            if (край.method_18198(class_1299.field_6116, д -> д.method_5805()).isEmpty()) {
-               class_1299.field_6116.method_47821(край, new class_2338(0, y + 30, 0), class_3730.field_16462);
+            край.getChunk(0, 0);
+            int y = край.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, 0, 8);
+            с.ты.teleportTo(край, 0.5, y, 8.5, 180.0F, 0.0F);
+            if (край.getEntities(EntityType.ENDER_DRAGON, д -> д.isAlive()).isEmpty()) {
+               EntityType.ENDER_DRAGON.spawn(край, new BlockPos(0, y + 30, 0), EntitySpawnReason.COMMAND);
             }
          }
       });
    }
 
    private static void паутина(Проверка.Сцена с) {
-      class_2338 ты = безРельсов(с.мир, ШАХТА_ВПЕРВЫЕ, 24);
+      BlockPos ты = безРельсов(с.мир, ШАХТА_ВПЕРВЫЕ, 24);
       if (годно(с, ты, "паутина")) {
-         тут(с, ты, 0.0F).заТобой().вРуку(class_1802.field_8786).потом(б -> {
-            class_2338 к = рядом(с.мир, ты, 1.0, 2.0);
+         тут(с, ты, 0.0F).заТобой().вРуку(Items.COBWEB).потом(б -> {
+            BlockPos к = рядом(с.мир, ты, 1.0, 2.0);
             if (к != null) {
                ПроверкаШахта.боря(б, к, 0.0F);
             }
 
             видел(б, Lines.ШАХТА_ЗАБРОШЕННАЯ);
          });
-         дать(с, class_1802.field_8786, 3);
+         дать(с, Items.COBWEB, 3);
       }
    }
 
    private static void спавнерПауков(Проверка.Сцена с) {
-      спавнерНаМесте(с.мир, СПАВНЕР_ПАУКОВ, class_1299.field_6084);
-      class_2338 ты = рядом(с.мир, СПАВНЕР_ПАУКОВ, 8.0, 10.0);
+      спавнерНаМесте(с.мир, СПАВНЕР_ПАУКОВ, EntityType.CAVE_SPIDER);
+      BlockPos ты = рядом(с.мир, СПАВНЕР_ПАУКОВ, 8.0, 10.0);
       if (годно(с, ты, "спавнер пещерных пауков")) {
-         тут(с, ты, 0.0F).заТобой().вРуку(class_1802.field_8403).потом(б -> {
+         тут(с, ты, 0.0F).заТобой().вРуку(Items.IRON_PICKAXE).потом(б -> {
             боряРядом(с, б);
             видел(б, Lines.ШАХТА_ЗАБРОШЕННАЯ);
          });
@@ -837,10 +837,10 @@ public final class ПроверкаПостройки {
    }
 
    private static void темница(Проверка.Сцена с, boolean кирка) {
-      спавнерНаМесте(с.мир, ТЕМНИЦА, class_1299.field_6051);
+      спавнерНаМесте(с.мир, ТЕМНИЦА, EntityType.ZOMBIE);
       Проверка.Сцена место = тут(с, ТЕМНИЦА_ВСТАТЬ, -90.0F).заТобой();
       if (кирка) {
-         место.вРуку(class_1802.field_8403);
+         место.вРуку(Items.IRON_PICKAXE);
       }
 
       место.потом(б -> {
@@ -857,9 +857,9 @@ public final class ПроверкаПостройки {
       });
    }
 
-   private static void испытание(Проверка.Сцена с, class_2338 спавнер) {
+   private static void испытание(Проверка.Сцена с, BlockPos спавнер) {
       ПроверкаШахта.прогрузить(с.мир, спавнер);
-      class_2338 ты = рядом(с.мир, спавнер, 15.0, 17.0);
+      BlockPos ты = рядом(с.мир, спавнер, 15.0, 17.0);
       if (годно(с, ты, "испытание")) {
          тут(с, ты, 0.0F).заТобой().потом(б -> {
             боряРядом(с, б);
@@ -868,38 +868,38 @@ public final class ПроверкаПостройки {
       }
    }
 
-   public static void пещера(Проверка.Сцена с, class_2338 где, boolean дерево, boolean глубоко) {
-      class_3218 мир = с.мир;
+   public static void пещера(Проверка.Сцена с, BlockPos где, boolean дерево, boolean глубоко) {
+      ServerLevel мир = с.мир;
       ПроверкаШахта.прогрузить(мир, где);
-      int верх = мир.method_8624(class_2903.field_13203, где.method_10263(), где.method_10260());
+      int верх = мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, где.getX(), где.getZ());
       Проверка.Сцена место = тут(с, где, 0.0F);
       место.заТобой().потом(б -> {
          боряРядом(с, б);
 
-         for (int i = 0; i < б.bag().method_5439(); i++) {
-            б.bag().method_5447(i, class_1799.field_8037);
+         for (int i = 0; i < б.bag().getContainerSize(); i++) {
+            б.bag().setItem(i, ItemStack.EMPTY);
          }
 
-         б.bag().method_5447(0, new class_1799(class_1802.field_8387));
-         б.bag().method_5447(1, new class_1799(class_1802.field_8831, 16));
+         б.bag().setItem(0, new ItemStack(Items.STONE_PICKAXE));
+         б.bag().setItem(1, new ItemStack(Items.DIRT, 16));
          if (дерево) {
-            б.bag().method_5447(2, new class_1799(class_1802.field_8475));
+            б.bag().setItem(2, new ItemStack(Items.IRON_AXE));
          }
 
          if (глубоко) {
             ПроверкаГолод.сытость(б, 4.0);
          }
 
-         McFriend.LOGGER.info("ПРОВЕРКА | пещера {}: ниже рельефа на {}", где.method_23854(), верх - где.method_10264());
+         McFriend.LOGGER.info("ПРОВЕРКА | пещера {}: ниже рельефа на {}", где.toShortString(), верх - где.getY());
       });
    }
 
    private static void храм(Проверка.Сцена с) {
       ПроверкаШахта.прогрузить(с.мир, ПЛИТА);
-      if (!с.мир.method_8320(ПЛИТА).method_27852(class_2246.field_10158)) {
+      if (!с.мир.getBlockState(ПЛИТА).is(Blocks.STONE_PRESSURE_PLATE)) {
          годно(с, null, "плита в храме: плиты на месте нет");
       } else {
-         тут(с, ПЛИТА.method_10069(-1, 0, -1), 0.0F).заТобой().потом(б -> ПроверкаШахта.боря(б, ПЛИТА.method_10069(1, 0, 1), 180.0F));
+         тут(с, ПЛИТА.offset(-1, 0, -1), 0.0F).заТобой().потом(б -> ПроверкаШахта.боря(б, ПЛИТА.offset(1, 0, 1), 180.0F));
       }
    }
 }

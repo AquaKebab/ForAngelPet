@@ -12,8 +12,8 @@ import net.donila.friend.client.skills.FightScreen;
 import net.donila.friend.client.skills.MineScreen;
 import net.donila.friend.client.skills.SkillBranches;
 import net.donila.friend.client.skills.SkillsScreen;
-import net.minecraft.class_1132;
-import net.minecraft.class_310;
+import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.client.Minecraft;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -32,10 +32,10 @@ public final class BoryaCoopBranchClient {
       trackedBranchParent = var0 == null ? null : new WeakReference<>(var0);
    }
 
-   private static void checkReleaseOrphanedBranchParent(class_310 var0) {
+   private static void checkReleaseOrphanedBranchParent(Minecraft var0) {
       WeakReference var1 = trackedBranchParent;
       if (var1 != null) {
-         if (var0 == null || !(var0.field_1755 instanceof BranchScreen) && !(var0.field_1755 instanceof SkillsScreen)) {
+         if (var0 == null || !(var0.screen instanceof BranchScreen) && !(var0.screen instanceof SkillsScreen)) {
             trackedBranchParent = null;
             SkillsScreen var2 = (SkillsScreen)var1.get();
             if (var2 != null) {
@@ -53,7 +53,7 @@ public final class BoryaCoopBranchClient {
                }
             }
          } else {
-            if (var0.field_1755 instanceof SkillsScreen) {
+            if (var0.screen instanceof SkillsScreen) {
                trackedBranchParent = null;
             }
          }
@@ -66,15 +66,15 @@ public final class BoryaCoopBranchClient {
       tickCounter = 0;
    }
 
-   public static boolean shouldShowFriendsBranch(class_310 var0) {
-      if (var0 == null || var0.field_1687 == null) {
+   public static boolean shouldShowFriendsBranch(Minecraft var0) {
+      if (var0 == null || var0.level == null) {
          return false;
-      } else if (!var0.method_1542()) {
+      } else if (!var0.isLocalServer()) {
          return true;
-      } else if (var0.method_1576() != null && var0.method_1576().method_3860()) {
+      } else if (var0.getSingleplayerServer() != null && var0.getSingleplayerServer().method_3860()) {
          return true;
       } else {
-         return var0.method_1562() != null && var0.method_1562().method_2880().size() >= 2 ? true : AddonClientState.get(AddonBranch.COOP).discovered;
+         return var0.getConnection() != null && var0.getConnection().getOnlinePlayers().size() >= 2 ? true : AddonClientState.get(AddonBranch.COOP).discovered;
       }
    }
 
@@ -92,15 +92,15 @@ public final class BoryaCoopBranchClient {
       return false;
    }
 
-   public static void tick(class_310 var0) {
+   public static void tick(Minecraft var0) {
       checkReleaseOrphanedBranchParent(var0);
-      if (var0 != null && var0.field_1687 != null) {
+      if (var0 != null && var0.level != null) {
          if (lastMultiplayerMode == null || ++tickCounter % 20 == 0) {
-            if (!(var0.field_1755 instanceof SkillsScreen)
-               && !(var0.field_1755 instanceof MineScreen)
-               && !(var0.field_1755 instanceof FightScreen)
-               && !(var0.field_1755 instanceof BranchScreen)
-               && !(var0.field_1755 instanceof AddonBranchScreen)) {
+            if (!(var0.screen instanceof SkillsScreen)
+               && !(var0.screen instanceof MineScreen)
+               && !(var0.screen instanceof FightScreen)
+               && !(var0.screen instanceof BranchScreen)
+               && !(var0.screen instanceof AddonBranchScreen)) {
                boolean var1 = shouldShowFriendsBranch(var0);
                boolean var2 = hasCoopBranch(SkillBranches.ВСЕ);
                if (var2 != var1 || lastMultiplayerMode == null || lastMultiplayerMode != var1) {
@@ -113,9 +113,9 @@ public final class BoryaCoopBranchClient {
       }
    }
 
-   public static void syncBeforeSkillsOpen(class_310 var0) {
-      if (var0 != null && var0.field_1687 != null) {
-         class_1132 var1 = var0.method_1576();
+   public static void syncBeforeSkillsOpen(Minecraft var0) {
+      if (var0 != null && var0.level != null) {
+         IntegratedServer var1 = var0.getSingleplayerServer();
          if (var1 != null && var1.method_3860()) {
             var1.execute(() -> BoryaCoopSocialHelper.checkDiscoverCoopBranch(var1));
          }

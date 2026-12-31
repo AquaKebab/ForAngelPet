@@ -7,9 +7,9 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.task.Sleep;
 import net.donila.friend.task.Task;
 import net.donila.friend.task.Tasks;
-import net.minecraft.class_1297;
-import net.minecraft.class_1688;
-import net.minecraft.class_1690;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.boat.Boat;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -34,14 +34,14 @@ public abstract class BoryaVehicleAiPauseMixin {
                }
             }
 
-            if (var1.method_5968() == null) {
+            if (var1.getTarget() == null) {
                var2.cancel();
                return;
             }
          }
 
          if (!BoryaPortalAndSleepHelper.isSleepActive(var1) && !BoryaPortalAndSleepHelper.isWaitingWithoutBed(var1)) {
-            if (var1.method_6113() || BoryaPortalAndSleepHelper.isOwnerSleepingNearby(var1)) {
+            if (var1.isSleeping() || BoryaPortalAndSleepHelper.isOwnerSleepingNearby(var1)) {
                Task var14 = var3.current();
                if (var14 != null && !BoryaPortalAndSleepHelper.isTaskAllowedAtBedtime(var14)) {
                   try {
@@ -50,15 +50,15 @@ public abstract class BoryaVehicleAiPauseMixin {
                   }
                }
 
-               if (var1.method_6113() && !(var3.current() instanceof Sleep)) {
+               if (var1.isSleeping() && !(var3.current() instanceof Sleep)) {
                   var2.cancel();
                   return;
                }
             }
 
-            if (var1.method_5765()) {
-               class_1297 var15 = var1.method_5854();
-               if (var15 instanceof class_1688 || var15 instanceof class_1690) {
+            if (var1.isPassenger()) {
+               Entity var15 = var1.getVehicle();
+               if (var15 instanceof AbstractMinecart || var15 instanceof Boat) {
                   if (var3.current() != null) {
                      try {
                         var3.прервать(var1, "в транспорте");
@@ -72,7 +72,7 @@ public abstract class BoryaVehicleAiPauseMixin {
                   }
 
                   try {
-                     var1.method_5942().method_6340();
+                     var1.getNavigation().stop();
                   } catch (Throwable var7) {
                   }
 

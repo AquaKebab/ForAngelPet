@@ -1,8 +1,8 @@
 package net.donila.friend.task;
 
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_243;
-import net.minecraft.class_4050;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.Pose;
 
 public final class Fallen implements Task {
    static final int RANK = 100;
@@ -32,25 +32,25 @@ public final class Fallen implements Task {
       who.stop();
       who.bubble().спит(true);
       who.eyes().отпустить();
-      who.method_18380(class_4050.field_18078);
+      who.setPose(Pose.SLEEPING);
    }
 
    @Override
    public void tick(BoryaEntity who) {
-      if (!who.method_41328(class_4050.field_18078)) {
-         who.method_18380(class_4050.field_18078);
+      if (!who.hasPose(Pose.SLEEPING)) {
+         who.setPose(Pose.SLEEPING);
       }
 
-      class_243 v = who.method_18798();
-      who.method_18800(0.0, v.field_1351, 0.0);
-      who.method_5646();
-      who.method_5855(who.method_5748());
+      Vec3 v = who.getDeltaMovement();
+      who.setDeltaMovement(0.0, v.y, 0.0);
+      who.clearFire();
+      who.setAirSupply(who.getMaxAirSupply());
    }
 
    @Override
    public void end(BoryaEntity who) {
       if (!who.погиб()) {
-         who.method_18380(class_4050.field_18076);
+         who.setPose(Pose.STANDING);
          who.bubble().спит(false);
       }
    }

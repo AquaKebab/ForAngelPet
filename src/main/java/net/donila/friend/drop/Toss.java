@@ -1,16 +1,16 @@
 package net.donila.friend.drop;
 
-import net.minecraft.class_1263;
-import net.minecraft.class_1268;
-import net.minecraft.class_1309;
-import net.minecraft.class_1542;
-import net.minecraft.class_1799;
-import net.minecraft.class_238;
-import net.minecraft.class_243;
-import net.minecraft.class_3959;
-import net.minecraft.class_239.class_240;
-import net.minecraft.class_3959.class_242;
-import net.minecraft.class_3959.class_3960;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult.Type;
+import net.minecraft.world.level.ClipContext.Fluid;
+import net.minecraft.world.level.ClipContext.Block;
 
 public final class Toss {
    public static final float SPEED = 0.3F;
@@ -26,46 +26,46 @@ public final class Toss {
    private Toss() {
    }
 
-   public static class_1542 toss(class_1309 who, class_1799 what, class_243 where) {
+   public static ItemEntity toss(LivingEntity who, ItemStack what, Vec3 where) {
       return бросить(who, what, where, 0.3F, 40);
    }
 
-   public static class_1542 подНоги(class_1309 who, class_1799 what, class_243 where) {
-      double даль = Math.hypot(where.field_1352 - who.method_23317(), where.field_1350 - who.method_23321());
+   public static ItemEntity подНоги(LivingEntity who, ItemStack what, Vec3 where) {
+      double даль = Math.hypot(where.x - who.getX(), where.z - who.getZ());
       return бросить(who, what, where, (float)Math.min(0.5, даль / 11.1), 10);
    }
 
-   public static class_1542 вверх(class_1309 who, class_1799 what, class_243 where) {
-      if (what != null && !what.method_7960()) {
-         class_243 рука = new class_243(who.method_23317(), who.method_23320() - 0.3, who.method_23321());
-         class_243 дуга = дугаВверх(who, рука, where);
+   public static ItemEntity вверх(LivingEntity who, ItemStack what, Vec3 where) {
+      if (what != null && !what.isEmpty()) {
+         Vec3 рука = new Vec3(who.getX(), who.getEyeY() - 0.3, who.getZ());
+         Vec3 дуга = дугаВверх(who, рука, where);
          if (дуга == null) {
             return null;
          }
 
-         class_1542 thrown = new class_1542(who.method_37908(), рука.field_1352, рука.field_1351, рука.field_1350, what.method_7972());
-         thrown.method_18799(дуга);
-         thrown.method_6981(who);
-         thrown.method_6982(0);
-         who.method_37908().method_8649(thrown);
-         who.method_6104(class_1268.field_5808);
+         ItemEntity thrown = new ItemEntity(who.level(), рука.x, рука.y, рука.z, what.copy());
+         thrown.setDeltaMovement(дуга);
+         thrown.setThrower(who);
+         thrown.setPickUpDelay(0);
+         who.level().addFreshEntity(thrown);
+         who.swing(InteractionHand.MAIN_HAND);
          return thrown;
       } else {
          return null;
       }
    }
 
-   public static boolean можноВверх(class_1309 who, class_243 where) {
-      return дугаВверх(who, new class_243(who.method_23317(), who.method_23320() - 0.3, who.method_23321()), where) != null;
+   public static boolean можноВверх(LivingEntity who, Vec3 where) {
+      return дугаВверх(who, new Vec3(who.getX(), who.getEyeY() - 0.3, who.getZ()), where) != null;
    }
 
-   private static class_243 дугаВверх(class_1309 who, class_243 рука, class_243 where) {
-      boolean вплотную = Math.hypot(where.field_1352 - рука.field_1352, where.field_1350 - рука.field_1350) <= 1.2;
-      class_243 куда = вплотную ? new class_243(рука.field_1352, where.field_1351 + 0.3, рука.field_1350) : where.method_1031(0.0, 0.3, 0.0);
-      double вбокX = куда.field_1352 - рука.field_1352;
-      double вбокZ = куда.field_1350 - рука.field_1350;
+   private static Vec3 дугаВверх(LivingEntity who, Vec3 рука, Vec3 where) {
+      boolean вплотную = Math.hypot(where.x - рука.x, where.z - рука.z) <= 1.2;
+      Vec3 куда = вплотную ? new Vec3(рука.x, where.y + 0.3, рука.z) : where.add(0.0, 0.3, 0.0);
+      double вбокX = куда.x - рука.x;
+      double вбокZ = куда.z - рука.z;
       double вбок = Math.hypot(вбокX, вбокZ);
-      double вверх = куда.field_1351 - рука.field_1351;
+      double вверх = куда.y - рука.y;
       double g = 0.04;
       double d = 0.98;
       double предел = -g / (1.0 - d);
@@ -79,7 +79,7 @@ public final class Toss {
             double wx = вбок < 1.0E-4 ? 0.0 : вбокX / вбок * w0;
             double wz = вбок < 1.0E-4 ? 0.0 : вбокZ / вбок * w0;
             if (чисто(who, рука, wx, v0, wz, тиков)) {
-               return new class_243(wx, v0, wz);
+               return new Vec3(wx, v0, wz);
             }
          }
       }
@@ -87,21 +87,21 @@ public final class Toss {
       return null;
    }
 
-   private static boolean чисто(class_1309 who, class_243 от, double wx, double vy, double wz, int тиков) {
-      class_243 было = от;
+   private static boolean чисто(LivingEntity who, Vec3 от, double wx, double vy, double wz, int тиков) {
+      Vec3 было = от;
       double x = wx;
       double y = vy;
       double z = wz;
-      if (!who.method_37908().method_18026(class_238.method_30048(от, 0.25, 0.25, 0.25))) {
+      if (!who.level().noCollision(AABB.ofSize(от, 0.25, 0.25, 0.25))) {
          return false;
       }
 
       for (int т = 0; т < тиков; т++) {
          y -= 0.04;
-         class_243 стало = было.method_1031(x, y, z);
-         if (who.method_37908().method_17742(new class_3959(было, стало, class_3960.field_17558, class_242.field_1348, who)).method_17783()
-               != class_240.field_1333
-            || !who.method_37908().method_18026(class_238.method_30048(стало, 0.25, 0.25, 0.25))) {
+         Vec3 стало = было.add(x, y, z);
+         if (who.level().clip(new ClipContext(было, стало, Block.COLLIDER, Fluid.NONE, who)).getType()
+               != Type.MISS
+            || !who.level().noCollision(AABB.ofSize(стало, 0.25, 0.25, 0.25))) {
             return false;
          }
 
@@ -114,60 +114,60 @@ public final class Toss {
       return true;
    }
 
-   private static class_1542 бросить(class_1309 who, class_1799 what, class_243 where, float скорость, int ждать) {
-      if (what != null && !what.method_7960()) {
-         class_1542 thrown = new class_1542(who.method_37908(), who.method_23317(), who.method_23320() - 0.3, who.method_23321(), what.method_7972());
-         class_243 aim = where == null ? who.method_5720() : where.method_1023(who.method_23317(), who.method_23320() - 0.3, who.method_23321());
-         class_243 flat = new class_243(aim.field_1352, 0.0, aim.field_1350);
-         class_243 push = flat.method_1027() < 1.0E-4 ? new class_243(0.0, 0.1F, 0.0) : flat.method_1029().method_1021(скорость).method_1031(0.0, 0.1F, 0.0);
-         thrown.method_18799(push);
-         thrown.method_6981(who);
-         thrown.method_6982(ждать);
-         who.method_37908().method_8649(thrown);
-         who.method_6104(class_1268.field_5808);
+   private static ItemEntity бросить(LivingEntity who, ItemStack what, Vec3 where, float скорость, int ждать) {
+      if (what != null && !what.isEmpty()) {
+         ItemEntity thrown = new ItemEntity(who.level(), who.getX(), who.getEyeY() - 0.3, who.getZ(), what.copy());
+         Vec3 aim = where == null ? who.getLookAngle() : where.subtract(who.getX(), who.getEyeY() - 0.3, who.getZ());
+         Vec3 flat = new Vec3(aim.x, 0.0, aim.z);
+         Vec3 push = flat.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 0.1F, 0.0) : flat.normalize().scale(скорость).add(0.0, 0.1F, 0.0);
+         thrown.setDeltaMovement(push);
+         thrown.setThrower(who);
+         thrown.setPickUpDelay(ждать);
+         who.level().addFreshEntity(thrown);
+         who.swing(InteractionHand.MAIN_HAND);
          return thrown;
       } else {
          return null;
       }
    }
 
-   public static class_1799 take(class_1263 bag, class_1799 like, int howMany) {
-      if (bag != null && like != null && !like.method_7960() && howMany > 0) {
-         class_1799 out = class_1799.field_8037;
+   public static ItemStack take(Container bag, ItemStack like, int howMany) {
+      if (bag != null && like != null && !like.isEmpty() && howMany > 0) {
+         ItemStack out = ItemStack.EMPTY;
          int left = howMany;
 
-         for (int slot = 0; slot < bag.method_5439() && left > 0; slot++) {
-            class_1799 there = bag.method_5438(slot);
-            if (!there.method_7960() && class_1799.method_31577(there, like)) {
-               int taken = Math.min(left, there.method_7947());
-               if (out.method_7960()) {
-                  out = there.method_46651(taken);
+         for (int slot = 0; slot < bag.getContainerSize() && left > 0; slot++) {
+            ItemStack there = bag.getItem(slot);
+            if (!there.isEmpty() && ItemStack.isSameItemSameComponents(there, like)) {
+               int taken = Math.min(left, there.getCount());
+               if (out.isEmpty()) {
+                  out = there.copyWithCount(taken);
                } else {
-                  out.method_7933(taken);
+                  out.grow(taken);
                }
 
-               there.method_7934(taken);
+               there.shrink(taken);
                left -= taken;
-               if (there.method_7960()) {
-                  bag.method_5447(slot, class_1799.field_8037);
+               if (there.isEmpty()) {
+                  bag.setItem(slot, ItemStack.EMPTY);
                }
             }
          }
 
-         if (!out.method_7960()) {
-            bag.method_5431();
+         if (!out.isEmpty()) {
+            bag.setChanged();
          }
 
          return out;
       } else {
-         return class_1799.field_8037;
+         return ItemStack.EMPTY;
       }
    }
 
-   public static String name(class_1799 what) {
-      if (what != null && !what.method_7960()) {
-         String label = what.method_7964().getString();
-         return what.method_7947() > 1 ? label + " ×" + what.method_7947() : label;
+   public static String name(ItemStack what) {
+      if (what != null && !what.isEmpty()) {
+         String label = what.getHoverName().getString();
+         return what.getCount() > 1 ? label + " ×" + what.getCount() : label;
       } else {
          return "ничего";
       }

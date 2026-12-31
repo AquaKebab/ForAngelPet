@@ -4,10 +4,10 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_2960;
-import net.minecraft.class_7923;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public final class BoryaFurnaceBranchHelper {
    private BoryaFurnaceBranchHelper() {
@@ -84,7 +84,7 @@ public final class BoryaFurnaceBranchHelper {
                      );
                      var36.add(var26);
                      if (!var4) {
-                        class_1792 var27 = (class_1792)class_7923.field_41178.method_10223(class_2960.method_60656("furnace"));
+                        Item var27 = (Item)BuiltInRegistries.ITEM.get(Identifier.withDefaultNamespace("furnace"));
                         Enum var28 = Enum.valueOf(var32, "МОЖНО");
                         Enum var29 = Enum.valueOf(var33, "НИЧЕГО");
                         Object var30 = var35.newInstance(
@@ -92,7 +92,7 @@ public final class BoryaFurnaceBranchHelper {
                            var34.invoke(var24),
                            4,
                            var28,
-                           new class_1799(var27),
+                           new ItemStack(var27),
                            var11.invoke(var24),
                            var12.invoke(var24),
                            var13.invoke(var24),

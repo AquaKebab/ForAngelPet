@@ -4,9 +4,9 @@ import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
-import net.minecraft.class_1301;
-import net.minecraft.class_1657;
-import net.minecraft.class_2487;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.nbt.CompoundTag;
 
 public final class Разлука {
    static final double ВРОЗЬ = 60.0;
@@ -27,12 +27,12 @@ public final class Разлука {
    }
 
    public void tick(BoryaEntity who) {
-      if (!who.method_37908().method_8608() && who.field_6012 % 20 == 0) {
-         class_1657 ты = who.method_37908()
-            .method_8604(who.method_23317(), who.method_23318(), who.method_23321(), -1.0, кто -> class_1301.field_6155.test(кто) && кто.method_5805());
+      if (!who.level().isClientSide() && who.tickCount % 20 == 0) {
+         Player ты = who.level()
+            .getNearestPlayer(who.getX(), who.getY(), who.getZ(), -1.0, кто -> EntitySelector.NO_SPECTATORS.test(кто) && кто.isAlive());
          if (ты != null) {
-            double даль = who.method_5739(ты);
-            long сейчас = who.method_37908().method_8510();
+            double даль = who.distanceTo(ты);
+            long сейчас = who.level().getGameTime();
             if (даль > 60.0) {
                this.рядомС = -1L;
                if (!ждёт(who)) {
@@ -46,7 +46,7 @@ public final class Разлука {
                   this.рядомС = сейчас;
                }
 
-               if (даль <= 8.0 && !who.method_6113() && !who.вОбмороке() && Sights.видитТебя(who, ты)) {
+               if (даль <= 8.0 && !who.isSleeping() && !who.вОбмороке() && Sights.видитТебя(who, ты)) {
                   long минут = this.врозь / 1200L;
                   if (Remark.сказать(who, Lines.ДОЛГИЙ_ПУТЬ, null)) {
                      McFriend.LOGGER.info("Боря: долго шёл к тебе — {} мин врозь, дошёл: радуюсь", минут);
@@ -66,15 +66,15 @@ public final class Разлука {
    }
 
    static boolean ждёт(BoryaEntity who) {
-      return who.уДома() || who.шахта().нельзяЗаТобой() || who.method_6113();
+      return who.уДома() || who.шахта().нельзяЗаТобой() || who.isSleeping();
    }
 
-   public void save(class_2487 tag) {
-      tag.method_10544("РазлукаВрозь", this.врозь);
+   public void save(CompoundTag tag) {
+      tag.putLong("РазлукаВрозь", this.врозь);
    }
 
-   public void load(class_2487 tag) {
-      this.врозь = tag.method_10537("РазлукаВрозь");
+   public void load(CompoundTag tag) {
+      this.врозь = tag.getLong("РазлукаВрозь");
       this.рядомС = -1L;
    }
 }

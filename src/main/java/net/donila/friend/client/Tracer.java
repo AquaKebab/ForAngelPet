@@ -5,10 +5,10 @@ import java.util.List;
 import net.donila.friend.McFriend;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_243;
-import net.minecraft.class_310;
-import net.minecraft.class_3486;
-import net.minecraft.class_746;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.client.Minecraft;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.client.player.LocalPlayer;
 
 @Environment(EnvType.CLIENT)
 public final class Tracer {
@@ -16,8 +16,8 @@ public final class Tracer {
    private static final int STEADY = 6;
    private static boolean on;
    private static int tick;
-   private static class_243 was;
-   private static class_243 left;
+   private static Vec3 was;
+   private static Vec3 left;
    private static int leftAt;
    private static boolean leftJumping;
    private static double apex;
@@ -33,7 +33,7 @@ public final class Tracer {
       return on;
    }
 
-   public static void set(class_310 client, boolean want) {
+   public static void set(Minecraft client, boolean want) {
       if (want != on) {
          on = want;
          if (on) {
@@ -44,9 +44,9 @@ public final class Tracer {
       }
    }
 
-   private static void start(class_310 client) {
+   private static void start(Minecraft client) {
       tick = 0;
-      was = client.field_1724 == null ? class_243.field_1353 : client.field_1724.method_19538();
+      was = client.player == null ? Vec3.ZERO : client.player.position();
       left = null;
       flights.clear();
       legs.clear();
@@ -79,10 +79,10 @@ public final class Tracer {
          for (Tracer.Leg leg : legs) {
             int ticks = leg.ended - leg.began;
             double flat = Math.sqrt(
-               (leg.to.field_1352 - leg.from.field_1352) * (leg.to.field_1352 - leg.from.field_1352)
-                  + (leg.to.field_1350 - leg.from.field_1350) * (leg.to.field_1350 - leg.from.field_1350)
+               (leg.to.x - leg.from.x) * (leg.to.x - leg.from.x)
+                  + (leg.to.z - leg.from.z) * (leg.to.z - leg.from.z)
             );
-            double lift = leg.to.field_1351 - leg.from.field_1351;
+            double lift = leg.to.y - leg.from.y;
             if (ticks >= 3 && (!(flat < 0.5) || !(Math.abs(lift) < 0.5))) {
                String extra = leg.wet
                   ? String.format("%s, воздуха ушло %d", leg.swam ? "режим плаванья ВКЛЮЧАЛСЯ" : "плыл поверху", leg.airFrom - leg.airTo)
@@ -106,36 +106,36 @@ public final class Tracer {
       }
    }
 
-   public static void tick(class_310 client) {
+   public static void tick(Minecraft client) {
       if (on) {
-         class_746 player = client.field_1724;
+         LocalPlayer player = client.player;
          if (player != null) {
             if (tick >= 1200) {
                McFriend.LOGGER.info("(предел {} тиков — выключаю сама)", 1200);
                on = false;
                stop();
             } else {
-               class_243 now = player.method_19538();
-               double dx = now.field_1352 - was.field_1352;
-               double dy = now.field_1351 - was.field_1351;
-               double dz = now.field_1350 - was.field_1350;
+               Vec3 now = player.position();
+               double dx = now.x - was.x;
+               double dy = now.y - was.y;
+               double dz = now.z - was.z;
                double flat = Math.sqrt(dx * dx + dz * dz);
-               boolean ground = player.method_24828();
-               boolean wet = player.method_5799();
-               boolean under = player.method_5869();
-               boolean swims = player.method_5681();
-               boolean sprint = player.method_5624();
-               boolean jumpKey = client.field_1690.field_1903.method_1434();
-               double deep = player.method_5861(class_3486.field_15517);
-               int air = player.method_5669();
+               boolean ground = player.onGround();
+               boolean wet = player.isInWater();
+               boolean under = player.isUnderWater();
+               boolean swims = player.isSwimming();
+               boolean sprint = player.isSprinting();
+               boolean jumpKey = client.options.keyJump.isDown();
+               double deep = player.getFluidHeight(FluidTags.WATER);
+               int air = player.getAirSupply();
                McFriend.LOGGER
                   .info(
                      "{}  {} {} {}  {} {}  {}  {}  {} {}",
                      new Object[]{
                         String.format("%4d", tick),
-                        String.format("%7.2f", now.field_1352),
-                        String.format("%7.2f", now.field_1351),
-                        String.format("%7.2f", now.field_1350),
+                        String.format("%7.2f", now.x),
+                        String.format("%7.2f", now.y),
+                        String.format("%7.2f", now.z),
                         String.format("%7.4f", flat),
                         String.format("%8.4f", dy),
                         keys(client, sprint),
@@ -149,19 +149,19 @@ public final class Tracer {
                   left = was;
                   leftAt = tick;
                   leftJumping = jumpKey;
-                  apex = was.field_1351;
+                  apex = was.y;
                }
 
                if (left != null) {
-                  apex = Math.max(apex, now.field_1351);
+                  apex = Math.max(apex, now.y);
                }
 
                if (left != null && ground) {
-                  double step = left.field_1351 - now.field_1351;
-                  double fell = apex - now.field_1351;
+                  double step = left.y - now.y;
+                  double fell = apex - now.y;
                   double went = Math.sqrt(
-                     (now.field_1352 - left.field_1352) * (now.field_1352 - left.field_1352)
-                        + (now.field_1350 - left.field_1350) * (now.field_1350 - left.field_1350)
+                     (now.x - left.x) * (now.x - left.x)
+                        + (now.z - left.z) * (now.z - left.z)
                   );
                   flights.add(
                      String.format(
@@ -185,7 +185,7 @@ public final class Tracer {
       }
    }
 
-   private static void track(class_243 now, boolean wet, double deep, boolean swims, boolean under, int air) {
+   private static void track(Vec3 now, boolean wet, double deep, boolean swims, boolean under, int air) {
       Tracer.Leg last = legs.isEmpty() ? null : legs.get(legs.size() - 1);
       if (last == null) {
          last = new Tracer.Leg(wet, tick, now, air);
@@ -213,18 +213,18 @@ public final class Tracer {
       last.ended = tick;
       last.to = now;
       last.airTo = air;
-      last.deepest = Math.min(last.deepest, now.field_1351);
+      last.deepest = Math.min(last.deepest, now.y);
       last.swam |= swims;
       last.dived |= under;
    }
 
-   private static String keys(class_310 client, boolean sprint) {
-      return (client.field_1690.field_1894.method_1434() ? "W" : "-")
-         + (client.field_1690.field_1913.method_1434() ? "A" : "-")
-         + (client.field_1690.field_1881.method_1434() ? "S" : "-")
-         + (client.field_1690.field_1849.method_1434() ? "D" : "-")
-         + (client.field_1690.field_1903.method_1434() ? " ^" : "  ")
-         + (client.field_1690.field_1832.method_1434() ? "v" : " ")
+   private static String keys(Minecraft client, boolean sprint) {
+      return (client.options.keyUp.isDown() ? "W" : "-")
+         + (client.options.keyLeft.isDown() ? "A" : "-")
+         + (client.options.keyDown.isDown() ? "S" : "-")
+         + (client.options.keyRight.isDown() ? "D" : "-")
+         + (client.options.keyJump.isDown() ? " ^" : "  ")
+         + (client.options.keyShift.isDown() ? "v" : " ")
          + (sprint ? "»" : " ");
    }
 
@@ -241,16 +241,16 @@ public final class Tracer {
    private static final class Leg {
       private final boolean wet;
       private final int began;
-      private final class_243 from;
+      private final Vec3 from;
       private int ended;
-      private class_243 to;
+      private Vec3 to;
       private double deepest;
       private boolean swam;
       private boolean dived;
       private int airFrom;
       private int airTo;
 
-      private Leg(boolean wet, int began, class_243 from, int air) {
+      private Leg(boolean wet, int began, Vec3 from, int air) {
          this.wet = wet;
          this.began = began;
          this.from = from;
@@ -258,7 +258,7 @@ public final class Tracer {
          this.ended = began;
          this.airFrom = air;
          this.airTo = air;
-         this.deepest = from.field_1351;
+         this.deepest = from.y;
       }
    }
 }

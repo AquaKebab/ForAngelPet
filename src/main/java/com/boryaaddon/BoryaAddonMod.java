@@ -43,30 +43,30 @@ import net.fabricmc.fabric.api.message.v1.ServerMessageEvents.ChatMessage;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.Join;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.class_1268;
-import net.minecraft.class_1269;
-import net.minecraft.class_1297;
-import net.minecraft.class_1429;
-import net.minecraft.class_1430;
-import net.minecraft.class_1472;
-import net.minecraft.class_1588;
-import net.minecraft.class_1657;
-import net.minecraft.class_1794;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_2246;
-import net.minecraft.class_2302;
-import net.minecraft.class_2338;
-import net.minecraft.class_2398;
-import net.minecraft.class_243;
-import net.minecraft.class_2680;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3417;
-import net.minecraft.class_3419;
-import net.minecraft.class_3830;
-import net.minecraft.class_6053;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.cow.AbstractCow;
+import net.minecraft.world.entity.animal.sheep.Sheep;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.HoeItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.block.SweetBerryBushBlock;
+import net.minecraft.world.entity.animal.goat.Goat;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -75,8 +75,8 @@ public final class BoryaAddonMod implements ModInitializer {
    public static final Logger LOGGER = LoggerFactory.getLogger("boryaaddon");
    public static volatile BiConsumer<AddonBranch, Integer> clientTierSeenSender = null;
 
-   public static class_2960 id(String var0) {
-      return class_2960.method_60655("boryaaddon", var0);
+   public static Identifier id(String var0) {
+      return Identifier.fromNamespaceAndPath("boryaaddon", var0);
    }
 
    public void onInitialize() {
@@ -97,9 +97,9 @@ public final class BoryaAddonMod implements ModInitializer {
          SpeechFormatHelper.clearAll();
       });
       ServerMessageEvents.CHAT_MESSAGE.register((ChatMessage)(var0, var1, var2) -> {
-         String var3 = var0.method_44862();
+         String var3 = var0.signedContent();
          if (var3 == null || var3.isBlank()) {
-            var3 = var0.method_46291().getString();
+            var3 = var0.decoratedContent().getString();
          }
 
          BoryaChatTriggers.onPlayerChat(var1, var3);
@@ -107,7 +107,7 @@ public final class BoryaAddonMod implements ModInitializer {
       ServerPlayConnectionEvents.JOIN.register((Join)(var0, var1, var2) -> {
          AddonSkillsData var3 = AddonSkillsData.get(var2);
          if (var3 != null) {
-            AddonNetworking.syncTo(var0.field_14140, var3);
+            AddonNetworking.syncTo(var0.player, var3);
          }
       });
       this.registerGameplayHooks();
@@ -152,44 +152,44 @@ public final class BoryaAddonMod implements ModInitializer {
       UseEntityCallback.EVENT
          .register(
             (UseEntityCallback)(var0, var1, var2, var3, var4) -> {
-               if (var1 instanceof class_3218 var5 && var0 instanceof class_3222 var6) {
-                  if (var3 instanceof BoryaEntity var7 && var2 == class_1268.field_5808 && !var7.вОбмороке() && !var7.method_6113() && !var7.неДоРазговоров()) {
-                     class_1799 var8 = var6.method_6047();
-                     if (!var6.method_5715()
+               if (var1 instanceof ServerLevel var5 && var0 instanceof ServerPlayer var6) {
+                  if (var3 instanceof BoryaEntity var7 && var2 == InteractionHand.MAIN_HAND && !var7.вОбмороке() && !var7.isSleeping() && !var7.неДоРазговоров()) {
+                     ItemStack var8 = var6.getMainHandItem();
+                     if (!var6.isShiftKeyDown()
                         && (
-                           var8.method_31574(class_1802.field_8429)
-                              || var8.method_31574(class_1802.field_8373)
-                              || var8.method_31574(class_1802.field_8209)
-                              || var8.method_31574(class_1802.field_8509)
-                              || var8.method_31574(class_1802.field_8846)
+                           var8.is(Items.COD)
+                              || var8.is(Items.COOKED_COD)
+                              || var8.is(Items.SALMON)
+                              || var8.is(Items.COOKED_SALMON)
+                              || var8.is(Items.TROPICAL_FISH)
                         )) {
                         AddonObserver.onPlayerFedFish(var7, var5, var6);
                      }
 
-                     if (!var6.method_5715() && var8.method_7960()) {
-                        long var14 = var5.method_8510();
+                     if (!var6.isShiftKeyDown() && var8.isEmpty()) {
+                        long var14 = var5.getGameTime();
                         AddonBoryaState.Data var11 = AddonBoryaState.of(var7);
                         if (var14 >= var11.nextPetReactTick) {
                            var11.nextPetReactTick = var14 + 80L;
-                           var11.pendingPetPlayerId = var6.method_5667();
+                           var11.pendingPetPlayerId = var6.getUUID();
                            var11.pendingPetIsCrouch = false;
                            var11.pendingPetExpiresTick = var14 + 40L;
                            AddonObserver.onFriendshipMoment(var7, var5, 1, false);
                         }
 
-                        return class_1269.field_5811;
+                        return InteractionResult.PASS;
                      }
                   }
 
                   BoryaEntity var12 = findNearBorya(var5, var0, 24.0);
-                  if (var3 instanceof class_1429 var13 && var12 != null) {
-                     class_1799 var9 = var0.method_5998(var2);
+                  if (var3 instanceof Animal var13 && var12 != null) {
+                     ItemStack var9 = var0.getItemInHand(var2);
                      String var10 = null;
-                     if (var13 instanceof class_1472 && var9.method_31574(class_1802.field_8868)) {
+                     if (var13 instanceof Sheep && var9.is(Items.SHEARS)) {
                         var10 = "shear";
-                     } else if ((var13 instanceof class_1430 || var13 instanceof class_6053) && var9.method_31574(class_1802.field_8550)) {
+                     } else if ((var13 instanceof AbstractCow || var13 instanceof Goat) && var9.is(Items.BUCKET)) {
                         var10 = "milk";
-                     } else if (var13.method_6481(var9)) {
+                     } else if (var13.isFood(var9)) {
                         var10 = "feed";
                      }
 
@@ -198,37 +198,37 @@ public final class BoryaAddonMod implements ModInitializer {
                      }
                   }
 
-                  return class_1269.field_5811;
+                  return InteractionResult.PASS;
                } else {
-                  return class_1269.field_5811;
+                  return InteractionResult.PASS;
                }
             }
          );
       UseBlockCallback.EVENT
          .register(
             (UseBlockCallback)(var0, var1, var2, var3) -> {
-               if (var1 instanceof class_3218 var4) {
+               if (var1 instanceof ServerLevel var4) {
                   BoryaEntity var5 = findNearBorya(var4, var0, 24.0);
                   if (var5 == null) {
-                     return class_1269.field_5811;
+                     return InteractionResult.PASS;
                   }
 
-                  class_1799 var6 = var0.method_5998(var2);
-                  class_2338 var7 = var3.method_17777();
-                  class_2680 var8 = var4.method_8320(var7);
+                  ItemStack var6 = var0.getItemInHand(var2);
+                  BlockPos var7 = var3.getBlockPos();
+                  BlockState var8 = var4.getBlockState(var7);
                   String var9 = null;
-                  if (!var6.method_31574(class_1802.field_8324) || !(var8.method_26204() instanceof class_2302) && !(var8.method_26204() instanceof class_3830)
+                  if (!var6.is(Items.BONE_MEAL) || !(var8.getBlock() instanceof CropBlock) && !(var8.getBlock() instanceof SweetBerryBushBlock)
                      )
                    {
                      if (GardenWorkLogic.isPlantableSeed(var6)
-                        && var8.method_27852(class_2246.field_10362)
-                        && var4.method_8320(var7.method_10084()).method_26215()) {
+                        && var8.is(Blocks.FARMLAND)
+                        && var4.getBlockState(var7.above()).isAir()) {
                         var9 = "plant";
-                     } else if (var6.method_7909() instanceof class_1794
-                        && (var8.method_27852(class_2246.field_10566) || var8.method_27852(class_2246.field_10219))
-                        && var4.method_8320(var7.method_10084()).method_26215()) {
+                     } else if (var6.getItem() instanceof HoeItem
+                        && (var8.is(Blocks.DIRT) || var8.is(Blocks.GRASS_BLOCK))
+                        && var4.getBlockState(var7.above()).isAir()) {
                         var9 = "till";
-                     } else if (var8.method_26204() instanceof class_3830 && (Integer)var8.method_11654(class_3830.field_17000) >= 2) {
+                     } else if (var8.getBlock() instanceof SweetBerryBushBlock && (Integer)var8.getValue(SweetBerryBushBlock.AGE) >= 2) {
                         var9 = "harvest";
                      }
                   } else {
@@ -239,14 +239,14 @@ public final class BoryaAddonMod implements ModInitializer {
                      AddonObserver.onPlayerGardenAction(var5, var4, var7, var9);
                   }
 
-                  return class_1269.field_5811;
+                  return InteractionResult.PASS;
                } else {
-                  return class_1269.field_5811;
+                  return InteractionResult.PASS;
                }
             }
          );
       PlayerBlockBreakEvents.AFTER.register((After)(var0, var1, var2, var3, var4) -> {
-         if (var0 instanceof class_3218 var5) {
+         if (var0 instanceof ServerLevel var5) {
             BoryaEntity var6 = findNearBorya(var5, var1, 24.0);
             if (GardenWorkLogic.isMatureCrop(var3) && var6 != null) {
                AddonObserver.onPlayerGardenAction(var6, var5, var2, "harvest");
@@ -254,35 +254,35 @@ public final class BoryaAddonMod implements ModInitializer {
          }
       });
       ServerLivingEntityEvents.ALLOW_DEATH
-         .register((AllowDeath)(var0, var1, var2) -> !(var0 instanceof class_3222 var3 && FriendshipPerks.trySoulboundSave(var3, var1)));
+         .register((AllowDeath)(var0, var1, var2) -> !(var0 instanceof ServerPlayer var3 && FriendshipPerks.trySoulboundSave(var3, var1)));
       ServerLivingEntityEvents.AFTER_DEATH.register((AfterDeath)(var0, var1) -> {
          BuddyLifeHelper.onAfterMobDeath(var0, var1);
-         if (var0.method_37908() instanceof class_3218 var3) {
-            if (var0 instanceof class_3222 var4 && AddonSkillsData.has(AddonSkill.FRIEND_SOULBOUND)) {
+         if (var0.level() instanceof ServerLevel var3) {
+            if (var0 instanceof ServerPlayer var4 && AddonSkillsData.has(AddonSkill.FRIEND_SOULBOUND)) {
                BoryaEntity var10 = findNearBorya(var3, var4, 36.0);
-               if (var10 != null && !var10.method_6113()) {
+               if (var10 != null && !var10.isSleeping()) {
                   AddonBoryaState.Data var12 = AddonBoryaState.of(var10);
-                  var12.rescueDeathPos = var4.method_24515().method_10062();
-                  var12.rescueDeathDim = var3.method_27983();
-                  var12.rescueOwnerUuid = var4.method_5667();
-                  var12.rescueUntilTick = var3.method_8510() + 6000L;
-                  AddonSpeech.speakExact(var10, "НЕЕЕТ! держись, я твои вещи соберу и посторожу!", "урон", 5, (String)null, var4.method_19538());
+                  var12.rescueDeathPos = var4.blockPosition().immutable();
+                  var12.rescueDeathDim = var3.dimension();
+                  var12.rescueOwnerUuid = var4.getUUID();
+                  var12.rescueUntilTick = var3.getGameTime() + 6000L;
+                  AddonSpeech.speakExact(var10, "НЕЕЕТ! держись, я твои вещи соберу и посторожу!", "урон", 5, (String)null, var4.position());
                }
 
                return;
             }
 
-            if (var0 instanceof class_1588) {
-               if (var1.method_5529() instanceof class_3222 var5) {
+            if (var0 instanceof Monster) {
+               if (var1.getEntity() instanceof ServerPlayer var5) {
                   BoryaEntity var6 = findNearBorya(var3, var5, 16.0);
                   if (var6 != null) {
                      AddonObserver.onFriendshipMoment(var6, var3, 2, true);
                      if (AddonSkillsData.has(AddonSkill.FRIEND_SOULBOUND)) {
-                        var5.method_7255(3);
+                        var5.giveExperiencePoints(3);
                      }
                   }
-               } else if (var1.method_5529() instanceof BoryaEntity var9) {
-                  List var11 = var3.method_18467(class_3222.class, var9.method_5829().method_1014(16.0));
+               } else if (var1.getEntity() instanceof BoryaEntity var9) {
+                  List var11 = var3.getEntitiesOfClass(ServerPlayer.class, var9.getBoundingBox().inflate(16.0));
                   if (!var11.isEmpty()) {
                      AddonObserver.onFriendshipMoment(var9, var3, 2, true);
                   }
@@ -294,30 +294,30 @@ public final class BoryaAddonMod implements ModInitializer {
          .register((AfterDamage)(var0, var1, var2, var3, var4) -> HumanCombatAndCreeper.onAfterMobDamage(var0, var1, var2, var3, var4));
    }
 
-   private static void triggerComboCrit(class_3218 var0, class_1588 var1, class_243 var2, float var3, AddonBoryaState.Data var4, long var5) {
+   private static void triggerComboCrit(ServerLevel var0, Monster var1, Vec3 var2, float var3, AddonBoryaState.Data var4, long var5) {
       var4.nextComboTick = var5 + 30L;
       float var7 = Math.max(2.5F, var3 * 0.35F);
-      if (var1.method_5805() && var1.method_6032() > var7) {
-         var1.method_6033(var1.method_6032() - var7);
+      if (var1.isAlive() && var1.getHealth() > var7) {
+         var1.setHealth(var1.getHealth() - var7);
       }
 
-      class_243 var8 = var1.method_19538().method_1020(var2);
-      double var9 = Math.hypot(var8.field_1352, var8.field_1350);
+      Vec3 var8 = var1.position().subtract(var2);
+      double var9 = Math.hypot(var8.x, var8.z);
       if (var9 > 0.01) {
-         var1.method_18800(var8.field_1352 / var9 * 0.75, 0.28, var8.field_1350 / var9 * 0.75);
-         var1.field_6037 = true;
+         var1.setDeltaMovement(var8.x / var9 * 0.75, 0.28, var8.z / var9 * 0.75);
+         var1.hurtMarked = true;
       }
 
-      var0.method_14199(class_2398.field_11227, var1.method_23317(), var1.method_23318() + 0.9, var1.method_23321(), 1, 0.0, 0.0, 0.0, 0.0);
-      var0.method_14199(class_2398.field_11205, var1.method_23317(), var1.method_23318() + 0.9, var1.method_23321(), 12, 0.35, 0.35, 0.35, 0.15);
-      var0.method_8396((class_1657)null, var1.method_24515(), class_3417.field_15016, class_3419.field_15248, 0.9F, 1.15F);
+      var0.sendParticles(ParticleTypes.SWEEP_ATTACK, var1.getX(), var1.getY() + 0.9, var1.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
+      var0.sendParticles(ParticleTypes.CRIT, var1.getX(), var1.getY() + 0.9, var1.getZ(), 12, 0.35, 0.35, 0.35, 0.15);
+      var0.playSound((Player)null, var1.blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 0.9F, 1.15F);
    }
 
-   private static BoryaEntity findNearBorya(class_3218 var0, class_1297 var1, double var2) {
+   private static BoryaEntity findNearBorya(ServerLevel var0, Entity var1, double var2) {
       return CoreBugFixHooks.findOwnedNearBorya(var0, var1, var2);
    }
 
-   private static boolean isBoryaNearby(class_3218 var0, class_1297 var1, double var2) {
+   private static boolean isBoryaNearby(ServerLevel var0, Entity var1, double var2) {
       return findNearBorya(var0, var1, var2) != null;
    }
 }

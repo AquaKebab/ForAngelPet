@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Map.Entry;
-import net.minecraft.class_2487;
+import net.minecraft.nbt.CompoundTag;
 
 public final class Notes {
    private final Map<String, Boolean> flags = new HashMap<>();
@@ -73,27 +73,27 @@ public final class Notes {
       return String.format("флагов %d, меток %d, счётчиков %d", this.flags.size(), this.marks.size(), this.counters.size());
    }
 
-   public void save(class_2487 tag) {
-      class_2487 mine = new class_2487();
+   public void save(CompoundTag tag) {
+      CompoundTag mine = new CompoundTag();
 
       for (Entry<String, Boolean> one : this.flags.entrySet()) {
          if (Boolean.TRUE.equals(one.getValue())) {
-            mine.method_10556(one.getKey(), true);
+            mine.putBoolean(one.getKey(), true);
          }
       }
 
-      tag.method_10566("Заметки", mine);
+      tag.put("Заметки", mine);
    }
 
-   public void load(class_2487 tag) {
+   public void load(CompoundTag tag) {
       this.flags.clear();
       this.marks.clear();
       this.counters.clear();
-      if (tag.method_10545("Заметки")) {
-         class_2487 mine = tag.method_10562("Заметки");
+      if (tag.contains("Заметки")) {
+         CompoundTag mine = tag.getCompound("Заметки");
 
-         for (String name : mine.method_10541()) {
-            if (mine.method_10577(name)) {
+         for (String name : mine.keySet()) {
+            if (mine.getBoolean(name)) {
                this.flags.put(name, true);
             }
          }

@@ -13,27 +13,27 @@ import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.task.Wood;
 import net.donila.friend.wheel.Wheel;
 import net.donila.friend.wheel.WheelPick;
-import net.minecraft.class_1263;
-import net.minecraft.class_1268;
-import net.minecraft.class_1304;
-import net.minecraft.class_1542;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_2244;
-import net.minecraft.class_2246;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_238;
-import net.minecraft.class_2680;
-import net.minecraft.class_2742;
-import net.minecraft.class_3218;
-import net.minecraft.class_3481;
-import net.minecraft.class_5218;
-import net.minecraft.class_2902.class_2903;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.level.levelgen.Heightmap.Types;
 
 final class ПроверкаДерево {
-   static final class_2338 ДОМ = new class_2338(4505, 0, -3052);
+   static final BlockPos ДОМ = new BlockPos(4505, 0, -3052);
    static final int R = 3;
    static final int[][] РОЩА = new int[][]{
       {4478, -3058}, {4484, -3058}, {4490, -3058}, {4478, -3052}, {4484, -3052}, {4490, -3052}, {4478, -3046}, {4484, -3046}, {4490, -3046}
@@ -101,7 +101,7 @@ final class ПроверкаДерево {
          "Ты в домике у входа, в руке 20 брёвен. Как только Боря скажет, что идёт за деревом, кинь ему все брёвна (Ctrl+Q).",
          "Поднимает, говорит спасибо и в рощу не идёт: делает вещи дома из твоих брёвен. «Сделал …» говорит про ту вещь, что держит в лапе, и держит её, пока не договорит.",
          с -> дома(основа(с, true, 0), 0, true)
-            .через(1, б -> с.ты.method_31548().method_5447(с.ты.method_31548().field_7545, new class_1799(class_1802.field_8583, 20)))
+            .через(1, б -> с.ты.getInventory().setItem(с.ты.getInventory().selected, new ItemStack(Items.OAK_LOG, 20)))
       ),
       new Проверка.Пункт(
          "Добыча: после твоих рубит себе",
@@ -109,10 +109,10 @@ final class ПроверкаДерево {
          "Рубит тебе 16 брёвен. Потом в H «Рубит себе дерево»: рубит ещё себе. Несёт тебе только твои, свои оставляет.",
          с -> {
             дома(основа(с, true, 0), 0, false);
-            с.наМесте(new class_2338(4497, земля(с.мир, 4497, -3052), -3052), 90.0F);
-            class_2338 кровать = new class_2338(ДОМ.method_10263() - 2, рельеф(с.мир, ДОМ.method_10263(), ДОМ.method_10260()), ДОМ.method_10260() - 2);
+            с.наМесте(new BlockPos(4497, земля(с.мир, 4497, -3052), -3052), 90.0F);
+            BlockPos кровать = new BlockPos(ДОМ.getX() - 2, рельеф(с.мир, ДОМ.getX(), ДОМ.getZ()), ДОМ.getZ() - 2);
             с.потом(б -> {
-               мешок(б, вещь(class_1802.field_8406));
+               мешок(б, вещь(Items.WOODEN_AXE));
                поставить(б, 4495, -3051);
                б.кровать().назначить(б, кровать);
                попросить(с);
@@ -126,9 +126,9 @@ final class ПроверкаДерево {
          с -> {
             основа(с, true, 0);
             int y = земля(с.мир, 4498, -3041);
-            с.наМесте(new class_2338(4498, y, -3041), 90.0F);
+            с.наМесте(new BlockPos(4498, y, -3041), 90.0F);
             с.потом(б -> {
-               мешок(б, new class_1799(class_1802.field_8583, 8));
+               мешок(б, new ItemStack(Items.OAK_LOG, 8));
                поставить(б, 4495, -3041);
             });
          }
@@ -157,10 +157,10 @@ final class ПроверкаДерево {
          "Ставит верстак, делает топор, показывает его в лапе. Потом бежит от тебя к роще: ты видишь его спину, он смотрит на дорогу. Лицом к тебе не бежит, голову назад не держит, на прыжках его не разворачивает.",
          с -> {
             дома(основа(с, true, 0), 0, false);
-            с.наМесте(new class_2338(4491, земля(с.мир, 4491, -3006), -3006), 180.0F);
-            class_2338 кровать = new class_2338(ДОМ.method_10263() - 2, рельеф(с.мир, ДОМ.method_10263(), ДОМ.method_10260()), ДОМ.method_10260() - 2);
+            с.наМесте(new BlockPos(4491, земля(с.мир, 4491, -3006), -3006), 180.0F);
+            BlockPos кровать = new BlockPos(ДОМ.getX() - 2, рельеф(с.мир, ДОМ.getX(), ДОМ.getZ()), ДОМ.getZ() - 2);
             с.потом(б -> {
-               мешок(б, new class_1799(class_1802.field_8583, 3));
+               мешок(б, new ItemStack(Items.OAK_LOG, 3));
                поставить(б, 4491, -3010);
                б.кровать().назначить(б, кровать);
             });
@@ -173,12 +173,12 @@ final class ПроверкаДерево {
          с -> {
             int x = 4712;
             int z = -3169;
-            с.мир.method_8497(x >> 4, z >> 4);
+            с.мир.getChunk(x >> 4, z >> 4);
             ПроверкаКирки.безСледовНаПолосе(с.мир);
             навыки(с.мир, false);
-            с.наМесте(new class_2338(x, земля(с.мир, x, z), z), -90.0F).потом(б -> {
+            с.наМесте(new BlockPos(x, земля(с.мир, x, z), z), -90.0F).потом(б -> {
                мешок(б);
-               б.method_5859(x - 2.5, земля(с.мир, x - 3, z), z + 0.5);
+               б.teleportTo(x - 2.5, земля(с.мир, x - 3, z), z + 0.5);
             });
          }
       )
@@ -187,7 +187,7 @@ final class ПроверкаДерево {
    private ПроверкаДерево() {
    }
 
-   static void безСледов(class_3218 мир) {
+   static void безСледов(ServerLevel мир) {
       Path файл = файлНавыков(мир);
       if (Files.exists(файл)) {
          try {
@@ -212,62 +212,62 @@ final class ПроверкаДерево {
 
       for (int кx = 279; кx <= 282; кx++) {
          for (int кz = -192; кz <= -188; кz++) {
-            мир.method_8497(кx, кz);
+            мир.getChunk(кx, кz);
          }
       }
 
-      int y = рельеф(мир, ДОМ.method_10263(), ДОМ.method_10260());
+      int y = рельеф(мир, ДОМ.getX(), ДОМ.getZ());
 
       for (int dx = -4; dx <= 4; dx++) {
          for (int dz = -4; dz <= 5; dz++) {
-            class_2338 пол = new class_2338(ДОМ.method_10263() + dx, y - 1, ДОМ.method_10260() + dz);
-            if (мир.method_8320(пол).method_27852(class_2246.field_10445)) {
-               мир.method_8652(пол, class_2246.field_10219.method_9564(), 2);
+            BlockPos пол = new BlockPos(ДОМ.getX() + dx, y - 1, ДОМ.getZ() + dz);
+            if (мир.getBlockState(пол).is(Blocks.COBBLESTONE)) {
+               мир.setBlock(пол, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
             }
 
             for (int h = 0; h <= 5; h++) {
-               class_2338 где = пол.method_10086(h + 1);
-               class_2680 б = мир.method_8320(где);
-               if (б.method_27852(class_2246.field_10161)
-                  || б.method_27852(class_2246.field_10033)
-                  || б.method_27852(class_2246.field_10149)
-                  || б.method_27852(class_2246.field_10034)
-                  || б.method_27852(class_2246.field_9980)
-                  || б.method_26164(class_3481.field_16443)) {
-                  мир.method_8652(где, class_2246.field_10124.method_9564(), 18);
+               BlockPos где = пол.above(h + 1);
+               BlockState б = мир.getBlockState(где);
+               if (б.is(Blocks.OAK_PLANKS)
+                  || б.is(Blocks.GLASS)
+                  || б.is(Blocks.OAK_DOOR)
+                  || б.is(Blocks.CHEST)
+                  || б.is(Blocks.CRAFTING_TABLE)
+                  || б.is(BlockTags.BEDS)) {
+                  мир.setBlock(где, Blocks.AIR.defaultBlockState(), 18);
                }
             }
          }
       }
 
-      for (class_2338 p : class_2338.method_10094(4470, y - 4, -3064, 4512, y + 10, -3036)) {
-         if (мир.method_8320(p).method_27852(class_2246.field_9980)) {
-            мир.method_8652(p, class_2246.field_10124.method_9564(), 2);
+      for (BlockPos p : BlockPos.betweenClosed(4470, y - 4, -3064, 4512, y + 10, -3036)) {
+         if (мир.getBlockState(p).is(Blocks.CRAFTING_TABLE)) {
+            мир.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
          }
       }
 
-      for (class_1542 e : мир.method_18467(class_1542.class, new class_238(4466.0, y - 8, -3068.0, 4516.0, y + 20, -3032.0))) {
-         e.method_31472();
+      for (ItemEntity e : мир.getEntitiesOfClass(ItemEntity.class, new AABB(4466.0, y - 8, -3068.0, 4516.0, y + 20, -3032.0))) {
+         e.discard();
       }
 
       int yПоля = рельеф(мир, 4491, -3010);
 
-      for (class_2338 p : class_2338.method_10094(4483, yПоля - 4, -3018, 4499, yПоля + 10, -3002)) {
-         if (мир.method_8320(p).method_27852(class_2246.field_9980)) {
-            мир.method_8652(p, class_2246.field_10124.method_9564(), 2);
+      for (BlockPos p : BlockPos.betweenClosed(4483, yПоля - 4, -3018, 4499, yПоля + 10, -3002)) {
+         if (мир.getBlockState(p).is(Blocks.CRAFTING_TABLE)) {
+            мир.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
          }
       }
 
-      for (class_1542 e : мир.method_18467(class_1542.class, new class_238(4481.0, yПоля - 8, -3020.0, 4501.0, yПоля + 20, -3000.0))) {
-         e.method_31472();
+      for (ItemEntity e : мир.getEntitiesOfClass(ItemEntity.class, new AABB(4481.0, yПоля - 8, -3020.0, 4501.0, yПоля + 20, -3000.0))) {
+         e.discard();
       }
    }
 
-   private static Path файлНавыков(class_3218 мир) {
-      return мир.method_8503().method_27050(class_5218.field_24188).resolve("дерево-навыки.txt");
+   private static Path файлНавыков(ServerLevel мир) {
+      return мир.getServer().method_27050(LevelResource.ROOT).resolve("дерево-навыки.txt");
    }
 
-   private static void навыки(class_3218 мир, boolean добыча) {
+   private static void навыки(ServerLevel мир, boolean добыча) {
       List<String> открыл = new ArrayList<>();
 
       for (String[] вк : НАВЫКИ) {
@@ -294,13 +294,13 @@ final class ПроверкаДерево {
       }
    }
 
-   static int рельеф(class_3218 мир, int x, int z) {
-      return мир.method_14178().method_12129().method_16397(x, z, class_2903.field_13195, мир, мир.method_14178().method_41248());
+   static int рельеф(ServerLevel мир, int x, int z) {
+      return мир.getChunkSource().getGenerator().getBaseHeight(x, z, Types.OCEAN_FLOOR_WG, мир, мир.getChunkSource().randomState());
    }
 
-   private static int земля(class_3218 мир, int x, int z) {
-      мир.method_8497(x >> 4, z >> 4);
-      return мир.method_8624(class_2903.field_13203, x, z);
+   private static int земля(ServerLevel мир, int x, int z) {
+      мир.getChunk(x >> 4, z >> 4);
+      return мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z);
    }
 
    private static Проверка.Сцена основа(Проверка.Сцена с, boolean добыча, int кубик) {
@@ -314,69 +314,69 @@ final class ПроверкаДерево {
       return с;
    }
 
-   private static void мешок(BoryaEntity б, class_1799... вещи) {
-      б.bag().method_5448();
-      б.bag().method_5447(35, new class_1799(class_1802.field_8831, 64));
-      б.bag().method_5447(36, new class_1799(class_1802.field_8831, 64));
+   private static void мешок(BoryaEntity б, ItemStack... вещи) {
+      б.bag().clearContent();
+      б.bag().setItem(35, new ItemStack(Items.DIRT, 64));
+      б.bag().setItem(36, new ItemStack(Items.DIRT, 64));
 
       for (int i = 0; i < вещи.length; i++) {
-         б.bag().method_5447(i, вещи[i]);
+         б.bag().setItem(i, вещи[i]);
       }
 
-      б.method_6122(class_1268.field_5808, class_1799.field_8037);
-      б.method_5673(class_1304.field_6171, class_1799.field_8037);
+      б.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+      б.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
       б.flip("ходить за мной", false);
    }
 
    private static void поставить(BoryaEntity б, int x, int z) {
-      class_3218 мир = (class_3218)б.method_37908();
-      б.method_5859(x + 0.5, земля(мир, x, z), z + 0.5);
+      ServerLevel мир = (ServerLevel)б.level();
+      б.teleportTo(x + 0.5, земля(мир, x, z), z + 0.5);
    }
 
-   private static Проверка.Сцена дома(Проверка.Сцена с, int брёвен, boolean внутри, class_1799... вещи) {
-      class_3218 мир = с.мир;
-      int x = ДОМ.method_10263();
-      int z = ДОМ.method_10260();
+   private static Проверка.Сцена дома(Проверка.Сцена с, int брёвен, boolean внутри, ItemStack... вещи) {
+      ServerLevel мир = с.мир;
+      int x = ДОМ.getX();
+      int z = ДОМ.getZ();
       int y = рельеф(мир, x, z);
-      class_2338 сундук = new class_2338(x + 2, y, z - 2);
+      BlockPos сундук = new BlockPos(x + 2, y, z - 2);
       Placed.ставитНачал();
 
       try {
          с.домик(ДОМ, 3, true);
-         мир.method_8652(new class_2338(x, y + 1, z + 3), class_2246.field_10033.method_9564(), 2);
-         мир.method_8652(new class_2338(x, y, z + 3), class_2246.field_10161.method_9564(), 2);
-         мир.method_8652(new class_2338(x - 3, y + 1, z), class_2246.field_10124.method_9564(), 2);
-         мир.method_8652(new class_2338(x - 3, y, z), class_2246.field_10124.method_9564(), 2);
-         class_2680 кровать = (class_2680)class_2246.field_10069.method_9564().method_11657(class_2244.field_11177, class_2350.field_11043);
-         мир.method_8652(new class_2338(x - 2, y, z - 1), (class_2680)кровать.method_11657(class_2244.field_9967, class_2742.field_12557), 2);
-         мир.method_8652(new class_2338(x - 2, y, z - 2), (class_2680)кровать.method_11657(class_2244.field_9967, class_2742.field_12560), 2);
-         мир.method_8652(сундук, class_2246.field_10034.method_9564(), 2);
+         мир.setBlock(new BlockPos(x, y + 1, z + 3), Blocks.GLASS.defaultBlockState(), 2);
+         мир.setBlock(new BlockPos(x, y, z + 3), Blocks.OAK_PLANKS.defaultBlockState(), 2);
+         мир.setBlock(new BlockPos(x - 3, y + 1, z), Blocks.AIR.defaultBlockState(), 2);
+         мир.setBlock(new BlockPos(x - 3, y, z), Blocks.AIR.defaultBlockState(), 2);
+         BlockState кровать = (BlockState)Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.NORTH);
+         мир.setBlock(new BlockPos(x - 2, y, z - 1), (BlockState)кровать.setValue(BedBlock.PART, BedPart.FOOT), 2);
+         мир.setBlock(new BlockPos(x - 2, y, z - 2), (BlockState)кровать.setValue(BedBlock.PART, BedPart.HEAD), 2);
+         мир.setBlock(сундук, Blocks.CHEST.defaultBlockState(), 2);
       } finally {
          Placed.ставитКончил();
       }
 
-      class_1263 ящик = Box.at(мир, сундук);
+      Container ящик = Box.at(мир, сундук);
       if (ящик != null && брёвен > 0) {
-         ящик.method_5447(0, new class_1799(class_1802.field_8583, брёвен));
+         ящик.setItem(0, new ItemStack(Items.OAK_LOG, брёвен));
       }
 
       if (внутри) {
-         с.наМесте(new class_2338(x - 1, y, z + 1), -135.0F);
+         с.наМесте(new BlockPos(x - 1, y, z + 1), -135.0F);
       } else {
-         с.наМесте(new class_2338(x - 3 - 5, земля(мир, x - 3 - 5, z), z), -90.0F);
+         с.наМесте(new BlockPos(x - 3 - 5, земля(мир, x - 3 - 5, z), z), -90.0F);
       }
 
-      class_2338 кроватьБори = new class_2338(x - 2, y, z - 2);
+      BlockPos кроватьБори = new BlockPos(x - 2, y, z - 2);
       return с.потом(б -> {
          мешок(б, вещи);
-         б.method_5859(x + 0.5, y, z + 0.5);
+         б.teleportTo(x + 0.5, y, z + 0.5);
          б.кровать().назначить(б, кроватьБори);
       });
    }
 
-   private static Проверка.Сцена уРощи(Проверка.Сцена с, class_1799... вещи) {
+   private static Проверка.Сцена уРощи(Проверка.Сцена с, ItemStack... вещи) {
       int y = земля(с.мир, 4497, -3052);
-      с.наМесте(new class_2338(4497, y, -3052), 90.0F);
+      с.наМесте(new BlockPos(4497, y, -3052), 90.0F);
       return с.потом(б -> {
          мешок(б, вещи);
          поставить(б, 4495, -3051);
@@ -388,11 +388,11 @@ final class ПроверкаДерево {
       Wheel.выбрал(с.ты, new WheelPick("дерево", Long.MIN_VALUE));
    }
 
-   private static class_1799 вещь(class_1792 что) {
-      return new class_1799(что);
+   private static ItemStack вещь(Item что) {
+      return new ItemStack(что);
    }
 
-   private static class_1799[] безТопора() {
-      return new class_1799[]{вещь(class_1802.field_8647), вещь(class_1802.field_8876), вещь(class_1802.field_8167), вещь(class_1802.field_8091)};
+   private static ItemStack[] безТопора() {
+      return new ItemStack[]{вещь(Items.WOODEN_PICKAXE), вещь(Items.WOODEN_SHOVEL), вещь(Items.WOODEN_HOE), вещь(Items.WOODEN_SWORD)};
    }
 }

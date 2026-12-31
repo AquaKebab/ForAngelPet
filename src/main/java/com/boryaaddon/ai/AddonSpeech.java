@@ -10,7 +10,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Bubble;
-import net.minecraft.class_243;
+import net.minecraft.world.phys.Vec3;
 
 public final class AddonSpeech {
    private static final Map<UUID, Map<AddonSpeech.Group, List<Integer>>> SHUFFLE_BAGS = new ConcurrentHashMap<>();
@@ -26,8 +26,8 @@ public final class AddonSpeech {
    }
 
    public static AddonSpeech.Line next(BoryaEntity var0, AddonSpeech.Group var1) {
-      Map var2 = SHUFFLE_BAGS.computeIfAbsent(var0.method_5667(), var0x -> new HashMap<>());
-      Map var3 = LAST_INDEX.computeIfAbsent(var0.method_5667(), var0x -> new HashMap<>());
+      Map var2 = SHUFFLE_BAGS.computeIfAbsent(var0.getUUID(), var0x -> new HashMap<>());
+      Map var3 = LAST_INDEX.computeIfAbsent(var0.getUUID(), var0x -> new HashMap<>());
       List var4 = var2.computeIfAbsent(var1, var0x -> new ArrayList());
       if (var4.isEmpty()) {
          for (int var5 = 0; var5 < var1.lines.length; var5++) {
@@ -46,10 +46,10 @@ public final class AddonSpeech {
       return var1.lines[var7];
    }
 
-   public static void speak(BoryaEntity var0, AddonSpeech.Group var1, class_243 var2, boolean var3, long var4) {
-      if (var0 != null && var0.method_5805() && !var0.method_6113() && !var0.вОбмороке()) {
+   public static void speak(BoryaEntity var0, AddonSpeech.Group var1, Vec3 var2, boolean var3, long var4) {
+      if (var0 != null && var0.isAlive() && !var0.isSleeping() && !var0.вОбмороке()) {
          if (!CoreBugFixHooks.shouldMuteScriptedSpeech()) {
-            long var6 = var0.method_37908().method_8510();
+            long var6 = var0.level().getGameTime();
             AddonBoryaState.Data var8 = AddonBoryaState.of(var0);
             if (var3 || var6 >= var8.nextBubbleTick && !var0.bubble().говорит()) {
                var8.nextBubbleTick = var6 + var4;
@@ -74,8 +74,8 @@ public final class AddonSpeech {
       }
    }
 
-   public static void speakExact(BoryaEntity var0, String var1, String var2, int var3, String var4, class_243 var5) {
-      if (var0 != null && var1 != null && !var1.isBlank() && var0.method_5805() && !var0.method_6113() && !var0.вОбмороке()) {
+   public static void speakExact(BoryaEntity var0, String var1, String var2, int var3, String var4, Vec3 var5) {
+      if (var0 != null && var1 != null && !var1.isBlank() && var0.isAlive() && !var0.isSleeping() && !var0.вОбмороке()) {
          if (!CoreBugFixHooks.shouldMuteScriptedSpeech()) {
             if (var0.bubble().говорит() && !CoreBugFixHooks.wouldBlockScriptedSpeech(var0, var1)) {
                var0.bubble().замолчать();

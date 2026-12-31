@@ -10,15 +10,15 @@ import net.donila.friend.diary.Where;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.Placed;
 import net.donila.friend.move.Heat;
-import net.minecraft.class_2246;
-import net.minecraft.class_2338;
-import net.minecraft.class_2346;
-import net.minecraft.class_2350;
-import net.minecraft.class_243;
-import net.minecraft.class_2680;
-import net.minecraft.class_3218;
-import net.minecraft.class_2338.class_2339;
-import net.minecraft.class_2902.class_2903;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.BlockPos.MutableBlockPos;
+import net.minecraft.world.level.levelgen.Heightmap.Types;
 
 final class Лаз {
    static final int КОРОБКА = 40;
@@ -32,12 +32,12 @@ final class Лаз {
    static final int ХОТЬ_НА = 6;
    private static final int[][] СТОРОНЫ = new int[][]{{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
    private static final int НЕЛЬЗЯ = -1;
-   private final class_3218 мир;
+   private final ServerLevel мир;
    private final BoryaEntity who;
    private final СвояШахта шахта;
-   private final class_2338 старт;
+   private final BlockPos старт;
    private final List<ХодЗлого> ходы;
-   private final List<class_243> злые;
+   private final List<Vec3> злые;
    private final Heat жар;
    private final Placed твоё;
    private final PriorityQueue<Лаз.Узел> очередь = new PriorityQueue<>();
@@ -46,35 +46,35 @@ final class Лаз {
    private final Map<Long, Integer> пустить = new HashMap<>();
    private final Map<Long, Integer> полы = new HashMap<>();
    private final Map<Long, Integer> верхи = new HashMap<>();
-   private final class_2339 клетка = new class_2339();
+   private final MutableBlockPos клетка = new MutableBlockPos();
    private int номер;
    private int узлов;
    private boolean готово;
-   private List<class_2338> путь;
+   private List<BlockPos> путь;
    private boolean доЗемли;
    private long высокий = -1L;
    private int высокийY;
 
-   Лаз(class_3218 мир, BoryaEntity who, СвояШахта шахта, class_2338 старт, List<ХодЗлого> ходы, List<class_243> злые) {
+   Лаз(ServerLevel мир, BoryaEntity who, СвояШахта шахта, BlockPos старт, List<ХодЗлого> ходы, List<Vec3> злые) {
       this.мир = мир;
       this.who = who;
       this.шахта = шахта;
-      this.старт = старт.method_10062();
+      this.старт = старт.immutable();
       this.ходы = List.copyOf(ходы);
       this.злые = List.copyOf(злые);
       this.жар = Heat.of(мир);
       this.твоё = Placed.of(мир);
-      this.высокийY = старт.method_10264();
-      long ключ = this.ключ(старт.method_10263(), старт.method_10264(), старт.method_10260());
+      this.высокийY = старт.getY();
+      long ключ = this.ключ(старт.getX(), старт.getY(), старт.getZ());
       this.лучшее.put(ключ, 0);
-      this.очередь.add(new Лаз.Узел(this.оценка(старт.method_10263(), старт.method_10264(), старт.method_10260()), 0, ключ, this.номер++));
+      this.очередь.add(new Лаз.Узел(this.оценка(старт.getX(), старт.getY(), старт.getZ()), 0, ключ, this.номер++));
    }
 
    boolean готово() {
       return this.готово;
    }
 
-   List<class_2338> путь() {
+   List<BlockPos> путь() {
       return this.путь;
    }
 
@@ -90,7 +90,7 @@ final class Лаз {
       for (int i = 0; i < бюджет && !this.готово; i++) {
          Лаз.Узел у = this.очередь.poll();
          if (у == null || this.узлов++ > 150000) {
-            if (this.высокий >= 0L && this.высокийY >= this.старт.method_10264() + 6) {
+            if (this.высокий >= 0L && this.высокийY >= this.старт.getY() + 6) {
                this.собрать(this.высокий);
             } else {
                this.готово = true;
@@ -115,7 +115,7 @@ final class Лаз {
                this.высокий = у.ключ;
             }
 
-            if (x == this.старт.method_10263() && z == this.старт.method_10260() && y <= this.старт.method_10264()) {
+            if (x == this.старт.getX() && z == this.старт.getZ() && y <= this.старт.getY()) {
                int блок = this.пустить(x, y - 1, z);
                if (блок != -1 && this.пол(x, y - 1, z) == 0 && !this.жарко(x, y - 1, z)) {
                   this.открыть(у, x, y - 1, z, у.цена + блок + 6 + 20);
@@ -125,7 +125,7 @@ final class Лаз {
             for (int[] с : СТОРОНЫ) {
                int nx = x + с[0];
                int nz = z + с[1];
-               if (Math.abs(nx - this.старт.method_10263()) <= 40 && Math.abs(nz - this.старт.method_10260()) <= 40) {
+               if (Math.abs(nx - this.старт.getX()) <= 40 && Math.abs(nz - this.старт.getZ()) <= 40) {
                   int ноги = this.пустить(nx, y, nz);
                   int голова = this.пустить(nx, y + 1, nz);
                   if (ноги != -1 && голова != -1) {
@@ -137,7 +137,7 @@ final class Лаз {
 
                   if (голова != -1
                      && (
-                        у.ключ != this.ключ(this.старт.method_10263(), this.старт.method_10264(), this.старт.method_10260())
+                        у.ключ != this.ключ(this.старт.getX(), this.старт.getY(), this.старт.getZ())
                            || !this.сыпучее(x, y + 2, z) && !this.сыпучее(x, y + 3, z)
                      )) {
                      int надСобой = this.пустить(x, y + 2, z);
@@ -181,11 +181,11 @@ final class Лаз {
    }
 
    private void собрать(long ключ) {
-      List<class_2338> путь = new ArrayList<>();
+      List<BlockPos> путь = new ArrayList<>();
       Long к = ключ;
 
       while (к != null && this.откуда.containsKey(к)) {
-         путь.add(new class_2338(this.x(к), this.y(к), this.z(к)));
+         путь.add(new BlockPos(this.x(к), this.y(к), this.z(к)));
          к = this.откуда.get(к);
       }
 
@@ -195,15 +195,15 @@ final class Лаз {
    }
 
    private long ключ(int x, int y, int z) {
-      return (long)(x - this.старт.method_10263() + 64) << 32 | (long)(z - this.старт.method_10260() + 64) << 16 | y + 128;
+      return (long)(x - this.старт.getX() + 64) << 32 | (long)(z - this.старт.getZ() + 64) << 16 | y + 128;
    }
 
    private int x(long ключ) {
-      return (int)(ключ >> 32 & 65535L) - 64 + this.старт.method_10263();
+      return (int)(ключ >> 32 & 65535L) - 64 + this.старт.getX();
    }
 
    private int z(long ключ) {
-      return (int)(ключ >> 16 & 65535L) - 64 + this.старт.method_10260();
+      return (int)(ключ >> 16 & 65535L) - 64 + this.старт.getZ();
    }
 
    private int y(long ключ) {
@@ -217,15 +217,15 @@ final class Лаз {
          return был;
       }
 
-      int верх = this.мир.method_8624(class_2903.field_13203, x, z);
+      int верх = this.мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z);
       this.верхи.put(ключ, верх);
       return верх;
    }
 
    private boolean наЗемле(int x, int y, int z) {
-      if (y >= this.верх(x, z) && y >= Where.рельеф(this.мир, x, z, class_2903.field_13195)) {
-         for (class_243 з : this.злые) {
-            if (з.method_1028(x + 0.5, y, z + 0.5) < 144.0) {
+      if (y >= this.верх(x, z) && y >= Where.рельеф(this.мир, x, z, Types.OCEAN_FLOOR_WG)) {
+         for (Vec3 з : this.злые) {
+            if (з.distanceToSqr(x + 0.5, y, z + 0.5) < 144.0) {
                return false;
             }
          }
@@ -255,10 +255,10 @@ final class Лаз {
    }
 
    private int считать(int x, int y, int z) {
-      class_2339 p = this.клетка.method_10103(x, y, z);
-      if (y - 1 > this.мир.method_31607() && y + 2 < this.мир.method_31600() && this.мир.method_8477(p)) {
-         class_2680 s = this.мир.method_8320(p);
-         if (!s.method_26227().method_15769()) {
+      MutableBlockPos p = this.клетка.set(x, y, z);
+      if (y - 1 > this.мир.getMinY() && y + 2 < this.мир.getMaxY() && this.мир.isLoaded(p)) {
+         BlockState s = this.мир.getBlockState(p);
+         if (!s.getFluidState().isEmpty()) {
             return -1;
          }
 
@@ -275,7 +275,7 @@ final class Лаз {
 
             return 0;
          } else {
-            return !Трасса.ломается(this.мир, this.who, this.шахта, this.твоё, p, s, true) ? -1 : 6 + (int)(s.method_26214(this.мир, p) * 8.0F);
+            return !Трасса.ломается(this.мир, this.who, this.шахта, this.твоё, p, s, true) ? -1 : 6 + (int)(s.getDestroySpeed(this.мир, p) * 8.0F);
          }
       } else {
          return -1;
@@ -289,12 +289,12 @@ final class Лаз {
          return было;
       }
 
-      class_2339 p = this.клетка.method_10103(x, y - 1, z);
-      class_2680 пол = this.мир.method_8320(p);
+      MutableBlockPos p = this.клетка.set(x, y - 1, z);
+      BlockState пол = this.мир.getBlockState(p);
       int цена;
-      if (!пол.method_26227().method_15769() || пол.method_27852(class_2246.field_10092)) {
+      if (!пол.getFluidState().isEmpty() || пол.is(Blocks.MAGMA_BLOCK)) {
          цена = -1;
-      } else if (пол.method_26206(this.мир, p, class_2350.field_11036)) {
+      } else if (пол.isFaceSturdy(this.мир, p, Direction.UP)) {
          цена = 0;
       } else {
          цена = Трасса.пусто(this.мир, p, пол) ? 30 : -1;
@@ -305,12 +305,12 @@ final class Лаз {
    }
 
    private boolean сыпучее(int x, int y, int z) {
-      return this.мир.method_8320(this.клетка.method_10103(x, y, z)).method_26204() instanceof class_2346;
+      return this.мир.getBlockState(this.клетка.set(x, y, z)).getBlock() instanceof FallingBlock;
    }
 
    private boolean жарко(int x, int y, int z) {
       for (int yy = y; yy <= y + 1; yy++) {
-         if (Трасса.жарПосле(this.мир, this.жар, this.клетка.method_10103(x, yy, z)) <= 3) {
+         if (Трасса.жарПосле(this.мир, this.жар, this.клетка.set(x, yy, z)) <= 3) {
             return true;
          }
       }

@@ -12,17 +12,17 @@ import net.donila.friend.home.HomeMemory;
 import net.donila.friend.move.Route;
 import net.donila.friend.move.Terrain;
 import net.donila.friend.move.Thinker;
-import net.minecraft.class_2323;
-import net.minecraft.class_2338;
-import net.minecraft.class_2349;
-import net.minecraft.class_2350;
-import net.minecraft.class_2533;
-import net.minecraft.class_2680;
-import net.minecraft.class_3218;
-import net.minecraft.class_3481;
-import net.minecraft.class_2338.class_2339;
-import net.minecraft.class_2350.class_2353;
-import net.minecraft.class_2902.class_2903;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.core.BlockPos.MutableBlockPos;
+import net.minecraft.core.Direction.Plane;
+import net.minecraft.world.level.levelgen.Heightmap.Types;
 
 public final class BedShelter {
    static final int ДАЛЬ = 50;
@@ -32,12 +32,12 @@ public final class BedShelter {
    static final int ПУТЕЙ = 8;
    static final int РЯДОМ_С_НЕУДАЧЕЙ = 3;
    private BedShelter.Шаг шаг = BedShelter.Шаг.НЕ_ИЩЕТ;
-   private class_2338 откуда;
+   private BlockPos откуда;
    private HomeMemory.Дом дом;
    private int кольцо;
    private int вКольце;
    private final List<BedShelter.Место> кандидаты = new ArrayList<>();
-   private final List<class_2338> неудачи = new ArrayList<>();
+   private final List<BlockPos> неудачи = new ArrayList<>();
    private Thinker дорога;
    private BedShelter.Место пробуем;
    private BedShelter.Место нашёл;
@@ -57,9 +57,9 @@ public final class BedShelter {
       return this.итог;
    }
 
-   void искать(BoryaEntity who, class_2338 откуда, Set<class_2338> кроме) {
+   void искать(BoryaEntity who, BlockPos откуда, Set<BlockPos> кроме) {
       this.бросить();
-      this.откуда = откуда.method_10062();
+      this.откуда = откуда.immutable();
       this.дом = who.дом().дом();
       this.кольцо = 0;
       this.вКольце = 0;
@@ -83,7 +83,7 @@ public final class BedShelter {
    }
 
    void tick(BoryaEntity who) {
-      if (who.method_37908() instanceof class_3218 мир) {
+      if (who.level() instanceof ServerLevel мир) {
          switch (this.шаг) {
             case КОЛЬЦА:
                this.кольца(who, мир);
@@ -94,7 +94,7 @@ public final class BedShelter {
       }
    }
 
-   private void кольца(BoryaEntity who, class_3218 мир) {
+   private void кольца(BoryaEntity who, ServerLevel мир) {
       int осталось = 400;
 
       while (осталось > 0) {
@@ -111,7 +111,7 @@ public final class BedShelter {
             int[] dxz = наКольце(r, this.вКольце);
             if (dxz[0] * dxz[0] + dxz[1] * dxz[1] <= 2500) {
                this.столбов++;
-               BedShelter.Место м = this.вСтолбе(мир, this.откуда.method_10263() + dxz[0], this.откуда.method_10260() + dxz[1], who.method_17682());
+               BedShelter.Место м = this.вСтолбе(мир, this.откуда.getX() + dxz[0], this.откуда.getZ() + dxz[1], who.getBbHeight());
                if (м != null) {
                   this.кандидаты.add(м);
                }
@@ -146,19 +146,19 @@ public final class BedShelter {
       };
    }
 
-   private BedShelter.Место вСтолбе(class_3218 мир, int x, int z, double рост) {
-      if (!мир.method_8393(x >> 4, z >> 4)) {
+   private BedShelter.Место вСтолбе(ServerLevel мир, int x, int z, double рост) {
+      if (!мир.hasChunk(x >> 4, z >> 4)) {
          return null;
       }
 
-      int верх = мир.method_8624(class_2903.field_13203, x, z);
-      int низ = Math.max(верх - 12, this.откуда.method_10264() - 24);
-      class_2339 где = new class_2339();
+      int верх = мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+      int низ = Math.max(верх - 12, this.откуда.getY() - 24);
+      MutableBlockPos где = new MutableBlockPos();
 
-      for (int y = Math.min(верх, this.откуда.method_10264() + 24); y >= низ; y--) {
-         где.method_10103(x, y, z);
-         if (!(где.method_10262(this.откуда) > 2500.0)) {
-            BedShelter.Место м = место(мир, где.method_10062(), рост, this.дом, this.откуда);
+      for (int y = Math.min(верх, this.откуда.getY() + 24); y >= низ; y--) {
+         где.set(x, y, z);
+         if (!(где.distSqr(this.откуда) > 2500.0)) {
+            BedShelter.Место м = место(мир, где.immutable(), рост, this.дом, this.откуда);
             if (м != null) {
                return м;
             }
@@ -168,18 +168,18 @@ public final class BedShelter {
       return null;
    }
 
-   static BedShelter.Место место(class_3218 мир, class_2338 голова, double рост, HomeMemory.Дом дом, class_2338 откуда) {
+   static BedShelter.Место место(ServerLevel мир, BlockPos голова, double рост, HomeMemory.Дом дом, BlockPos откуда) {
       if (!клетка(мир, голова)) {
          return null;
       }
 
       BedShelter.Место наКровать = null;
 
-      for (class_2350 смотрит : class_2353.field_11062) {
-         class_2338 встать = годится(мир, голова, смотрит, рост);
+      for (Direction смотрит : Plane.HORIZONTAL) {
+         BlockPos встать = годится(мир, голова, смотрит, рост);
          if (встать != null) {
             BedShelter.Место м = new BedShelter.Место(
-               голова, смотрит, встать, дом != null && BoryaBed.вДоме(дом, голова), Math.sqrt(голова.method_10262(откуда))
+               голова, смотрит, встать, дом != null && BoryaBed.вДоме(дом, голова), Math.sqrt(голова.distSqr(откуда))
             );
             if (!встать.equals(голова)) {
                return м;
@@ -194,42 +194,42 @@ public final class BedShelter {
       return наКровать;
    }
 
-   public static class_2338 годится(class_3218 мир, class_2338 голова, class_2350 смотрит, double рост) {
-      class_2338 ноги = голова.method_10093(смотрит.method_10153());
+   public static BlockPos годится(ServerLevel мир, BlockPos голова, Direction смотрит, double рост) {
+      BlockPos ноги = голова.relative(смотрит.getOpposite());
       if (клетка(мир, голова) && клетка(мир, ноги)) {
-         for (class_2338 половина : new class_2338[]{голова, ноги}) {
-            for (class_2350 d : class_2353.field_11062) {
-               class_2338 рядом = половина.method_10093(d);
-               if (!рядом.equals(голова) && !рядом.equals(ноги) && мир.method_8316(рядом).method_15769() && Terrain.standable(мир, рядом, рост)) {
-                  return рядом.method_10062();
+         for (BlockPos половина : new BlockPos[]{голова, ноги}) {
+            for (Direction d : Plane.HORIZONTAL) {
+               BlockPos рядом = половина.relative(d);
+               if (!рядом.equals(голова) && !рядом.equals(ноги) && мир.getFluidState(рядом).isEmpty() && Terrain.standable(мир, рядом, рост)) {
+                  return рядом.immutable();
                }
             }
          }
 
-         return пусто(мир, голова.method_10084()) && пусто(мир, голова.method_10086(2)) ? голова.method_10062() : null;
+         return пусто(мир, голова.above()) && пусто(мир, голова.above(2)) ? голова.immutable() : null;
       } else {
          return null;
       }
    }
 
-   static boolean клетка(class_3218 мир, class_2338 к) {
-      class_2680 s = мир.method_8320(к);
-      if (s.method_26227().method_15769() && !s.method_26164(class_3481.field_21952) && (s.method_26215() || s.method_45474())) {
-         class_2338 под = к.method_10074();
-         return !мир.method_8320(под).method_26206(мир, под, class_2350.field_11036) ? false : подКрышей(мир, к) && !уДвери(мир, к);
+   static boolean клетка(ServerLevel мир, BlockPos к) {
+      BlockState s = мир.getBlockState(к);
+      if (s.getFluidState().isEmpty() && !s.is(BlockTags.FIRE) && (s.isAir() || s.canBeReplaced())) {
+         BlockPos под = к.below();
+         return !мир.getBlockState(под).isFaceSturdy(мир, под, Direction.UP) ? false : подКрышей(мир, к) && !уДвери(мир, к);
       } else {
          return false;
       }
    }
 
-   static boolean подКрышей(class_3218 мир, class_2338 к) {
-      return мир.method_8598(class_2903.field_13197, к).method_10264() > к.method_10264() + 1;
+   static boolean подКрышей(ServerLevel мир, BlockPos к) {
+      return мир.getHeightmapPos(Types.MOTION_BLOCKING, к).getY() > к.getY() + 1;
    }
 
-   private static boolean уДвери(class_3218 мир, class_2338 к) {
-      for (class_2350 d : class_2353.field_11062) {
-         class_2680 s = мир.method_8320(к.method_10093(d));
-         if (s.method_26204() instanceof class_2323 || s.method_26204() instanceof class_2349 || s.method_26204() instanceof class_2533) {
+   private static boolean уДвери(ServerLevel мир, BlockPos к) {
+      for (Direction d : Plane.HORIZONTAL) {
+         BlockState s = мир.getBlockState(к.relative(d));
+         if (s.getBlock() instanceof DoorBlock || s.getBlock() instanceof FenceGateBlock || s.getBlock() instanceof TrapDoorBlock) {
             return true;
          }
       }
@@ -237,8 +237,8 @@ public final class BedShelter {
       return false;
    }
 
-   private static boolean пусто(class_3218 мир, class_2338 к) {
-      return мир.method_8320(к).method_26220(мир, к).method_1110() && мир.method_8316(к).method_15769();
+   private static boolean пусто(ServerLevel мир, BlockPos к) {
+      return мир.getBlockState(к).getCollisionShape(мир, к).isEmpty() && мир.getFluidState(к).isEmpty();
    }
 
    private void следующий(BoryaEntity who) {
@@ -250,7 +250,7 @@ public final class BedShelter {
       } else {
          this.пробуем = this.кандидаты.remove(0);
          this.путей++;
-         this.дорога = Thinker.start(who.method_37908(), who.method_24515(), this.пробуем.встать(), who.body(), 0.0, false);
+         this.дорога = Thinker.start(who.level(), who.blockPosition(), this.пробуем.встать(), who.body(), 0.0, false);
          this.шаг = BedShelter.Шаг.ПУТЬ;
       }
    }
@@ -264,16 +264,16 @@ public final class BedShelter {
             this.шаг = BedShelter.Шаг.НАШЁЛ;
             McFriend.LOGGER.info("Боря: навес для кровати — {} (столбов {}, путей {})", new Object[]{this.нашёл.словами(), this.столбов, this.путей});
          } else {
-            McFriend.LOGGER.info("Боря: навес для кровати {} — не дойти: {}", this.пробуем.голова().method_23854(), ответ.why());
+            McFriend.LOGGER.info("Боря: навес для кровати {} — не дойти: {}", this.пробуем.голова().toShortString(), ответ.why());
             this.неудачи.add(this.пробуем.голова());
             this.следующий(who);
          }
       }
    }
 
-   private boolean уНеудачи(class_2338 где) {
-      for (class_2338 н : this.неудачи) {
-         if (н.method_19455(где) <= 3) {
+   private boolean уНеудачи(BlockPos где) {
+      for (BlockPos н : this.неудачи) {
+         if (н.distManhattan(где) <= 3) {
             return true;
          }
       }
@@ -287,16 +287,16 @@ public final class BedShelter {
       McFriend.LOGGER.info("Боря: навеса для кровати нет — {}", почему);
    }
 
-   record Место(class_2338 голова, class_2350 смотрит, class_2338 встать, boolean вДоме, double даль) {
-      class_2338 ноги() {
-         return this.голова.method_10093(this.смотрит.method_10153());
+   record Место(BlockPos голова, Direction смотрит, BlockPos встать, boolean вДоме, double даль) {
+      BlockPos ноги() {
+         return this.голова.relative(this.смотрит.getOpposite());
       }
 
       String словами() {
          return String.format(
             Locale.ROOT,
             "%s%s, %.0f бл от старой, встать %s",
-            this.голова.method_23854(),
+            this.голова.toShortString(),
             this.вДоме ? " в доме" : "",
             this.даль,
             this.встать.equals(this.голова) ? "на кровать" : "рядом"

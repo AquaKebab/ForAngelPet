@@ -17,20 +17,20 @@ import net.donila.friend.mind.Settings;
 import net.donila.friend.talk.TalkAction;
 import net.donila.friend.task.Gaze;
 import net.donila.friend.task.Spots;
-import net.minecraft.class_1263;
-import net.minecraft.class_1268;
-import net.minecraft.class_1301;
-import net.minecraft.class_1304;
-import net.minecraft.class_1657;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_2338;
-import net.minecraft.class_243;
-import net.minecraft.class_2960;
-import net.minecraft.class_3417;
-import net.minecraft.class_3419;
-import net.minecraft.class_7923;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public final class Words {
    static final String ДА = "да";
@@ -53,11 +53,11 @@ public final class Words {
       return new Question() {
          private int askedAt = Integer.MIN_VALUE;
          private String answer;
-         private class_1657 player;
+         private Player player;
 
          @Override
          public String ask(Run run) {
-            int now = run.who.field_6012;
+            int now = run.who.tickCount;
             if (this.answer != null && now >= this.askedAt && now - this.askedAt < 20) {
                run.player = this.player;
                return this.answer;
@@ -125,17 +125,17 @@ public final class Words {
    }
 
    public static Question bagHas(String rule) {
-      Predicate<class_1799> fits = Rules.of(rule);
+      Predicate<ItemStack> fits = Rules.of(rule);
       return run -> yes(Box.has(run.who.bag(), fits));
    }
 
    public static Question giftMatches(String rule) {
-      Predicate<class_1799> fits = Rules.of(rule);
-      return run -> yes(!run.gift().method_7960() && fits.test(run.gift()));
+      Predicate<ItemStack> fits = Rules.of(rule);
+      return run -> yes(!run.gift().isEmpty() && fits.test(run.gift()));
    }
 
    public static Question chance(double share) {
-      return run -> yes(run.who.method_59922().method_43058() < share);
+      return run -> yes(run.who.getRandom().nextDouble() < share);
    }
 
    public static Question switchOn(String name) {
@@ -153,9 +153,9 @@ public final class Words {
       };
    }
 
-   static class_1657 nearest(BoryaEntity who, double within) {
-      return who.method_37908()
-         .method_8604(who.method_23317(), who.method_23318(), who.method_23321(), within, entity -> class_1301.field_6155.test(entity) && entity.method_5805());
+   static Player nearest(BoryaEntity who, double within) {
+      return who.level()
+         .getNearestPlayer(who.getX(), who.getY(), who.getZ(), within, entity -> EntitySelector.NO_SPECTATORS.test(entity) && entity.isAlive());
    }
 
    public static Action lookAt(String what, double seconds, double until) {
@@ -167,7 +167,7 @@ public final class Words {
          @Override
          public Step start(Run run) {
             this.цель(run);
-            this.left = to > from ? from + run.who.method_59922().method_43048(to - from + 1) : from;
+            this.left = to > from ? from + run.who.getRandom().nextInt(to - from + 1) : from;
             return this.left <= 0 ? Step.DONE : Step.RUNNING;
          }
 
@@ -257,7 +257,7 @@ public final class Words {
          @Override
          public Step start(Run run) {
             this.waited = 0;
-            this.ticks = to > from ? from + run.who.method_59922().method_43048(to - from + 1) : from;
+            this.ticks = to > from ? from + run.who.getRandom().nextInt(to - from + 1) : from;
             return this.ticks <= 0 ? Step.DONE : Step.RUNNING;
          }
 
@@ -293,7 +293,7 @@ public final class Words {
       }
 
       Predicate<Diary.Entry> fits = anything(rule) ? entry -> true : byRule(Rules.of(rule));
-      return run -> yes(run.who.diary().happened(run.who.method_37908().method_8510(), what, within, fits));
+      return run -> yes(run.who.diary().happened(run.who.level().getGameTime(), what, within, fits));
    }
 
    private static String event(String name) {
@@ -308,24 +308,24 @@ public final class Words {
       return rule == null || rule.isBlank() || "что-нибудь".equals(rule);
    }
 
-   private static Predicate<Diary.Entry> byRule(Predicate<class_1799> fits) {
+   private static Predicate<Diary.Entry> byRule(Predicate<ItemStack> fits) {
       return entry -> {
-         class_1799 thing = thing(entry.thing());
-         return !thing.method_7960() && fits.test(thing);
+         ItemStack thing = thing(entry.thing());
+         return !thing.isEmpty() && fits.test(thing);
       };
    }
 
-   static class_1799 thing(String name) {
+   static ItemStack thing(String name) {
       if (name != null && !name.isEmpty()) {
-         class_2960 id = class_2960.method_12829(name);
+         Identifier id = Identifier.tryParse(name);
          if (id == null) {
-            return class_1799.field_8037;
+            return ItemStack.EMPTY;
          }
 
-         class_1792 item = (class_1792)class_7923.field_41178.method_10223(id);
-         return item == class_1802.field_8162 ? class_1799.field_8037 : new class_1799(item);
+         Item item = (Item)BuiltInRegistries.ITEM.get(id);
+         return item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item);
       } else {
-         return class_1799.field_8037;
+         return ItemStack.EMPTY;
       }
    }
 
@@ -362,11 +362,11 @@ public final class Words {
    }
 
    public static Question markSet(String name) {
-      return run -> yes(run.who.notes().mark(name, run.who.method_37908().method_8510()));
+      return run -> yes(run.who.notes().mark(name, run.who.level().getGameTime()));
    }
 
    public static Action setMark(String name, double seconds) {
-      return instant(run -> run.who.notes().mark(name, seconds, run.who.method_37908().method_8510()));
+      return instant(run -> run.who.notes().mark(name, seconds, run.who.level().getGameTime()));
    }
 
    public static Question counterReached(String name, double number) {
@@ -384,7 +384,7 @@ public final class Words {
    public static Question foodThatFits() {
       return run -> {
          Meter satiety = run.who.meters().get("сытость");
-         return satiety == null ? "нет" : yes(!Food.best(run.who.bag(), satiety.max() - satiety.value()).method_7960());
+         return satiety == null ? "нет" : yes(!Food.best(run.who.bag(), satiety.max() - satiety.value()).isEmpty());
       };
    }
 
@@ -397,20 +397,20 @@ public final class Words {
       return eating(run -> {
          Meter satiety = run.who.meters().get("сытость");
          double room = satiety == null ? 10.0 : satiety.max() - satiety.value();
-         class_1799 food = modest ? Food.modest(run.who.bag(), room) : Food.best(run.who.bag(), room);
-         return food.method_7960() ? Food.smallest(run.who.bag()) : food;
+         ItemStack food = modest ? Food.modest(run.who.bag(), room) : Food.best(run.who.bag(), room);
+         return food.isEmpty() ? Food.smallest(run.who.bag()) : food;
       });
    }
 
    public static Action eatGift() {
       return eating(
          run -> {
-            class_1799 same = alike(run.who.bag(), run.gift());
-            if (same.method_7960()) {
+            ItemStack same = alike(run.who.bag(), run.gift());
+            if (same.isEmpty()) {
                McFriend.LOGGER
                   .info(
                      "Боря: «съесть ту вещь» — {}",
-                     run.gift().method_7960() ? "а вещи и не давали; иду дальше" : "«" + run.gift().method_7964().getString() + "» в мешке нет; иду дальше"
+                     run.gift().isEmpty() ? "а вещи и не давали; иду дальше" : "«" + run.gift().getHoverName().getString() + "» в мешке нет; иду дальше"
                   );
             }
 
@@ -421,28 +421,28 @@ public final class Words {
 
    public static Action giveBack() {
       return instant(run -> {
-         class_1799 gift = run.gift();
-         if (gift.method_7960()) {
+         ItemStack gift = run.gift();
+         if (gift.isEmpty()) {
             McFriend.LOGGER.info("Боря: «вернуть ту вещь» — а вещи и не давали; иду дальше");
          } else {
-            class_1799 back = Toss.take(run.who.bag(), gift, gift.method_7947());
-            if (back.method_7960()) {
-               McFriend.LOGGER.info("Боря: «вернуть ту вещь» — {} в мешке нет; иду дальше", gift.method_7964().getString());
+            ItemStack back = Toss.take(run.who.bag(), gift, gift.getCount());
+            if (back.isEmpty()) {
+               McFriend.LOGGER.info("Боря: «вернуть ту вещь» — {} в мешке нет; иду дальше", gift.getHoverName().getString());
             } else {
-               class_1657 to = run.giver() != null ? run.giver() : run.player;
+               Player to = run.giver() != null ? run.giver() : run.player;
                if (to != null) {
-                  run.who.eyes().оглянуться(to.method_33571(), 30);
+                  run.who.eyes().оглянуться(to.getEyePosition(), 30);
                }
 
-               Toss.toss(run.who, back, to == null ? null : to.method_19538().method_1031(0.0, 0.5, 0.0));
-               McFriend.LOGGER.info("Боря: вернул {} {}", Toss.name(back), to == null ? "просто наземь" : "человеку " + to.method_5477().getString());
+               Toss.toss(run.who, back, to == null ? null : to.position().add(0.0, 0.5, 0.0));
+               McFriend.LOGGER.info("Боря: вернул {} {}", Toss.name(back), to == null ? "просто наземь" : "человеку " + to.getName().getString());
             }
          }
       });
    }
 
    public static Action giveTo(String rule, String how, int count, String which) {
-      Predicate<class_1799> fits = Rules.of(rule);
+      Predicate<ItemStack> fits = Rules.of(rule);
       String mode = how == null ? "" : how.trim();
       if (!"число".equals(mode) && !"сколько не хватает".equals(mode) && !"половину своего".equals(mode)) {
          throw new IllegalArgumentException("отдавать можно «число», «сколько не хватает» или «половину своего», а не «" + how + "»");
@@ -454,14 +454,14 @@ public final class Words {
          default -> throw new IllegalArgumentException("отдавать можно «скромное» или «сытное», а не «" + which + "»");
       };
       return instant(run -> {
-         class_1657 to = run.player != null ? run.player : nearest(run.who, 64.0);
+         Player to = run.player != null ? run.player : nearest(run.who, 64.0);
          if (to == null) {
             McFriend.LOGGER.info("Боря: «отдать игроку» — а игрока рядом нет; иду дальше");
          } else {
             run.player = to;
-            class_1263 bag = run.who.bag();
-            class_1799 pick = pickOut(bag, fits, modest);
-            if (pick.method_7960()) {
+            Container bag = run.who.bag();
+            ItemStack pick = pickOut(bag, fits, modest);
+            if (pick.isEmpty()) {
                McFriend.LOGGER.info("Боря: «отдать игроку» — {} в мешке нет; иду дальше", rule);
             } else {
                int want = switch (mode) {
@@ -469,31 +469,31 @@ public final class Words {
                   case "половину своего" -> Math.max(1, sameCount(bag, pick) / 2);
                   default -> count;
                };
-               class_1799 out = Toss.take(bag, pick, want);
-               if (out.method_7960()) {
+               ItemStack out = Toss.take(bag, pick, want);
+               if (out.isEmpty()) {
                   McFriend.LOGGER.info("Боря: «отдать игроку» — просил себя отдать {} шт., а отдавать нечего; иду дальше", want);
                } else {
-                  run.who.eyes().оглянуться(to.method_33571(), 30);
-                  Toss.toss(run.who, out, to.method_19538().method_1031(0.0, 0.5, 0.0));
-                  McFriend.LOGGER.info("Боря: отдал {} человеку {}", Toss.name(out), to.method_5477().getString());
+                  run.who.eyes().оглянуться(to.getEyePosition(), 30);
+                  Toss.toss(run.who, out, to.position().add(0.0, 0.5, 0.0));
+                  McFriend.LOGGER.info("Боря: отдал {} человеку {}", Toss.name(out), to.getName().getString());
                }
             }
          }
       });
    }
 
-   private static class_1799 pickOut(class_1263 bag, Predicate<class_1799> fits, boolean modest) {
-      class_1799 best = class_1799.field_8037;
+   private static ItemStack pickOut(Container bag, Predicate<ItemStack> fits, boolean modest) {
+      ItemStack best = ItemStack.EMPTY;
       double mark = 0.0;
       if (bag == null) {
          return best;
       }
 
-      for (int slot = 0; slot < bag.method_5439(); slot++) {
-         class_1799 there = bag.method_5438(slot);
-         if (!there.method_7960() && fits.test(there)) {
+      for (int slot = 0; slot < bag.getContainerSize(); slot++) {
+         ItemStack there = bag.getItem(slot);
+         if (!there.isEmpty() && fits.test(there)) {
             double gives = Food.restores(there);
-            if (best.method_7960() || (modest ? gives < mark : gives > mark)) {
+            if (best.isEmpty() || (modest ? gives < mark : gives > mark)) {
                best = there;
                mark = gives;
             }
@@ -503,49 +503,49 @@ public final class Words {
       return best;
    }
 
-   private static int sameCount(class_1263 bag, class_1799 like) {
+   private static int sameCount(Container bag, ItemStack like) {
       int found = 0;
 
-      for (int slot = 0; slot < bag.method_5439(); slot++) {
-         class_1799 there = bag.method_5438(slot);
-         if (!there.method_7960() && class_1799.method_31577(there, like)) {
-            found += there.method_7947();
+      for (int slot = 0; slot < bag.getContainerSize(); slot++) {
+         ItemStack there = bag.getItem(slot);
+         if (!there.isEmpty() && ItemStack.isSameItemSameComponents(there, like)) {
+            found += there.getCount();
          }
       }
 
       return found;
    }
 
-   private static int toFill(class_1657 to, class_1799 food) {
+   private static int toFill(Player to, ItemStack food) {
       double gives = Food.restores(food) * 2.0;
       if (gives <= 0.0) {
          return 1;
       }
 
-      int missing = Math.max(0, 20 - to.method_7344().method_7586());
+      int missing = Math.max(0, 20 - to.getFoodData().getFoodLevel());
       return Math.max(1, (int)Math.ceil(missing / gives));
    }
 
-   private static class_1799 alike(class_1263 bag, class_1799 want) {
-      if (bag != null && want != null && !want.method_7960()) {
-         for (int slot = 0; slot < bag.method_5439(); slot++) {
-            class_1799 stack = bag.method_5438(slot);
-            if (!stack.method_7960() && class_1799.method_31577(stack, want)) {
+   private static ItemStack alike(Container bag, ItemStack want) {
+      if (bag != null && want != null && !want.isEmpty()) {
+         for (int slot = 0; slot < bag.getContainerSize(); slot++) {
+            ItemStack stack = bag.getItem(slot);
+            if (!stack.isEmpty() && ItemStack.isSameItemSameComponents(stack, want)) {
                return stack;
             }
          }
 
-         return class_1799.field_8037;
+         return ItemStack.EMPTY;
       } else {
-         return class_1799.field_8037;
+         return ItemStack.EMPTY;
       }
    }
 
-   private static Action eating(Function<Run, class_1799> choose) {
+   private static Action eating(Function<Run, ItemStack> choose) {
       return new Action() {
-         private class_1799 food = class_1799.field_8037;
+         private ItemStack food = ItemStack.EMPTY;
          private boolean dressed;
-         private class_1799 costume = class_1799.field_8037;
+         private ItemStack costume = ItemStack.EMPTY;
          private int pause;
          private int waited;
          private int chewed;
@@ -554,15 +554,15 @@ public final class Words {
          @Override
          public Step start(Run run) {
             this.food = choose.apply(run);
-            if (this.food.method_7960()) {
+            if (this.food.isEmpty()) {
                return Step.DONE;
             }
 
-            class_1799 held = run.who.method_6047();
-            if (held.method_7960() || run.who.stow(held).method_7960()) {
-               this.costume = this.food.method_46651(1);
-               run.who.method_6122(class_1268.field_5808, this.costume);
-               run.who.method_5946(class_1304.field_6173, 0.0F);
+            ItemStack held = run.who.getMainHandItem();
+            if (held.isEmpty() || run.who.stow(held).isEmpty()) {
+               this.costume = this.food.copyWithCount(1);
+               run.who.setItemInHand(InteractionHand.MAIN_HAND, this.costume);
+               run.who.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
                this.dressed = true;
             }
 
@@ -575,7 +575,7 @@ public final class Words {
 
          @Override
          public Step tick(Run run) {
-            if (this.food.method_7960()) {
+            if (this.food.isEmpty()) {
                this.undress(run);
                return Step.DONE;
             }
@@ -583,7 +583,7 @@ public final class Words {
             if (this.waited < this.pause) {
                this.waited++;
                if (this.waited == this.pause && this.dressed) {
-                  run.who.method_6019(class_1268.field_5808);
+                  run.who.startUsingItem(InteractionHand.MAIN_HAND);
                }
 
                return Step.RUNNING;
@@ -592,16 +592,16 @@ public final class Words {
                   return Step.RUNNING;
                }
 
-               if (this.dressed && !run.who.method_6115()) {
+               if (this.dressed && !run.who.isUsingItem()) {
                   this.undress(run);
                   return Step.DONE;
                }
 
                if (this.dressed) {
-                  run.who.method_6021();
+                  run.who.stopUsingItem();
                }
 
-               String name = this.food.method_7964().getString();
+               String name = this.food.getHoverName().getString();
                double gives = Food.eat(run.who.bag(), this.food);
                Meter satiety = run.who.meters().get("сытость");
                if (satiety != null) {
@@ -610,9 +610,9 @@ public final class Words {
 
                run.who.усталость().поел(run.who);
                run.who
-                  .method_37908()
-                  .method_43128(
-                     null, run.who.method_23317(), run.who.method_23318(), run.who.method_23321(), class_3417.field_19149, class_3419.field_15254, 0.4F, 1.0F
+                  .level()
+                  .playSound(
+                     null, run.who.getX(), run.who.getY(), run.who.getZ(), SoundEvents.PLAYER_BURP, SoundSource.NEUTRAL, 0.4F, 1.0F
                   );
                McFriend.LOGGER.info("Боря: съел {} — сытости прибыло {}", name, String.format("%.1f", gives));
                this.undress(run);
@@ -622,22 +622,22 @@ public final class Words {
 
          @Override
          public void stop(Run run) {
-            run.who.method_6021();
+            run.who.stopUsingItem();
             this.undress(run);
          }
 
          private void undress(Run run) {
-            this.food = class_1799.field_8037;
+            this.food = ItemStack.EMPTY;
             if (this.dressed) {
                this.dressed = false;
-               if (run.who.method_6047() == this.costume) {
-                  run.who.method_6122(class_1268.field_5808, class_1799.field_8037);
-                  run.who.method_5946(class_1304.field_6173, 2.0F);
+               if (run.who.getMainHandItem() == this.costume) {
+                  run.who.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                  run.who.setDropChance(EquipmentSlot.MAINHAND, 2.0F);
                } else {
                   Words.strip(run.who.bag(), this.costume);
                }
 
-               this.costume = class_1799.field_8037;
+               this.costume = ItemStack.EMPTY;
             }
          }
 
@@ -648,11 +648,11 @@ public final class Words {
       };
    }
 
-   private static void strip(class_1263 bag, class_1799 stack) {
-      for (int slot = 0; slot < bag.method_5439(); slot++) {
-         if (bag.method_5438(slot) == stack) {
-            bag.method_5447(slot, class_1799.field_8037);
-            bag.method_5431();
+   private static void strip(Container bag, ItemStack stack) {
+      for (int slot = 0; slot < bag.getContainerSize(); slot++) {
+         if (bag.getItem(slot) == stack) {
+            bag.setItem(slot, ItemStack.EMPTY);
+            bag.setChanged();
             return;
          }
       }
@@ -684,8 +684,8 @@ public final class Words {
       private final int inner;
       private final int outer;
       private final double reaim;
-      private class_1657 player;
-      private class_243 aimedAt;
+      private Player player;
+      private Vec3 aimedAt;
       private int trip = -1;
       private int walked;
       private int nextCheck;
@@ -714,7 +714,7 @@ public final class Words {
       @Override
       public Step tick(Run run) {
          BoryaEntity who = run.who;
-         if (!this.player.method_31481() && this.player.method_5805()) {
+         if (!this.player.isRemoved() && this.player.isAlive()) {
             Gaze.глазами(who, this.player);
             if (this.close(run)) {
                this.stop(run);
@@ -723,7 +723,7 @@ public final class Words {
 
             if (!this.mine(who)) {
                Gaze.отпустить(who, this.player);
-               return Step.done(who.method_5739(this.player) <= this.outer + 1.0 ? "дошёл" : "не дошёл");
+               return Step.done(who.distanceTo(this.player) <= this.outer + 1.0 ? "дошёл" : "не дошёл");
             }
 
             if (++this.walked > 1200) {
@@ -731,9 +731,9 @@ public final class Words {
                return Step.done("не дошёл");
             }
 
-            if (who.field_6012 >= this.nextCheck) {
-               this.nextCheck = who.field_6012 + 10;
-               if (this.player.method_19538().method_1025(this.aimedAt) > this.reaim * this.reaim) {
+            if (who.tickCount >= this.nextCheck) {
+               this.nextCheck = who.tickCount + 10;
+               if (this.player.position().distanceToSqr(this.aimedAt) > this.reaim * this.reaim) {
                   return this.aim(run);
                }
             }
@@ -765,7 +765,7 @@ public final class Words {
       }
 
       private boolean close(Run run) {
-         return run.who.method_5739(this.player) <= this.close;
+         return run.who.distanceTo(this.player) <= this.close;
       }
 
       private boolean mine(BoryaEntity who) {
@@ -774,17 +774,17 @@ public final class Words {
 
       private Step aim(Run run) {
          BoryaEntity who = run.who;
-         class_2338 spot = Spots.near(
-            who.method_37908(), Spots.of(who.method_37908()), this.player.method_24515(), this.inner, this.outer, 4, 3, who.method_24515(), who.method_17682()
+         BlockPos spot = Spots.near(
+            who.level(), Spots.of(who.level()), this.player.blockPosition(), this.inner, this.outer, 4, 3, who.blockPosition(), who.getBbHeight()
          );
          if (spot == null) {
             this.stop(run);
             return Step.done("не дошёл");
          } else {
             who.sendTo(spot);
-            this.aimedAt = this.player.method_19538();
+            this.aimedAt = this.player.position();
             this.trip = who.trip();
-            this.nextCheck = who.field_6012 + 10;
+            this.nextCheck = who.tickCount + 10;
             return Step.RUNNING;
          }
       }

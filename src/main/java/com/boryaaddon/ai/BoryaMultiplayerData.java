@@ -10,16 +10,16 @@ import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.class_18;
-import net.minecraft.class_2338;
-import net.minecraft.class_2487;
-import net.minecraft.class_2499;
-import net.minecraft.class_3218;
-import net.minecraft.class_18.class_8645;
-import net.minecraft.class_7225.class_7874;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.saveddata.SavedData.Factory;
+import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.server.MinecraftServer;
 
-public final class BoryaMultiplayerData extends class_18 {
+public final class BoryaMultiplayerData extends SavedData {
    private static final String DATA_NAME = "borya_multiplayer_profiles";
    private static final Random RNG = new Random();
    private static volatile BoryaMultiplayerData active;
@@ -74,8 +74,8 @@ public final class BoryaMultiplayerData extends class_18 {
    private boolean sharedSingleMode = false;
    private int coopXp = 0;
 
-   public static class_8645<BoryaMultiplayerData> factory() {
-      return new class_8645(BoryaMultiplayerData::new, BoryaMultiplayerData::load, null);
+   public static Factory<BoryaMultiplayerData> factory() {
+      return new Factory(BoryaMultiplayerData::new, BoryaMultiplayerData::load, null);
    }
 
    public static BoryaMultiplayerData get(MinecraftServer var0) {
@@ -88,12 +88,12 @@ public final class BoryaMultiplayerData extends class_18 {
          return var1;
       }
 
-      class_3218 var2 = var0.method_30002();
+      ServerLevel var2 = var0.method_30002();
       if (var2 == null) {
          return null;
       }
 
-      BoryaMultiplayerData var3 = (BoryaMultiplayerData)var2.method_17983().method_17924(factory(), "borya_multiplayer_profiles");
+      BoryaMultiplayerData var3 = (BoryaMultiplayerData)var2.getDataStorage().computeIfAbsent(factory(), "borya_multiplayer_profiles");
       active = var3;
       return var3;
    }
@@ -133,23 +133,23 @@ public final class BoryaMultiplayerData extends class_18 {
 
    public synchronized void markPairMet(String var1) {
       if (var1 != null && this.metPairs.add(var1)) {
-         this.method_80();
+         this.setDirty();
       }
    }
 
-   private static String chestKey(class_3218 var0, class_2338 var1) {
-      return var0.method_27983().method_29177() + "|" + var1.method_10263() + "|" + var1.method_10264() + "|" + var1.method_10260();
+   private static String chestKey(ServerLevel var0, BlockPos var1) {
+      return var0.dimension().identifier() + "|" + var1.getX() + "|" + var1.getY() + "|" + var1.getZ();
    }
 
-   public boolean isChestLocked(class_3218 var1, class_2338 var2) {
+   public boolean isChestLocked(ServerLevel var1, BlockPos var2) {
       return var1 != null && var2 != null && !this.lockedChests.isEmpty() ? this.lockedChests.contains(chestKey(var1, var2)) : false;
    }
 
-   public synchronized boolean lockChest(class_3218 var1, class_2338 var2) {
+   public synchronized boolean lockChest(ServerLevel var1, BlockPos var2) {
       if (var1 != null && var2 != null) {
          boolean var3 = this.lockedChests.add(chestKey(var1, var2));
          if (var3) {
-            this.method_80();
+            this.setDirty();
          }
 
          return var3;
@@ -158,11 +158,11 @@ public final class BoryaMultiplayerData extends class_18 {
       }
    }
 
-   public synchronized boolean unlockChest(class_3218 var1, class_2338 var2) {
+   public synchronized boolean unlockChest(ServerLevel var1, BlockPos var2) {
       if (var1 != null && var2 != null) {
          boolean var3 = this.lockedChests.remove(chestKey(var1, var2));
          if (var3) {
-            this.method_80();
+            this.setDirty();
          }
 
          return var3;
@@ -171,10 +171,10 @@ public final class BoryaMultiplayerData extends class_18 {
       }
    }
 
-   public synchronized List<Long> getLockedPositionsInDim(class_3218 var1) {
+   public synchronized List<Long> getLockedPositionsInDim(ServerLevel var1) {
       ArrayList var2 = new ArrayList();
       if (var1 != null && !this.lockedChests.isEmpty()) {
-         String var3 = var1.method_27983().method_29177() + "|";
+         String var3 = var1.dimension().identifier() + "|";
 
          for (String var5 : this.lockedChests) {
             if (var5 != null && var5.startsWith(var3)) {
@@ -185,7 +185,7 @@ public final class BoryaMultiplayerData extends class_18 {
                      int var8 = Integer.parseInt(var7[0]);
                      int var9 = Integer.parseInt(var7[1]);
                      int var10 = Integer.parseInt(var7[2]);
-                     var2.add(class_2338.method_10064(var8, var9, var10));
+                     var2.add(BlockPos.asLong(var8, var9, var10));
                   } catch (NumberFormatException var11) {
                   }
                }
@@ -216,7 +216,7 @@ public final class BoryaMultiplayerData extends class_18 {
          var2 = true;
       }
 
-      this.method_80();
+      this.setDirty();
       return var2;
    }
 
@@ -224,7 +224,7 @@ public final class BoryaMultiplayerData extends class_18 {
       if (var1 != null) {
          boolean var3 = var2 ? this.noTeleportPlayers.add(var1) : this.noTeleportPlayers.remove(var1);
          if (var3) {
-            this.method_80();
+            this.setDirty();
          }
       }
    }
@@ -236,7 +236,7 @@ public final class BoryaMultiplayerData extends class_18 {
    public synchronized void setSharedSingleMode(boolean var1) {
       if (this.sharedSingleMode != var1) {
          this.sharedSingleMode = var1;
-         this.method_80();
+         this.setDirty();
       }
    }
 
@@ -248,7 +248,7 @@ public final class BoryaMultiplayerData extends class_18 {
       if (var1 != null) {
          boolean var3 = var2 ? this.disabledPlayers.add(var1) : this.disabledPlayers.remove(var1);
          if (var3) {
-            this.method_80();
+            this.setDirty();
          }
       }
    }
@@ -259,7 +259,7 @@ public final class BoryaMultiplayerData extends class_18 {
          if (var2 != null && var2.boryaUuid != null) {
             this.ownerByBorya.remove(var2.boryaUuid);
             var2.boryaUuid = null;
-            this.method_80();
+            this.setDirty();
          }
 
          this.ownerByBorya.entrySet().removeIf(var1x -> var1.equals(var1x.getValue()));
@@ -289,7 +289,7 @@ public final class BoryaMultiplayerData extends class_18 {
 
       int var2 = this.getCoopLevel();
       this.coopXp += var1;
-      this.method_80();
+      this.setDirty();
       int var3 = this.getCoopLevel();
       return var3 > var2 ? var3 : -1;
    }
@@ -298,7 +298,7 @@ public final class BoryaMultiplayerData extends class_18 {
       BoryaMultiplayerData.Profile var3 = this.byOwner.get(var1);
       if (var3 != null) {
          var3.customNick = var2 != null ? var2.trim() : "";
-         this.method_80();
+         this.setDirty();
       }
    }
 
@@ -311,7 +311,7 @@ public final class BoryaMultiplayerData extends class_18 {
       if (var3 != null) {
          if (var2 != null && !var2.isBlank() && !var2.equals(var3.ownerName)) {
             var3.ownerName = var2;
-            this.method_80();
+            this.setDirty();
          }
 
          return var3;
@@ -334,7 +334,7 @@ public final class BoryaMultiplayerData extends class_18 {
          int var11 = this.byOwner.isEmpty() ? 0 : pickDistinctColoredFur(var7);
          BoryaMultiplayerData.Profile var12 = new BoryaMultiplayerData.Profile(var1, var2, null, var13, var10, var14, var11, "");
          this.byOwner.put(var1, var12);
-         this.method_80();
+         this.setDirty();
          return var12;
       }
    }
@@ -359,7 +359,7 @@ public final class BoryaMultiplayerData extends class_18 {
             var4.ownerName = var2;
          }
 
-         this.method_80();
+         this.setDirty();
       }
    }
 
@@ -400,141 +400,141 @@ public final class BoryaMultiplayerData extends class_18 {
       return !var1.isEmpty() ? (String)var1.get(RNG.nextInt(var1.size())) : FAVORITE_FOODS[RNG.nextInt(FAVORITE_FOODS.length)][0];
    }
 
-   public synchronized class_2487 method_75(class_2487 var1, class_7874 var2) {
-      class_2499 var3 = new class_2499();
+   public synchronized CompoundTag save(CompoundTag var1, Provider var2) {
+      ListTag var3 = new ListTag();
 
       for (BoryaMultiplayerData.Profile var5 : this.byOwner.values()) {
-         class_2487 var6 = new class_2487();
-         var6.method_25927("owner", var5.ownerUuid);
-         var6.method_10582("ownerName", var5.ownerName != null ? var5.ownerName : "Игрок");
+         CompoundTag var6 = new CompoundTag();
+         var6.putUUID("owner", var5.ownerUuid);
+         var6.putString("ownerName", var5.ownerName != null ? var5.ownerName : "Игрок");
          if (var5.boryaUuid != null) {
-            var6.method_25927("borya", var5.boryaUuid);
+            var6.putUUID("borya", var5.boryaUuid);
          }
 
-         var6.method_10569("personality", var5.personalityId);
-         var6.method_10582("favoriteFood", var5.favoriteFoodId != null ? var5.favoriteFoodId : FAVORITE_FOODS[0][0]);
-         var6.method_10569("hobby", var5.hobbyId);
-         var6.method_10569("furColor", var5.furColor);
+         var6.putInt("personality", var5.personalityId);
+         var6.putString("favoriteFood", var5.favoriteFoodId != null ? var5.favoriteFoodId : FAVORITE_FOODS[0][0]);
+         var6.putInt("hobby", var5.hobbyId);
+         var6.putInt("furColor", var5.furColor);
          if (var5.customNick != null && !var5.customNick.isBlank()) {
-            var6.method_10582("customNick", var5.customNick);
+            var6.putString("customNick", var5.customNick);
          }
 
          var3.add(var6);
       }
 
-      var1.method_10566("profiles", var3);
-      var1.method_10569("coopXp", this.coopXp);
-      class_2499 var11 = new class_2499();
+      var1.put("profiles", var3);
+      var1.putInt("coopXp", this.coopXp);
+      ListTag var11 = new ListTag();
 
       for (String var14 : this.metPairs) {
-         class_2487 var7 = new class_2487();
-         var7.method_10582("k", var14);
+         CompoundTag var7 = new CompoundTag();
+         var7.putString("k", var14);
          var11.add(var7);
       }
 
-      var1.method_10566("metPairs", var11);
-      class_2499 var13 = new class_2499();
+      var1.put("metPairs", var11);
+      ListTag var13 = new ListTag();
 
       for (String var17 : this.lockedChests) {
-         class_2487 var8 = new class_2487();
-         var8.method_10582("k", var17);
+         CompoundTag var8 = new CompoundTag();
+         var8.putString("k", var17);
          var13.add(var8);
       }
 
-      var1.method_10566("lockedChests", var13);
-      class_2499 var16 = new class_2499();
+      var1.put("lockedChests", var13);
+      ListTag var16 = new ListTag();
 
       for (UUID var20 : this.noTeleportPlayers) {
-         class_2487 var9 = new class_2487();
-         var9.method_25927("u", var20);
+         CompoundTag var9 = new CompoundTag();
+         var9.putUUID("u", var20);
          var16.add(var9);
       }
 
-      var1.method_10566("noTeleportPlayers", var16);
-      var1.method_10556("sharedSingleMode", this.sharedSingleMode);
-      class_2499 var19 = new class_2499();
+      var1.put("noTeleportPlayers", var16);
+      var1.putBoolean("sharedSingleMode", this.sharedSingleMode);
+      ListTag var19 = new ListTag();
 
       for (UUID var22 : this.disabledPlayers) {
-         class_2487 var10 = new class_2487();
-         var10.method_25927("u", var22);
+         CompoundTag var10 = new CompoundTag();
+         var10.putUUID("u", var22);
          var19.add(var10);
       }
 
-      var1.method_10566("disabledPlayers", var19);
+      var1.put("disabledPlayers", var19);
       return var1;
    }
 
-   private static BoryaMultiplayerData load(class_2487 var0, class_7874 var1) {
+   private static BoryaMultiplayerData load(CompoundTag var0, Provider var1) {
       BoryaMultiplayerData var2 = new BoryaMultiplayerData();
       if (var0 == null) {
          return var2;
       }
 
-      var2.coopXp = var0.method_10550("coopXp");
-      var2.sharedSingleMode = var0.method_10577("sharedSingleMode");
-      if (var0.method_10573("disabledPlayers", 9)) {
-         class_2499 var3 = var0.method_10554("disabledPlayers", 10);
+      var2.coopXp = var0.getInt("coopXp");
+      var2.sharedSingleMode = var0.getBoolean("sharedSingleMode");
+      if (var0.contains("disabledPlayers", 9)) {
+         ListTag var3 = var0.getList("disabledPlayers", 10);
 
          for (int var4 = 0; var4 < var3.size(); var4++) {
-            class_2487 var5 = var3.method_10602(var4);
-            if (var5.method_25928("u")) {
-               var2.disabledPlayers.add(var5.method_25926("u"));
+            CompoundTag var5 = var3.getCompound(var4);
+            if (var5.hasUUID("u")) {
+               var2.disabledPlayers.add(var5.getUUID("u"));
             }
          }
       }
 
-      if (var0.method_10573("metPairs", 9)) {
-         class_2499 var17 = var0.method_10554("metPairs", 10);
+      if (var0.contains("metPairs", 9)) {
+         ListTag var17 = var0.getList("metPairs", 10);
 
          for (int var21 = 0; var21 < var17.size(); var21++) {
-            String var25 = var17.method_10602(var21).method_10558("k");
+            String var25 = var17.getCompound(var21).getString("k");
             if (var25 != null && !var25.isBlank()) {
                var2.metPairs.add(var25);
             }
          }
       }
 
-      if (var0.method_10573("lockedChests", 9)) {
-         class_2499 var18 = var0.method_10554("lockedChests", 10);
+      if (var0.contains("lockedChests", 9)) {
+         ListTag var18 = var0.getList("lockedChests", 10);
 
          for (int var22 = 0; var22 < var18.size(); var22++) {
-            String var26 = var18.method_10602(var22).method_10558("k");
+            String var26 = var18.getCompound(var22).getString("k");
             if (var26 != null && !var26.isBlank()) {
                var2.lockedChests.add(var26);
             }
          }
       }
 
-      if (var0.method_10573("noTeleportPlayers", 9)) {
-         class_2499 var19 = var0.method_10554("noTeleportPlayers", 10);
+      if (var0.contains("noTeleportPlayers", 9)) {
+         ListTag var19 = var0.getList("noTeleportPlayers", 10);
 
          for (int var23 = 0; var23 < var19.size(); var23++) {
-            class_2487 var27 = var19.method_10602(var23);
-            if (var27.method_25928("u")) {
-               var2.noTeleportPlayers.add(var27.method_25926("u"));
+            CompoundTag var27 = var19.getCompound(var23);
+            if (var27.hasUUID("u")) {
+               var2.noTeleportPlayers.add(var27.getUUID("u"));
             }
          }
       }
 
-      if (!var0.method_10573("profiles", 9)) {
+      if (!var0.contains("profiles", 9)) {
          return var2;
       }
 
-      class_2499 var20 = var0.method_10554("profiles", 10);
+      ListTag var20 = var0.getList("profiles", 10);
       BoryaMultiplayerData.Profile var24 = null;
       boolean var28 = false;
 
       for (int var6 = 0; var6 < var20.size(); var6++) {
-         class_2487 var7 = var20.method_10602(var6);
-         if (var7.method_25928("owner")) {
-            UUID var8 = var7.method_25926("owner");
-            String var9 = var7.method_10558("ownerName");
-            UUID var10 = var7.method_25928("borya") ? var7.method_25926("borya") : null;
-            int var11 = var7.method_10550("personality");
-            String var12 = var7.method_10558("favoriteFood").toLowerCase(Locale.ROOT);
-            int var13 = var7.method_10550("hobby");
-            int var14 = var7.method_10545("furColor") ? var7.method_10550("furColor") : 0;
-            String var15 = var7.method_10545("customNick") ? var7.method_10558("customNick") : "";
+         CompoundTag var7 = var20.getCompound(var6);
+         if (var7.hasUUID("owner")) {
+            UUID var8 = var7.getUUID("owner");
+            String var9 = var7.getString("ownerName");
+            UUID var10 = var7.hasUUID("borya") ? var7.getUUID("borya") : null;
+            int var11 = var7.getInt("personality");
+            String var12 = var7.getString("favoriteFood").toLowerCase(Locale.ROOT);
+            int var13 = var7.getInt("hobby");
+            int var14 = var7.contains("furColor") ? var7.getInt("furColor") : 0;
+            String var15 = var7.contains("customNick") ? var7.getString("customNick") : "";
             BoryaMultiplayerData.Profile var16 = new BoryaMultiplayerData.Profile(var8, var9, var10, var11, var12, var13, var14, var15);
             if (var24 == null) {
                var24 = var16;
@@ -553,7 +553,7 @@ public final class BoryaMultiplayerData extends class_18 {
 
       if (var24 != null && !var28) {
          var24.furColor = 0;
-         var2.method_80();
+         var2.setDirty();
       }
 
       return var2;

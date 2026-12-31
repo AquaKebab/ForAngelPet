@@ -20,22 +20,22 @@ import net.donila.friend.mind.Settings;
 import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.wood.Request;
-import net.minecraft.class_124;
-import net.minecraft.class_1268;
-import net.minecraft.class_1277;
-import net.minecraft.class_1542;
-import net.minecraft.class_1657;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_1831;
-import net.minecraft.class_1834;
-import net.minecraft.class_243;
-import net.minecraft.class_2487;
-import net.minecraft.class_2499;
-import net.minecraft.class_2561;
-import net.minecraft.class_2960;
-import net.minecraft.class_3489;
-import net.minecraft.class_7225.class_7874;
+import net.minecraft.ChatFormatting;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TieredItem;
+import net.minecraft.world.item.Tiers;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.core.HolderLookup.Provider;
 
 public final class Инструменты {
    public static final long ПЕРЕРЫВ = 1200L;
@@ -45,32 +45,32 @@ public final class Инструменты {
    static final double ПОЧТИ = 0.1;
    static final double ЗЛЫЕ_БЛИЖЕ = 16.0;
    private final List<Инструменты.Подарок> ждут = new ArrayList<>();
-   private final List<class_1799> некуда = new ArrayList<>();
-   private final List<class_1799> послеЗагрузки = new ArrayList<>();
-   private class_2499 сырые;
+   private final List<ItemStack> некуда = new ArrayList<>();
+   private final List<ItemStack> послеЗагрузки = new ArrayList<>();
+   private ListTag сырые;
    private final Map<Инструменты.Род, Long> фразаВ = new EnumMap<>(Инструменты.Род.class);
-   private class_7874 реестры;
+   private Provider реестры;
    static final int ЗАНЯТ_НЕДАВНО = 200;
    private long занятВ = -4611686018427387904L;
    public static volatile String последняяПодсказка;
 
-   public static Инструменты.Род род(class_1799 s) {
-      if (s.method_7960()) {
+   public static Инструменты.Род род(ItemStack s) {
+      if (s.isEmpty()) {
          return null;
-      } else if (s.method_31573(class_3489.field_42614)) {
+      } else if (s.is(ItemTags.PICKAXES)) {
          return Инструменты.Род.КИРКА;
-      } else if (s.method_31573(class_3489.field_42612)) {
+      } else if (s.is(ItemTags.AXES)) {
          return Инструменты.Род.ТОПОР;
-      } else if (s.method_31573(class_3489.field_42615)) {
+      } else if (s.is(ItemTags.SHOVELS)) {
          return Инструменты.Род.ЛОПАТА;
-      } else if (s.method_31573(class_3489.field_42613)) {
+      } else if (s.is(ItemTags.HOES)) {
          return Инструменты.Род.МОТЫГА;
       } else {
-         return s.method_31574(class_1802.field_8378) ? Инструменты.Род.УДОЧКА : null;
+         return s.is(Items.FISHING_ROD) ? Инструменты.Род.УДОЧКА : null;
       }
    }
 
-   public static boolean судить(BoryaEntity who, class_1799 s) {
+   public static boolean судить(BoryaEntity who, ItemStack s) {
       Инструменты.Род р = род(s);
       return р != null && (р != Инструменты.Род.ТОПОР || !ждётТопор(who));
    }
@@ -87,7 +87,7 @@ public final class Инструменты {
    boolean свободен(BoryaEntity who) {
       return (Цветы.свободен(who) || Follow.самСтоит(who))
          && !(who.tasks().current() instanceof Блоки)
-         && (!(who.tasks().current() instanceof Pickup) || who.method_37908().method_8510() - this.занятВ > 200L);
+         && (!(who.tasks().current() instanceof Pickup) || who.level().getGameTime() - this.занятВ > 200L);
    }
 
    private void делоЗапомнить(BoryaEntity who) {
@@ -102,7 +102,7 @@ public final class Инструменты {
          && !(дело instanceof Follow)
          && !переждать(who)
          && !молча(who)) {
-         this.занятВ = who.method_37908().method_8510();
+         this.занятВ = who.level().getGameTime();
       }
    }
 
@@ -127,27 +127,27 @@ public final class Инструменты {
    public void подобрал(BoryaEntity who, Drops.Taken взято) {
       Инструменты.Род род = род(взято.what());
       if (род != null && взято.from() != null && !ждётТопор(who)) {
-         long сейчас = who.method_37908().method_8510();
-         this.ждут.add(new Инструменты.Подарок(взято.what().method_46651(1), род, взято.from(), сейчас - взято.возраст(), сейчас, false));
-         McFriend.LOGGER.info("Боря: инструмент {} от тебя — поднял", взято.what().method_7909());
+         long сейчас = who.level().getGameTime();
+         this.ждут.add(new Инструменты.Подарок(взято.what().copyWithCount(1), род, взято.from(), сейчас - взято.возраст(), сейчас, false));
+         McFriend.LOGGER.info("Боря: инструмент {} от тебя — поднял", взято.what().getItem());
       }
    }
 
    public void тик(BoryaEntity who) {
-      this.реестры = who.method_56673();
+      this.реестры = who.registryAccess();
       if (this.сырые != null) {
          for (int i = 0; i < this.сырые.size(); i++) {
-            class_1799.method_57360(this.реестры, this.сырые.method_10602(i)).ifPresent(this.послеЗагрузки::add);
+            ItemStack.parse(this.реестры, this.сырые.getCompound(i)).ifPresent(this.послеЗагрузки::add);
          }
 
          this.сырые = null;
       }
 
       if (!this.послеЗагрузки.isEmpty()) {
-         class_1657 ты = who.method_37908().method_18460(who, 32.0);
+         Player ты = who.level().getNearestPlayer(who, 32.0);
 
-         for (class_1799 s : this.послеЗагрузки) {
-            Toss.подНоги(who, s, ты != null ? ты.method_19538() : who.method_19538());
+         for (ItemStack s : this.послеЗагрузки) {
+            Toss.подНоги(who, s, ты != null ? ты.position() : who.position());
          }
 
          McFriend.LOGGER.info("Боря: инструменты — вышел из игры, не кинув {} шт., кинул сейчас", this.послеЗагрузки.size());
@@ -155,12 +155,12 @@ public final class Инструменты {
       }
 
       this.делоЗапомнить(who);
-      if (who.field_6012 % 10 == 5) {
+      if (who.tickCount % 10 == 5) {
          this.некудаИскать(who);
       }
 
       if (!this.ждут.isEmpty() && !(who.tasks().current() instanceof Инструмент)) {
-         long сейчас = who.method_37908().method_8510();
+         long сейчас = who.level().getGameTime();
          Инструменты.Подарок первый = this.ждут.get(0);
          if (молча(who)) {
             this.безРуки(who, Инструменты.Режим.МОЛЧА);
@@ -180,7 +180,7 @@ public final class Инструменты {
 
    boolean ждётРуку(BoryaEntity who) {
       if (!this.ждут.isEmpty() && !молча(who) && !ждётТопор(who)) {
-         long сейчас = who.method_37908().method_8510();
+         long сейчас = who.level().getGameTime();
          return сейчас - this.ждут.get(0).взял() <= 60L && !this.всеНаПерерыве(сейчас);
       } else {
          return false;
@@ -225,43 +225,43 @@ public final class Инструменты {
 
    private void некудаИскать(BoryaEntity who) {
       if (!ждётТопор(who) && !молча(who)) {
-         long сейчас = who.method_37908().method_8510();
+         long сейчас = who.level().getGameTime();
          double рука = Settings.get().pickupReach();
 
-         for (class_1542 e : who.method_37908()
-            .method_8390(
-               class_1542.class,
-               who.method_5829().method_1009(рука, 0.5, рука),
-               в -> в.method_5805()
+         for (ItemEntity e : who.level()
+            .getEntitiesOfClass(
+               ItemEntity.class,
+               who.getBoundingBox().inflate(рука, 0.5, рука),
+               в -> в.isAlive()
                   && Drops.ОТЛЕЖАВШЕЕСЯ.test(в)
                   && Drops.notFrom(who).test(в)
-                  && в.method_24921() instanceof class_1657
-                  && род(в.method_6983()) != null
+                  && в.getOwner() instanceof Player
+                  && род(в.getItem()) != null
                   && !who.цветокМусор(в)
             )) {
-            class_1799 лежит = e.method_6983();
+            ItemStack лежит = e.getItem();
             Инструменты.Род род = род(лежит);
-            boolean влезет = !(who.bag() instanceof class_1277 мешок && !мешок.method_27070(лежит));
-            if (!влезет && !this.наПерерыве(род, сейчас) && e.method_24921() instanceof class_1657 от) {
-               class_1799 взял = лежит.method_7972();
-               who.method_6103(e, взял.method_7947());
-               e.method_31472();
+            boolean влезет = !(who.bag() instanceof SimpleContainer мешок && !мешок.canAddItem(лежит));
+            if (!влезет && !this.наПерерыве(род, сейчас) && e.getOwner() instanceof Player от) {
+               ItemStack взял = лежит.copy();
+               who.take(e, взял.getCount());
+               e.discard();
                this.некуда.add(взял);
-               this.ждут.add(new Инструменты.Подарок(взял, род, от, сейчас - e.method_6985(), сейчас, true));
-               McFriend.LOGGER.info("Боря: инструмент {} от тебя — класть некуда, мешок полон: подержу и верну", взял.method_7909());
+               this.ждут.add(new Инструменты.Подарок(взял, род, от, сейчас - e.getAge(), сейчас, true));
+               McFriend.LOGGER.info("Боря: инструмент {} от тебя — класть некуда, мешок полон: подержу и верну", взял.getItem());
             }
          }
       }
    }
 
-   private static List<class_1799> есть(BoryaEntity who, Инструменты.Род род) {
-      List<class_1799> все = new ArrayList<>();
-      if (род(who.method_6047()) == род) {
-         все.add(who.method_6047());
+   private static List<ItemStack> есть(BoryaEntity who, Инструменты.Род род) {
+      List<ItemStack> все = new ArrayList<>();
+      if (род(who.getMainHandItem()) == род) {
+         все.add(who.getMainHandItem());
       }
 
-      for (int i = 0; i < who.bag().method_5439(); i++) {
-         class_1799 s = who.bag().method_5438(i);
+      for (int i = 0; i < who.bag().getContainerSize(); i++) {
+         ItemStack s = who.bag().getItem(i);
          if (род(s) == род) {
             все.add(s);
          }
@@ -270,12 +270,12 @@ public final class Инструменты {
       return все;
    }
 
-   private static int вес(class_1799 s) {
+   private static int вес(ItemStack s) {
       return МешокБори.весИнструмента(s);
    }
 
-   static boolean почти(class_1799 s) {
-      return s.method_7963() && s.method_7936() > 0 && s.method_7936() - s.method_7919() < 0.1 * s.method_7936();
+   static boolean почти(ItemStack s) {
+      return s.isDamageableItem() && s.getMaxDamage() > 0 && s.getMaxDamage() - s.getDamageValue() < 0.1 * s.getMaxDamage();
    }
 
    Инструменты.Выбор выбрать(BoryaEntity who, Инструменты.Режим режим) {
@@ -283,22 +283,22 @@ public final class Инструменты {
          return null;
       }
 
-      long сейчас = who.method_37908().method_8510();
+      long сейчас = who.level().getGameTime();
       List<Инструменты.Подарок> пачка = this.пачка();
-      Map<Инструменты.Род, List<class_1799>> было = new EnumMap<>(Инструменты.Род.class);
-      Map<Инструменты.Подарок, class_1799> чьё = new IdentityHashMap<>();
-      Set<class_1799> поднято = Collections.newSetFromMap(new IdentityHashMap<>());
+      Map<Инструменты.Род, List<ItemStack>> было = new EnumMap<>(Инструменты.Род.class);
+      Map<Инструменты.Подарок, ItemStack> чьё = new IdentityHashMap<>();
+      Set<ItemStack> поднято = Collections.newSetFromMap(new IdentityHashMap<>());
 
       for (Инструменты.Подарок п : пачка) {
          if (п.некуда()) {
-            for (class_1799 s : this.некуда) {
+            for (ItemStack s : this.некуда) {
                if (s == п.что()) {
                   чьё.put(п, s);
                }
             }
          } else {
-            for (class_1799 s : было.computeIfAbsent(п.род(), р -> есть(who, р))) {
-               if (!поднято.contains(s) && class_1799.method_31577(s, п.что())) {
+            for (ItemStack s : было.computeIfAbsent(п.род(), р -> есть(who, р))) {
+               if (!поднято.contains(s) && ItemStack.isSameItemSameComponents(s, п.что())) {
                   поднято.add(s);
                   чьё.put(п, s);
                   break;
@@ -307,17 +307,17 @@ public final class Инструменты {
          }
       }
 
-      for (List<class_1799> все : было.values()) {
+      for (List<ItemStack> все : было.values()) {
          все.removeIf(поднято::contains);
       }
 
       Map<Инструменты.Подарок, Инструменты.Итог> итоги = new IdentityHashMap<>();
       List<Инструменты.Возврат> обратно = new ArrayList<>();
-      List<class_1799> неПоСилам = new ArrayList<>();
+      List<ItemStack> неПоСилам = new ArrayList<>();
       StringBuilder словами = new StringBuilder();
 
       for (Инструменты.Подарок п : пачка) {
-         class_1799 s = чьё.get(п);
+         ItemStack s = чьё.get(п);
          if (s != null) {
             Инструменты.Итог итог;
             if (п.род() == Инструменты.Род.УДОЧКА) {
@@ -328,7 +328,7 @@ public final class Инструменты {
             } else if (п.некуда()) {
                итог = Инструменты.Итог.НЕКУДА;
             } else {
-               List<class_1799> свои = было.get(п.род());
+               List<ItemStack> свои = было.get(п.род());
                свои.sort(Comparator.comparingInt(Инструменты::вес).reversed());
                int n = свои.size();
                int в = вес(s);
@@ -368,15 +368,15 @@ public final class Инструменты {
             }
 
             итоги.put(п, итог);
-            словами.append(s.method_7909()).append(' ').append(итог).append(this.наПерерыве(п.род(), сейчас) ? " (перерыв)" : "").append("; ");
+            словами.append(s.getItem()).append(' ').append(итог).append(this.наПерерыве(п.род(), сейчас) ? " (перерыв)" : "").append("; ");
          }
       }
 
-      class_1657 от = пачка.get(0).от();
+      Player от = пачка.get(0).от();
       if (режим == Инструменты.Режим.МОЛЧА) {
          обратно.removeIf(в -> !в.некуда());
          неПоСилам.clear();
-         return new Инструменты.Выбор(null, Set.of(), class_1799.field_8037, false, false, обратно, пачка, Set.of(), от, неПоСилам, словами.toString());
+         return new Инструменты.Выбор(null, Set.of(), ItemStack.EMPTY, false, false, обратно, пачка, Set.of(), от, неПоСилам, словами.toString());
       }
 
       List<Инструменты.Подарок> громкие = new ArrayList<>();
@@ -388,7 +388,7 @@ public final class Инструменты {
       }
 
       if (громкие.isEmpty()) {
-         return new Инструменты.Выбор(null, Set.of(), class_1799.field_8037, false, false, обратно, пачка, Set.of(), от, неПоСилам, словами.toString());
+         return new Инструменты.Выбор(null, Set.of(), ItemStack.EMPTY, false, false, обратно, пачка, Set.of(), от, неПоСилам, словами.toString());
       }
 
       Set<Инструменты.Род> роды = new LinkedHashSet<>();
@@ -400,7 +400,7 @@ public final class Инструменты {
       }
 
       Инструменты.Подарок г = громкие.get(0);
-      class_1799 его = чьё.get(г);
+      ItemStack его = чьё.get(г);
       Инструменты.Итог итог = итоги.get(г);
       if (громкие.size() >= 2 && оставил) {
          return new Инструменты.Выбор(
@@ -432,7 +432,7 @@ public final class Инструменты {
       );
    }
 
-   private static class_2960 вид(Инструменты.Род род, Инструменты.Итог итог) {
+   private static Identifier вид(Инструменты.Род род, Инструменты.Итог итог) {
       return switch (итог) {
          case СПАСИБО -> Lines.подарок(род.имя, "thanks");
          case ЗАПАС -> Lines.подарок(род.имя, "spare");
@@ -445,21 +445,21 @@ public final class Инструменты {
       };
    }
 
-   private static Set<String> метки(Инструменты.Род род, Инструменты.Итог итог, class_1799 что) {
-      if (итог == Инструменты.Итог.НЕ_ПО_СИЛАМ && что.method_7909() instanceof class_1831 t) {
+   private static Set<String> метки(Инструменты.Род род, Инструменты.Итог итог, ItemStack что) {
+      if (итог == Инструменты.Итог.НЕ_ПО_СИЛАМ && что.getItem() instanceof TieredItem t) {
          boolean он = род == Инструменты.Род.ТОПОР;
-         String материал = t.method_8022() == class_1834.field_8922
+         String материал = t.getTier() == Tiers.WOOD
             ? (он ? "деревянный" : "деревянная")
             : (
-               t.method_8022() == class_1834.field_8927
+               t.getTier() == Tiers.STONE
                   ? (он ? "каменный" : "каменная")
                   : (
-                     t.method_8022() == class_1834.field_8923
+                     t.getTier() == Tiers.IRON
                         ? (он ? "железный" : "железная")
                         : (
-                           t.method_8022() == class_1834.field_8929
+                           t.getTier() == Tiers.GOLD
                               ? (он ? "золотой" : "золотая")
-                              : (t.method_8022() == class_1834.field_8930 ? (он ? "алмазный" : "алмазная") : (он ? "незеритовый" : "незеритовая"))
+                              : (t.getTier() == Tiers.DIAMOND ? (он ? "алмазный" : "алмазная") : (он ? "незеритовый" : "незеритовая"))
                         )
                   )
             );
@@ -470,7 +470,7 @@ public final class Инструменты {
    }
 
    void принять(BoryaEntity who, Инструменты.Выбор выбор, Инструменты.Режим режим) {
-      long сейчас = who.method_37908().method_8510();
+      long сейчас = who.level().getGameTime();
       this.ждут.removeAll(выбор.пачка());
 
       for (Инструменты.Род р : выбор.роды()) {
@@ -481,7 +481,7 @@ public final class Инструменты {
          who.eyes().выходка(9, 1.5F);
       }
 
-      for (class_1799 s : выбор.неПоСилам()) {
+      for (ItemStack s : выбор.неПоСилам()) {
          Инструменты.Род р = род(s);
          String ключ = р == Инструменты.Род.ЛОПАТА
             ? "mcfriend.gear.no_shovel"
@@ -499,13 +499,13 @@ public final class Инструменты {
                   )
             );
          последняяПодсказка = ключ;
-         выбор.от().method_7353(class_2561.method_43471(ключ).method_27692(class_124.field_1080), false);
+         выбор.от().displayClientMessage(Component.translatable(ключ).withStyle(ChatFormatting.GRAY), false);
       }
 
       McFriend.LOGGER
          .info(
             "Боря: инструменты, {} — {}фраза {}, обратно {} шт.",
-            new Object[]{режим, выбор.словами(), выбор.вид() == null ? "молча" : выбор.вид().method_12832(), выбор.обратно().size()}
+            new Object[]{режим, выбор.словами(), выбор.вид() == null ? "молча" : выбор.вид().getPath(), выбор.обратно().size()}
          );
    }
 
@@ -515,105 +515,105 @@ public final class Инструменты {
       }
    }
 
-   private void кинуть(BoryaEntity who, Инструменты.Возврат в, class_1657 от) {
-      class_1799 s = в.что();
-      class_243 куда = от != null ? от.method_19538() : who.method_19538();
+   private void кинуть(BoryaEntity who, Инструменты.Возврат в, Player от) {
+      ItemStack s = в.что();
+      Vec3 куда = от != null ? от.position() : who.position();
       if (в.некуда()) {
          if (this.некуда.removeIf(x -> x == s)) {
             Toss.подНоги(who, s, куда);
          }
       } else {
-         class_1799 взял = this.вынуть(who, s, true);
-         if (взял.method_7960()) {
+         ItemStack взял = this.вынуть(who, s, true);
+         if (взял.isEmpty()) {
             взял = this.вынуть(who, s, false);
          }
 
-         if (!взял.method_7960()) {
+         if (!взял.isEmpty()) {
             Toss.подНоги(who, взял, куда);
          }
       }
    }
 
-   private class_1799 вынуть(BoryaEntity who, class_1799 s, boolean та) {
-      class_1799 вРуке = who.method_6047();
-      if (та ? вРуке != s : !class_1799.method_31577(вРуке, s)) {
-         for (int i = 0; i < who.bag().method_5439(); i++) {
-            class_1799 там = who.bag().method_5438(i);
-            if (!там.method_7960() && (та ? там == s : class_1799.method_31577(там, s))) {
-               who.bag().method_5447(i, class_1799.field_8037);
+   private ItemStack вынуть(BoryaEntity who, ItemStack s, boolean та) {
+      ItemStack вРуке = who.getMainHandItem();
+      if (та ? вРуке != s : !ItemStack.isSameItemSameComponents(вРуке, s)) {
+         for (int i = 0; i < who.bag().getContainerSize(); i++) {
+            ItemStack там = who.bag().getItem(i);
+            if (!там.isEmpty() && (та ? там == s : ItemStack.isSameItemSameComponents(там, s))) {
+               who.bag().setItem(i, ItemStack.EMPTY);
                return там;
             }
          }
 
-         return class_1799.field_8037;
+         return ItemStack.EMPTY;
       } else {
-         who.method_6122(class_1268.field_5808, class_1799.field_8037);
+         who.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
          return вРуке;
       }
    }
 
-   public void сохранить(class_2487 тег) {
-      class_2487 и = new class_2487();
-      class_2487 когда = new class_2487();
+   public void сохранить(CompoundTag тег) {
+      CompoundTag и = new CompoundTag();
+      CompoundTag когда = new CompoundTag();
 
       for (Entry<Инструменты.Род, Long> одно : this.фразаВ.entrySet()) {
-         когда.method_10544(одно.getKey().имя, одно.getValue());
+         когда.putLong(одно.getKey().имя, одно.getValue());
       }
 
-      и.method_10566("Фраза", когда);
-      class_2499 вещи = this.сырые != null ? this.сырые.method_10612() : new class_2499();
+      и.put("Фраза", когда);
+      ListTag вещи = this.сырые != null ? this.сырые.copy() : new ListTag();
       if (this.реестры != null) {
-         for (class_1799 s : this.некуда) {
-            if (!s.method_7960()) {
-               вещи.add(s.method_57358(this.реестры));
+         for (ItemStack s : this.некуда) {
+            if (!s.isEmpty()) {
+               вещи.add(s.save(this.реестры));
             }
          }
 
-         for (class_1799 s : this.послеЗагрузки) {
-            if (!s.method_7960()) {
-               вещи.add(s.method_57358(this.реестры));
+         for (ItemStack s : this.послеЗагрузки) {
+            if (!s.isEmpty()) {
+               вещи.add(s.save(this.реестры));
             }
          }
       }
 
       if (!вещи.isEmpty()) {
-         и.method_10566("Некуда", вещи);
+         и.put("Некуда", вещи);
       }
 
-      тег.method_10566("Инструменты", и);
+      тег.put("Инструменты", и);
    }
 
-   public void прочитать(class_2487 тег) {
-      class_2487 и = тег.method_10562("Инструменты");
-      class_2487 когда = и.method_10562("Фраза");
+   public void прочитать(CompoundTag тег) {
+      CompoundTag и = тег.getCompound("Инструменты");
+      CompoundTag когда = и.getCompound("Фраза");
       this.фразаВ.clear();
 
       for (Инструменты.Род р : Инструменты.Род.values()) {
-         if (когда.method_10545(р.имя)) {
-            this.фразаВ.put(р, когда.method_10537(р.имя));
+         if (когда.contains(р.имя)) {
+            this.фразаВ.put(р, когда.getLong(р.имя));
          }
       }
 
       this.ждут.clear();
       this.некуда.clear();
       this.послеЗагрузки.clear();
-      this.сырые = и.method_10545("Некуда") ? и.method_10554("Некуда", 10).method_10612() : null;
+      this.сырые = и.contains("Некуда") ? и.getList("Некуда", 10).copy() : null;
    }
 
-   record Возврат(class_1799 что, boolean некуда) {
+   record Возврат(ItemStack что, boolean некуда) {
    }
 
    record Выбор(
-      class_2960 вид,
+      Identifier вид,
       Set<String> метки,
-      class_1799 вРуке,
+      ItemStack вРуке,
       boolean смотретьНаВещь,
       boolean держи,
       List<Инструменты.Возврат> обратно,
       List<Инструменты.Подарок> пачка,
       Set<Инструменты.Род> роды,
-      class_1657 от,
-      List<class_1799> неПоСилам,
+      Player от,
+      List<ItemStack> неПоСилам,
       String словами
    ) {
    }
@@ -637,7 +637,7 @@ public final class Инструменты {
       }
    }
 
-   record Подарок(class_1799 что, Инструменты.Род род, class_1657 от, long брошен, long взял, boolean некуда) {
+   record Подарок(ItemStack что, Инструменты.Род род, Player от, long брошен, long взял, boolean некуда) {
    }
 
    enum Режим {

@@ -1,38 +1,38 @@
 package com.boryaaddon.mixin.client;
 
 import com.boryaaddon.client.BoryaPetClient;
-import net.minecraft.class_1309;
-import net.minecraft.class_4587;
-import net.minecraft.class_4597;
-import net.minecraft.class_742;
-import net.minecraft.class_989;
+import net.minecraft.world.entity.LivingEntity;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(value = class_989.class, remap = false)
+@Mixin(value = ItemInHandLayer.class, remap = false)
 public abstract class PetHideHeldItemLayerMixin {
    @Inject(
-      method = "method_17162(Lnet/minecraft/class_4587;Lnet/minecraft/class_4597;ILnet/minecraft/class_1309;FFFFFF)V",
+      method = "submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/world/entity/LivingEntity;FFFFFF)V",
       at = @At("HEAD"),
       cancellable = true,
       remap = false
    )
    private void boryaaddon$hideHeldItemDuringPetting(
-      class_4587 var1, class_4597 var2, int var3, class_1309 var4, float var5, float var6, float var7, float var8, float var9, float var10, CallbackInfo var11
+      PoseStack var1, MultiBufferSource var2, int var3, LivingEntity var4, float var5, float var6, float var7, float var8, float var9, float var10, CallbackInfo var11
    ) {
       if (var4 != null && BoryaPetClient.hasAnyActiveScene()) {
          try {
-            if (var4 instanceof class_742 var12) {
-               if (BoryaPetClient.isHidingHeldItemsForPlayer(var12.method_5667())) {
+            if (var4 instanceof AbstractClientPlayer var12) {
+               if (BoryaPetClient.isHidingHeldItemsForPlayer(var12.getUUID())) {
                   var11.cancel();
                }
 
                return;
             }
 
-            if (BoryaPetClient.isHidingHeldItemsForBorya(var4.method_5628())) {
+            if (BoryaPetClient.isHidingHeldItemsForBorya(var4.getId())) {
                var11.cancel();
             }
          } catch (Throwable var13) {

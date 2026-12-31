@@ -11,12 +11,12 @@ import java.util.Map;
 import java.util.Set;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.class_2540;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_8710;
-import net.minecraft.class_9139;
-import net.minecraft.class_8710.class_9154;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
 import net.minecraft.server.MinecraftServer;
 
 public final class AddonNetworking {
@@ -30,15 +30,15 @@ public final class AddonNetworking {
       PayloadTypeRegistry.playC2S().register(AddonNetworking.MarkTierSeenPayload.TYPE, AddonNetworking.MarkTierSeenPayload.CODEC);
       PayloadTypeRegistry.playC2S().register(AddonNetworking.PingBoryaPayload.TYPE, AddonNetworking.PingBoryaPayload.CODEC);
       ServerPlayNetworking.registerGlobalReceiver(AddonNetworking.PingBoryaPayload.TYPE, (payload, ctx) -> {
-         class_3222 player = ctx.player();
-         MinecraftServer server = player.method_5682();
+         ServerPlayer player = ctx.player();
+         MinecraftServer server = player.getServer();
          if (server != null) {
             server.execute(() -> FriendshipPerks.pingAndHighlightBorya(player, 100.0));
          }
       });
       ServerPlayNetworking.registerGlobalReceiver(AddonNetworking.UnlockSkillPayload.TYPE, (payload, ctx) -> {
-         class_3222 player = ctx.player();
-         MinecraftServer server = player.method_5682();
+         ServerPlayer player = ctx.player();
+         MinecraftServer server = player.getServer();
          if (server != null) {
             server.execute(() -> {
                AddonSkill skill = AddonSkill.byId(payload.skillId());
@@ -52,8 +52,8 @@ public final class AddonNetworking {
          }
       });
       ServerPlayNetworking.registerGlobalReceiver(AddonNetworking.MarkTierSeenPayload.TYPE, (payload, ctx) -> {
-         class_3222 player = ctx.player();
-         MinecraftServer server = player.method_5682();
+         ServerPlayer player = ctx.player();
+         MinecraftServer server = player.getServer();
          if (server != null) {
             server.execute(() -> {
                AddonBranch branch = AddonBranch.byId(payload.branchId());
@@ -80,7 +80,7 @@ public final class AddonNetworking {
       return new AddonNetworking.SyncSkillsPayload(map);
    }
 
-   public static void syncTo(class_3222 player, AddonSkillsData data) {
+   public static void syncTo(ServerPlayer player, AddonSkillsData data) {
       if (player != null && data != null) {
          ServerPlayNetworking.send(player, buildPayload(data));
       }
@@ -90,41 +90,41 @@ public final class AddonNetworking {
       if (server != null && data != null) {
          AddonNetworking.SyncSkillsPayload payload = buildPayload(data);
 
-         for (class_3222 player : server.method_3760().method_14571()) {
+         for (ServerPlayer player : server.method_3760().getPlayers()) {
             ServerPlayNetworking.send(player, payload);
          }
       }
    }
 
-   public static void broadcastBobber(class_3218 level, int boryaEntityId, boolean active, double x, double y, double z, boolean dipped) {
+   public static void broadcastBobber(ServerLevel level, int boryaEntityId, boolean active, double x, double y, double z, boolean dipped) {
       if (level != null) {
          AddonNetworking.BoryaBobberPayload payload = new AddonNetworking.BoryaBobberPayload(boryaEntityId, active, x, y, z, dipped);
 
-         for (class_3222 p : level.method_18456()) {
-            if (p.method_5649(x, y, z) <= 9216.0 || !active) {
+         for (ServerPlayer p : level.players()) {
+            if (p.distanceToSqr(x, y, z) <= 9216.0 || !active) {
                ServerPlayNetworking.send(p, payload);
             }
          }
       }
    }
 
-   public record BoryaBobberPayload(int entityId, boolean active, double x, double y, double z, boolean dipped) implements class_8710 {
-      public static final class_9154<AddonNetworking.BoryaBobberPayload> TYPE = new class_9154(BoryaAddonMod.id("borya_bobber"));
-      public static final class_9139<class_2540, AddonNetworking.BoryaBobberPayload> CODEC = class_9139.method_56437(
+   public record BoryaBobberPayload(int entityId, boolean active, double x, double y, double z, boolean dipped) implements CustomPacketPayload {
+      public static final Type<AddonNetworking.BoryaBobberPayload> TYPE = new Type(BoryaAddonMod.id("borya_bobber"));
+      public static final StreamCodec<FriendlyByteBuf, AddonNetworking.BoryaBobberPayload> CODEC = StreamCodec.of(
          (buf, p) -> {
-            buf.method_10804(p.entityId);
-            buf.method_52964(p.active);
-            buf.method_52940(p.x);
-            buf.method_52940(p.y);
-            buf.method_52940(p.z);
-            buf.method_52964(p.dipped);
+            buf.writeVarInt(p.entityId);
+            buf.writeBoolean(p.active);
+            buf.writeDouble(p.x);
+            buf.writeDouble(p.y);
+            buf.writeDouble(p.z);
+            buf.writeBoolean(p.dipped);
          },
          buf -> new AddonNetworking.BoryaBobberPayload(
-            buf.method_10816(), buf.readBoolean(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readBoolean()
+            buf.readVarInt(), buf.readBoolean(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readBoolean()
          )
       );
 
-      public class_9154<? extends class_8710> method_56479() {
+      public Type<? extends CustomPacketPayload> type() {
          return TYPE;
       }
    }
@@ -132,68 +132,68 @@ public final class AddonNetworking {
    public record BranchSnapshot(boolean discovered, int level, int xp, int shownTier, Set<String> unlocked) {
    }
 
-   public record MarkTierSeenPayload(String branchId, int tier) implements class_8710 {
-      public static final class_9154<AddonNetworking.MarkTierSeenPayload> TYPE = new class_9154(BoryaAddonMod.id("mark_tier_seen"));
-      public static final class_9139<class_2540, AddonNetworking.MarkTierSeenPayload> CODEC = class_9139.method_56437((buf, p) -> {
-         buf.method_10814(p.branchId);
-         buf.method_10804(p.tier);
-      }, buf -> new AddonNetworking.MarkTierSeenPayload(buf.method_19772(), buf.method_10816()));
+   public record MarkTierSeenPayload(String branchId, int tier) implements CustomPacketPayload {
+      public static final Type<AddonNetworking.MarkTierSeenPayload> TYPE = new Type(BoryaAddonMod.id("mark_tier_seen"));
+      public static final StreamCodec<FriendlyByteBuf, AddonNetworking.MarkTierSeenPayload> CODEC = StreamCodec.of((buf, p) -> {
+         buf.writeUtf(p.branchId);
+         buf.writeVarInt(p.tier);
+      }, buf -> new AddonNetworking.MarkTierSeenPayload(buf.readUtf(), buf.readVarInt()));
 
-      public class_9154<? extends class_8710> method_56479() {
+      public Type<? extends CustomPacketPayload> type() {
          return TYPE;
       }
    }
 
-   public record PingBoryaPayload() implements class_8710 {
-      public static final class_9154<AddonNetworking.PingBoryaPayload> TYPE = new class_9154(BoryaAddonMod.id("ping_borya"));
-      public static final class_9139<class_2540, AddonNetworking.PingBoryaPayload> CODEC = class_9139.method_56437(
+   public record PingBoryaPayload() implements CustomPacketPayload {
+      public static final Type<AddonNetworking.PingBoryaPayload> TYPE = new Type(BoryaAddonMod.id("ping_borya"));
+      public static final StreamCodec<FriendlyByteBuf, AddonNetworking.PingBoryaPayload> CODEC = StreamCodec.of(
          (buf, p) -> {}, buf -> new AddonNetworking.PingBoryaPayload()
       );
 
-      public class_9154<? extends class_8710> method_56479() {
+      public Type<? extends CustomPacketPayload> type() {
          return TYPE;
       }
    }
 
-   public record SyncSkillsPayload(Map<AddonBranch, AddonNetworking.BranchSnapshot> branches) implements class_8710 {
-      public static final class_9154<AddonNetworking.SyncSkillsPayload> TYPE = new class_9154(BoryaAddonMod.id("sync_skills"));
-      public static final class_9139<class_2540, AddonNetworking.SyncSkillsPayload> CODEC = class_9139.method_56437(
+   public record SyncSkillsPayload(Map<AddonBranch, AddonNetworking.BranchSnapshot> branches) implements CustomPacketPayload {
+      public static final Type<AddonNetworking.SyncSkillsPayload> TYPE = new Type(BoryaAddonMod.id("sync_skills"));
+      public static final StreamCodec<FriendlyByteBuf, AddonNetworking.SyncSkillsPayload> CODEC = StreamCodec.of(
          AddonNetworking.SyncSkillsPayload::write, AddonNetworking.SyncSkillsPayload::read
       );
 
-      private static void write(class_2540 buf, AddonNetworking.SyncSkillsPayload p) {
-         buf.method_10804(AddonBranch.values().length);
+      private static void write(FriendlyByteBuf buf, AddonNetworking.SyncSkillsPayload p) {
+         buf.writeVarInt(AddonBranch.values().length);
 
          for (AddonBranch b : AddonBranch.values()) {
             AddonNetworking.BranchSnapshot s = p.branches.getOrDefault(b, new AddonNetworking.BranchSnapshot(false, 0, 0, 1, Set.of()));
-            buf.method_10814(b.id);
-            buf.method_52964(s.discovered);
-            buf.method_10804(s.level);
-            buf.method_10804(s.xp);
-            buf.method_10804(s.shownTier);
-            buf.method_10804(s.unlocked.size());
+            buf.writeUtf(b.id);
+            buf.writeBoolean(s.discovered);
+            buf.writeVarInt(s.level);
+            buf.writeVarInt(s.xp);
+            buf.writeVarInt(s.shownTier);
+            buf.writeVarInt(s.unlocked.size());
 
             for (String id : s.unlocked) {
-               buf.method_10814(id);
+               buf.writeUtf(id);
             }
          }
       }
 
-      private static AddonNetworking.SyncSkillsPayload read(class_2540 buf) {
-         int count = buf.method_10816();
+      private static AddonNetworking.SyncSkillsPayload read(FriendlyByteBuf buf) {
+         int count = buf.readVarInt();
          Map<AddonBranch, AddonNetworking.BranchSnapshot> map = new EnumMap<>(AddonBranch.class);
 
          for (int i = 0; i < count; i++) {
-            AddonBranch b = AddonBranch.byId(buf.method_19772());
+            AddonBranch b = AddonBranch.byId(buf.readUtf());
             boolean discovered = buf.readBoolean();
-            int level = buf.method_10816();
-            int xp = buf.method_10816();
-            int shownTier = buf.method_10816();
-            int uCount = buf.method_10816();
+            int level = buf.readVarInt();
+            int xp = buf.readVarInt();
+            int shownTier = buf.readVarInt();
+            int uCount = buf.readVarInt();
             Set<String> unlocked = new HashSet<>();
 
             for (int j = 0; j < uCount; j++) {
-               unlocked.add(buf.method_19772());
+               unlocked.add(buf.readUtf());
             }
 
             if (b != null) {
@@ -204,18 +204,18 @@ public final class AddonNetworking {
          return new AddonNetworking.SyncSkillsPayload(map);
       }
 
-      public class_9154<? extends class_8710> method_56479() {
+      public Type<? extends CustomPacketPayload> type() {
          return TYPE;
       }
    }
 
-   public record UnlockSkillPayload(String skillId) implements class_8710 {
-      public static final class_9154<AddonNetworking.UnlockSkillPayload> TYPE = new class_9154(BoryaAddonMod.id("unlock_skill"));
-      public static final class_9139<class_2540, AddonNetworking.UnlockSkillPayload> CODEC = class_9139.method_56437(
-         (buf, p) -> buf.method_10814(p.skillId), buf -> new AddonNetworking.UnlockSkillPayload(buf.method_19772())
+   public record UnlockSkillPayload(String skillId) implements CustomPacketPayload {
+      public static final Type<AddonNetworking.UnlockSkillPayload> TYPE = new Type(BoryaAddonMod.id("unlock_skill"));
+      public static final StreamCodec<FriendlyByteBuf, AddonNetworking.UnlockSkillPayload> CODEC = StreamCodec.of(
+         (buf, p) -> buf.writeUtf(p.skillId), buf -> new AddonNetworking.UnlockSkillPayload(buf.readUtf())
       );
 
-      public class_9154<? extends class_8710> method_56479() {
+      public Type<? extends CustomPacketPayload> type() {
          return TYPE;
       }
    }

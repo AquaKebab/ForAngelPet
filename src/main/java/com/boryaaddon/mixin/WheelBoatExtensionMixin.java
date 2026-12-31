@@ -12,9 +12,9 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.wheel.Wheel;
 import net.donila.friend.wheel.WheelPick;
 import net.donila.friend.wheel.WheelShow;
-import net.minecraft.class_2338;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Desc;
@@ -23,8 +23,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = Wheel.class, priority = 1100, remap = false)
 public final class WheelBoatExtensionMixin {
-   @Inject(target = @Desc(value = "ответы", args = {class_3222.class, BoryaEntity.class, class_2338.class}, ret = List.class), at = @At("RETURN"))
-   private static void boryaaddon$appendBoatToggleOption(class_3222 var0, BoryaEntity var1, class_2338 var2, CallbackInfoReturnable<List<WheelShow.Ответ>> var3) {
+   @Inject(target = @Desc(value = "ответы", args = {ServerPlayer.class, BoryaEntity.class, BlockPos.class}, ret = List.class), at = @At("RETURN"))
+   private static void boryaaddon$appendBoatToggleOption(ServerPlayer var0, BoryaEntity var1, BlockPos var2, CallbackInfoReturnable<List<WheelShow.Ответ>> var3) {
       if (!BoryaCombatHelper.isUnavailable(var1) && !Wheel.ждётОтвета(var1)) {
          List var4 = (List)var3.getReturnValue();
          if (var4 != null && !var4.isEmpty()) {
@@ -108,7 +108,7 @@ public final class WheelBoatExtensionMixin {
                }
 
                if (!var5) {
-                  boolean var23 = BoryaSmartBrain.isInBoat(var1) || var1.method_5765();
+                  boolean var23 = BoryaSmartBrain.isInBoat(var1) || var1.isPassenger();
                   String var24 = var23 ? "Слезь с лодки" : "Сядь в лодку";
                   var4.add(new WheelShow.Ответ("addon_boat_toggle", var24, true, "", ""));
                }
@@ -118,8 +118,8 @@ public final class WheelBoatExtensionMixin {
       }
    }
 
-   @Inject(target = @Desc(value = "выбрал", args = {class_3222.class, WheelPick.class}, ret = boolean.class), at = @At("HEAD"), cancellable = true)
-   private static void boryaaddon$handleBoatTogglePick(class_3222 var0, WheelPick var1, CallbackInfoReturnable<Boolean> var2) {
+   @Inject(target = @Desc(value = "выбрал", args = {ServerPlayer.class, WheelPick.class}, ret = boolean.class), at = @At("HEAD"), cancellable = true)
+   private static void boryaaddon$handleBoatTogglePick(ServerPlayer var0, WheelPick var1, CallbackInfoReturnable<Boolean> var2) {
       if (var0 != null && var1 != null && var1.id() != null) {
          String var3 = var1.id();
          if ("не_ходи".equals(var3)) {
@@ -130,12 +130,12 @@ public final class WheelBoatExtensionMixin {
             }
          } else if ("иди".equals(var3)) {
             BoryaEntity var13 = CoreBugFixHooks.resolveWheelOwnedBorya(var0);
-            if (var13 != null && var13.method_37908() instanceof class_3218 var21) {
+            if (var13 != null && var13.level() instanceof ServerLevel var21) {
                GhastAndCommandFixes.onWheelFollowSelected(var13, var21, var0);
             }
          } else if ("addon_follow_toggle".equals(var3)) {
             BoryaEntity var12 = CoreBugFixHooks.resolveWheelOwnedBorya(var0);
-            if (var12 != null && !BoryaCombatHelper.isIncapacitated(var12) && var12.method_37908() instanceof class_3218 var20) {
+            if (var12 != null && !BoryaCombatHelper.isIncapacitated(var12) && var12.level() instanceof ServerLevel var20) {
                if (var12.switched("ходить за мной")) {
                   GhastAndCommandFixes.stopFollowingCommand(var12, var20, var0);
                } else {
@@ -146,17 +146,17 @@ public final class WheelBoatExtensionMixin {
             var2.setReturnValue(Boolean.TRUE);
          } else if ("addon_come_here".equals(var3)) {
             BoryaEntity var11 = CoreBugFixHooks.resolveWheelOwnedBorya(var0);
-            if (var11 != null && !BoryaCombatHelper.isIncapacitated(var11) && var11.method_37908() instanceof class_3218 var19) {
+            if (var11 != null && !BoryaCombatHelper.isIncapacitated(var11) && var11.level() instanceof ServerLevel var19) {
                GhastAndCommandFixes.startComeHereSpotCommand(var11, var19, var0);
             }
 
             var2.setReturnValue(Boolean.TRUE);
          } else if ("addon_smelt_ore".equals(var3)) {
             BoryaEntity var10 = CoreBugFixHooks.resolveWheelOwnedBorya(var0);
-            if (var10 != null && !BoryaCombatHelper.isIncapacitated(var10) && var10.method_37908() instanceof class_3218 var18) {
+            if (var10 != null && !BoryaCombatHelper.isIncapacitated(var10) && var10.level() instanceof ServerLevel var18) {
                if (BoryaSmeltHelper.isSmeltingActive(var10)) {
                   BoryaSmeltHelper.cancelSmelt(var10);
-                  AddonSpeech.speakExact(var10, "Хорошо, откладываю печки! Что делаем дальше?", "спокойно", 3, null, var0.method_33571());
+                  AddonSpeech.speakExact(var10, "Хорошо, откладываю печки! Что делаем дальше?", "спокойно", 3, null, var0.getEyePosition());
                } else {
                   BoryaSmeltHelper.requestSmeltOrder(var10, var18, var0, null, "ore");
                }
@@ -165,28 +165,28 @@ public final class WheelBoatExtensionMixin {
             var2.setReturnValue(Boolean.TRUE);
          } else if ("addon_smelt_food".equals(var3)) {
             BoryaEntity var9 = CoreBugFixHooks.resolveWheelOwnedBorya(var0);
-            if (var9 != null && !BoryaCombatHelper.isIncapacitated(var9) && var9.method_37908() instanceof class_3218 var17) {
+            if (var9 != null && !BoryaCombatHelper.isIncapacitated(var9) && var9.level() instanceof ServerLevel var17) {
                BoryaSmeltHelper.requestSmeltOrder(var9, var17, var0, null, "food");
             }
 
             var2.setReturnValue(Boolean.TRUE);
          } else if ("addon_toggle_auto_smelt".equals(var3)) {
             BoryaEntity var8 = CoreBugFixHooks.resolveWheelOwnedBorya(var0);
-            if (var8 != null && !BoryaCombatHelper.isIncapacitated(var8) && var8.method_37908() instanceof class_3218 var16) {
+            if (var8 != null && !BoryaCombatHelper.isIncapacitated(var8) && var8.level() instanceof ServerLevel var16) {
                BoryaSmeltHelper.toggleAutoSmelt(var8, var16, var0);
             }
 
             var2.setReturnValue(Boolean.TRUE);
          } else if ("addon_drop_xp".equals(var3)) {
             BoryaEntity var7 = CoreBugFixHooks.resolveWheelOwnedBorya(var0);
-            if (var7 != null && !BoryaCombatHelper.isIncapacitated(var7) && var7.method_37908() instanceof class_3218 var15) {
+            if (var7 != null && !BoryaCombatHelper.isIncapacitated(var7) && var7.level() instanceof ServerLevel var15) {
                BoryaXpShareHelper.requestDropXp(var7, var15, var0);
             }
 
             var2.setReturnValue(Boolean.TRUE);
          } else if ("addon_boat_toggle".equals(var3)) {
             BoryaEntity var4 = CoreBugFixHooks.resolveWheelOwnedBorya(var0);
-            if (var4 != null && !BoryaCombatHelper.isIncapacitated(var4) && var4.method_37908() instanceof class_3218 var5) {
+            if (var4 != null && !BoryaCombatHelper.isIncapacitated(var4) && var4.level() instanceof ServerLevel var5) {
                BoryaSmartBrain.toggleBoatCommand(var4, var5, var0);
             }
 

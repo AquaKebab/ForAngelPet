@@ -12,9 +12,9 @@ import net.donila.friend.skills.BoryaProgress;
 import net.donila.friend.skills.FightProgress;
 import net.donila.friend.skills.MineProgress;
 import net.donila.friend.skills.OpenSkills;
-import net.minecraft.class_1109;
-import net.minecraft.class_310;
-import net.minecraft.class_3417;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.Minecraft;
+import net.minecraft.sounds.SoundEvents;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -127,9 +127,9 @@ public abstract class SkillsScreenMixin {
          for (AddonBranch var10 : AddonBranch.values()) {
             if (AddonClientState.get(var10).discovered && Boolean.TRUE.equals(this.над.get(var10.id))) {
                this.позади = true;
-               class_310 var11 = class_310.method_1551();
-               var11.method_1483().method_4873(class_1109.method_47978(class_3417.field_15015, 1.0F));
-               var11.method_1507(new AddonBranchScreen((SkillsScreen)this, var10));
+               Minecraft var11 = Minecraft.getInstance();
+               var11.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+               var11.setScreen(new AddonBranchScreen((SkillsScreen)this, var10));
                var6.setReturnValue(true);
                return;
             }

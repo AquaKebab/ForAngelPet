@@ -13,9 +13,9 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.wheel.Wheel;
 import net.donila.friend.wheel.WheelPick;
 import net.donila.friend.wheel.WheelShow;
-import net.minecraft.class_2338;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Desc;
@@ -25,16 +25,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value = Wheel.class, priority = 1200, remap = false)
 public final class WheelDimensionExtensionMixin {
    @Inject(
-      target = @Desc(value = "ответы", args = {class_3222.class, BoryaEntity.class, class_2338.class}, ret = List.class),
+      target = @Desc(value = "ответы", args = {ServerPlayer.class, BoryaEntity.class, BlockPos.class}, ret = List.class),
       at = @At("RETURN"),
       remap = false
    )
    private static void boryaaddon$appendPortalAndDimOptions(
-      class_3222 var0, BoryaEntity var1, class_2338 var2, CallbackInfoReturnable<List<WheelShow.Ответ>> var3
+      ServerPlayer var0, BoryaEntity var1, BlockPos var2, CallbackInfoReturnable<List<WheelShow.Ответ>> var3
    ) {
-      if (var0 != null && var1 != null && !var1.погиб() && !var1.вОбмороке() && !var1.method_6113() && !Wheel.ждётОтвета(var1)) {
+      if (var0 != null && var1 != null && !var1.погиб() && !var1.вОбмороке() && !var1.isSleeping() && !Wheel.ждётОтвета(var1)) {
          AddonBoryaState.Data var4 = AddonBoryaState.of(var1);
-         if (var1.method_37908() == null || var4.craftAskUntilTick <= var1.method_37908().method_8510() || var4.craftAskReply != null) {
+         if (var1.level() == null || var4.craftAskUntilTick <= var1.level().getGameTime() || var4.craftAskReply != null) {
             List var5 = (List)var3.getReturnValue();
             if (var5 != null && var5.size() > 2) {
                boolean var6 = AddonSkillsData.has(AddonSkill.NETHER_PORTAL_COURAGE) || AddonSkillsData.has(AddonSkill.END_PORTAL_STEP);
@@ -63,7 +63,7 @@ public final class WheelDimensionExtensionMixin {
                );
                boolean var11 = AddonSkillsData.has(AddonSkill.NETHER_QUARTZ_NOSE);
                var5.add(new WheelShow.Ответ("addon_nether_sniff", "Принюхайся к породе", var11, var11 ? "" : "Открой «Нюх на обломки» (Ад, 4 ступень)", ""));
-               boolean var12 = var0.method_51469() != null && PortalAndDimensionHelper.isEnd(var0.method_51469());
+               boolean var12 = var0.level() != null && PortalAndDimensionHelper.isEnd(var0.level());
                boolean var13 = DragonFightHelper.isManualFocusActive(var1);
                var5.add(
                   new WheelShow.Ответ(
@@ -90,15 +90,15 @@ public final class WheelDimensionExtensionMixin {
    }
 
    @Inject(
-      target = @Desc(value = "выбрал", args = {class_3222.class, WheelPick.class}, ret = boolean.class),
+      target = @Desc(value = "выбрал", args = {ServerPlayer.class, WheelPick.class}, ret = boolean.class),
       at = @At("HEAD"),
       cancellable = true,
       remap = false
    )
-   private static void boryaaddon$handlePortalAndDimPick(class_3222 var0, WheelPick var1, CallbackInfoReturnable<Boolean> var2) {
+   private static void boryaaddon$handlePortalAndDimPick(ServerPlayer var0, WheelPick var1, CallbackInfoReturnable<Boolean> var2) {
       if (var0 != null && var1 != null && var1.id() != null) {
          String var3 = var1.id();
-         BoryaEntity var4 = BoryaMultiplayerHelper.findOwnedBorya(var0.method_51469(), var0, 32.0);
+         BoryaEntity var4 = BoryaMultiplayerHelper.findOwnedBorya(var0.level(), var0, 32.0);
          if (var4 == null) {
             BoryaEntity var5 = Wheel.ближний(var0);
             if (var5 != null && !BoryaMultiplayerHelper.isOwnedByOther(var5, var0)) {
@@ -115,7 +115,7 @@ public final class WheelDimensionExtensionMixin {
                || var3.equals("addon_dragon_help")
                || var3.equals("addon_toggle_elytra")
                || var3.equals("addon_elytra_fireworks")) {
-               if (var4 != null && !var4.погиб() && !var4.вОбмороке() && !var4.method_6113() && var4.method_37908() instanceof class_3218 var6) {
+               if (var4 != null && !var4.погиб() && !var4.вОбмороке() && !var4.isSleeping() && var4.level() instanceof ServerLevel var6) {
                   boolean var7 = switch (var3) {
                      case "addon_guide_portal" -> PortalAndDimensionHelper.togglePortalGuide(var4, var6, var0);
                      case "addon_enter_portal" -> PortalAndDimensionHelper.toggleEnterPortal(var4, var6, var0);

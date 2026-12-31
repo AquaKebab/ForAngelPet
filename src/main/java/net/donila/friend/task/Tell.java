@@ -11,22 +11,22 @@ import net.donila.friend.home.HomeEvents;
 import net.donila.friend.home.HomeGuess;
 import net.donila.friend.home.Placed;
 import net.donila.friend.home.Zones;
-import net.minecraft.class_1301;
-import net.minecraft.class_1657;
-import net.minecraft.class_2323;
-import net.minecraft.class_2338;
-import net.minecraft.class_2382;
-import net.minecraft.class_243;
-import net.minecraft.class_265;
-import net.minecraft.class_2680;
-import net.minecraft.class_3218;
-import net.minecraft.class_3532;
-import net.minecraft.class_3959;
-import net.minecraft.class_3965;
-import net.minecraft.class_2350.class_2351;
-import net.minecraft.class_239.class_240;
-import net.minecraft.class_3959.class_242;
-import net.minecraft.class_3959.class_3960;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.core.Direction.Axis;
+import net.minecraft.world.phys.HitResult.Type;
+import net.minecraft.world.level.ClipContext.Fluid;
+import net.minecraft.world.level.ClipContext.Block;
 
 final class Tell implements Task {
    static final int RANK = 1;
@@ -57,19 +57,19 @@ final class Tell implements Task {
    static final int ИСКАТЬ_ВИДНЫЙ = 16;
    static final int ПОСЛЕ_ВЗГЛЯДА = 10;
    private Tell.Шаг шаг = Tell.Шаг.ЗАЙТИ;
-   private class_1657 player;
-   private class_2338 aim;
-   private class_243 aimedFrom;
+   private Player player;
+   private BlockPos aim;
+   private Vec3 aimedFrom;
    private int trip = -1;
    private boolean walking;
    private int walked;
    private int rest;
    private int nextCheck;
    private int nextLook;
-   private class_2338 место;
+   private BlockPos место;
    private boolean вКомнате;
-   private Set<class_2338> комната = Set.of();
-   private List<class_2338> блоки = List.of();
+   private Set<BlockPos> комната = Set.of();
+   private List<BlockPos> блоки = List.of();
    private HomeEvents.Сказано готово;
    private List<Tell.Взгляд> взгляды = List.of();
    private int номер;
@@ -106,7 +106,7 @@ final class Tell implements Task {
    @Override
    public boolean claims(BoryaEntity who) {
       HomeEvents события = who.событияДома();
-      if (!события.ждёт() || события.отложена(who.method_37908().method_8510())) {
+      if (!события.ждёт() || события.отложена(who.level().getGameTime())) {
          return false;
       } else if (who.злится()) {
          return false;
@@ -121,9 +121,9 @@ final class Tell implements Task {
    private static boolean вДоме(BoryaEntity who, HomeEvents события) {
       Zones.Зона з = события.зона();
       return з != null
-         && who.method_23318() >= з.низ() - 1
-         && who.method_23318() <= з.верх() + 1
-         && HomeGuess.внутри(з, who.method_23317(), who.method_23321());
+         && who.getY() >= з.низ() - 1
+         && who.getY() <= з.верх() + 1
+         && HomeGuess.внутри(з, who.getX(), who.getZ());
    }
 
    @Override
@@ -147,7 +147,7 @@ final class Tell implements Task {
       this.гдеВстать(who);
       if (this.место == null) {
          McFriend.LOGGER
-            .info("Боря: иду сказать тебе — у постройки встать негде, осмотрюсь у тебя; ты в {} бл", String.format("%.0f", who.method_5739(this.player)));
+            .info("Боря: иду сказать тебе — у постройки встать негде, осмотрюсь у тебя; ты в {} бл", String.format("%.0f", who.distanceTo(this.player)));
          this.шаг = Tell.Шаг.К_ТЕБЕ;
       } else {
          McFriend.LOGGER
@@ -155,8 +155,8 @@ final class Tell implements Task {
                "Боря: иду сказать тебе — сперва {} {}; ты в {} бл",
                new Object[]{
                   this.вКомнате ? "в дом, в середину, мест в комнате " + this.комната.size() + ", —" : "к постройке, комнаты нет, —",
-                  this.место.method_23854(),
-                  String.format("%.0f", who.method_5739(this.player))
+                  this.место.toShortString(),
+                  String.format("%.0f", who.distanceTo(this.player))
                }
             );
          if (this.дошёл(who, false)) {
@@ -207,7 +207,7 @@ final class Tell implements Task {
 
    @Override
    public void tick(BoryaEntity who) {
-      if (this.player != null && this.player.method_37908() != who.method_37908()) {
+      if (this.player != null && this.player.level() != who.level()) {
          this.player = null;
       }
 
@@ -237,8 +237,8 @@ final class Tell implements Task {
       this.комната = Set.of();
       this.блоки = List.of();
       Zones.Зона з = who.событияДома().зона();
-      if (з != null && who.method_37908() instanceof class_3218 мир) {
-         List<class_2338> места = HomeGuess.места(мир, з, who.method_17682());
+      if (з != null && who.level() instanceof ServerLevel мир) {
+         List<BlockPos> места = HomeGuess.места(мир, з, who.getBbHeight());
          if (!места.isEmpty()) {
             this.вКомнате = true;
             this.комната = new HashSet<>(места);
@@ -250,29 +250,29 @@ final class Tell implements Task {
       }
    }
 
-   private static class_2338 середина(List<class_2338> места, class_1657 ты) {
+   private static BlockPos середина(List<BlockPos> места, Player ты) {
       double x = 0.0;
       double y = 0.0;
       double z = 0.0;
 
-      for (class_2338 p : места) {
-         x += p.method_10263() + 0.5;
-         y += p.method_10264();
-         z += p.method_10260() + 0.5;
+      for (BlockPos p : места) {
+         x += p.getX() + 0.5;
+         y += p.getY();
+         z += p.getZ() + 0.5;
       }
 
       x /= места.size();
       y /= места.size();
       z /= места.size();
-      class_2338 твоя = ты == null ? null : ты.method_24515();
-      class_2338 лучше = null;
+      BlockPos твоя = ты == null ? null : ты.blockPosition();
+      BlockPos лучше = null;
       double ближе = Double.MAX_VALUE;
 
-      for (class_2338 p : места) {
+      for (BlockPos p : места) {
          if (!p.equals(твоя)) {
-            double dx = p.method_10263() + 0.5 - x;
-            double dy = p.method_10264() - y;
-            double dz = p.method_10260() + 0.5 - z;
+            double dx = p.getX() + 0.5 - x;
+            double dy = p.getY() - y;
+            double dz = p.getZ() + 0.5 - z;
             double даль = dx * dx + dy * dy + dz * dz;
             if (даль < ближе) {
                ближе = даль;
@@ -284,7 +284,7 @@ final class Tell implements Task {
       return лучше;
    }
 
-   private class_2338 уПостройки(BoryaEntity who, class_3218 мир, Zones.Зона з) {
+   private BlockPos уПостройки(BoryaEntity who, ServerLevel мир, Zones.Зона з) {
       if (this.блоки.isEmpty()) {
          return null;
       }
@@ -293,34 +293,34 @@ final class Tell implements Task {
       int x1 = Integer.MIN_VALUE;
       int z0 = Integer.MAX_VALUE;
       int z1 = Integer.MIN_VALUE;
-      List<class_2338> стены = new ArrayList<>();
+      List<BlockPos> стены = new ArrayList<>();
 
-      for (class_2338 p : this.блоки) {
-         x0 = Math.min(x0, p.method_10263());
-         x1 = Math.max(x1, p.method_10263());
-         z0 = Math.min(z0, p.method_10260());
-         z1 = Math.max(z1, p.method_10260());
+      for (BlockPos p : this.блоки) {
+         x0 = Math.min(x0, p.getX());
+         x1 = Math.max(x1, p.getX());
+         z0 = Math.min(z0, p.getZ());
+         z1 = Math.max(z1, p.getZ());
          if (стена(мир, p)) {
             стены.add(p);
          }
       }
 
-      class_243 с = центр(this.блоки);
+      Vec3 с = центр(this.блоки);
       Spots.Columns колонны = Spots.of(мир);
-      class_2338 твоя = this.player == null ? null : this.player.method_24515();
-      class_2338 лучше = null;
+      BlockPos твоя = this.player == null ? null : this.player.blockPosition();
+      BlockPos лучше = null;
       double ближе = Double.MAX_VALUE;
       double кБоре = Double.MAX_VALUE;
 
       for (int x = x0 - 3; x <= x1 + 3; x++) {
          for (int z = z0 - 3; z <= z1 + 3; z++) {
             if (колонны.loaded(x, z)) {
-               class_2338 ноги = Spots.ground(мир, x, z, з.низ(), 3, 1, who.method_17682());
+               BlockPos ноги = Spots.ground(мир, x, z, з.низ(), 3, 1, who.getBbHeight());
                if (ноги != null && !ноги.equals(твоя) && до(стены, ноги, true) >= 2 && до(this.блоки, ноги, false) <= 3) {
-                  double dx = x + 0.5 - с.field_1352;
-                  double dz = z + 0.5 - с.field_1350;
+                  double dx = x + 0.5 - с.x;
+                  double dz = z + 0.5 - с.z;
                   double даль = dx * dx + dz * dz;
-                  double боря = ноги.method_10262(who.method_24515());
+                  double боря = ноги.distSqr(who.blockPosition());
                   if (даль < ближе - 1.0E-6 || даль < ближе + 1.0E-6 && боря < кБоре) {
                      лучше = ноги;
                      ближе = даль;
@@ -334,31 +334,31 @@ final class Tell implements Task {
       return лучше;
    }
 
-   private static int до(List<class_2338> блоки, class_2338 ноги, boolean вРост) {
+   private static int до(List<BlockPos> блоки, BlockPos ноги, boolean вРост) {
       int ближе = Integer.MAX_VALUE;
 
-      for (class_2338 p : блоки) {
-         if (!вРост || p.method_10264() >= ноги.method_10264() && p.method_10264() <= ноги.method_10264() + 1) {
-            ближе = Math.min(ближе, Math.max(Math.abs(p.method_10263() - ноги.method_10263()), Math.abs(p.method_10260() - ноги.method_10260())));
+      for (BlockPos p : блоки) {
+         if (!вРост || p.getY() >= ноги.getY() && p.getY() <= ноги.getY() + 1) {
+            ближе = Math.min(ближе, Math.max(Math.abs(p.getX() - ноги.getX()), Math.abs(p.getZ() - ноги.getZ())));
          }
       }
 
       return ближе;
    }
 
-   private static boolean стена(class_3218 мир, class_2338 p) {
-      class_2680 s = мир.method_8320(p);
-      if (!HomeGuess.мебель(s) && !(s.method_26204() instanceof class_2323) && s.method_26213() <= 0) {
-         class_265 форма = s.method_26220(мир, p);
-         return !форма.method_1110() && форма.method_1105(class_2351.field_11052) > 0.5;
+   private static boolean стена(ServerLevel мир, BlockPos p) {
+      BlockState s = мир.getBlockState(p);
+      if (!HomeGuess.мебель(s) && !(s.getBlock() instanceof DoorBlock) && s.getLightEmission() <= 0) {
+         VoxelShape форма = s.getCollisionShape(мир, p);
+         return !форма.isEmpty() && форма.max(Axis.Y) > 0.5;
       } else {
          return false;
       }
    }
 
-   private static List<class_2338> блоки(class_3218 мир, Zones.Зона з) {
+   private static List<BlockPos> блоки(ServerLevel мир, Zones.Зона з) {
       Placed отметки = Placed.of(мир);
-      List<class_2338> блоки = new ArrayList<>();
+      List<BlockPos> блоки = new ArrayList<>();
       int x0 = Integer.MAX_VALUE;
       int x1 = Integer.MIN_VALUE;
       int z0 = Integer.MAX_VALUE;
@@ -375,7 +375,7 @@ final class Tell implements Task {
          for (int x = x0; x < x1; x++) {
             for (int z = z0; z < z1; z++) {
                if (HomeGuess.внутри(з, x + 0.5, z + 0.5)) {
-                  class_2338 p = new class_2338(x, y, z);
+                  BlockPos p = new BlockPos(x, y, z);
                   if (отметки.есть(p)) {
                      блоки.add(p);
                      if (блоки.size() >= 4096) {
@@ -403,7 +403,7 @@ final class Tell implements Task {
          if (this.дошёл(who, true)) {
             this.осмотреться(who);
          } else {
-            this.отложить(who, String.format("ноги встали в %.0f бл от места", Math.sqrt(who.method_24515().method_10262(this.место))));
+            this.отложить(who, String.format("ноги встали в %.0f бл от места", Math.sqrt(who.blockPosition().distSqr(this.место))));
          }
       } else {
          if (++this.walked > 600) {
@@ -417,7 +417,7 @@ final class Tell implements Task {
          return false;
       }
 
-      class_2338 тут = who.method_24515();
+      BlockPos тут = who.blockPosition();
       if (this.вКомнате) {
          if (!this.комната.contains(тут)) {
             return false;
@@ -428,9 +428,9 @@ final class Tell implements Task {
          }
       }
 
-      double dx = who.method_23317() - (this.место.method_10263() + 0.5);
-      double dz = who.method_23321() - (this.место.method_10260() + 0.5);
-      return Math.abs(тут.method_10264() - this.место.method_10264()) <= 1 && Math.hypot(dx, dz) <= (почти ? 2.5 : 0.6);
+      double dx = who.getX() - (this.место.getX() + 0.5);
+      double dz = who.getZ() - (this.место.getZ() + 0.5);
+      return Math.abs(тут.getY() - this.место.getY()) <= 1 && Math.hypot(dx, dz) <= (почти ? 2.5 : 0.6);
    }
 
    private void отложить(BoryaEntity who, String почему) {
@@ -440,7 +440,7 @@ final class Tell implements Task {
 
       this.walking = false;
       this.шаг = Tell.Шаг.ОТЛОЖИЛ;
-      who.событияДома().отложить(who.method_37908().method_8510());
+      who.событияДома().отложить(who.level().getGameTime());
       McFriend.LOGGER.info("Боря: {} — {}; реплика подождёт минуту", this.вКомнате ? "в дом не пройти" : "к постройке не подойти", почему);
    }
 
@@ -458,16 +458,16 @@ final class Tell implements Task {
          }
 
          if (взгляды.isEmpty()) {
-            List<class_243> точки = this.вКомнате ? this.комнату(who) : this.постройку(who);
+            List<Vec3> точки = this.вКомнате ? this.комнату(who) : this.постройку(who);
 
-            for (class_243 точка : точки) {
+            for (Vec3 точка : точки) {
                взгляды.add(new Tell.Взгляд(точка, null));
             }
 
             McFriend.LOGGER.info("Боря: оглядываю {} — взглядов {}", this.вКомнате ? "комнату" : "постройку", точки.size());
          }
 
-         class_243 глаза = who.method_33571();
+         Vec3 глаза = who.getEyePosition();
          Tell.Круг круг = this.круг(who);
          взгляды.sort(Comparator.comparingDouble(в -> круг.где(глаза, в.где())));
          this.взгляды = взгляды;
@@ -493,7 +493,7 @@ final class Tell implements Task {
 
    private static boolean видна(BoryaEntity who, HomeEvents.Вещь вещь) {
       for (long клетка : вещь.клетки()) {
-         if (Sights.видноВКлетке(who, class_2338.method_10092(клетка))) {
+         if (Sights.видноВКлетке(who, BlockPos.of(клетка))) {
             return true;
          }
       }
@@ -501,24 +501,24 @@ final class Tell implements Task {
       return false;
    }
 
-   private List<class_243> комнату(BoryaEntity who) {
-      class_243 глаза = who.method_33571();
-      double кТебе = Math.atan2(this.player.method_23321() - глаза.field_1350, this.player.method_23317() - глаза.field_1352);
-      List<class_243> точки = new ArrayList<>();
+   private List<Vec3> комнату(BoryaEntity who) {
+      Vec3 глаза = who.getEyePosition();
+      double кТебе = Math.atan2(this.player.getZ() - глаза.z, this.player.getX() - глаза.x);
+      List<Vec3> точки = new ArrayList<>();
 
       for (int i = 1; i <= 4; i++) {
          double угол = кТебе + i * 2.0 * Math.PI / 5.0;
-         class_243 куда = new class_243(Math.cos(угол), ПОДЪЁМ[(i - 1) % ПОДЪЁМ.length], Math.sin(угол)).method_1029();
-         class_3965 стена = who.method_37908()
-            .method_17742(new class_3959(глаза, глаза.method_1019(куда.method_1021(12.0)), class_3960.field_23142, class_242.field_1348, who));
-         точки.add(стена.method_17783() == class_240.field_1333 ? глаза.method_1019(куда.method_1021(6.0)) : стена.method_17784());
+         Vec3 куда = new Vec3(Math.cos(угол), ПОДЪЁМ[(i - 1) % ПОДЪЁМ.length], Math.sin(угол)).normalize();
+         BlockHitResult стена = who.level()
+            .clip(new ClipContext(глаза, глаза.add(куда.scale(12.0)), Block.VISUAL, Fluid.NONE, who));
+         точки.add(стена.getType() == Type.MISS ? глаза.add(куда.scale(6.0)) : стена.getLocation());
       }
 
       return точки;
    }
 
-   private List<class_243> постройку(BoryaEntity who) {
-      if (this.блоки.isEmpty() && who.событияДома().зона() != null && who.method_37908() instanceof class_3218 мир) {
+   private List<Vec3> постройку(BoryaEntity who) {
+      if (this.блоки.isEmpty() && who.событияДома().зона() != null && who.level() instanceof ServerLevel мир) {
          this.блоки = блоки(мир, who.событияДома().зона());
       }
 
@@ -526,16 +526,16 @@ final class Tell implements Task {
          return List.of();
       }
 
-      class_243 глаза = who.method_33571();
+      Vec3 глаза = who.getEyePosition();
       Tell.Круг круг = this.круг(who);
-      List<class_2338> поКругу = new ArrayList<>(this.блоки);
-      поКругу.sort(Comparator.comparingDouble(p -> круг.где(глаза, class_243.method_24953(p))));
-      List<class_243> точки = new ArrayList<>();
+      List<BlockPos> поКругу = new ArrayList<>(this.блоки);
+      поКругу.sort(Comparator.comparingDouble(p -> круг.где(глаза, Vec3.atCenterOf(p))));
+      List<Vec3> точки = new ArrayList<>();
       int n = поКругу.size();
 
       for (int i = 0; i < 4; i++) {
          int k = n == 1 ? 0 : (int)Math.round(i * (n - 1) / 3.0);
-         class_243 точка = видный(who, поКругу, k);
+         Vec3 точка = видный(who, поКругу, k);
          if (точка != null && !точки.contains(точка)) {
             точки.add(точка);
          }
@@ -544,11 +544,11 @@ final class Tell implements Task {
       return точки;
    }
 
-   private static class_243 видный(BoryaEntity who, List<class_2338> поКругу, int k) {
+   private static Vec3 видный(BoryaEntity who, List<BlockPos> поКругу, int k) {
       for (int шаг = 0; шаг <= 16; шаг++) {
          for (int i : new int[]{k + шаг, k - шаг}) {
             if (i >= 0 && i < поКругу.size() && Sights.видноВКлетке(who, поКругу.get(i))) {
-               return class_243.method_24953((class_2382)поКругу.get(i));
+               return Vec3.atCenterOf((Vec3i)поКругу.get(i));
             }
          }
       }
@@ -557,10 +557,10 @@ final class Tell implements Task {
    }
 
    private Tell.Круг круг(BoryaEntity who) {
-      class_243 глаза = who.method_33571();
+      Vec3 глаза = who.getEyePosition();
       Zones.Зона з = who.событияДома().зона();
-      boolean внутри = this.вКомнате || this.блоки.isEmpty() || з != null && HomeGuess.внутри(з, who.method_23317(), who.method_23321());
-      return new Tell.Круг(угол(глаза, внутри ? this.player.method_19538() : центр(this.блоки)), внутри);
+      boolean внутри = this.вКомнате || this.блоки.isEmpty() || з != null && HomeGuess.внутри(з, who.getX(), who.getZ());
+      return new Tell.Круг(угол(глаза, внутри ? this.player.position() : центр(this.блоки)), внутри);
    }
 
    private void смотретьНа(BoryaEntity who, int номер) {
@@ -603,7 +603,7 @@ final class Tell implements Task {
          McFriend.LOGGER
             .info(
                "Боря: осмотрелся — иду к тебе, ты в {} бл{}",
-               String.format("%.1f", who.method_5739(this.player)),
+               String.format("%.1f", who.distanceTo(this.player)),
                who.событияДома().тыВДоме(this.player) ? "" : ", не в доме"
             );
          this.шаг = Tell.Шаг.К_ТЕБЕ;
@@ -613,12 +613,12 @@ final class Tell implements Task {
    }
 
    private boolean рядом(BoryaEntity who, double запас) {
-      return who.method_5739(this.player) <= 2.5 + запас && Sights.видно(who, this.player);
+      return who.distanceTo(this.player) <= 2.5 + запас && Sights.видно(who, this.player);
    }
 
    private boolean изДома(BoryaEntity who) {
-      boolean вДоме = who.событияДома().тыВДоме(this.player) || this.комната.contains(this.player.method_24515());
-      return вДоме && who.method_5739(this.player) <= 8.0 && Sights.видно(who, this.player);
+      boolean вДоме = who.событияДома().тыВДоме(this.player) || this.комната.contains(this.player.blockPosition());
+      return вДоме && who.distanceTo(this.player) <= 8.0 && Sights.видно(who, this.player);
    }
 
    private void повернуться(BoryaEntity who, boolean изДома) {
@@ -650,7 +650,7 @@ final class Tell implements Task {
    }
 
    private void сказать(BoryaEntity who) {
-      McFriend.LOGGER.info("Боря: {} — {} бл, говорю", this.изДома ? "говорю из дома" : "дошёл до тебя", String.format("%.1f", who.method_5739(this.player)));
+      McFriend.LOGGER.info("Боря: {} — {} бл, говорю", this.изДома ? "говорю из дома" : "дошёл до тебя", String.format("%.1f", who.distanceTo(this.player)));
       this.сказано = who.событияДома().сказатьТебе(who, this);
       this.сказал = this.сказано != null;
       this.шаг = Tell.Шаг.ГОВОРИТ;
@@ -662,7 +662,7 @@ final class Tell implements Task {
    private void спугнули(BoryaEntity who) {
       Task кто = who.tasks().вытесняет();
       if ((кто instanceof Fear || кто instanceof Boom || кто instanceof Foe) && this.шаг != Tell.Шаг.ОТЛОЖИЛ) {
-         long сейчас = who.method_37908().method_8510();
+         long сейчас = who.level().getGameTime();
          if (this.шаг == Tell.Шаг.ГОВОРИТ) {
             if (this.сказано != null) {
                this.сказано.несказано(сейчас);
@@ -706,36 +706,36 @@ final class Tell implements Task {
       if (++this.walked > 600) {
          McFriend.LOGGER.info("Боря: до тебя не дойти, пережду");
          this.pause(who);
-      } else if (who.field_6012 >= this.nextCheck) {
-         this.nextCheck = who.field_6012 + 10;
-         if (this.aimedFrom != null && this.player.method_19538().method_1025(this.aimedFrom) > 4.0) {
+      } else if (who.tickCount >= this.nextCheck) {
+         this.nextCheck = who.tickCount + 10;
+         if (this.aimedFrom != null && this.player.position().distanceToSqr(this.aimedFrom) > 4.0) {
             this.aimAt(who);
          }
       }
    }
 
    private void aimAt(BoryaEntity who) {
-      class_1657 ты = this.player;
-      Spots.Columns колонны = Spots.of(who.method_37908());
-      class_2338 spot = Spots.near(
-         who.method_37908(), колонны, ты.method_24515(), 1, 2, 4, 3, who.method_24515(), who.method_17682(), место -> Sights.видноОттуда(who, место, ты)
+      Player ты = this.player;
+      Spots.Columns колонны = Spots.of(who.level());
+      BlockPos spot = Spots.near(
+         who.level(), колонны, ты.blockPosition(), 1, 2, 4, 3, who.blockPosition(), who.getBbHeight(), место -> Sights.видноОттуда(who, место, ты)
       );
       if (spot == null) {
-         spot = Spots.near(who.method_37908(), колонны, ты.method_24515(), 1, 2, 4, 3, who.method_24515(), who.method_17682());
+         spot = Spots.near(who.level(), колонны, ты.blockPosition(), 1, 2, 4, 3, who.blockPosition(), who.getBbHeight());
       }
 
-      if (spot != null && !spot.equals(who.method_24515())) {
+      if (spot != null && !spot.equals(who.blockPosition())) {
          who.hurry(true);
          who.вплавь(true);
          if (!who.sendTo(spot)) {
             this.pause(who);
          } else {
             this.aim = spot;
-            this.aimedFrom = ты.method_19538();
+            this.aimedFrom = ты.position();
             this.trip = who.trip();
             this.walking = true;
             this.walked = 0;
-            this.nextCheck = who.field_6012 + 10;
+            this.nextCheck = who.tickCount + 10;
          }
       } else {
          this.pause(who);
@@ -766,38 +766,38 @@ final class Tell implements Task {
       }
    }
 
-   private static double угол(class_243 от, class_243 до) {
-      return Math.toDegrees(Math.atan2(до.field_1350 - от.field_1350, до.field_1352 - от.field_1352));
+   private static double угол(Vec3 от, Vec3 до) {
+      return Math.toDegrees(Math.atan2(до.z - от.z, до.x - от.x));
    }
 
-   private static class_243 центр(List<class_2338> блоки) {
+   private static Vec3 центр(List<BlockPos> блоки) {
       double x = 0.0;
       double y = 0.0;
       double z = 0.0;
 
-      for (class_2338 p : блоки) {
-         x += p.method_10263() + 0.5;
-         y += p.method_10264() + 0.5;
-         z += p.method_10260() + 0.5;
+      for (BlockPos p : блоки) {
+         x += p.getX() + 0.5;
+         y += p.getY() + 0.5;
+         z += p.getZ() + 0.5;
       }
 
-      return new class_243(x / блоки.size(), y / блоки.size(), z / блоки.size());
+      return new Vec3(x / блоки.size(), y / блоки.size(), z / блоки.size());
    }
 
    private void look(BoryaEntity who) {
-      if (who.field_6012 >= this.nextLook || this.player == null) {
-         this.nextLook = who.field_6012 + 10;
-         this.player = who.method_37908()
-            .method_8604(who.method_23317(), who.method_23318(), who.method_23321(), 64.0, entity -> class_1301.field_6155.test(entity) && entity.method_5805());
+      if (who.tickCount >= this.nextLook || this.player == null) {
+         this.nextLook = who.tickCount + 10;
+         this.player = who.level()
+            .getNearestPlayer(who.getX(), who.getY(), who.getZ(), 64.0, entity -> EntitySelector.NO_SPECTATORS.test(entity) && entity.isAlive());
       }
    }
 
-   private record Взгляд(class_243 где, HomeEvents.Вещь вещь) {
+   private record Взгляд(Vec3 где, HomeEvents.Вещь вещь) {
    }
 
    private record Круг(double опора, boolean кругом) {
-      double где(class_243 глаза, class_243 точка) {
-         double у = class_3532.method_15338(Tell.угол(глаза, точка) - this.опора);
+      double где(Vec3 глаза, Vec3 точка) {
+         double у = Mth.wrapDegrees(Tell.угол(глаза, точка) - this.опора);
          return this.кругом && у < 0.0 ? у + 360.0 : у;
       }
    }

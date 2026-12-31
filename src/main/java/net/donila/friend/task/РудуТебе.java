@@ -8,19 +8,19 @@ import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
-import net.minecraft.class_1657;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1935;
-import net.minecraft.class_2338;
-import net.minecraft.class_3218;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 
 public final class РудуТебе implements Task {
    static final int RANK = 12;
    static final double БЛИЖЕ = 2.5;
    static final int ДОЛЬШЕ = 300;
    static final long ПРОСЬБА_ЖИВЁТ = 600L;
-   private class_1657 ты;
+   private Player ты;
    private int с;
    private final Посылка посылка = new Посылка();
    private int trip = -1;
@@ -48,13 +48,13 @@ public final class РудуТебе implements Task {
       }
 
       Кирка к = who.кирка();
-      return к.рудуТебеВ >= 0L && who.method_37908().method_8510() - к.рудуТебеВ <= 600L && !who.method_6113() && !who.вОбмороке() && к.рудуТебе(who) != null;
+      return к.рудуТебеВ >= 0L && who.level().getGameTime() - к.рудуТебеВ <= 600L && !who.isSleeping() && !who.вОбмороке() && к.рудуТебе(who) != null;
    }
 
    @Override
    public void begin(BoryaEntity who) {
       this.ты = who.кирка().рудуТебе(who);
-      this.с = who.field_6012;
+      this.с = who.tickCount;
       this.посылка.сброс();
       this.trip = -1;
       this.кончил = this.ты == null || who.кирка().своя(who).isEmpty();
@@ -67,23 +67,23 @@ public final class РудуТебе implements Task {
    @Override
    public void tick(BoryaEntity who) {
       if (!this.кончил && this.ты != null) {
-         boolean долго = who.field_6012 - this.с > 300;
-         if (!(who.method_5739(this.ты) <= 2.5) && (!долго || !(who.method_5739(this.ты) <= 5.0))) {
+         boolean долго = who.tickCount - this.с > 300;
+         if (!(who.distanceTo(this.ты) <= 2.5) && (!долго || !(who.distanceTo(this.ты) <= 5.0))) {
             if (долго) {
                McFriend.LOGGER.info("Боря: «Отдай мне руду» — до тебя не дошёл, руда пока у меня");
                this.кончил = true;
             } else {
-               if (this.посылка.пора(who, this.ты.method_19538(), 2.0)) {
-                  class_2338 к = Spots.near(
-                     who.method_37908(), Spots.of(who.method_37908()), this.ты.method_24515(), 1, 2, 2, 2, who.method_24515(), who.method_17682()
+               if (this.посылка.пора(who, this.ты.position(), 2.0)) {
+                  BlockPos к = Spots.near(
+                     who.level(), Spots.of(who.level()), this.ты.blockPosition(), 1, 2, 2, 2, who.blockPosition(), who.getBbHeight()
                   );
-                  this.посылка.кТебе(who, к != null ? к : this.ты.method_24515(), this.ты.method_19538(), 2.0);
+                  this.посылка.кТебе(who, к != null ? к : this.ты.blockPosition(), this.ты.position(), 2.0);
                   this.trip = who.trip();
                }
             }
          } else {
             who.stop();
-            Gaze.at(who, this.ты.method_33571());
+            Gaze.at(who, this.ты.getEyePosition());
             this.кинуть(who);
             this.кончил = true;
          }
@@ -93,22 +93,22 @@ public final class РудуТебе implements Task {
    private void кинуть(BoryaEntity who) {
       Кирка к = who.кирка();
       int кинул = 0;
-      Map<class_1792, Integer> отдаёт = new LinkedHashMap<>(к.своя(who));
+      Map<Item, Integer> отдаёт = new LinkedHashMap<>(к.своя(who));
       int себе = ЖелезныеВещи.оставитьСебе(who, отдаёт);
 
-      for (Entry<class_1792, Integer> е : отдаёт.entrySet()) {
+      for (Entry<Item, Integer> е : отдаёт.entrySet()) {
          int осталось = е.getValue();
 
          while (осталось > 0) {
-            class_1799 взял = Toss.take(who.bag(), new class_1799((class_1935)е.getKey()), Math.min(осталось, е.getKey().method_7882()));
-            if (взял.method_7960()) {
+            ItemStack взял = Toss.take(who.bag(), new ItemStack((ItemLike)е.getKey()), Math.min(осталось, е.getKey().getDefaultMaxStackSize()));
+            if (взял.isEmpty()) {
                break;
             }
 
-            осталось -= взял.method_7947();
-            кинул += взял.method_7947();
-            к.отдал(е.getKey(), взял.method_7947());
-            Toss.подНоги(who, взял, this.ты.method_19538());
+            осталось -= взял.getCount();
+            кинул += взял.getCount();
+            к.отдал(е.getKey(), взял.getCount());
+            Toss.подНоги(who, взял, this.ты.position());
          }
       }
 
@@ -125,7 +125,7 @@ public final class РудуТебе implements Task {
 
    @Override
    public boolean done(BoryaEntity who) {
-      return this.кончил || this.ты == null || !this.ты.method_5805();
+      return this.кончил || this.ты == null || !this.ты.isAlive();
    }
 
    @Override
@@ -134,15 +134,15 @@ public final class РудуТебе implements Task {
          who.stop();
       }
 
-      Gaze.отпустить(who, this.ты != null ? this.ты.method_33571() : null);
+      Gaze.отпустить(who, this.ты != null ? this.ты.getEyePosition() : null);
       this.ты = null;
       this.trip = -1;
    }
 
-   public static void нажал(BoryaEntity who, class_1657 ты) {
-      if (who.method_37908() instanceof class_3218 мир) {
-         who.кирка().рудуТебеВ = мир.method_8510();
-         who.кирка().рудуТебеКому = ты.method_5667();
+   public static void нажал(BoryaEntity who, Player ты) {
+      if (who.level() instanceof ServerLevel мир) {
+         who.кирка().рудуТебеВ = мир.getGameTime();
+         who.кирка().рудуТебеКому = ты.getUUID();
       }
    }
 }

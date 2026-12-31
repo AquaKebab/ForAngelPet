@@ -6,47 +6,47 @@ import java.util.stream.Stream;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.МешокБори;
 import net.donila.friend.skills.OpenSkills;
-import net.minecraft.class_1299;
-import net.minecraft.class_1576;
-import net.minecraft.class_1661;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_1893;
-import net.minecraft.class_3218;
-import net.minecraft.class_7924;
-import net.minecraft.class_2902.class_2903;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.monster.zombie.Husk;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.levelgen.Heightmap.Types;
 
 final class ПроверкаПодарки {
    private static final ПроверкаПодарки.Род КИРКА = new ПроверкаПодарки.Род(
-      "кирка", "кирку", "кирки", false, class_1802.field_8647, class_1802.field_8387, class_1802.field_8403, class_1802.field_8377
+      "кирка", "кирку", "кирки", false, Items.WOODEN_PICKAXE, Items.STONE_PICKAXE, Items.IRON_PICKAXE, Items.DIAMOND_PICKAXE
    );
    private static final ПроверкаПодарки.Род ТОПОР = new ПроверкаПодарки.Род(
-      "топор", "топор", "топора", true, class_1802.field_8406, class_1802.field_8062, class_1802.field_8475, class_1802.field_8556
+      "топор", "топор", "топора", true, Items.WOODEN_AXE, Items.STONE_AXE, Items.IRON_AXE, Items.DIAMOND_AXE
    );
    private static final ПроверкаПодарки.Род ЛОПАТА = new ПроверкаПодарки.Род(
-      "лопата", "лопату", "лопаты", false, class_1802.field_8876, class_1802.field_8776, class_1802.field_8699, class_1802.field_8250
+      "лопата", "лопату", "лопаты", false, Items.WOODEN_SHOVEL, Items.STONE_SHOVEL, Items.IRON_SHOVEL, Items.DIAMOND_SHOVEL
    );
    private static final ПроверкаПодарки.Род МОТЫГА = new ПроверкаПодарки.Род(
-      "мотыга", "мотыгу", "мотыги", false, class_1802.field_8167, class_1802.field_8431, class_1802.field_8609, class_1802.field_8527
+      "мотыга", "мотыгу", "мотыги", false, Items.WOODEN_HOE, Items.STONE_HOE, Items.IRON_HOE, Items.DIAMOND_HOE
    );
    public static final List<Проверка.Пункт> ЧАРЫ_18 = List.of(
-      лучшеСЧарами("кирка", "кирку", "кирки", class_1802.field_8377, class_1802.field_8403),
+      лучшеСЧарами("кирка", "кирку", "кирки", Items.DIAMOND_PICKAXE, Items.IRON_PICKAXE),
       new Проверка.Пункт(
          "Подарок: золотая кирка с «Эффективностью» третья",
          "У Бори две железные кирки. В руке у тебя золотая кирка с «Эффективностью V». Брось её Боре (Q), глядя на него.",
          "Держит золотую, глядит на неё, говорит, что у него уже две, и на «Держи» кидает её тебе под ноги. Золотая хуже железных, хоть и быстрее: алмазную руду она не добывает. У него остались две железные, в окне Бори (H) — железная.",
-         с -> поле(с, 5, вещи(class_1802.field_8403, class_1802.field_8403), эффективность(с, class_1802.field_8335))
+         с -> поле(с, 5, вещи(Items.IRON_PICKAXE, Items.IRON_PICKAXE), эффективность(с, Items.GOLDEN_PICKAXE))
       ),
-      лучшеСЧарами("лопата", "лопату", "лопаты", class_1802.field_8250, class_1802.field_8699),
-      лучшеСЧарами("мотыга", "мотыгу", "мотыги", class_1802.field_8527, class_1802.field_8609)
+      лучшеСЧарами("лопата", "лопату", "лопаты", Items.DIAMOND_SHOVEL, Items.IRON_SHOVEL),
+      лучшеСЧарами("мотыга", "мотыгу", "мотыги", Items.DIAMOND_HOE, Items.IRON_HOE)
    );
    static final List<Проверка.Пункт> ПУНКТЫ = Stream.concat(пункты().stream(), ЧАРЫ_18.stream()).toList();
 
    private ПроверкаПодарки() {
    }
 
-   private static Проверка.Пункт лучшеСЧарами(String имя, String кого, String чего, class_1792 алмазная, class_1792 железная) {
+   private static Проверка.Пункт лучшеСЧарами(String имя, String кого, String чего, Item алмазная, Item железная) {
       return new Проверка.Пункт(
          "Подарок: " + имя + " с «Эффективностью» лучше алмазных",
          "У Бори две алмазные " + чего + ". В руке у тебя железная " + имя + " с «Эффективностью V». Брось её Боре (Q), глядя на него.",
@@ -55,9 +55,9 @@ final class ПроверкаПодарки {
       );
    }
 
-   private static class_1799 эффективность(Проверка.Сцена с, class_1792 что) {
-      class_1799 вещь = new class_1799(что);
-      вещь.method_7978(с.мир.method_30349().method_30530(class_7924.field_41265).method_40290(class_1893.field_9131), 5);
+   private static ItemStack эффективность(Проверка.Сцена с, Item что) {
+      ItemStack вещь = new ItemStack(что);
+      вещь.enchant(с.мир.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.EFFICIENCY), 5);
       return вещь;
    }
 
@@ -76,7 +76,7 @@ final class ПроверкаПодарки {
             "Подарок: удочка",
             "В руке у тебя удочка. Брось её Боре (Q), глядя на него.",
             "Держит удочку, глядит на неё, говорит, что рыбачить не умеет, и на «Держи» кидает тебе под ноги. Себе не оставляет.",
-            с -> поле(с, 5, вещи(), new class_1799(class_1802.field_8378))
+            с -> поле(с, 5, вещи(), new ItemStack(Items.FISHING_ROD))
          )
       );
       все.add(
@@ -87,9 +87,9 @@ final class ПроверкаПодарки {
             с -> с.дерево(Проверка.РЯДОМ).дерево(Проверка.РЯДОМ_СОСЕД).встать(Проверка.РЯДОМ).через(1, б -> {
                навык(5);
                мешок(б);
-               class_1661 инв = с.ты.method_31548();
-               инв.method_5447(инв.field_7545, class_1799.field_8037);
-               инв.method_5447((инв.field_7545 + 1) % 9, new class_1799(class_1802.field_8403));
+               Inventory инв = с.ты.getInventory();
+               инв.setItem(инв.selected, ItemStack.EMPTY);
+               инв.setItem((инв.selected + 1) % 9, new ItemStack(Items.IRON_PICKAXE));
             })
          )
       );
@@ -98,7 +98,7 @@ final class ПроверкаПодарки {
             "Подарок: почти сломан",
             "У Бори кирки нет. В руке у тебя железная кирка, ей осталось 10 ударов. Брось её Боре (Q), глядя на него.",
             "Вытягивает руку с ней, смотрит на неё и говорит, что она почти сломана, но спасибо. Кирку оставляет себе.",
-            с -> поле(с, 5, вещи(), почтиСломан(class_1802.field_8403))
+            с -> поле(с, 5, вещи(), почтиСломан(Items.IRON_PICKAXE))
          )
       );
       все.add(
@@ -106,7 +106,7 @@ final class ПроверкаПодарки {
             "Подарок: инвентарь полон",
             "Инвентарь Бори забит досками, в ячейке кирки железная кирка. В руке у тебя каменная кирка. Брось её Боре (Q), глядя на него.",
             "Поднимает, держит, глядит на неё и говорит, что класть некуда; на «Держи» кидает тебе под ноги. Доски и железная кирка остались у него.",
-            с -> поле(с, 5, полный(), new class_1799(class_1802.field_8387))
+            с -> поле(с, 5, полный(), new ItemStack(Items.STONE_PICKAXE))
          )
       );
       все.add(
@@ -114,7 +114,7 @@ final class ПроверкаПодарки {
             "Подарок: много разом",
             "У Бори инструментов нет. У тебя в ячейках 1, 2, 3 кирка, топор и лопата, выбрана первая. Брось все три быстро, за секунду: Q, 2, Q, 3, Q.",
             "Одна фраза про то, что дали много, а не три спасибо. Все три у него.",
-            с -> поле(с, 5, вещи(), new class_1799(class_1802.field_8403), new class_1799(class_1802.field_8475), new class_1799(class_1802.field_8699))
+            с -> поле(с, 5, вещи(), new ItemStack(Items.IRON_PICKAXE), new ItemStack(Items.IRON_AXE), new ItemStack(Items.IRON_SHOVEL))
          )
       );
       все.add(
@@ -122,7 +122,7 @@ final class ПроверкаПодарки {
             "Подарок: на ходу",
             "«Иди за мной» уже нажата. В руке у тебя железная кирка. Иди прочь от озера, спиной или боком, глядя на Борю. Когда он догонит и будет рядом, на ходу брось кирку ему под ноги (Q). Иди дальше.",
             "Подбирает на ходу и сразу говорит спасибо, не останавливаясь, кирку в руку не берёт. Идёт за тобой дальше.",
-            с -> поле(с, 5, вещи(), new class_1799(class_1802.field_8403)).заТобой()
+            с -> поле(с, 5, вещи(), new ItemStack(Items.IRON_PICKAXE)).заТобой()
          )
       );
       все.add(
@@ -130,7 +130,7 @@ final class ПроверкаПодарки {
             "Подарок: перерыв",
             "У Бори кирки нет. У тебя в ячейке железная кирка, в следующей каменная. Брось железную (Q). Когда Боря договорит, переключись и брось каменную.",
             "За железную благодарит. Каменную берёт про запас молча, только улыбается: минуту про кирки фраз нет.",
-            с -> поле(с, 5, вещи(), new class_1799(class_1802.field_8403), new class_1799(class_1802.field_8387))
+            с -> поле(с, 5, вещи(), new ItemStack(Items.IRON_PICKAXE), new ItemStack(Items.STONE_PICKAXE))
          )
       );
       все.add(
@@ -138,7 +138,7 @@ final class ПроверкаПодарки {
             "Подарок: не глядя",
             "В руке у тебя железная кирка. Отвернись от Бори, посмотри себе под ноги и брось кирку (Q).",
             "Кирку не поднимает и за ней не идёт: брошено не ему. Ни фразы.",
-            с -> поле(с, 5, вещи(), new class_1799(class_1802.field_8403))
+            с -> поле(с, 5, вещи(), new ItemStack(Items.IRON_PICKAXE))
          )
       );
       все.add(
@@ -146,7 +146,7 @@ final class ПроверкаПодарки {
             "Подарок: злой рядом",
             "Рядом стоит кадавр, он не двигается. В руке у тебя железная кирка. Брось её Боре (Q), глядя на него.",
             "Ни фразы, ни улыбки: злой рядом. Если поднимет, молча положит в инвентарь.",
-            с -> поле(с, 5, вещи(), new class_1799(class_1802.field_8403)).через(2, ПроверкаПодарки::кадаврРядом)
+            с -> поле(с, 5, вещи(), new ItemStack(Items.IRON_PICKAXE)).через(2, ПроверкаПодарки::кадаврРядом)
          )
       );
       все.add(
@@ -154,7 +154,7 @@ final class ПроверкаПодарки {
             "Подарок: просит топор",
             "У Бори топора нет. Открой колесо (R) и нажми «Добудь дерева». Когда Боря попросит топор, брось ему железный топор (Q).",
             "Как раньше в «Добудь дерева»: берёт топор и говорит свою фразу про топор, не фразу подарка.",
-            с -> поле(с, 3, вещи(), new class_1799(class_1802.field_8475))
+            с -> поле(с, 3, вещи(), new ItemStack(Items.IRON_AXE))
          )
       );
       все.add(
@@ -162,7 +162,7 @@ final class ПроверкаПодарки {
             "Подарок: просит топор, каменный не по навыку",
             "У Бори топора нет, и умеет он только деревянным. В руке у тебя каменный топор. Открой колесо (R), «Попросить…», «Добудь дерева». Когда Боря попросит топор, брось ему каменный (Q).",
             "Боря поднимает топор, вытягивает руку с ним перед собой и полсекунды смотрит на него. Говорит, что таким пока не умеет, глядя на топор. Договорил: кидает топор тебе под ноги. Сразу, не подержав, не возвращает.",
-            с -> поле(с, 1, вещи(), new class_1799(class_1802.field_8062))
+            с -> поле(с, 1, вещи(), new ItemStack(Items.STONE_AXE))
          )
       );
       return List.copyOf(все);
@@ -183,7 +183,7 @@ final class ПроверкаПодарки {
                + " и говорит спасибо, глядя на тебя. "
                + р.ж("Его", "Её")
                + " видно в окне Бори (H).",
-            с -> поле(с, 5, вещи(), new class_1799(р.железный))
+            с -> поле(с, 5, вещи(), new ItemStack(р.железный))
          ),
          new Проверка.Пункт(
             "Подарок: " + р.имя + " про запас",
@@ -201,7 +201,7 @@ final class ПроверкаПодарки {
                + ", "
                + р.ж("каменный", "каменная")
                + " в инвентаре.",
-            с -> поле(с, 5, вещи(р.железный), new class_1799(р.каменный))
+            с -> поле(с, 5, вещи(р.железный), new ItemStack(р.каменный))
          ),
          new Проверка.Пункт(
             "Подарок: " + р.ж("третий ", "третья ") + р.имя,
@@ -223,7 +223,7 @@ final class ПроверкаПодарки {
                + " и "
                + р.ж("каменный", "каменная")
                + ".",
-            с -> поле(с, 5, вещи(р.железный, р.каменный), new class_1799(р.деревянный))
+            с -> поле(с, 5, вещи(р.железный, р.каменный), new ItemStack(р.деревянный))
          ),
          new Проверка.Пункт(
             "Подарок: " + р.имя + " лучше " + р.ж("запасного", "запасной"),
@@ -247,7 +247,7 @@ final class ПроверкаПодарки {
                + " и "
                + р.ж("каменный", "каменная")
                + ".",
-            с -> поле(с, 5, вещи(р.железный, р.деревянный), new class_1799(р.каменный))
+            с -> поле(с, 5, вещи(р.железный, р.деревянный), new ItemStack(р.каменный))
          ),
          new Проверка.Пункт(
             "Подарок: " + р.имя + " лучше " + р.ж("того", "той") + ", что в деле",
@@ -273,7 +273,7 @@ final class ПроверкаПодарки {
                + " (в ячейке окна Бори) и "
                + р.ж("каменный", "каменная")
                + ".",
-            с -> поле(с, 5, вещи(р.каменный, р.деревянный), new class_1799(р.алмазный))
+            с -> поле(с, 5, вещи(р.каменный, р.деревянный), new ItemStack(р.алмазный))
          )
       );
    }
@@ -287,46 +287,46 @@ final class ПроверкаПодарки {
             + р.ж("его", "её")
             + " Боре (Q), глядя на него.",
          должно + " В чате серая строка, что нужен навык в окне Бори.",
-         с -> поле(с, 2, вещи(), new class_1799(р.алмазный))
+         с -> поле(с, 2, вещи(), new ItemStack(р.алмазный))
       );
    }
 
-   private static Проверка.Сцена поле(Проверка.Сцена с, int ступень, class_1799[] уБори, class_1799... тебе) {
+   private static Проверка.Сцена поле(Проверка.Сцена с, int ступень, ItemStack[] уБори, ItemStack... тебе) {
       return ПроверкаГолод.голодный(с, 10.0, б -> {
          навык(ступень);
          мешок(б, уБори);
-         class_1661 инв = с.ты.method_31548();
+         Inventory инв = с.ты.getInventory();
 
          for (int i = 0; i < тебе.length; i++) {
-            инв.method_5447((инв.field_7545 + i) % 9, тебе[i]);
+            инв.setItem((инв.selected + i) % 9, тебе[i]);
          }
       });
    }
 
-   private static class_1799[] вещи(class_1792... что) {
-      class_1799[] вещи = new class_1799[что.length];
+   private static ItemStack[] вещи(Item... что) {
+      ItemStack[] вещи = new ItemStack[что.length];
 
       for (int i = 0; i < что.length; i++) {
-         вещи[i] = new class_1799(что[i]);
+         вещи[i] = new ItemStack(что[i]);
       }
 
       return вещи;
    }
 
-   private static class_1799[] полный() {
-      class_1799[] вещи = new class_1799[28];
-      вещи[0] = new class_1799(class_1802.field_8403);
+   private static ItemStack[] полный() {
+      ItemStack[] вещи = new ItemStack[28];
+      вещи[0] = new ItemStack(Items.IRON_PICKAXE);
 
       for (int i = 1; i < вещи.length; i++) {
-         вещи[i] = new class_1799(class_1802.field_8118, 64);
+         вещи[i] = new ItemStack(Items.OAK_PLANKS, 64);
       }
 
       return вещи;
    }
 
-   private static class_1799 почтиСломан(class_1792 что) {
-      class_1799 s = new class_1799(что);
-      s.method_7974(s.method_7936() - 10);
+   private static ItemStack почтиСломан(Item что) {
+      ItemStack s = new ItemStack(что);
+      s.setDamageValue(s.getMaxDamage() - 10);
       return s;
    }
 
@@ -347,33 +347,33 @@ final class ПроверкаПодарки {
       }
    }
 
-   static void мешок(BoryaEntity б, class_1799... вещи) {
+   static void мешок(BoryaEntity б, ItemStack... вещи) {
       б.снаряжение().ужеПросил();
       б.снаряжение().инструменты().безПерерыва();
-      б.bag().method_5447(35, new class_1799(class_1802.field_8831, 64));
-      б.bag().method_5447(36, new class_1799(class_1802.field_8831, 64));
+      б.bag().setItem(35, new ItemStack(Items.DIRT, 64));
+      б.bag().setItem(36, new ItemStack(Items.DIRT, 64));
 
-      for (class_1799 в : вещи) {
+      for (ItemStack в : вещи) {
          if (б.bag() instanceof МешокБори мешок) {
-            мешок.method_5491(в);
+            мешок.addItem(в);
          }
       }
    }
 
    private static void кадаврРядом(BoryaEntity б) {
-      class_3218 мир = (class_3218)б.method_37908();
-      int x = б.method_31477() + 7;
-      int z = б.method_31479() - 7;
-      class_1576 кадавр = (class_1576)class_1299.field_6071.method_5883(мир);
+      ServerLevel мир = (ServerLevel)б.level();
+      int x = б.getBlockX() + 7;
+      int z = б.getBlockZ() - 7;
+      Husk кадавр = (Husk)EntityType.HUSK.create(мир);
       if (кадавр != null) {
-         кадавр.method_5808(x + 0.5, мир.method_8624(class_2903.field_13203, x, z), z + 0.5, 135.0F, 0.0F);
-         кадавр.method_5977(true);
-         кадавр.method_5971();
-         мир.method_8649(кадавр);
+         кадавр.snapTo(x + 0.5, мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5, 135.0F, 0.0F);
+         кадавр.setNoAi(true);
+         кадавр.setPersistenceRequired();
+         мир.addFreshEntity(кадавр);
       }
    }
 
-   private record Род(String имя, String кого, String чего, boolean он, class_1792 деревянный, class_1792 каменный, class_1792 железный, class_1792 алмазный) {
+   private record Род(String имя, String кого, String чего, boolean он, Item деревянный, Item каменный, Item железный, Item алмазный) {
       String ж(String муж, String жен) {
          return this.он ? муж : жен;
       }

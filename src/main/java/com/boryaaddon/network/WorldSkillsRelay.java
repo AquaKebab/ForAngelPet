@@ -8,9 +8,9 @@ import java.util.Map.Entry;
 import java.util.function.Consumer;
 import net.donila.friend.skills.WorldSkills;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.class_2487;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.MinecraftServer;
 
 public final class WorldSkillsRelay {
@@ -27,19 +27,19 @@ public final class WorldSkillsRelay {
       }
    }
 
-   public static boolean canReceive(class_3222 player, MinecraftServer server) {
+   public static boolean canReceive(ServerPlayer player, MinecraftServer server) {
       return server != null
          && player != null
-         && !player.method_14239()
-         && (server.method_3816() || !server.method_19466(player.method_7334()))
+         && !player.hasDisconnected()
+         && (server.method_3816() || !server.method_19466(player.getGameProfile()))
          && ServerPlayNetworking.canSend(player, BoryaPetNetwork.WorldSkillsSyncPayload.TYPE);
    }
 
    private static BoryaPetNetwork.WorldSkillsSyncPayload snapshot(MinecraftServer server) {
-      return new BoryaPetNetwork.WorldSkillsSyncPayload(WorldSkills.get().method_75(new class_2487(), server.method_30611()));
+      return new BoryaPetNetwork.WorldSkillsSyncPayload(WorldSkills.get().save(new CompoundTag(), server.method_30611()));
    }
 
-   public static void send(class_3222 player, MinecraftServer server) {
+   public static void send(ServerPlayer player, MinecraftServer server) {
       try {
          if (canReceive(player, server)) {
             ServerPlayNetworking.send(player, snapshot(server));
@@ -61,13 +61,13 @@ public final class WorldSkillsRelay {
 
    public static void tick(MinecraftServer server, boolean force, Map<UUID, Long> pending) {
       if (server != null) {
-         class_3218 level = server.method_30002();
+         ServerLevel level = server.method_30002();
          if (level != null && !pending.isEmpty()) {
-            long now = level.method_8510();
+            long now = level.getGameTime();
             each(pending.entrySet(), entry -> {
                if (now >= entry.getValue() && pending.remove(entry.getKey(), entry.getValue())) {
-                  class_3222 player = server.method_3760().method_14602(entry.getKey());
-                  if (player != null && !player.method_14239()) {
+                  ServerPlayer player = server.method_3760().getPlayer(entry.getKey());
+                  if (player != null && !player.hasDisconnected()) {
                      send(player, server);
                      AddonSkillsData addon = AddonSkillsData.get(server);
                      if (addon != null) {
@@ -80,7 +80,7 @@ public final class WorldSkillsRelay {
 
          if (force || server.method_3780() % 20 == 0) {
             BoryaPetNetwork.WorldSkillsSyncPayload[] view = new BoryaPetNetwork.WorldSkillsSyncPayload[1];
-            each(server.method_3760().method_14571(), player -> {
+            each(server.method_3760().getPlayers(), player -> {
                if (canReceive(player, server)) {
                   if (view[0] == null) {
                      view[0] = snapshot(server);

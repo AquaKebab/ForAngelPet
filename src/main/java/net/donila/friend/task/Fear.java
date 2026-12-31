@@ -6,23 +6,23 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.move.Terrain;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Sounds;
-import net.minecraft.class_1297;
-import net.minecraft.class_1301;
-import net.minecraft.class_1308;
-import net.minecraft.class_1657;
-import net.minecraft.class_2338;
-import net.minecraft.class_243;
-import net.minecraft.class_2680;
-import net.minecraft.class_2960;
-import net.minecraft.class_3532;
-import net.minecraft.class_5819;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 
 public final class Fear implements Task {
    static final int RANK = 3;
    static final double БЛИЗКО = 3.0;
    static final long ИСПУГ_НЕ_ЧАЩЕ = 600L;
    static final double ОТЛЕТЕЛА = 6.0;
-   private class_1297 испугалсяКого;
+   private Entity испугалсяКого;
    private long испугалсяВ = -1000L;
    static final double БЕЖАТЬ_ОТ = 6.0;
    static final double БЕЖАТЬ_ДО = 9.0;
@@ -35,7 +35,7 @@ public final class Fear implements Task {
    static final int ПЯТИТЬСЯ_ТИКОВ = 100;
    static final double ДАЛЕКО = 24.0;
    private Fear.Phase phase = Fear.Phase.DONE;
-   private class_1297 страшный;
+   private Entity страшный;
    private int left;
    private int trip = -1;
    private int прошло;
@@ -60,7 +60,7 @@ public final class Fear implements Task {
 
    @Override
    public boolean claims(BoryaEntity who) {
-      if (this.испугалсяКого != null && (!this.испугалсяКого.method_5805() || this.испугалсяКого.method_5739(who) > 6.0)) {
+      if (this.испугалсяКого != null && (!this.испугалсяКого.isAlive() || this.испугалсяКого.distanceTo(who) > 6.0)) {
          this.испугалсяКого = null;
       }
 
@@ -89,8 +89,8 @@ public final class Fear implements Task {
    @Override
    public void tick(BoryaEntity who) {
       if (this.phase != Fear.Phase.DONE) {
-         class_1297 он = this.страшный;
-         if (он != null && он.method_5805() && !он.method_31481() && !(он.method_5739(who) > 24.0) && !Threat.угроза(он)) {
+         Entity он = this.страшный;
+         if (он != null && он.isAlive() && !он.isRemoved() && !(он.distanceTo(who) > 24.0) && !Threat.угроза(он)) {
             this.прошло++;
             switch (this.phase) {
                case RUN:
@@ -105,14 +105,14 @@ public final class Fear implements Task {
                   }
                   break;
                case BACK:
-                  if (он.method_5739(who) >= 5.0 || this.прошло > 100 || !шагНазад(who, он)) {
+                  if (он.distanceTo(who) >= 5.0 || this.прошло > 100 || !шагНазад(who, он)) {
                      who.крадётся(false);
                      this.смотреть(who);
                   }
                   break;
                case WATCH:
                   who.eyes().смотреть(он);
-                  class_1297 рядом = страшный(who, 3.0);
+                  Entity рядом = страшный(who, 3.0);
                   if (рядом != null) {
                      this.страшный = рядом;
                      this.испугаться(who);
@@ -151,9 +151,9 @@ public final class Fear implements Task {
    }
 
    private void испугаться(BoryaEntity who) {
-      class_1297 он = this.страшный;
-      class_2960 вид = Lines.имя(он);
-      long сейчас = who.method_37908().method_8510();
+      Entity он = this.страшный;
+      Identifier вид = Lines.имя(он);
+      long сейчас = who.level().getGameTime();
       boolean тотЖеИспуг = он == this.испугалсяКого && сейчас - this.испугалсяВ < 600L;
       if (!тотЖеИспуг) {
          this.испугалсяКого = он;
@@ -162,7 +162,7 @@ public final class Fear implements Task {
 
       Lines.Фраза фраза = null;
       if (!тотЖеИспуг && !who.молчитБезТебя() && who.said().можно(вид, сейчас)) {
-         фраза = Lines.про(он, who.met(), who.method_59922());
+         фраза = Lines.про(он, who.met(), who.getRandom());
       }
 
       if (фраза != null && !фраза.пусто()) {
@@ -184,7 +184,7 @@ public final class Fear implements Task {
          who.крадётся(true);
          who.eyes().смотреть(он);
       } else {
-         class_2338 куда = this.куда(who, он);
+         BlockPos куда = this.куда(who, он);
          if (куда == null) {
             McFriend.LOGGER.info("Боря: бежать от {} некуда — смотрю отсюда", вид);
             this.смотреть(who);
@@ -201,7 +201,7 @@ public final class Fear implements Task {
 
    private void смотреть(BoryaEntity who) {
       this.phase = Fear.Phase.WATCH;
-      this.left = 100 + who.method_59922().method_43048(101);
+      this.left = 100 + who.getRandom().nextInt(101);
       this.trip = -1;
       who.безЛопаты(false);
       who.удирает(false);
@@ -228,27 +228,27 @@ public final class Fear implements Task {
       return this.trip >= 0 && who.trip() == this.trip;
    }
 
-   private class_2338 куда(BoryaEntity who, class_1297 он) {
-      class_2338 рядомСТобой = this.куда(who, он, true);
+   private BlockPos куда(BoryaEntity who, Entity он) {
+      BlockPos рядомСТобой = this.куда(who, он, true);
       return рядомСТобой != null ? рядомСТобой : this.куда(who, он, false);
    }
 
-   private class_2338 куда(BoryaEntity who, class_1297 он, boolean поводок) {
-      class_5819 жребий = who.method_59922();
-      Spots.Columns колонны = Spots.of(who.method_37908());
-      class_1657 игрок = игрок(who);
-      double прочьX = who.method_23317() - он.method_23317();
-      double прочьZ = who.method_23321() - он.method_23321();
-      double прочь = Math.hypot(прочьX, прочьZ) < 0.01 ? жребий.method_43058() * Math.PI * 2.0 : Math.atan2(прочьZ, прочьX);
+   private BlockPos куда(BoryaEntity who, Entity он, boolean поводок) {
+      RandomSource жребий = who.getRandom();
+      Spots.Columns колонны = Spots.of(who.level());
+      Player игрок = игрок(who);
+      double прочьX = who.getX() - он.getX();
+      double прочьZ = who.getZ() - он.getZ();
+      double прочь = Math.hypot(прочьX, прочьZ) < 0.01 ? жребий.nextDouble() * Math.PI * 2.0 : Math.atan2(прочьZ, прочьX);
 
       for (int попытка = 0; попытка < 24; попытка++) {
-         double угол = прочь + (жребий.method_43058() - 0.5) * Math.PI;
-         double даль = 6.0 + жребий.method_43058() * 3.0;
-         int x = class_3532.method_15357(who.method_23317() + Math.cos(угол) * даль);
-         int z = class_3532.method_15357(who.method_23321() + Math.sin(угол) * даль);
-         if (колонны.loaded(x, z) && (!поводок || игрок == null || !(Math.hypot(x + 0.5 - игрок.method_23317(), z + 0.5 - игрок.method_23321()) > 24.0))) {
-            class_2338 клетка = Spots.ground(who.method_37908(), x, z, who.method_31478(), 3, 3, who.method_17682());
-            if (клетка != null && !(class_243.method_24955(клетка).method_1022(он.method_19538()) < 6.0)) {
+         double угол = прочь + (жребий.nextDouble() - 0.5) * Math.PI;
+         double даль = 6.0 + жребий.nextDouble() * 3.0;
+         int x = Mth.floor(who.getX() + Math.cos(угол) * даль);
+         int z = Mth.floor(who.getZ() + Math.sin(угол) * даль);
+         if (колонны.loaded(x, z) && (!поводок || игрок == null || !(Math.hypot(x + 0.5 - игрок.getX(), z + 0.5 - игрок.getZ()) > 24.0))) {
+            BlockPos клетка = Spots.ground(who.level(), x, z, who.getBlockY(), 3, 3, who.getBbHeight());
+            if (клетка != null && !(Vec3.atBottomCenterOf(клетка).distanceTo(он.position()) < 6.0)) {
                return клетка;
             }
          }
@@ -257,13 +257,13 @@ public final class Fear implements Task {
       return null;
    }
 
-   private static class_1657 игрок(BoryaEntity who) {
-      return who.method_37908()
-         .method_8604(who.method_23317(), who.method_23318(), who.method_23321(), 64.0, entity -> class_1301.field_6155.test(entity) && entity.method_5805());
+   private static Player игрок(BoryaEntity who) {
+      return who.level()
+         .getNearestPlayer(who.getX(), who.getY(), who.getZ(), 64.0, entity -> EntitySelector.NO_SPECTATORS.test(entity) && entity.isAlive());
    }
 
-   static boolean шагНазад(BoryaEntity who, class_1297 он) {
-      if (!шагНазад(who, он.method_23317(), он.method_23321())) {
+   static boolean шагНазад(BoryaEntity who, Entity он) {
+      if (!шагНазад(who, он.getX(), он.getZ())) {
          return false;
       }
 
@@ -271,20 +271,20 @@ public final class Fear implements Task {
       return true;
    }
 
-   static boolean лицомК(BoryaEntity who, class_1297 он, class_2338 куда) {
-      double кX = он.method_23317() - who.method_23317();
-      double кZ = он.method_23321() - who.method_23321();
-      double идтиX = куда.method_10263() + 0.5 - who.method_23317();
-      double идтиZ = куда.method_10260() + 0.5 - who.method_23321();
+   static boolean лицомК(BoryaEntity who, Entity он, BlockPos куда) {
+      double кX = он.getX() - who.getX();
+      double кZ = он.getZ() - who.getZ();
+      double идтиX = куда.getX() + 0.5 - who.getX();
+      double идтиZ = куда.getZ() + 0.5 - who.getZ();
       double идти = Math.hypot(идтиX, идтиZ);
       if (!(Math.hypot(кX, кZ) < 0.01)
          && !(идти < 0.01)
-         && ровно(who, class_2338.method_49637(who.method_23317() + идтиX / идти * 0.8, who.method_23318(), who.method_23321() + идтиZ / идти * 0.8))) {
-         float лицом = (float)(class_3532.method_15349(кZ, кX) * 180.0F / (float)Math.PI) - 90.0F;
-         who.method_36456(лицом);
-         who.method_5636(лицом);
-         double sin = class_3532.method_15374(лицом * (float) (Math.PI / 180.0));
-         double cos = class_3532.method_15362(лицом * (float) (Math.PI / 180.0));
+         && ровно(who, BlockPos.containing(who.getX() + идтиX / идти * 0.8, who.getY(), who.getZ() + идтиZ / идти * 0.8))) {
+         float лицом = (float)(Mth.atan2(кZ, кX) * 180.0F / (float)Math.PI) - 90.0F;
+         who.setYRot(лицом);
+         who.setYBodyRot(лицом);
+         double sin = Mth.sin(лицом * (float) (Math.PI / 180.0));
+         double cos = Mth.cos(лицом * (float) (Math.PI / 180.0));
          who.ходом((float)((идтиZ * cos - идтиX * sin) / идти), (float)((идтиX * cos + идтиZ * sin) / идти), 0.35);
          who.eyes().смотреть(он);
          return true;
@@ -293,18 +293,18 @@ public final class Fear implements Task {
       }
    }
 
-   static void телом(BoryaEntity who, class_1297 он) {
-      double кX = он.method_23317() - who.method_23317();
-      double кZ = он.method_23321() - who.method_23321();
+   static void телом(BoryaEntity who, Entity он) {
+      double кX = он.getX() - who.getX();
+      double кZ = он.getZ() - who.getZ();
       if (!(Math.hypot(кX, кZ) < 0.01)) {
-         float лицом = (float)(class_3532.method_15349(кZ, кX) * 180.0F / (float)Math.PI) - 90.0F;
-         who.method_36456(лицом);
-         who.method_5636(лицом);
+         float лицом = (float)(Mth.atan2(кZ, кX) * 180.0F / (float)Math.PI) - 90.0F;
+         who.setYRot(лицом);
+         who.setYBodyRot(лицом);
       }
    }
 
-   static boolean шагНазад(BoryaEntity who, class_243 точка) {
-      if (!шагНазад(who, точка.field_1352, точка.field_1350)) {
+   static boolean шагНазад(BoryaEntity who, Vec3 точка) {
+      if (!шагНазад(who, точка.x, точка.z)) {
          return false;
       }
 
@@ -313,65 +313,65 @@ public final class Fear implements Task {
    }
 
    private static boolean шагНазад(BoryaEntity who, double отX, double отZ) {
-      double кX = отX - who.method_23317();
-      double кZ = отZ - who.method_23321();
+      double кX = отX - who.getX();
+      double кZ = отZ - who.getZ();
       double длина = Math.hypot(кX, кZ);
       if (длина < 0.01) {
          return false;
       }
 
-      class_2338 сзади = class_2338.method_49637(who.method_23317() - кX / длина * 0.8, who.method_23318(), who.method_23321() - кZ / длина * 0.8);
+      BlockPos сзади = BlockPos.containing(who.getX() - кX / длина * 0.8, who.getY(), who.getZ() - кZ / длина * 0.8);
       if (!ровно(who, сзади)) {
          return false;
       }
 
-      float лицом = (float)(class_3532.method_15349(кZ, кX) * 180.0F / (float)Math.PI) - 90.0F;
-      who.method_36456(лицом);
-      who.method_5636(лицом);
-      who.method_5962().method_6243(-0.3F, 0.0F);
+      float лицом = (float)(Mth.atan2(кZ, кX) * 180.0F / (float)Math.PI) - 90.0F;
+      who.setYRot(лицом);
+      who.setYBodyRot(лицом);
+      who.getMoveControl().strafe(-0.3F, 0.0F);
       return true;
    }
 
-   static void назадВПрыжке(BoryaEntity who, class_1297 он, class_2338 ноги) {
-      double кX = он.method_23317() - who.method_23317();
-      double кZ = он.method_23321() - who.method_23321();
+   static void назадВПрыжке(BoryaEntity who, Entity он, BlockPos ноги) {
+      double кX = он.getX() - who.getX();
+      double кZ = он.getZ() - who.getZ();
       double длина = Math.hypot(кX, кZ);
       if (!(длина < 0.01)) {
          for (double шаг : new double[]{0.8, 1.4}) {
-            if (!ровно(who, ноги, class_2338.method_49637(who.method_23317() - кX / длина * шаг, ноги.method_10264(), who.method_23321() - кZ / длина * шаг))) {
+            if (!ровно(who, ноги, BlockPos.containing(who.getX() - кX / длина * шаг, ноги.getY(), who.getZ() - кZ / длина * шаг))) {
                return;
             }
          }
 
-         who.method_18800(-кX / длина * 0.1, who.method_18798().field_1351, -кZ / длина * 0.1);
+         who.setDeltaMovement(-кX / длина * 0.1, who.getDeltaMovement().y, -кZ / длина * 0.1);
       }
    }
 
-   private static boolean ровно(BoryaEntity who, class_2338 клетка) {
-      return ровно(who, who.method_24515(), клетка);
+   private static boolean ровно(BoryaEntity who, BlockPos клетка) {
+      return ровно(who, who.blockPosition(), клетка);
    }
 
-   private static boolean ровно(BoryaEntity who, class_2338 ноги, class_2338 клетка) {
-      class_2680 здесь = who.method_37908().method_8320(ноги);
-      class_2680 там = who.method_37908().method_8320(клетка);
+   private static boolean ровно(BoryaEntity who, BlockPos ноги, BlockPos клетка) {
+      BlockState здесь = who.level().getBlockState(ноги);
+      BlockState там = who.level().getBlockState(клетка);
       if (!Terrain.wet(там) && !Terrain.climbable(там)) {
-         return !Terrain.standable(who.method_37908(), клетка, who.method_17682(), там)
+         return !Terrain.standable(who.level(), клетка, who.getBbHeight(), там)
             ? false
-            : клетка.method_10264() == ноги.method_10264()
-               && Math.abs(Terrain.footHeight(who.method_37908(), клетка, там) - Terrain.footHeight(who.method_37908(), ноги, здесь)) < 0.6;
+            : клетка.getY() == ноги.getY()
+               && Math.abs(Terrain.footHeight(who.level(), клетка, там) - Terrain.footHeight(who.level(), ноги, здесь)) < 0.6;
       } else {
          return false;
       }
    }
 
-   static class_1297 страшный(BoryaEntity who, double радиус) {
-      List<class_1308> рядом = who.method_37908()
-         .method_8390(class_1308.class, who.method_5829().method_1014(радиус), ктоx -> ктоx.method_5805() && Lines.боится(ктоx) && !Threat.угроза(ктоx));
-      class_1297 ближний = null;
+   static Entity страшный(BoryaEntity who, double радиус) {
+      List<Mob> рядом = who.level()
+         .getEntitiesOfClass(Mob.class, who.getBoundingBox().inflate(радиус), ктоx -> ктоx.isAlive() && Lines.боится(ктоx) && !Threat.угроза(ктоx));
+      Entity ближний = null;
       double ближе = радиус * радиус;
 
-      for (class_1308 кто : рядом) {
-         double даль = кто.method_5858(who);
+      for (Mob кто : рядом) {
+         double даль = кто.distanceToSqr(who);
          if (даль <= ближе) {
             ближе = даль;
             ближний = кто;

@@ -2,7 +2,7 @@ package net.donila.friend.move;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.class_2338;
+import net.minecraft.core.BlockPos;
 
 public record Route(List<Move> moves, boolean reached, int visited, boolean exhausted, int clipped) {
    public static final Route NONE = new Route(List.of(), false, 0, false, 0);
@@ -40,12 +40,12 @@ public record Route(List<Move> moves, boolean reached, int visited, boolean exha
       return this.moves.get(index);
    }
 
-   public class_2338 target(int index) {
+   public BlockPos target(int index) {
       return this.moves.get(index).to();
    }
 
-   public List<class_2338> positions() {
-      List<class_2338> points = new ArrayList<>(this.moves.size() + 1);
+   public List<BlockPos> positions() {
+      List<BlockPos> points = new ArrayList<>(this.moves.size() + 1);
       if (!this.moves.isEmpty()) {
          points.add(this.moves.get(0).from());
       }

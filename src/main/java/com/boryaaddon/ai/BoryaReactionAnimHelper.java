@@ -8,32 +8,32 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.face.Eyes;
-import net.minecraft.class_1267;
-import net.minecraft.class_1282;
-import net.minecraft.class_1294;
-import net.minecraft.class_1548;
-import net.minecraft.class_1657;
-import net.minecraft.class_1937;
-import net.minecraft.class_2246;
-import net.minecraft.class_2338;
-import net.minecraft.class_238;
-import net.minecraft.class_2398;
-import net.minecraft.class_243;
-import net.minecraft.class_2586;
-import net.minecraft.class_2609;
-import net.minecraft.class_2619;
-import net.minecraft.class_2680;
-import net.minecraft.class_2741;
-import net.minecraft.class_2818;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3417;
-import net.minecraft.class_3419;
-import net.minecraft.class_3924;
-import net.minecraft.class_5321;
-import net.minecraft.class_8103;
-import net.minecraft.class_8111;
-import net.minecraft.class_2338.class_2339;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.entity.JukeboxBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.block.entity.CampfireBlockEntity;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.core.BlockPos.MutableBlockPos;
 
 public final class BoryaReactionAnimHelper {
    public static final int EYE_NONE = 0;
@@ -330,13 +330,13 @@ public final class BoryaReactionAnimHelper {
    };
    private static final String[] CHAT_COZY_LINES = new String[]{"Ага, хорошо тут!", "Согласен, норм место.", "Давай чуть передохнём, я рядом."};
 
-   private static String[] pickPhilosophyLines(class_3218 var0) {
+   private static String[] pickPhilosophyLines(ServerLevel var0) {
       if (var0 != null) {
-         if (var0.method_27983().equals(class_1937.field_25180)) {
+         if (var0.dimension().equals(Level.NETHER)) {
             return NETHER_PHILOSOPHY_LINES;
          }
 
-         if (var0.method_27983().equals(class_1937.field_25181)) {
+         if (var0.dimension().equals(Level.END)) {
             return END_PHILOSOPHY_LINES;
          }
       }
@@ -351,17 +351,17 @@ public final class BoryaReactionAnimHelper {
       STATES.clear();
    }
 
-   public static void playEmote(BoryaEntity var0, class_3218 var1, int var2, int var3) {
+   public static void playEmote(BoryaEntity var0, ServerLevel var1, int var2, int var3) {
       if (var0 != null && var1 != null && !var0.погиб()) {
-         BoryaPetNetwork.broadcastEmote(var1, var0.method_5628(), var2, var3);
+         BoryaPetNetwork.broadcastEmote(var1, var0.getId(), var2, var3);
       }
    }
 
    public static void playEyeTrickSilent(BoryaEntity var0, int var1, float var2) {
-      if (var0 != null && var1 > 0 && var1 != 4 && !var0.погиб() && !var0.method_6113()) {
+      if (var0 != null && var1 > 0 && var1 != 4 && !var0.погиб() && !var0.isSleeping()) {
          try {
-            long var3 = var0.method_37908() != null ? var0.method_37908().method_8510() : 0L;
-            UUID var5 = var0.method_5667();
+            long var3 = var0.level() != null ? var0.level().getGameTime() : 0L;
+            UUID var5 = var0.getUUID();
             Long var6 = LAST_EYE_TRICK_TICK.get(var5);
             Integer var7 = LAST_EYE_TRICK_ID.get(var5);
             if (var6 != null && var3 >= var6) {
@@ -382,9 +382,9 @@ public final class BoryaReactionAnimHelper {
       }
    }
 
-   public static void onVictoryMoment(BoryaEntity var0, class_3218 var1, boolean var2) {
+   public static void onVictoryMoment(BoryaEntity var0, ServerLevel var1, boolean var2) {
       if (var0 != null && var1 != null && !var0.погиб()) {
-         BoryaReactionAnimHelper.ReactionState var3 = STATES.computeIfAbsent(var0.method_5667(), var0x -> new BoryaReactionAnimHelper.ReactionState());
+         BoryaReactionAnimHelper.ReactionState var3 = STATES.computeIfAbsent(var0.getUUID(), var0x -> new BoryaReactionAnimHelper.ReactionState());
          playEmote(var0, var1, 4, 48);
          playEyeTrickSilent(var0, 9, 2.8F);
          BoryaHumanBehaviorHelper.onVictory(var0, var1);
@@ -394,24 +394,24 @@ public final class BoryaReactionAnimHelper {
       }
    }
 
-   public static void tick(BoryaEntity var0, class_3218 var1) {
-      if (var0 != null && var1 != null && var0.method_5805() && !var0.погиб() && !var0.вОбмороке() && !var0.method_6113()) {
-         long var2 = var1.method_8510();
-         BoryaReactionAnimHelper.ReactionState var4 = STATES.computeIfAbsent(var0.method_5667(), var0x -> new BoryaReactionAnimHelper.ReactionState());
-         class_5321 var5 = var1.method_27983();
+   public static void tick(BoryaEntity var0, ServerLevel var1) {
+      if (var0 != null && var1 != null && var0.isAlive() && !var0.погиб() && !var0.вОбмороке() && !var0.isSleeping()) {
+         long var2 = var1.getGameTime();
+         BoryaReactionAnimHelper.ReactionState var4 = STATES.computeIfAbsent(var0.getUUID(), var0x -> new BoryaReactionAnimHelper.ReactionState());
+         ResourceKey var5 = var1.dimension();
          if (var4.lastDimension == null) {
             var4.lastDimension = var5;
             var4.nextIdleBanterTick = var2 + 1500L + RNG.nextInt(1400);
             var4.nextAmbientEyeTick = var2 + 120L + RNG.nextInt(140);
          } else if (!var4.lastDimension.equals(var5)) {
             var4.lastDimension = var5;
-            if (var5.equals(class_1937.field_25180)) {
+            if (var5.equals(Level.NETHER)) {
                playEmote(var0, var1, 5, 60);
                trySpeak(var0, var1, var4, "dim_nether", NETHER_ARRIVAL_LINES, "удивление", 6, 600L, 60L, nearestPlayerEye(var1, var0, 24.0), true);
-            } else if (var5.equals(class_1937.field_25181)) {
+            } else if (var5.equals(Level.END)) {
                playEmote(var0, var1, 5, 60);
                trySpeak(var0, var1, var4, "dim_end", END_ARRIVAL_LINES, "удивление", 6, 600L, 60L, nearestPlayerEye(var1, var0, 24.0), true);
-            } else if (var5.equals(class_1937.field_25179)) {
+            } else if (var5.equals(Level.OVERWORLD)) {
                playEmote(var0, var1, 9, 60);
                trySpeak(var0, var1, var4, "dim_over", OVERWORLD_RETURN_LINES, "радость", 9, 600L, 60L, nearestPlayerEye(var1, var0, 24.0), true);
             }
@@ -419,14 +419,14 @@ public final class BoryaReactionAnimHelper {
 
          if (!BoryaPetHelper.isAnyPetSessionActive(var0)) {
             if (!BoryaFriendAnimHelper.isActive(var0)) {
-               boolean var6 = (var0.method_5771() || var0.method_5809()) && !var0.method_6059(class_1294.field_5918);
+               boolean var6 = (var0.isInLava() || var0.isOnFire()) && !var0.hasEffect(MobEffects.FIRE_RESISTANCE);
                if (var6) {
                   var4.wasInDangerFire = true;
                   if (var2 >= var4.nextLavaVfxTick) {
                      var4.nextLavaVfxTick = var2 + 16L;
                      playEmote(var0, var1, 1, 30);
                      playEyeTrickSilent(var0, 16, 1.6F);
-                     var1.method_14199(class_2398.field_11251, var0.method_23317(), var0.method_23318() + 1.1, var0.method_23321(), 4, 0.25, 0.3, 0.25, 0.02);
+                     var1.sendParticles(ParticleTypes.SMOKE, var0.getX(), var0.getY() + 1.1, var0.getZ(), 4, 0.25, 0.3, 0.25, 0.02);
                   }
 
                   trySpeak(var0, var1, var4, "lava_panic", LAVA_PANIC_LINES, "страх", 16, 100L, 45L, nearestPlayerEye(var1, var0, 24.0), true);
@@ -437,20 +437,20 @@ public final class BoryaReactionAnimHelper {
                      trySpeak(var0, var1, var4, "fire_survived", FIRE_SURVIVED_LINES, "радость", 10, 200L, 65L, nearestPlayerEye(var1, var0, 20.0), false);
                   }
 
-                  if (!var0.method_5765() && !var0.method_24828() && !var0.method_5799() && !var0.method_6128()) {
-                     double var7 = var0.field_6017;
+                  if (!var0.isPassenger() && !var0.onGround() && !var0.isInWater() && !var0.isFallFlying()) {
+                     double var7 = var0.fallDistance;
                      if (var7 > var4.peakFallDist) {
                         var4.peakFallDist = var7;
                      }
 
-                     if (var7 >= 4.0 && var0.method_18798().field_1351 < -0.5 && !var4.wasAirFalling) {
+                     if (var7 >= 4.0 && var0.getDeltaMovement().y < -0.5 && !var4.wasAirFalling) {
                         var4.wasAirFalling = true;
                         playEmote(var0, var1, 13, 42);
                         playEyeTrickSilent(var0, 16, 2.2F);
                         trySpeak(var0, var1, var4, "fall_air", FALL_AIR_LINES, "страх", 16, 130L, 45L, null, true);
                      }
-                  } else if (var0.method_24828() || var0.method_5799()) {
-                     if (var4.wasAirFalling && var4.peakFallDist >= 5.2 && !var0.method_5799()) {
+                  } else if (var0.onGround() || var0.isInWater()) {
+                     if (var4.wasAirFalling && var4.peakFallDist >= 5.2 && !var0.isInWater()) {
                         playEmote(var0, var1, 14, 42);
                         trySpeak(var0, var1, var4, "hard_land", HARD_LAND_LINES, "грусть", 5, 180L, 60L, nearestPlayerEye(var1, var0, 18.0), false);
                      }
@@ -459,57 +459,57 @@ public final class BoryaReactionAnimHelper {
                      var4.peakFallDist = 0.0;
                   }
 
-                  if (var0.method_40071() && var2 >= var4.nextFreezeCheckTick) {
+                  if (var0.isFreezing() && var2 >= var4.nextFreezeCheckTick) {
                      var4.nextFreezeCheckTick = var2 + 20L;
                      playEmote(var0, var1, 2, 46);
                      playEyeTrickSilent(var0, 16, 2.0F);
                      trySpeak(var0, var1, var4, "freeze", FREEZE_LINES, "страх", 16, 180L, 65L, nearestPlayerEye(var1, var0, 20.0), true);
                   }
 
-                  boolean var14 = var0.method_5799();
+                  boolean var14 = var0.isInWater();
                   if (var14) {
                      var4.wasInWater = true;
-                  } else if (var4.wasInWater && var0.method_24828()) {
+                  } else if (var4.wasInWater && var0.onGround()) {
                      var4.wasInWater = false;
                      playEmote(var0, var1, 3, 40);
                      playEyeTrickSilent(var0, 14, 2.2F);
-                     var1.method_14199(class_2398.field_11202, var0.method_23317(), var0.method_23318() + 0.9, var0.method_23321(), 10, 0.35, 0.35, 0.35, 0.08);
-                     var1.method_8396(null, var0.method_24515(), class_3417.field_15042, class_3419.field_15254, 0.55F, 1.25F);
+                     var1.sendParticles(ParticleTypes.SPLASH, var0.getX(), var0.getY() + 0.9, var0.getZ(), 10, 0.35, 0.35, 0.35, 0.08);
+                     var1.playSound(null, var0.blockPosition(), SoundEvents.WOLF_SHAKE, SoundSource.NEUTRAL, 0.55F, 1.25F);
                      trySpeak(var0, var1, var4, "water_shake", WATER_SHAKE_LINES, "грусть", 14, 400L, 85L, nearestPlayerEye(var1, var0, 16.0), false);
                   }
 
                   if (var2 >= var4.nextPeriodicCheckTick) {
                      var4.nextPeriodicCheckTick = var2 + 20L;
-                     class_1657 var8 = findNearestPlayer(var1, var0, 20.0);
+                     Player var8 = findNearestPlayer(var1, var0, 20.0);
                      if (var8 != null) {
-                        if (var1.method_8407() != class_1267.field_5801 && var2 >= var4.nextCreeperScanTick) {
+                        if (var1.getDifficulty() != Difficulty.PEACEFUL && var2 >= var4.nextCreeperScanTick) {
                            var4.nextCreeperScanTick = var2 + 30L;
-                           class_238 var9 = var0.method_5829().method_1009(6.0, 3.0, 6.0);
+                           AABB var9 = var0.getBoundingBox().inflate(6.0, 3.0, 6.0);
 
-                           for (class_1548 var12 : var1.method_8390(
-                              class_1548.class, var9, var0x -> var0x != null && var0x.method_5805() && !var0x.method_31481()
+                           for (Creeper var12 : var1.getEntitiesOfClass(
+                              Creeper.class, var9, var0x -> var0x != null && var0x.isAlive() && !var0x.isRemoved()
                            )) {
-                              if (var12.method_7000() || var12.method_7007() > 0 || var12.method_5858(var0) <= 20.0) {
+                              if (var12.isIgnited() || var12.getSwellDir() > 0 || var12.distanceToSqr(var0) <= 20.0) {
                                  playEmote(var0, var1, 5, 48);
                                  playEyeTrickSilent(var0, 16, 2.5F);
-                                 trySpeak(var0, var1, var4, "creeper_alert", CREEPER_ALERT_LINES, "страх", 16, 170L, 45L, var12.method_33571(), true);
+                                 trySpeak(var0, var1, var4, "creeper_alert", CREEPER_ALERT_LINES, "страх", 16, 170L, 45L, var12.getEyePosition(), true);
                                  return;
                               }
                            }
                         }
 
-                        if (var0.method_6059(class_1294.field_5899) || var0.method_6059(class_1294.field_5920) || var0.method_6059(class_1294.field_5916)) {
+                        if (var0.hasEffect(MobEffects.POISON) || var0.hasEffect(MobEffects.WITHER) || var0.hasEffect(MobEffects.NAUSEA)) {
                            playEmote(var0, var1, 16, 46);
                            playEyeTrickSilent(var0, 12, 2.2F);
-                           trySpeak(var0, var1, var4, "poison", POISON_WITHER_LINES, "грусть", 12, 250L, 75L, var8.method_33571(), false);
-                        } else if (var0.method_6032() > 0.0F
-                           && var0.method_6032() <= var0.method_6063() * 0.32F
-                           && trySpeak(var0, var1, var4, "low_hp", LOW_HP_LINES, "страх", 16, 480L, 85L, var8.method_33571(), false)) {
+                           trySpeak(var0, var1, var4, "poison", POISON_WITHER_LINES, "грусть", 12, 250L, 75L, var8.getEyePosition(), false);
+                        } else if (var0.getHealth() > 0.0F
+                           && var0.getHealth() <= var0.getMaxHealth() * 0.32F
+                           && trySpeak(var0, var1, var4, "low_hp", LOW_HP_LINES, "страх", 16, 480L, 85L, var8.getEyePosition(), false)) {
                            playEmote(var0, var1, 5, 50);
                         } else {
                            try {
                               double var15 = var0.meters() != null ? var0.meters().value("сытость") : 10.0;
-                              if (var15 <= 2.8 && trySpeak(var0, var1, var4, "hungry", HUNGRY_LINES, "грусть", 12, 820L, 95L, var8.method_33571(), false)) {
+                              if (var15 <= 2.8 && trySpeak(var0, var1, var4, "hungry", HUNGRY_LINES, "грусть", 12, 820L, 95L, var8.getEyePosition(), false)) {
                                  playEmote(var0, var1, 10, 55);
                                  return;
                               }
@@ -519,7 +519,7 @@ public final class BoryaReactionAnimHelper {
                            if (!BoryaAfkAnimHelper.isPlayingAfkAnim(var0)) {
                               if (var2 >= var4.nextJukeboxScanTick) {
                                  var4.nextJukeboxScanTick = var2 + 100L;
-                                 var4.nearPlayingJukebox = hasPlayingJukeboxNearby(var1, var0.method_24515(), 9);
+                                 var4.nearPlayingJukebox = hasPlayingJukeboxNearby(var1, var0.blockPosition(), 9);
                               }
 
                               if (var4.nearPlayingJukebox) {
@@ -529,32 +529,32 @@ public final class BoryaReactionAnimHelper {
                                     playEyeTrickSilent(var0, 9, 3.2F);
                                  }
 
-                                 trySpeak(var0, var1, var4, "jukebox_dance", DANCE_MUSIC_LINES, "радость", 9, 650L, 95L, var8.method_33571(), false);
+                                 trySpeak(var0, var1, var4, "jukebox_dance", DANCE_MUSIC_LINES, "радость", 9, 650L, 95L, var8.getEyePosition(), false);
                               } else if (!CoreBugFixHooks.isAiChatMuteScriptedSpeech()) {
-                                 if (var1.method_27983().equals(class_1937.field_25179)) {
-                                    boolean var16 = var1.method_8311(var0.method_24515().method_10084());
+                                 if (var1.dimension().equals(Level.OVERWORLD)) {
+                                    boolean var16 = var1.canSeeSky(var0.blockPosition().above());
                                     if (var16) {
-                                       if (var1.method_8546()) {
-                                          if (trySpeak(var0, var1, var4, "thunder", THUNDER_LINES, "страх", 16, 1200L, 95L, var8.method_33571(), false)) {
+                                       if (var1.isThundering()) {
+                                          if (trySpeak(var0, var1, var4, "thunder", THUNDER_LINES, "страх", 16, 1200L, 95L, var8.getEyePosition(), false)) {
                                              playEmote(var0, var1, 5, 50);
                                              return;
                                           }
-                                       } else if (var1.method_8520(var0.method_24515().method_10084())
-                                          && trySpeak(var0, var1, var4, "rain", RAIN_LINES, "грусть", 14, 1400L, 95L, var8.method_33571(), false)) {
+                                       } else if (var1.isRainingAt(var0.blockPosition().above())
+                                          && trySpeak(var0, var1, var4, "rain", RAIN_LINES, "грусть", 14, 1400L, 95L, var8.getEyePosition(), false)) {
                                           playEmote(var0, var1, 2, 50);
                                           return;
                                        }
-                                    } else if (var1.method_8419()
-                                       && var0.method_24515().method_10264() >= 56
+                                    } else if (var1.isRaining()
+                                       && var0.blockPosition().getY() >= 56
                                        && trySpeak(
-                                          var0, var1, var4, "cozy_rain_indoors", COZY_RAIN_INDOORS_LINES, "радость", 7, 1500L, 95L, var8.method_33571(), false
+                                          var0, var1, var4, "cozy_rain_indoors", COZY_RAIN_INDOORS_LINES, "радость", 7, 1500L, 95L, var8.getEyePosition(), false
                                        )) {
                                        playEmote(var0, var1, 9, 55);
-                                       var1.method_14199(
-                                          class_2398.field_11201,
-                                          var0.method_23317(),
-                                          var0.method_23318() + 1.9,
-                                          var0.method_23321(),
+                                       var1.sendParticles(
+                                          ParticleTypes.HEART,
+                                          var0.getX(),
+                                          var0.getY() + 1.9,
+                                          var0.getZ(),
                                           2,
                                           0.25,
                                           0.15,
@@ -567,19 +567,19 @@ public final class BoryaReactionAnimHelper {
 
                                  if (var2 >= var4.nextCozyScanTick) {
                                     var4.nextCozyScanTick = var2 + 80L;
-                                    var4.nearWarmHearth = hasWarmCozyBlockNearby(var1, var0.method_24515(), 4);
+                                    var4.nearWarmHearth = hasWarmCozyBlockNearby(var1, var0.blockPosition(), 4);
                                  }
 
-                                 if (var4.nearWarmHearth && var0.method_5858(var8) <= 100.0 && !CoreBugFixHooks.isPhase8ExclusiveActive(var0)) {
-                                    if (!hasWarmCozyBlockNearby(var1, var0.method_24515(), 4)) {
+                                 if (var4.nearWarmHearth && var0.distanceToSqr(var8) <= 100.0 && !CoreBugFixHooks.isPhase8ExclusiveActive(var0)) {
+                                    if (!hasWarmCozyBlockNearby(var1, var0.blockPosition(), 4)) {
                                        var4.nearWarmHearth = false;
-                                    } else if (trySpeak(var0, var1, var4, "cozy_fire", COZY_FIRE_LINES, "радость", 7, 1800L, 95L, var8.method_33571(), false)) {
+                                    } else if (trySpeak(var0, var1, var4, "cozy_fire", COZY_FIRE_LINES, "радость", 7, 1800L, 95L, var8.getEyePosition(), false)) {
                                        playEmote(var0, var1, 9, 58);
-                                       var1.method_14199(
-                                          class_2398.field_11201,
-                                          var0.method_23317(),
-                                          var0.method_23318() + 1.9,
-                                          var0.method_23321(),
+                                       var1.sendParticles(
+                                          ParticleTypes.HEART,
+                                          var0.getX(),
+                                          var0.getY() + 1.9,
+                                          var0.getZ(),
                                           2,
                                           0.25,
                                           0.15,
@@ -590,17 +590,17 @@ public final class BoryaReactionAnimHelper {
                                     }
                                  }
 
-                                 if (var1.method_27983().equals(class_1937.field_25179)
-                                    && var0.method_24515().method_10264() <= 20
-                                    && !var1.method_8311(var0.method_24515().method_10084())
-                                    && var1.method_22339(var0.method_24515()) <= 7
-                                    && trySpeak(var0, var1, var4, "deep_cave", DEEP_CAVE_LINES, "вопрос", 15, 1800L, 100L, var8.method_33571(), false)) {
+                                 if (var1.dimension().equals(Level.OVERWORLD)
+                                    && var0.blockPosition().getY() <= 20
+                                    && !var1.canSeeSky(var0.blockPosition().above())
+                                    && var1.getMaxLocalRawBrightness(var0.blockPosition()) <= 7
+                                    && trySpeak(var0, var1, var4, "deep_cave", DEEP_CAVE_LINES, "вопрос", 15, 1800L, 100L, var8.getEyePosition(), false)) {
                                     playEmote(var0, var1, 7, 55);
                                  } else {
-                                    if (var1.method_27983().equals(class_1937.field_25179)) {
-                                       long var17 = var1.method_8532() % 24000L;
-                                       if (var17 >= 11700L && var17 <= 13100L && var1.method_8311(var0.method_24515().method_10084())) {
-                                          if (trySpeak(var0, var1, var4, "sunset_cozy", SUNSET_COZY_LINES, "радость", 9, 2600L, 95L, var8.method_33571(), false)
+                                    if (var1.dimension().equals(Level.OVERWORLD)) {
+                                       long var17 = var1.getDayTime() % 24000L;
+                                       if (var17 >= 11700L && var17 <= 13100L && var1.canSeeSky(var0.blockPosition().above())) {
+                                          if (trySpeak(var0, var1, var4, "sunset_cozy", SUNSET_COZY_LINES, "радость", 9, 2600L, 95L, var8.getEyePosition(), false)
                                              )
                                            {
                                              playEmote(var0, var1, 7, 55);
@@ -608,25 +608,25 @@ public final class BoryaReactionAnimHelper {
                                           }
                                        } else if (var17 >= 14500L
                                           && var17 <= 21500L
-                                          && !var1.method_8419()
-                                          && var1.method_8311(var0.method_24515().method_10084())
+                                          && !var1.isRaining()
+                                          && var1.canSeeSky(var0.blockPosition().above())
                                           && trySpeak(
-                                             var0, var1, var4, "starry_night", STARRY_NIGHT_LINES, "спокойно", 0, 2600L, 95L, var8.method_33571(), false
+                                             var0, var1, var4, "starry_night", STARRY_NIGHT_LINES, "спокойно", 0, 2600L, 95L, var8.getEyePosition(), false
                                           )) {
                                           playEmote(var0, var1, 7, 55);
                                           return;
                                        }
 
                                        int var22 = var17 < 23400L && var17 >= 1400L ? (var17 >= 12600L ? 2 : 1) : 0;
-                                       if (var4.lastDayPhase != -1 && var4.lastDayPhase != var22 && var1.method_8311(var0.method_24515().method_10084())) {
+                                       if (var4.lastDayPhase != -1 && var4.lastDayPhase != var22 && var1.canSeeSky(var0.blockPosition().above())) {
                                           if (var22 != 0 || var17 < 23400L && var17 >= 1400L) {
                                              if (var22 == 2 && var17 >= 12600L && var17 <= 14500L) {
                                                 playEmote(var0, var1, 11, 60);
-                                                trySpeak(var0, var1, var4, "night", NIGHT_LINES, "спокойно", 2, 2800L, 320L, var8.method_33571(), false);
+                                                trySpeak(var0, var1, var4, "night", NIGHT_LINES, "спокойно", 2, 2800L, 320L, var8.getEyePosition(), false);
                                              }
                                           } else {
                                              playEmote(var0, var1, 9, 60);
-                                             trySpeak(var0, var1, var4, "morning", MORNING_LINES, "радость", 9, 2800L, 320L, var8.method_33571(), false);
+                                             trySpeak(var0, var1, var4, "morning", MORNING_LINES, "радость", 9, 2800L, 320L, var8.getEyePosition(), false);
                                           }
                                        }
 
@@ -636,10 +636,10 @@ public final class BoryaReactionAnimHelper {
                                     if (var2 >= var4.nextAmbientEyeTick) {
                                        var4.nextAmbientEyeTick = var2 + 500L + RNG.nextInt(320);
                                        if (var0.bubble() == null || !var0.bubble().говорит()) {
-                                          int var18 = var1.method_22339(var0.method_24515());
+                                          int var18 = var1.getMaxLocalRawBrightness(var0.blockPosition());
                                           if (var18 <= 5) {
                                              playEyeTrickSilent(var0, 15, 2.0F);
-                                          } else if (var1.method_8520(var0.method_24515().method_10084())) {
+                                          } else if (var1.isRainingAt(var0.blockPosition().above())) {
                                              playEyeTrickSilent(var0, 14, 2.0F);
                                           } else {
                                              int[] var20 = new int[]{1, 9};
@@ -648,19 +648,19 @@ public final class BoryaReactionAnimHelper {
                                        }
                                     }
 
-                                    if (var2 >= var4.nextIdleBanterTick && !CoreBugFixHooks.isPhase8ExclusiveActive(var0) && var0.method_5858(var8) <= 130.0) {
+                                    if (var2 >= var4.nextIdleBanterTick && !CoreBugFixHooks.isPhase8ExclusiveActive(var0) && var0.distanceToSqr(var8) <= 130.0) {
                                        var4.nextIdleBanterTick = var2 + 3600L + RNG.nextInt(2400);
                                        int var19 = RNG.nextInt(100);
                                        if (var19 < 35) {
                                           playEmote(var0, var1, 7, 52);
                                           trySpeak(
-                                             var0, var1, var4, "philosophy", pickPhilosophyLines(var1), "спокойно", 0, 2800L, 320L, var8.method_33571(), false
+                                             var0, var1, var4, "philosophy", pickPhilosophyLines(var1), "спокойно", 0, 2800L, 320L, var8.getEyePosition(), false
                                           );
                                        } else if (var19 < 62
-                                          && var1.method_27983().equals(class_1937.field_25179)
-                                          && var1.method_8311(var0.method_24515().method_10084())) {
+                                          && var1.dimension().equals(Level.OVERWORLD)
+                                          && var1.canSeeSky(var0.blockPosition().above())) {
                                           playEmote(var0, var1, 9, 50);
-                                          trySpeak(var0, var1, var4, "biome_cozy", BIOME_COZY_LINES, "радость", 9, 2800L, 320L, var8.method_33571(), false);
+                                          trySpeak(var0, var1, var4, "biome_cozy", BIOME_COZY_LINES, "радость", 9, 2800L, 320L, var8.getEyePosition(), false);
                                        } else {
                                           int[] var21 = new int[]{9, 6, 7, 15};
                                           int[] var23 = new int[]{0, 9, 1, 9};
@@ -676,7 +676,7 @@ public final class BoryaReactionAnimHelper {
                                              var23[var24],
                                              2800L,
                                              320L,
-                                             var8.method_33571(),
+                                             var8.getEyePosition(),
                                              false
                                           );
                                        }
@@ -693,36 +693,36 @@ public final class BoryaReactionAnimHelper {
       }
    }
 
-   public static void onHurt(BoryaEntity var0, class_3218 var1, class_1282 var2, float var3) {
+   public static void onHurt(BoryaEntity var0, ServerLevel var1, DamageSource var2, float var3) {
       if (var0 != null && var1 != null && var2 != null && !(var3 <= 0.0F) && !var0.погиб() && !var0.вОбмороке()) {
-         if (var2.method_5529() instanceof class_3222) {
+         if (var2.getEntity() instanceof ServerPlayer) {
             playEmote(var0, var1, 14, 32);
             playEyeTrickSilent(var0, 13, 2.0F);
          } else {
-            BoryaReactionAnimHelper.ReactionState var4 = STATES.computeIfAbsent(var0.method_5667(), var0x -> new BoryaReactionAnimHelper.ReactionState());
-            class_243 var5 = nearestPlayerEye(var1, var0, 22.0);
-            if (var2.method_49708(class_8111.field_42338) || var2.method_49708(class_8111.field_42335) || var2.method_49708(class_8111.field_42337)) {
+            BoryaReactionAnimHelper.ReactionState var4 = STATES.computeIfAbsent(var0.getUUID(), var0x -> new BoryaReactionAnimHelper.ReactionState());
+            Vec3 var5 = nearestPlayerEye(var1, var0, 22.0);
+            if (var2.is(DamageTypes.LAVA) || var2.is(DamageTypes.IN_FIRE) || var2.is(DamageTypes.ON_FIRE)) {
                playEmote(var0, var1, 1, 44);
                trySpeak(var0, var1, var4, "lava_panic", LAVA_PANIC_LINES, "страх", 16, 95L, 45L, var5, true);
-            } else if (var2.method_49708(class_8111.field_42339)) {
+            } else if (var2.is(DamageTypes.HOT_FLOOR)) {
                playEmote(var0, var1, 1, 36);
                trySpeak(var0, var1, var4, "magma", MAGMA_LINES, "страх", 5, 150L, 55L, var5, true);
-            } else if (var2.method_49708(class_8111.field_42344) || var2.method_49708(class_8111.field_42353)) {
+            } else if (var2.is(DamageTypes.CACTUS) || var2.is(DamageTypes.SWEET_BERRY_BUSH)) {
                playEmote(var0, var1, 14, 34);
                trySpeak(var0, var1, var4, "cactus_berry", CACTUS_BERRY_LINES, "грусть", 5, 150L, 55L, var5, false);
-            } else if (var2.method_49708(class_8111.field_42342) || var2.method_49708(class_8111.field_42340)) {
+            } else if (var2.is(DamageTypes.DROWN) || var2.is(DamageTypes.IN_WALL)) {
                playEmote(var0, var1, 16, 40);
                trySpeak(var0, var1, var4, "drown_wall", DROWN_SUFFOCATE_LINES, "страх", 16, 130L, 50L, var5, true);
-            } else if (var2.method_49708(class_8111.field_42354)) {
+            } else if (var2.is(DamageTypes.FREEZE)) {
                playEmote(var0, var1, 2, 44);
                trySpeak(var0, var1, var4, "freeze", FREEZE_LINES, "страх", 16, 150L, 55L, var5, true);
-            } else if (var2.method_48789(class_8103.field_42250) && var3 >= 2.5F) {
+            } else if (var2.is(DamageTypeTags.IS_FALL) && var3 >= 2.5F) {
                playEmote(var0, var1, 14, 40);
                trySpeak(var0, var1, var4, "hard_land", HARD_LAND_LINES, "грусть", 5, 150L, 55L, var5, false);
-            } else if (var2.method_48789(class_8103.field_42249)) {
+            } else if (var2.is(DamageTypeTags.IS_EXPLOSION)) {
                playEmote(var0, var1, 5, 55);
                playEyeTrickSilent(var0, 16, 2.5F);
-            } else if (!var2.method_49708(class_8111.field_42349) && !var2.method_49708(class_8111.field_42350)) {
+            } else if (!var2.is(DamageTypes.MAGIC) && !var2.is(DamageTypes.WITHER)) {
                playEmote(var0, var1, 14, 28);
                playEyeTrickSilent(var0, 5, 1.4F);
             } else {
@@ -825,18 +825,18 @@ public final class BoryaReactionAnimHelper {
       return var0.contains("пошевели уш") || var0.contains("ушками") || var0.contains("подмигни");
    }
 
-   public static void tryHandleSocialChat(class_3218 var0, class_3222 var1, String var2) {
+   public static void tryHandleSocialChat(ServerLevel var0, ServerPlayer var1, String var2) {
       if (var0 != null && var1 != null && var2 != null) {
          BoryaEntity var3 = BoryaCookingHelper.findNearestBorya(var0, var1, 24.0);
          if (var3 != null && !var3.погиб() && !var3.вОбмороке()) {
-            BoryaReactionAnimHelper.ReactionState var4 = STATES.computeIfAbsent(var3.method_5667(), var0x -> new BoryaReactionAnimHelper.ReactionState());
-            class_243 var5 = var1.method_33571();
+            BoryaReactionAnimHelper.ReactionState var4 = STATES.computeIfAbsent(var3.getUUID(), var0x -> new BoryaReactionAnimHelper.ReactionState());
+            Vec3 var5 = var1.getEyePosition();
             if (isPhilosophyChat(var2)) {
                playEmote(var3, var0, 7, 65);
                speakNonRepeating(var3, var4, "philosophy", pickPhilosophyLines(var0), "спокойно", 0, var5);
             } else if (isCozyChat(var2)) {
                playEmote(var3, var0, 9, 60);
-               var0.method_14199(class_2398.field_11201, var3.method_23317(), var3.method_23318() + 1.9, var3.method_23321(), 4, 0.3, 0.2, 0.3, 0.02);
+               var0.sendParticles(ParticleTypes.HEART, var3.getX(), var3.getY() + 1.9, var3.getZ(), 4, 0.3, 0.2, 0.3, 0.02);
                speakNonRepeating(var3, var4, "chat_cozy", CHAT_COZY_LINES, "радость", 9, var5);
             } else if (isEarsChat(var2)) {
                playEmote(var3, var0, 12, 70);
@@ -849,7 +849,7 @@ public final class BoryaReactionAnimHelper {
                speakNonRepeating(var3, var4, "chat_how", CHAT_HOW_ARE_YOU_LINES, "радость", 9, var5);
             } else if (isPraiseChat(var2)) {
                playEmote(var3, var0, 4, 60);
-               var0.method_14199(class_2398.field_11201, var3.method_23317(), var3.method_23318() + 1.9, var3.method_23321(), 5, 0.35, 0.25, 0.35, 0.02);
+               var0.sendParticles(ParticleTypes.HEART, var3.getX(), var3.getY() + 1.9, var3.getZ(), 5, 0.35, 0.25, 0.35, 0.02);
                speakNonRepeating(var3, var4, "chat_praise", CHAT_PRAISE_LINES, "радость", 9, var5);
             } else if (isGoodnightChat(var2)) {
                playEmote(var3, var0, 11, 65);
@@ -861,7 +861,7 @@ public final class BoryaReactionAnimHelper {
 
    private static boolean trySpeak(
       BoryaEntity var0,
-      class_3218 var1,
+      ServerLevel var1,
       BoryaReactionAnimHelper.ReactionState var2,
       String var3,
       String[] var4,
@@ -869,10 +869,10 @@ public final class BoryaReactionAnimHelper {
       int var6,
       long var7,
       long var9,
-      class_243 var11,
+      Vec3 var11,
       boolean var12
    ) {
-      long var13 = var1.method_8510();
+      long var13 = var1.getGameTime();
       long var15 = var2.categoryCooldown.getOrDefault(var3, 0L);
       if (var13 < var15) {
          return false;
@@ -898,7 +898,7 @@ public final class BoryaReactionAnimHelper {
    }
 
    private static void speakNonRepeating(
-      BoryaEntity var0, BoryaReactionAnimHelper.ReactionState var1, String var2, String[] var3, String var4, int var5, class_243 var6
+      BoryaEntity var0, BoryaReactionAnimHelper.ReactionState var1, String var2, String[] var3, String var4, int var5, Vec3 var6
    ) {
       if (var3 != null && var3.length != 0) {
          int var7 = var1.lastLineIdx.getOrDefault(var2, -1);
@@ -912,33 +912,33 @@ public final class BoryaReactionAnimHelper {
       }
    }
 
-   private static class_1657 findNearestPlayer(class_3218 var0, BoryaEntity var1, double var2) {
-      return var0.method_18460(var1, var2);
+   private static Player findNearestPlayer(ServerLevel var0, BoryaEntity var1, double var2) {
+      return var0.getNearestPlayer(var1, var2);
    }
 
-   private static class_243 nearestPlayerEye(class_3218 var0, BoryaEntity var1, double var2) {
-      class_1657 var4 = var0.method_18460(var1, var2);
-      return var4 == null ? null : var4.method_33571();
+   private static Vec3 nearestPlayerEye(ServerLevel var0, BoryaEntity var1, double var2) {
+      Player var4 = var0.getNearestPlayer(var1, var2);
+      return var4 == null ? null : var4.getEyePosition();
    }
 
-   private static boolean hasPlayingJukeboxNearby(class_3218 var0, class_2338 var1, int var2) {
-      int var3 = var1.method_10263() - var2 >> 4;
-      int var4 = var1.method_10263() + var2 >> 4;
-      int var5 = var1.method_10260() - var2 >> 4;
-      int var6 = var1.method_10260() + var2 >> 4;
+   private static boolean hasPlayingJukeboxNearby(ServerLevel var0, BlockPos var1, int var2) {
+      int var3 = var1.getX() - var2 >> 4;
+      int var4 = var1.getX() + var2 >> 4;
+      int var5 = var1.getZ() - var2 >> 4;
+      int var6 = var1.getZ() + var2 >> 4;
       int var7 = var2 * var2;
 
       for (int var8 = var3; var8 <= var4; var8++) {
          for (int var9 = var5; var9 <= var6; var9++) {
-            class_2818 var10 = var0.method_14178().method_21730(var8, var9);
+            LevelChunk var10 = var0.getChunkSource().getChunkNow(var8, var9);
             if (var10 != null) {
-               for (class_2586 var12 : var10.method_12214().values()) {
-                  if (var12 instanceof class_2619 var13) {
-                     class_2338 var14 = var12.method_11016();
-                     if (Math.abs(var14.method_10264() - var1.method_10264()) <= 4) {
-                        int var15 = var14.method_10263() - var1.method_10263();
-                        int var16 = var14.method_10260() - var1.method_10260();
-                        if (var15 * var15 + var16 * var16 <= var7 && var13.method_60784() != null && var13.method_60784().method_60754()) {
+               for (BlockEntity var12 : var10.getBlockEntities().values()) {
+                  if (var12 instanceof JukeboxBlockEntity var13) {
+                     BlockPos var14 = var12.getBlockPos();
+                     if (Math.abs(var14.getY() - var1.getY()) <= 4) {
+                        int var15 = var14.getX() - var1.getX();
+                        int var16 = var14.getZ() - var1.getZ();
+                        if (var15 * var15 + var16 * var16 <= var7 && var13.getSongPlayer() != null && var13.getSongPlayer().isPlaying()) {
                            return true;
                         }
                      }
@@ -951,34 +951,34 @@ public final class BoryaReactionAnimHelper {
       return false;
    }
 
-   private static boolean hasWarmCozyBlockNearby(class_3218 var0, class_2338 var1, int var2) {
+   private static boolean hasWarmCozyBlockNearby(ServerLevel var0, BlockPos var1, int var2) {
       int var3 = Math.min(var2, 4);
       if (CoreBugFixHooks.hasBlockEntityNearby(var0, var1, var3, 1, 2, var0x -> {
-         if (!(var0x instanceof class_3924) && !(var0x instanceof class_2609)) {
+         if (!(var0x instanceof CampfireBlockEntity) && !(var0x instanceof AbstractFurnaceBlockEntity)) {
             return false;
          }
 
-         class_2680 var1x = var0x.method_11010();
-         return var1x.method_28498(class_2741.field_12548) && Boolean.TRUE.equals(var1x.method_11654(class_2741.field_12548));
+         BlockState var1x = var0x.getBlockState();
+         return var1x.hasProperty(BlockStateProperties.LIT) && Boolean.TRUE.equals(var1x.getValue(BlockStateProperties.LIT));
       })) {
          return true;
       }
 
-      class_2339 var4 = new class_2339();
+      MutableBlockPos var4 = new MutableBlockPos();
 
       for (int var5 = -var3; var5 <= var3; var5++) {
          for (int var6 = -1; var6 <= 1; var6++) {
             for (int var7 = -var3; var7 <= var3; var7++) {
-               var4.method_10103(var1.method_10263() + var5, var1.method_10264() + var6, var1.method_10260() + var7);
-               if (var0.method_8477(var4)) {
-                  class_2680 var8 = var0.method_8320(var4);
-                  if (var8.method_27852(class_2246.field_10036) || var8.method_27852(class_2246.field_22089)) {
+               var4.set(var1.getX() + var5, var1.getY() + var6, var1.getZ() + var7);
+               if (var0.isLoaded(var4)) {
+                  BlockState var8 = var0.getBlockState(var4);
+                  if (var8.is(Blocks.FIRE) || var8.is(Blocks.SOUL_FIRE)) {
                      return true;
                   }
 
-                  if ((var8.method_27852(class_2246.field_17350) || var8.method_27852(class_2246.field_23860))
-                     && var8.method_28498(class_2741.field_12548)
-                     && Boolean.TRUE.equals(var8.method_11654(class_2741.field_12548))) {
+                  if ((var8.is(Blocks.CAMPFIRE) || var8.is(Blocks.SOUL_CAMPFIRE))
+                     && var8.hasProperty(BlockStateProperties.LIT)
+                     && Boolean.TRUE.equals(var8.getValue(BlockStateProperties.LIT))) {
                      return true;
                   }
                }
@@ -998,7 +998,7 @@ public final class BoryaReactionAnimHelper {
       boolean wasAirFalling = false;
       double peakFallDist = 0.0;
       int lastDayPhase = -1;
-      class_5321<class_1937> lastDimension = null;
+      ResourceKey<Level> lastDimension = null;
       long nextIdleBanterTick = 0L;
       long nextAmbientEyeTick = 0L;
       long nextJukeboxScanTick = 0L;

@@ -23,18 +23,18 @@ import net.donila.friend.home.HomeEvents;
 import net.donila.friend.home.HomeGuess;
 import net.donila.friend.home.Structures;
 import net.donila.friend.task.Enemies;
-import net.minecraft.class_1297;
-import net.minecraft.class_1299;
-import net.minecraft.class_1321;
-import net.minecraft.class_1420;
-import net.minecraft.class_1472;
-import net.minecraft.class_1496;
-import net.minecraft.class_1959;
-import net.minecraft.class_2338;
-import net.minecraft.class_2960;
-import net.minecraft.class_3989;
-import net.minecraft.class_5819;
-import net.minecraft.class_7923;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ambient.Bat;
+import net.minecraft.world.entity.animal.sheep.Sheep;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
+import net.minecraft.util.RandomSource;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public final class Lines {
    private static final String МУРЧИТ = "мурчит";
@@ -86,141 +86,141 @@ public final class Lines {
       "нарочно",
       "случайно"
    );
-   private static final class_2960 ТОРГОВЕЦ = class_2960.method_60656("wandering_trader");
-   public static final class_2960 СОЛНЦЕ = McFriend.id("sun");
-   public static final class_2960 ЛУНА = McFriend.id("moon");
-   public static final class_2960 МЫСЛЬ = McFriend.id("thought");
-   public static final class_2960 УСТАВИЛСЯ = McFriend.id("stare");
-   public static final class_2960 РЫБА_В_ДЕЛЕ = McFriend.id("fish_in");
-   public static final class_2960 ВЗРЫВ = McFriend.id("boom");
-   public static final class_2960 МОЛНИЯ = McFriend.id("lightning");
-   public static final class_2960 СПРЯТАЛСЯ = McFriend.id("lightning_hid");
-   public static final class_2960 КРОВАТЬ = McFriend.id("lightning_bed");
-   public static final class_2960 ФИТИЛЬ = McFriend.id("fuse");
-   public static final class_2960 ПОСЛЕ_ФИТИЛЯ = McFriend.id("fuse_after");
-   public static final class_2960 ПЕРЕД_ВОДОЙ = McFriend.id("water_before");
-   public static final class_2960 ПЛЮХ = McFriend.id("water_in");
-   public static final class_2960 ВЫЛЕЗ = McFriend.id("water_out");
-   public static final class_2960 ДОМ_НАЧАЛ = McFriend.id("home_start");
-   public static final class_2960 ДОМОЙ_ИДУ = McFriend.id("go_home");
-   public static final class_2960 ДОМОЙ_ЗЛОЙ = McFriend.id("go_home_angry");
-   public static final class_2960 ДОМОЙ_БЕЗ_СИЛ = McFriend.id("go_home_tired");
-   public static final class_2960 ПЕРВАЯ_ФРАЗА = McFriend.id("first_meet");
-   public static final class_2960 ДОМ_ПОЧТИ = McFriend.id("home_almost");
-   public static final class_2960 ДОМ_СТАЛ = McFriend.id("home_done");
-   public static final class_2960 ДОЖДЬ_НАЧАЛСЯ = McFriend.id("rain_start");
-   public static final class_2960 ДОЖДЬ_БЕЖИТ = McFriend.id("rain_run");
-   public static final class_2960 ДОЖДЬ_УКРЫЛСЯ = McFriend.id("rain_hid");
-   public static final class_2960 ДОЖДЬ_ДОМА = McFriend.id("rain_home");
-   public static final class_2960 ДОЖДЬ_НЕГДЕ = McFriend.id("rain_none");
-   public static final class_2960 ДОЖДЬ_ЖДЁТ = McFriend.id("rain_wait");
-   public static final class_2960 ДОЖДЬ_КОНЧИЛСЯ = McFriend.id("rain_end");
-   public static final class_2960 СНЕГ = McFriend.id("snow");
-   public static final class_2960 СПОКОЙНОЙ_НОЧИ = McFriend.id("goodnight");
-   public static final class_2960 ЖИТЕЛЬ_В_КРОВАТИ = McFriend.id("bed_villager");
-   public static final class_2960 ЖИТЕЛЬ_В_ЧУЖОЙ = McFriend.id("bed_villager_other");
-   public static final class_2960 ВСТАЛ_ЗА_ТОБОЙ = McFriend.id("bed_follow_up");
-   public static final class_2960 УСТАЛ = McFriend.id("tired");
-   public static final class_2960 ЖДУ_НОЧИ = McFriend.id("tired_wait");
-   public static final class_2960 БЕЗ_СИЛ = McFriend.id("no_strength");
-   public static final class_2960 НЕ_ПОЙДУ = McFriend.id("refuse_order");
-   public static final class_2960 ОЧНУЛСЯ = McFriend.id("woke_faint");
-   public static final class_2960 РАЗБУДИЛ = McFriend.id("woke_by_you");
-   public static final class_2960 СПЛЮ_ДНЁМ = McFriend.id("sleep_day");
-   public static final class_2960 НЕТ_КРОВАТИ = McFriend.id("no_bed");
-   public static final class_2960 НЕТ_ДОМА = McFriend.id("no_home");
-   public static final class_2960 СПАТЬ_ПОД_ДОЖДЁМ = McFriend.id("sleep_rain");
-   public static final class_2960 УДАРИЛИ_СОННОГО = McFriend.id("woke_hit");
-   public static final class_2960 В_ВОДЕ_БЕЗ_СИЛ = McFriend.id("water_weak");
-   public static final class_2960 КРОВАТЬ_СЛОМАЛИ = McFriend.id("bed_broken");
-   public static final class_2960 МОКНУ = McFriend.id("bed_wet");
-   public static final class_2960 МОКНУ_БЕЗ_СИЛ = McFriend.id("bed_wet_tired");
-   public static final class_2960 КРОВАТЬ_ЗАНЯЛ = McFriend.id("bed_taken");
-   public static final class_2960 УСТУПИЛ = McFriend.id("bed_yield");
-   public static final class_2960 ИДУ_ЗА_ТОБОЙ = McFriend.id("follow_me");
-   public static final class_2960 ЗА_МНОЙ_ХВАТИТ = McFriend.id("follow_release");
-   public static final class_2960 ДАЛ_СДАЧИ = McFriend.id("hit_back");
-   public static final class_2960 ЗЛЮСЬ = McFriend.id("angry_refuse");
-   public static final class_2960 ШАХТА_НЕ_ПОЛЕЗУ = McFriend.id("follow_mine_stop");
-   public static final class_2960 ШАХТА_ДОМОЙ = McFriend.id("follow_mine_home");
-   public static final class_2960 ШАХТА_ВЫШЕЛ = McFriend.id("follow_mine_out");
-   public static final class_2960 НЕ_ДОГНАЛ = McFriend.id("hit_back_missed");
-   public static final class_2960 ОТСТАЛ = McFriend.id("left_behind");
-   public static final class_2960 НОВАЯ_КРОВАТЬ = McFriend.id("bed_new");
+   private static final Identifier ТОРГОВЕЦ = Identifier.withDefaultNamespace("wandering_trader");
+   public static final Identifier СОЛНЦЕ = McFriend.id("sun");
+   public static final Identifier ЛУНА = McFriend.id("moon");
+   public static final Identifier МЫСЛЬ = McFriend.id("thought");
+   public static final Identifier УСТАВИЛСЯ = McFriend.id("stare");
+   public static final Identifier РЫБА_В_ДЕЛЕ = McFriend.id("fish_in");
+   public static final Identifier ВЗРЫВ = McFriend.id("boom");
+   public static final Identifier МОЛНИЯ = McFriend.id("lightning");
+   public static final Identifier СПРЯТАЛСЯ = McFriend.id("lightning_hid");
+   public static final Identifier КРОВАТЬ = McFriend.id("lightning_bed");
+   public static final Identifier ФИТИЛЬ = McFriend.id("fuse");
+   public static final Identifier ПОСЛЕ_ФИТИЛЯ = McFriend.id("fuse_after");
+   public static final Identifier ПЕРЕД_ВОДОЙ = McFriend.id("water_before");
+   public static final Identifier ПЛЮХ = McFriend.id("water_in");
+   public static final Identifier ВЫЛЕЗ = McFriend.id("water_out");
+   public static final Identifier ДОМ_НАЧАЛ = McFriend.id("home_start");
+   public static final Identifier ДОМОЙ_ИДУ = McFriend.id("go_home");
+   public static final Identifier ДОМОЙ_ЗЛОЙ = McFriend.id("go_home_angry");
+   public static final Identifier ДОМОЙ_БЕЗ_СИЛ = McFriend.id("go_home_tired");
+   public static final Identifier ПЕРВАЯ_ФРАЗА = McFriend.id("first_meet");
+   public static final Identifier ДОМ_ПОЧТИ = McFriend.id("home_almost");
+   public static final Identifier ДОМ_СТАЛ = McFriend.id("home_done");
+   public static final Identifier ДОЖДЬ_НАЧАЛСЯ = McFriend.id("rain_start");
+   public static final Identifier ДОЖДЬ_БЕЖИТ = McFriend.id("rain_run");
+   public static final Identifier ДОЖДЬ_УКРЫЛСЯ = McFriend.id("rain_hid");
+   public static final Identifier ДОЖДЬ_ДОМА = McFriend.id("rain_home");
+   public static final Identifier ДОЖДЬ_НЕГДЕ = McFriend.id("rain_none");
+   public static final Identifier ДОЖДЬ_ЖДЁТ = McFriend.id("rain_wait");
+   public static final Identifier ДОЖДЬ_КОНЧИЛСЯ = McFriend.id("rain_end");
+   public static final Identifier СНЕГ = McFriend.id("snow");
+   public static final Identifier СПОКОЙНОЙ_НОЧИ = McFriend.id("goodnight");
+   public static final Identifier ЖИТЕЛЬ_В_КРОВАТИ = McFriend.id("bed_villager");
+   public static final Identifier ЖИТЕЛЬ_В_ЧУЖОЙ = McFriend.id("bed_villager_other");
+   public static final Identifier ВСТАЛ_ЗА_ТОБОЙ = McFriend.id("bed_follow_up");
+   public static final Identifier УСТАЛ = McFriend.id("tired");
+   public static final Identifier ЖДУ_НОЧИ = McFriend.id("tired_wait");
+   public static final Identifier БЕЗ_СИЛ = McFriend.id("no_strength");
+   public static final Identifier НЕ_ПОЙДУ = McFriend.id("refuse_order");
+   public static final Identifier ОЧНУЛСЯ = McFriend.id("woke_faint");
+   public static final Identifier РАЗБУДИЛ = McFriend.id("woke_by_you");
+   public static final Identifier СПЛЮ_ДНЁМ = McFriend.id("sleep_day");
+   public static final Identifier НЕТ_КРОВАТИ = McFriend.id("no_bed");
+   public static final Identifier НЕТ_ДОМА = McFriend.id("no_home");
+   public static final Identifier СПАТЬ_ПОД_ДОЖДЁМ = McFriend.id("sleep_rain");
+   public static final Identifier УДАРИЛИ_СОННОГО = McFriend.id("woke_hit");
+   public static final Identifier В_ВОДЕ_БЕЗ_СИЛ = McFriend.id("water_weak");
+   public static final Identifier КРОВАТЬ_СЛОМАЛИ = McFriend.id("bed_broken");
+   public static final Identifier МОКНУ = McFriend.id("bed_wet");
+   public static final Identifier МОКНУ_БЕЗ_СИЛ = McFriend.id("bed_wet_tired");
+   public static final Identifier КРОВАТЬ_ЗАНЯЛ = McFriend.id("bed_taken");
+   public static final Identifier УСТУПИЛ = McFriend.id("bed_yield");
+   public static final Identifier ИДУ_ЗА_ТОБОЙ = McFriend.id("follow_me");
+   public static final Identifier ЗА_МНОЙ_ХВАТИТ = McFriend.id("follow_release");
+   public static final Identifier ДАЛ_СДАЧИ = McFriend.id("hit_back");
+   public static final Identifier ЗЛЮСЬ = McFriend.id("angry_refuse");
+   public static final Identifier ШАХТА_НЕ_ПОЛЕЗУ = McFriend.id("follow_mine_stop");
+   public static final Identifier ШАХТА_ДОМОЙ = McFriend.id("follow_mine_home");
+   public static final Identifier ШАХТА_ВЫШЕЛ = McFriend.id("follow_mine_out");
+   public static final Identifier НЕ_ДОГНАЛ = McFriend.id("hit_back_missed");
+   public static final Identifier ОТСТАЛ = McFriend.id("left_behind");
+   public static final Identifier НОВАЯ_КРОВАТЬ = McFriend.id("bed_new");
    public static final String КОЛЕСОМ = "колесом";
    public static final String САМ = "сам";
-   public static final class_2960 КРОВАТЬ_СМЕНИЛАСЬ_В_ПУТИ = McFriend.id("bed_changed_way");
-   public static final class_2960 КРОВАТЬ_УЖЕ_НЕ_МОЯ = McFriend.id("bed_changed_here");
-   public static final class_2960 КРОВАТЬ_НЕ_ПРОЙТИ = McFriend.id("bed_unreachable");
-   public static final class_2960 ИДУ_СПАТЬ = McFriend.id("bed_go");
-   public static final class_2960 УТРО = McFriend.id("morning");
-   public static final class_2960 НЕ_ВЫСПАЛСЯ = McFriend.id("woke_tired");
-   public static final class_2960 ПРОМОК_ВО_СНЕ = McFriend.id("woke_wet");
-   public static final class_2960 ДВОЙНАЯ = McFriend.id("bed_double");
-   public static final class_2960 НЕСУ_КРОВАТЬ = McFriend.id("bed_carry");
-   public static final class_2960 НЕСУ_А_ТЫ_ЗОВЁШЬ = McFriend.id("bed_carry_follow");
-   public static final class_2960 ДРОВА_ИДУ = McFriend.id("wood_start");
-   public static final class_2960 ДРОВА_НЕТ_ТОПОРА = McFriend.id("wood_no_axe");
-   public static final class_2960 ДРОВА_ВЗЯЛ_ТОПОР = McFriend.id("wood_axe_got");
-   public static final class_2960 ДРОВА_СПАСИБО_А_ТОПОР = McFriend.id("wood_thanks_more");
-   public static final class_2960 ДРОВА_РУКАМИ = McFriend.id("wood_by_hand");
-   public static final class_2960 ДРОВА_ДРУГАЯ_ПОРОДА = McFriend.id("wood_other_kind");
-   public static final class_2960 ДРОВА_МОЖНО_ТВОЁ = McFriend.id("wood_ask_yours");
-   public static final class_2960 ДРОВА_МОЖНО = McFriend.id("wood_ask_yes");
-   public static final class_2960 ДРОВА_НЕЛЬЗЯ = McFriend.id("wood_ask_no");
-   public static final class_2960 ДРОВА_ДЕРЖИ = McFriend.id("wood_give");
-   public static final class_2960 ДРОВА_ЯБЛОКО = McFriend.id("wood_apple");
-   public static final class_2960 ДРОВА_В_СУНДУКЕ = McFriend.id("wood_in_chest");
-   public static final class_2960 ДРОВА_ИЗ_СУНДУКА = McFriend.id("wood_from_chest");
-   public static final class_2960 ДРОВА_ПРИ_ВСТРЕЧЕ = McFriend.id("wood_met_give");
-   public static final class_2960 ДРОВА_ИЩУ_ДАЛЬШЕ = McFriend.id("wood_search_far");
-   public static final class_2960 ДРОВА_НЕ_НАШЁЛ = McFriend.id("wood_none");
-   public static final class_2960 ДРОВА_ТОПОР_СЛОМАЛСЯ = McFriend.id("wood_axe_broke");
-   public static final class_2960 ДРОВА_БЕЗ_СИЛ = McFriend.id("wood_tired_refuse");
-   public static final class_2960 ДРОВА_УСТАЛ = McFriend.id("wood_tired_stop");
-   public static final class_2960 ДРОВА_ВЫСПАЛСЯ = McFriend.id("wood_rested_give");
-   public static final class_2960 ДРОВА_ДОЖДЬ = McFriend.id("wood_rain_refuse");
-   public static final class_2960 ДРОВА_ДОЖДЬ_ПОШЁЛ = McFriend.id("wood_rain_stop");
-   public static final class_2960 ДРОВА_ПРЯЧУСЬ = McFriend.id("wood_rain_hide");
-   public static final class_2960 ДРОВА_УКРЫТИЕ_ДЕРЖИ = McFriend.id("wood_rain_shelter_give");
-   public static final class_2960 ДРОВА_ДОЖДЬ_ДЕРЖИ = McFriend.id("wood_rain_near_give");
-   public static final class_2960 ДРОВА_НОЧЬЮ = McFriend.id("wood_night");
-   public static final class_2960 ДРОВА_ПОМОГУ = McFriend.id("wood_help_offer");
-   public static final class_2960 ДРОВА_БЕРУСЬ_РЯДОМ = McFriend.id("wood_help_start");
-   public static final class_2960 ДРОВА_ПОМОГ_ДЕРЖИ = McFriend.id("wood_help_give");
-   public static final class_2960 ДРОВА_ЗЛЮСЬ = McFriend.id("wood_angry");
-   public static final class_2960 ДРОВА_НЕ_ПОДНЯЛ = McFriend.id("wood_bag_full");
-   public static final class_2960 ДРОВА_УЖЕ = McFriend.id("wood_already");
-   public static final class_2960 ДРОВА_УЖЕ_ПОМОГАЮ = McFriend.id("wood_help_already");
-   public static final class_2960 ДРОВА_ОТДАМ_СНОВА = McFriend.id("wood_give_again");
-   public static final class_2960 ДРОВА_БРОСАЮ_СНИЗУ = McFriend.id("wood_toss_from");
-   public static final class_2960 ДРОВА_БРОСАЮ_ОТСЮДА = McFriend.id("wood_toss_level");
-   public static final class_2960 ДРОВА_СПУСКАЙСЯ = McFriend.id("wood_come_down");
-   public static final class_2960 ДРОВА_МЕСТО_ЕСТЬ = McFriend.id("wood_bag_free");
-   public static final class_2960 ДРОВА_ЕЩЁ_А_В_СУНДУКЕ = McFriend.id("wood_more_chest");
-   public static final class_2960 ДРОВА_БОЛЬШЕ_НЕТ = McFriend.id("wood_ran_out");
-   public static final class_2960 ДРОВА_НЕ_УМЕЮ = McFriend.id("wood_axe_too_good");
-   public static final class_2960 ДРОВА_ПОДОЖДУ = McFriend.id("wood_help_wait");
-   public static final class_2960 ДРОВА_ДЕРЕВЬЕВ_НЕТ = McFriend.id("wood_help_no_trees");
-   public static final class_2960 ДРОВА_ДАЛЕКО = McFriend.id("wood_help_far");
-   public static final class_2960 ДРОВА_ТЫ_УБЕЖАЛ = McFriend.id("wood_help_ran_off");
-   public static final class_2960 ДРОВА_ТЫ_УШЁЛ = McFriend.id("wood_help_follow_give");
-   public static final class_2960 ДРОВА_ТЫ_ЗАБРАЛ = McFriend.id("wood_chest_taken");
-   public static final class_2960 ЗАМУРОВАН_ЗАЧЕМ = McFriend.id("walled_why");
-   public static final class_2960 ЗАМУРОВАН_ЛОМАЮ = McFriend.id("walled_break");
-   public static final class_2960 ЗАМУРОВАН_ЗЛЮСЬ = McFriend.id("walled_refuse");
-   public static final class_2960 ЗАМУРОВАН_ДРОВА_ЗЛЮСЬ = McFriend.id("walled_wood_refuse");
-   public static final class_2960 ЗАМУРОВАН_УКРЫТИЕ = McFriend.id("walled_shelter");
-   public static final class_2960 ЗАМУРОВАН_ПРЕДУПРЕЖДАЮ = McFriend.id("walled_warn");
-   public static final class_2960 ЗАМУРОВАН_УХОЖУ = McFriend.id("walled_leave");
-   public static final class_2960 ВОДА_СТОЛКНУЛ = McFriend.id("push_water");
-   public static final class_2960 ВОДА_ЗЛЮСЬ = McFriend.id("push_refuse");
-   public static final class_2960 ВОДА_ДРОВА_ЗЛЮСЬ = McFriend.id("push_wood_refuse");
-   public static final class_2960 ЦЕННОЕ = McFriend.id("gift_valuable");
-   public static final class_2960 ДРОВА_НЕ_УСПЕЛ = McFriend.id("wood_help_follow_empty");
-   public static final class_2960 ДРОВА_ДОРУБЛЮ = McFriend.id("wood_resume");
-   public static final class_2960 ДРОВА_ХВАТИТ = McFriend.id("wood_enough");
-   public static final Set<class_2960> ДРОВА = Set.of(
+   public static final Identifier КРОВАТЬ_СМЕНИЛАСЬ_В_ПУТИ = McFriend.id("bed_changed_way");
+   public static final Identifier КРОВАТЬ_УЖЕ_НЕ_МОЯ = McFriend.id("bed_changed_here");
+   public static final Identifier КРОВАТЬ_НЕ_ПРОЙТИ = McFriend.id("bed_unreachable");
+   public static final Identifier ИДУ_СПАТЬ = McFriend.id("bed_go");
+   public static final Identifier УТРО = McFriend.id("morning");
+   public static final Identifier НЕ_ВЫСПАЛСЯ = McFriend.id("woke_tired");
+   public static final Identifier ПРОМОК_ВО_СНЕ = McFriend.id("woke_wet");
+   public static final Identifier ДВОЙНАЯ = McFriend.id("bed_double");
+   public static final Identifier НЕСУ_КРОВАТЬ = McFriend.id("bed_carry");
+   public static final Identifier НЕСУ_А_ТЫ_ЗОВЁШЬ = McFriend.id("bed_carry_follow");
+   public static final Identifier ДРОВА_ИДУ = McFriend.id("wood_start");
+   public static final Identifier ДРОВА_НЕТ_ТОПОРА = McFriend.id("wood_no_axe");
+   public static final Identifier ДРОВА_ВЗЯЛ_ТОПОР = McFriend.id("wood_axe_got");
+   public static final Identifier ДРОВА_СПАСИБО_А_ТОПОР = McFriend.id("wood_thanks_more");
+   public static final Identifier ДРОВА_РУКАМИ = McFriend.id("wood_by_hand");
+   public static final Identifier ДРОВА_ДРУГАЯ_ПОРОДА = McFriend.id("wood_other_kind");
+   public static final Identifier ДРОВА_МОЖНО_ТВОЁ = McFriend.id("wood_ask_yours");
+   public static final Identifier ДРОВА_МОЖНО = McFriend.id("wood_ask_yes");
+   public static final Identifier ДРОВА_НЕЛЬЗЯ = McFriend.id("wood_ask_no");
+   public static final Identifier ДРОВА_ДЕРЖИ = McFriend.id("wood_give");
+   public static final Identifier ДРОВА_ЯБЛОКО = McFriend.id("wood_apple");
+   public static final Identifier ДРОВА_В_СУНДУКЕ = McFriend.id("wood_in_chest");
+   public static final Identifier ДРОВА_ИЗ_СУНДУКА = McFriend.id("wood_from_chest");
+   public static final Identifier ДРОВА_ПРИ_ВСТРЕЧЕ = McFriend.id("wood_met_give");
+   public static final Identifier ДРОВА_ИЩУ_ДАЛЬШЕ = McFriend.id("wood_search_far");
+   public static final Identifier ДРОВА_НЕ_НАШЁЛ = McFriend.id("wood_none");
+   public static final Identifier ДРОВА_ТОПОР_СЛОМАЛСЯ = McFriend.id("wood_axe_broke");
+   public static final Identifier ДРОВА_БЕЗ_СИЛ = McFriend.id("wood_tired_refuse");
+   public static final Identifier ДРОВА_УСТАЛ = McFriend.id("wood_tired_stop");
+   public static final Identifier ДРОВА_ВЫСПАЛСЯ = McFriend.id("wood_rested_give");
+   public static final Identifier ДРОВА_ДОЖДЬ = McFriend.id("wood_rain_refuse");
+   public static final Identifier ДРОВА_ДОЖДЬ_ПОШЁЛ = McFriend.id("wood_rain_stop");
+   public static final Identifier ДРОВА_ПРЯЧУСЬ = McFriend.id("wood_rain_hide");
+   public static final Identifier ДРОВА_УКРЫТИЕ_ДЕРЖИ = McFriend.id("wood_rain_shelter_give");
+   public static final Identifier ДРОВА_ДОЖДЬ_ДЕРЖИ = McFriend.id("wood_rain_near_give");
+   public static final Identifier ДРОВА_НОЧЬЮ = McFriend.id("wood_night");
+   public static final Identifier ДРОВА_ПОМОГУ = McFriend.id("wood_help_offer");
+   public static final Identifier ДРОВА_БЕРУСЬ_РЯДОМ = McFriend.id("wood_help_start");
+   public static final Identifier ДРОВА_ПОМОГ_ДЕРЖИ = McFriend.id("wood_help_give");
+   public static final Identifier ДРОВА_ЗЛЮСЬ = McFriend.id("wood_angry");
+   public static final Identifier ДРОВА_НЕ_ПОДНЯЛ = McFriend.id("wood_bag_full");
+   public static final Identifier ДРОВА_УЖЕ = McFriend.id("wood_already");
+   public static final Identifier ДРОВА_УЖЕ_ПОМОГАЮ = McFriend.id("wood_help_already");
+   public static final Identifier ДРОВА_ОТДАМ_СНОВА = McFriend.id("wood_give_again");
+   public static final Identifier ДРОВА_БРОСАЮ_СНИЗУ = McFriend.id("wood_toss_from");
+   public static final Identifier ДРОВА_БРОСАЮ_ОТСЮДА = McFriend.id("wood_toss_level");
+   public static final Identifier ДРОВА_СПУСКАЙСЯ = McFriend.id("wood_come_down");
+   public static final Identifier ДРОВА_МЕСТО_ЕСТЬ = McFriend.id("wood_bag_free");
+   public static final Identifier ДРОВА_ЕЩЁ_А_В_СУНДУКЕ = McFriend.id("wood_more_chest");
+   public static final Identifier ДРОВА_БОЛЬШЕ_НЕТ = McFriend.id("wood_ran_out");
+   public static final Identifier ДРОВА_НЕ_УМЕЮ = McFriend.id("wood_axe_too_good");
+   public static final Identifier ДРОВА_ПОДОЖДУ = McFriend.id("wood_help_wait");
+   public static final Identifier ДРОВА_ДЕРЕВЬЕВ_НЕТ = McFriend.id("wood_help_no_trees");
+   public static final Identifier ДРОВА_ДАЛЕКО = McFriend.id("wood_help_far");
+   public static final Identifier ДРОВА_ТЫ_УБЕЖАЛ = McFriend.id("wood_help_ran_off");
+   public static final Identifier ДРОВА_ТЫ_УШЁЛ = McFriend.id("wood_help_follow_give");
+   public static final Identifier ДРОВА_ТЫ_ЗАБРАЛ = McFriend.id("wood_chest_taken");
+   public static final Identifier ЗАМУРОВАН_ЗАЧЕМ = McFriend.id("walled_why");
+   public static final Identifier ЗАМУРОВАН_ЛОМАЮ = McFriend.id("walled_break");
+   public static final Identifier ЗАМУРОВАН_ЗЛЮСЬ = McFriend.id("walled_refuse");
+   public static final Identifier ЗАМУРОВАН_ДРОВА_ЗЛЮСЬ = McFriend.id("walled_wood_refuse");
+   public static final Identifier ЗАМУРОВАН_УКРЫТИЕ = McFriend.id("walled_shelter");
+   public static final Identifier ЗАМУРОВАН_ПРЕДУПРЕЖДАЮ = McFriend.id("walled_warn");
+   public static final Identifier ЗАМУРОВАН_УХОЖУ = McFriend.id("walled_leave");
+   public static final Identifier ВОДА_СТОЛКНУЛ = McFriend.id("push_water");
+   public static final Identifier ВОДА_ЗЛЮСЬ = McFriend.id("push_refuse");
+   public static final Identifier ВОДА_ДРОВА_ЗЛЮСЬ = McFriend.id("push_wood_refuse");
+   public static final Identifier ЦЕННОЕ = McFriend.id("gift_valuable");
+   public static final Identifier ДРОВА_НЕ_УСПЕЛ = McFriend.id("wood_help_follow_empty");
+   public static final Identifier ДРОВА_ДОРУБЛЮ = McFriend.id("wood_resume");
+   public static final Identifier ДРОВА_ХВАТИТ = McFriend.id("wood_enough");
+   public static final Set<Identifier> ДРОВА = Set.of(
       ДРОВА_ИДУ,
       ДРОВА_НЕТ_ТОПОРА,
       ДРОВА_ВЗЯЛ_ТОПОР,
@@ -272,7 +272,7 @@ public final class Lines {
       ДРОВА_НЕ_УСПЕЛ,
       ДРОВА_ТЫ_ЗАБРАЛ
    );
-   public static final class_2960 УСТАЛ_ЗА_ТОБОЙ = McFriend.id("tired_follow");
+   public static final Identifier УСТАЛ_ЗА_ТОБОЙ = McFriend.id("tired_follow");
    public static final String БОДРЫЙ = "бодрый";
    public static final String УСТАВШИЙ = "уставший";
    public static final String БЕЗ_СИЛ_МЕТКА = "без сил";
@@ -283,104 +283,104 @@ public final class Lines {
    public static final String СВОЯ = "своя";
    public static final String ТВОЯ = "твоя";
    public static final String НИЧЬЯ = "ничья";
-   public static final class_2960 ПАДАЮ = McFriend.id("faint_fall");
-   public static final class_2960 ГРОЗА_ДНЁМ = McFriend.id("sleep_storm");
+   public static final Identifier ПАДАЮ = McFriend.id("faint_fall");
+   public static final Identifier ГРОЗА_ДНЁМ = McFriend.id("sleep_storm");
    public static final List<String> ЭНЕРГИЯ_МЕТКИ = List.of("энергия 0-3", "энергия 3-5", "энергия 5-7", "энергия 7-9", "энергия 9-10");
-   public static final class_2960 БОЙ_ЗАМЕТИЛ = McFriend.id("foe_seen");
-   public static final class_2960 БОЙ_К_ТЕБЕ = McFriend.id("foe_to_you");
-   public static final class_2960 БОЙ_ЗА_СПИНОЙ = McFriend.id("foe_behind");
-   public static final class_2960 БОЙ_ДОМОЙ = McFriend.id("foe_home");
-   public static final class_2960 БОЙ_СПАССЯ = McFriend.id("foe_safe");
-   public static final class_2960 БОЙ_СЗАДИ = McFriend.id("foe_warn");
-   public static final class_2960 БОЙ_ДЕРЖИСЬ = McFriend.id("foe_cheer");
-   public static final class_2960 БОЙ_РАНЕН = McFriend.id("foe_hurt");
-   public static final class_2960 БОЙ_НА_СТОЛБЕ = McFriend.id("foe_pillar");
-   public static final class_2960 БОЙ_В_ДОМЕ = McFriend.id("foe_in_house");
-   public static final class_2960 БОЙ_НОРА = McFriend.id("foe_burrow");
-   public static final class_2960 БОЙ_КРИПЕР = McFriend.id("foe_creeper");
-   public static final class_2960 БОЙ_НЕ_ЛЕЧЬ = McFriend.id("foe_no_sleep");
-   public static final class_2960 БОЙ_ОПАСНО = McFriend.id("foe_refuse");
-   public static final class_2960 БОЙ_ПРОВОДИ = McFriend.id("foe_escort");
-   public static final class_2960 БОЙ_НЕ_ПРОВОДИЛ = McFriend.id("foe_escort_no");
-   public static final class_2960 БОЙ_ПОШЛИ = McFriend.id("foe_escort_yes");
-   public static final class_2960 БОЙ_ДОШЛИ = McFriend.id("foe_escort_home");
-   public static final class_2960 БОЙ_СТРЕЛЯЕТ = McFriend.id("foe_arrows");
-   public static final class_2960 БОЙ_НЕ_ТУДА = McFriend.id("foe_escort_wrong");
-   public static final class_2960 БОЙ_ПО_ДОРОГЕ = McFriend.id("foe_escort_talk");
-   public static final class_2960 БОЙ_УТРО = McFriend.id("foe_escort_morning");
-   public static final class_2960 БОЙ_С_ТОБОЙ = McFriend.id("foe_with_you");
-   public static final class_2960 БОЙ_ПРОВОДИ_СНОВА = McFriend.id("foe_escort_again");
-   public static final class_2960 БОЙ_ДЕРУСЬ = McFriend.id("fight_start");
-   public static final class_2960 БОЙ_ПОМОГАЮ = McFriend.id("fight_help");
-   public static final class_2960 БОЙ_ПОБЕДИЛ = McFriend.id("fight_won");
-   public static final class_2960 БОЙ_БРОСАЮ = McFriend.id("fight_quit");
-   public static final class_2960 БОЙ_ИЗВИНИ = McFriend.id("fight_sorry");
-   public static final class_2960 БОЙ_ВЗЯЛ = McFriend.id("fight_gear_got");
-   public static final class_2960 БОЙ_НЕ_УМЕЮ = McFriend.id("fight_gear_too_good");
-   public static final class_2960 ЛОПАТА_НЕ_УМЕЮ = McFriend.id("shovel_too_good");
-   public static final class_2960 ПОДАРОК_УДОЧКА = McFriend.id("gift_rod");
-   public static final class_2960 ПОДАРОК_ЗАНЯТ = McFriend.id("gift_busy");
-   public static final class_2960 ПОДАРОК_ПОЧТИ = McFriend.id("gift_worn");
-   public static final class_2960 ПОДАРОК_НЕКУДА = McFriend.id("gift_full");
-   public static final class_2960 ПОДАРОК_МНОГО = McFriend.id("gift_many");
-   public static final Set<class_2960> ПОДАРКИ = подарки();
-   public static final class_2960 БЛОКИ_ИДУ = McFriend.id("blocks_go");
-   public static final class_2960 БЛОКИ_РЯДОМ = McFriend.id("blocks_dig_near");
-   public static final class_2960 БЛОКИ_СПАСИБО = McFriend.id("blocks_thanks");
-   public static final class_2960 БЛОКИ_ПЕРЕЕХАЛ = McFriend.id("blocks_spot_moved");
-   public static final class_2960 БЛОКИ_УБЕЖАЛ = McFriend.id("blocks_ran_off");
-   public static final class_2960 БЛОКИ_МНОГО = McFriend.id("blocks_too_many");
-   public static final class_2960 БЛОКИ_ДАЙ = McFriend.id("blocks_ask");
-   public static final Set<class_2960> БЛОКИ = Set.of(БЛОКИ_ИДУ, БЛОКИ_РЯДОМ, БЛОКИ_СПАСИБО, БЛОКИ_ПЕРЕЕХАЛ, БЛОКИ_УБЕЖАЛ, БЛОКИ_МНОГО, БЛОКИ_ДАЙ);
-   public static final class_2960 САЖЕНЦЫ_ИДУ = McFriend.id("sapling_go");
-   public static final class_2960 РОЩА_ИДУ = McFriend.id("grove_go");
-   public static final class_2960 САЖЕНЦЫ_СПАСИБО = McFriend.id("gift_sapling");
-   public static final class_2960 САЖЕНЦЫ_МНОГО = McFriend.id("gift_sapling_many");
-   public static final class_2960 ИНСТР_САМ_ТОПОР = McFriend.id("tools_axe_myself");
-   public static final class_2960 ИНСТР_ТОПОР_В_ЛЕСУ = McFriend.id("tools_axe_forest");
-   public static final class_2960 ИНСТР_СПАСИБО = McFriend.id("tools_thanks");
-   public static final class_2960 ИНСТР_ДЕРЕВА_НЕТ = McFriend.id("tools_no_trees");
-   public static final class_2960 ИНСТР_СДЕЛАЛ = McFriend.id("tools_made");
-   public static final class_2960 ИНСТР_ИДУ = McFriend.id("tools_go");
-   public static final class_2960 ВЕРСТАК_ГДЕ = McFriend.id("table_where");
-   public static final class_2960 ВЕРСТАК_ПОКАЖУ = McFriend.id("table_show");
-   public static final class_2960 ВЕРСТАК_ГДЕ_ХОЧЕШЬ = McFriend.id("table_anywhere");
-   public static final class_2960 ВЕРСТАК_ПОСТАВИЛ = McFriend.id("table_placed");
-   public static final Set<class_2960> ИНСТРУМЕНТЫ_САМ = Set.of(
+   public static final Identifier БОЙ_ЗАМЕТИЛ = McFriend.id("foe_seen");
+   public static final Identifier БОЙ_К_ТЕБЕ = McFriend.id("foe_to_you");
+   public static final Identifier БОЙ_ЗА_СПИНОЙ = McFriend.id("foe_behind");
+   public static final Identifier БОЙ_ДОМОЙ = McFriend.id("foe_home");
+   public static final Identifier БОЙ_СПАССЯ = McFriend.id("foe_safe");
+   public static final Identifier БОЙ_СЗАДИ = McFriend.id("foe_warn");
+   public static final Identifier БОЙ_ДЕРЖИСЬ = McFriend.id("foe_cheer");
+   public static final Identifier БОЙ_РАНЕН = McFriend.id("foe_hurt");
+   public static final Identifier БОЙ_НА_СТОЛБЕ = McFriend.id("foe_pillar");
+   public static final Identifier БОЙ_В_ДОМЕ = McFriend.id("foe_in_house");
+   public static final Identifier БОЙ_НОРА = McFriend.id("foe_burrow");
+   public static final Identifier БОЙ_КРИПЕР = McFriend.id("foe_creeper");
+   public static final Identifier БОЙ_НЕ_ЛЕЧЬ = McFriend.id("foe_no_sleep");
+   public static final Identifier БОЙ_ОПАСНО = McFriend.id("foe_refuse");
+   public static final Identifier БОЙ_ПРОВОДИ = McFriend.id("foe_escort");
+   public static final Identifier БОЙ_НЕ_ПРОВОДИЛ = McFriend.id("foe_escort_no");
+   public static final Identifier БОЙ_ПОШЛИ = McFriend.id("foe_escort_yes");
+   public static final Identifier БОЙ_ДОШЛИ = McFriend.id("foe_escort_home");
+   public static final Identifier БОЙ_СТРЕЛЯЕТ = McFriend.id("foe_arrows");
+   public static final Identifier БОЙ_НЕ_ТУДА = McFriend.id("foe_escort_wrong");
+   public static final Identifier БОЙ_ПО_ДОРОГЕ = McFriend.id("foe_escort_talk");
+   public static final Identifier БОЙ_УТРО = McFriend.id("foe_escort_morning");
+   public static final Identifier БОЙ_С_ТОБОЙ = McFriend.id("foe_with_you");
+   public static final Identifier БОЙ_ПРОВОДИ_СНОВА = McFriend.id("foe_escort_again");
+   public static final Identifier БОЙ_ДЕРУСЬ = McFriend.id("fight_start");
+   public static final Identifier БОЙ_ПОМОГАЮ = McFriend.id("fight_help");
+   public static final Identifier БОЙ_ПОБЕДИЛ = McFriend.id("fight_won");
+   public static final Identifier БОЙ_БРОСАЮ = McFriend.id("fight_quit");
+   public static final Identifier БОЙ_ИЗВИНИ = McFriend.id("fight_sorry");
+   public static final Identifier БОЙ_ВЗЯЛ = McFriend.id("fight_gear_got");
+   public static final Identifier БОЙ_НЕ_УМЕЮ = McFriend.id("fight_gear_too_good");
+   public static final Identifier ЛОПАТА_НЕ_УМЕЮ = McFriend.id("shovel_too_good");
+   public static final Identifier ПОДАРОК_УДОЧКА = McFriend.id("gift_rod");
+   public static final Identifier ПОДАРОК_ЗАНЯТ = McFriend.id("gift_busy");
+   public static final Identifier ПОДАРОК_ПОЧТИ = McFriend.id("gift_worn");
+   public static final Identifier ПОДАРОК_НЕКУДА = McFriend.id("gift_full");
+   public static final Identifier ПОДАРОК_МНОГО = McFriend.id("gift_many");
+   public static final Set<Identifier> ПОДАРКИ = подарки();
+   public static final Identifier БЛОКИ_ИДУ = McFriend.id("blocks_go");
+   public static final Identifier БЛОКИ_РЯДОМ = McFriend.id("blocks_dig_near");
+   public static final Identifier БЛОКИ_СПАСИБО = McFriend.id("blocks_thanks");
+   public static final Identifier БЛОКИ_ПЕРЕЕХАЛ = McFriend.id("blocks_spot_moved");
+   public static final Identifier БЛОКИ_УБЕЖАЛ = McFriend.id("blocks_ran_off");
+   public static final Identifier БЛОКИ_МНОГО = McFriend.id("blocks_too_many");
+   public static final Identifier БЛОКИ_ДАЙ = McFriend.id("blocks_ask");
+   public static final Set<Identifier> БЛОКИ = Set.of(БЛОКИ_ИДУ, БЛОКИ_РЯДОМ, БЛОКИ_СПАСИБО, БЛОКИ_ПЕРЕЕХАЛ, БЛОКИ_УБЕЖАЛ, БЛОКИ_МНОГО, БЛОКИ_ДАЙ);
+   public static final Identifier САЖЕНЦЫ_ИДУ = McFriend.id("sapling_go");
+   public static final Identifier РОЩА_ИДУ = McFriend.id("grove_go");
+   public static final Identifier САЖЕНЦЫ_СПАСИБО = McFriend.id("gift_sapling");
+   public static final Identifier САЖЕНЦЫ_МНОГО = McFriend.id("gift_sapling_many");
+   public static final Identifier ИНСТР_САМ_ТОПОР = McFriend.id("tools_axe_myself");
+   public static final Identifier ИНСТР_ТОПОР_В_ЛЕСУ = McFriend.id("tools_axe_forest");
+   public static final Identifier ИНСТР_СПАСИБО = McFriend.id("tools_thanks");
+   public static final Identifier ИНСТР_ДЕРЕВА_НЕТ = McFriend.id("tools_no_trees");
+   public static final Identifier ИНСТР_СДЕЛАЛ = McFriend.id("tools_made");
+   public static final Identifier ИНСТР_ИДУ = McFriend.id("tools_go");
+   public static final Identifier ВЕРСТАК_ГДЕ = McFriend.id("table_where");
+   public static final Identifier ВЕРСТАК_ПОКАЖУ = McFriend.id("table_show");
+   public static final Identifier ВЕРСТАК_ГДЕ_ХОЧЕШЬ = McFriend.id("table_anywhere");
+   public static final Identifier ВЕРСТАК_ПОСТАВИЛ = McFriend.id("table_placed");
+   public static final Set<Identifier> ИНСТРУМЕНТЫ_САМ = Set.of(
       ИНСТР_САМ_ТОПОР, ИНСТР_ТОПОР_В_ЛЕСУ, ИНСТР_СПАСИБО, ИНСТР_ДЕРЕВА_НЕТ, ИНСТР_ИДУ, ВЕРСТАК_ГДЕ, ВЕРСТАК_ПОКАЖУ, ВЕРСТАК_ГДЕ_ХОЧЕШЬ, ВЕРСТАК_ПОСТАВИЛ
    );
-   public static final class_2960 КАМЕНЬ_ИДУ = McFriend.id("stone_go");
-   public static final class_2960 КАМЕНЬ_РЯДОМ = McFriend.id("stone_dig_near");
-   public static final class_2960 КАМЕНЬ_УБЕЖАЛ = McFriend.id("stone_ran_off");
-   public static final class_2960 КАМЕНЬ_ДАЙ = McFriend.id("stone_ask");
-   public static final class_2960 КАМЕНЬ_СПАСИБО = McFriend.id("stone_thanks");
-   public static final class_2960 КАМЕНЬ_КИРКА_ТУТ = McFriend.id("stone_pickaxe_here");
-   public static final class_2960 КАМЕНЬ_СДЕЛАЛ = McFriend.id("stone_made");
-   public static final Set<class_2960> КАМЕНЬ_САМ = Set.of(КАМЕНЬ_ИДУ, КАМЕНЬ_РЯДОМ, КАМЕНЬ_УБЕЖАЛ, КАМЕНЬ_ДАЙ, КАМЕНЬ_СПАСИБО, КАМЕНЬ_КИРКА_ТУТ);
-   public static final class_2960 ЖЕЛЕЗО_ДАЙ = McFriend.id("iron_ask");
+   public static final Identifier КАМЕНЬ_ИДУ = McFriend.id("stone_go");
+   public static final Identifier КАМЕНЬ_РЯДОМ = McFriend.id("stone_dig_near");
+   public static final Identifier КАМЕНЬ_УБЕЖАЛ = McFriend.id("stone_ran_off");
+   public static final Identifier КАМЕНЬ_ДАЙ = McFriend.id("stone_ask");
+   public static final Identifier КАМЕНЬ_СПАСИБО = McFriend.id("stone_thanks");
+   public static final Identifier КАМЕНЬ_КИРКА_ТУТ = McFriend.id("stone_pickaxe_here");
+   public static final Identifier КАМЕНЬ_СДЕЛАЛ = McFriend.id("stone_made");
+   public static final Set<Identifier> КАМЕНЬ_САМ = Set.of(КАМЕНЬ_ИДУ, КАМЕНЬ_РЯДОМ, КАМЕНЬ_УБЕЖАЛ, КАМЕНЬ_ДАЙ, КАМЕНЬ_СПАСИБО, КАМЕНЬ_КИРКА_ТУТ);
+   public static final Identifier ЖЕЛЕЗО_ДАЙ = McFriend.id("iron_ask");
    public static final String ЖЕЛЕЗА_НЕТ = "железа нет";
-   public static final class_2960 ЖЕЛЕЗО_СПАСИБО = McFriend.id("iron_thanks");
-   public static final class_2960 ЖЕЛЕЗО_БЕЗ_ПРОСЬБЫ = McFriend.id("iron_thanks_unasked");
-   public static final class_2960 ПЕЧКА_ГДЕ = McFriend.id("furnace_where");
-   public static final class_2960 ПЕЧКА_ПОКАЖУ = McFriend.id("furnace_show");
-   public static final class_2960 ПЕЧКА_ГДЕ_ХОЧЕШЬ = McFriend.id("furnace_anywhere");
-   public static final class_2960 ПЕЧКА_ПОСТАВИЛ = McFriend.id("furnace_placed");
-   public static final class_2960 ПЕЧКА_КАМЕНЬ_ДАЙ = McFriend.id("furnace_stone_ask");
-   public static final class_2960 ПЕЧКА_КАМЕНЬ_СПАСИБО = McFriend.id("furnace_stone_thanks");
-   public static final class_2960 ПЕЧКА_КАМЕНЬ_МАЛО = McFriend.id("furnace_stone_few");
-   public static final class_2960 ПЕЧКА_ЖДЁТ = McFriend.id("furnace_wait");
-   public static final class_2960 ПЕЧКА_ВЕРНИ_СЛИТКИ = McFriend.id("furnace_give_ingots");
-   public static final class_2960 ПЕЧКА_ВЕРНИ_РУДУ = McFriend.id("furnace_give_ore");
-   public static final class_2960 ПЕЧКА_ВЕРНИ_ТОПЛИВО = McFriend.id("furnace_give_fuel");
-   public static final class_2960 ПЕЧКА_ТОПЛИВО = McFriend.id("furnace_fuel_taken");
-   public static final class_2960 ПЕЧКА_ВЕРНУЛ = McFriend.id("furnace_returned");
-   public static final class_2960 ПЕЧКА_ЗЛЮСЬ = McFriend.id("furnace_refuse");
-   public static final class_2960 ПЕЧКА_ДРОВА_ЗЛЮСЬ = McFriend.id("furnace_wood_refuse");
-   public static final class_2960 НАЙДИ_ЗЛЮСЬ_ПЕЧКА = McFriend.id("hunger_fetch_refuse_furnace");
-   public static final class_2960 ПЕЧКА_СЛОМАЛ = McFriend.id("furnace_broken");
-   public static final class_2960 ШАХТА_ОСТАВИЛ_СЕБЕ = McFriend.id("mine_ore_keep");
-   public static final class_2960 ЖЕЛЕЗО_СДЕЛАЛ = McFriend.id("iron_made");
-   public static final Set<class_2960> ЖЕЛЕЗО_САМ = Set.of(
+   public static final Identifier ЖЕЛЕЗО_СПАСИБО = McFriend.id("iron_thanks");
+   public static final Identifier ЖЕЛЕЗО_БЕЗ_ПРОСЬБЫ = McFriend.id("iron_thanks_unasked");
+   public static final Identifier ПЕЧКА_ГДЕ = McFriend.id("furnace_where");
+   public static final Identifier ПЕЧКА_ПОКАЖУ = McFriend.id("furnace_show");
+   public static final Identifier ПЕЧКА_ГДЕ_ХОЧЕШЬ = McFriend.id("furnace_anywhere");
+   public static final Identifier ПЕЧКА_ПОСТАВИЛ = McFriend.id("furnace_placed");
+   public static final Identifier ПЕЧКА_КАМЕНЬ_ДАЙ = McFriend.id("furnace_stone_ask");
+   public static final Identifier ПЕЧКА_КАМЕНЬ_СПАСИБО = McFriend.id("furnace_stone_thanks");
+   public static final Identifier ПЕЧКА_КАМЕНЬ_МАЛО = McFriend.id("furnace_stone_few");
+   public static final Identifier ПЕЧКА_ЖДЁТ = McFriend.id("furnace_wait");
+   public static final Identifier ПЕЧКА_ВЕРНИ_СЛИТКИ = McFriend.id("furnace_give_ingots");
+   public static final Identifier ПЕЧКА_ВЕРНИ_РУДУ = McFriend.id("furnace_give_ore");
+   public static final Identifier ПЕЧКА_ВЕРНИ_ТОПЛИВО = McFriend.id("furnace_give_fuel");
+   public static final Identifier ПЕЧКА_ТОПЛИВО = McFriend.id("furnace_fuel_taken");
+   public static final Identifier ПЕЧКА_ВЕРНУЛ = McFriend.id("furnace_returned");
+   public static final Identifier ПЕЧКА_ЗЛЮСЬ = McFriend.id("furnace_refuse");
+   public static final Identifier ПЕЧКА_ДРОВА_ЗЛЮСЬ = McFriend.id("furnace_wood_refuse");
+   public static final Identifier НАЙДИ_ЗЛЮСЬ_ПЕЧКА = McFriend.id("hunger_fetch_refuse_furnace");
+   public static final Identifier ПЕЧКА_СЛОМАЛ = McFriend.id("furnace_broken");
+   public static final Identifier ШАХТА_ОСТАВИЛ_СЕБЕ = McFriend.id("mine_ore_keep");
+   public static final Identifier ЖЕЛЕЗО_СДЕЛАЛ = McFriend.id("iron_made");
+   public static final Set<Identifier> ЖЕЛЕЗО_САМ = Set.of(
       ЖЕЛЕЗО_ДАЙ,
       ЖЕЛЕЗО_СПАСИБО,
       ЖЕЛЕЗО_БЕЗ_ПРОСЬБЫ,
@@ -400,94 +400,94 @@ public final class Lines {
       ПЕЧКА_СЛОМАЛ,
       ШАХТА_ОСТАВИЛ_СЕБЕ
    );
-   public static final class_2960 ИНВ_ДОМОЙ = McFriend.id("inv_go_unload");
-   public static final class_2960 ИНВ_ЗАБИТ = McFriend.id("inv_follow_full");
-   public static final class_2960 ИНВ_ВЫКИНУЛ = McFriend.id("inv_drop");
-   public static final class_2960 ИНВ_ДОГОНЮ = McFriend.id("inv_follow_unload");
-   public static final Set<class_2960> ИНВЕНТАРЬ = Set.of(ИНВ_ДОМОЙ, ИНВ_ЗАБИТ, ИНВ_ВЫКИНУЛ, ИНВ_ДОГОНЮ);
-   public static final class_2960 ШАХТА_ВСКРЫЛ = McFriend.id("mine_ore_opened");
-   public static final class_2960 ШАХТА_ЗАМЕТИЛ = McFriend.id("mine_ore_seen");
-   public static final class_2960 ШАХТА_СЛЫШУ_БОЮСЬ = McFriend.id("mine_heard_scared");
-   public static final class_2960 ШАХТА_СЛЫШУ_НЕ_БОЮСЬ = McFriend.id("mine_heard_brave");
-   public static final class_2960 ШАХТА_ОТДАЮ = McFriend.id("mine_ore_return");
-   public static final class_2960 ШАХТА_ПРИМЕТА = McFriend.id("mine_danger_signs");
-   public static final class_2960 ШАХТА_ПЫШНАЯ = McFriend.id("mine_lush_first");
-   public static final class_2960 ШАХТА_ЯГОДЫ_ЧТО = McFriend.id("mine_berries_ask");
-   public static final class_2960 ШАХТА_ЯГОДЫ_СЪЕЛ = McFriend.id("mine_berries_ate");
-   public static final class_2960 ШАХТА_КАРСТОВАЯ = McFriend.id("mine_dripstone_first");
-   public static final class_2960 ШАХТА_ВСПОМНИЛ = McFriend.id("mine_first_meet_recall");
-   public static final class_2960 ШАХТА_ПРОСИТСЯ = McFriend.id("mine_ask_along");
-   public static final class_2960 ШАХТА_ПОШЛИ = McFriend.id("mine_ask_yes");
-   public static final class_2960 ШАХТА_НЕ_ВЗЯЛ = McFriend.id("mine_ask_no");
-   public static final class_2960 ШАХТА_ДНЁМ_ПРОСИТСЯ = McFriend.id("ask_mine_day");
-   public static final class_2960 ШАХТА_ДНЁМ_ПОШЛИ = McFriend.id("ask_mine_day_yes");
-   public static final class_2960 ШАХТА_ДНЁМ_НЕТ = McFriend.id("ask_mine_day_no");
-   public static final class_2960 БОЙ_ПРОСИТСЯ_НОЧЬЮ = McFriend.id("ask_fight_night");
-   public static final class_2960 БОЙ_ХОТЕЛ_ДРАТЬСЯ = McFriend.id("ask_bed_wanted");
-   public static final class_2960 ДОЛГИЙ_ПУТЬ = McFriend.id("follow_long_way");
-   public static final class_2960 ДОЛГИЙ_БЕГ = McFriend.id("follow_run_long");
-   public static final class_2960 ШАХТА_ЗАБРОШЕННАЯ = McFriend.id("mine_mineshaft_first");
-   public static final class_2960 ШАХТА_ТЕЛЕЖКА = McFriend.id("mine_cart_chest");
-   public static final class_2960 ШАХТА_ПАУТИНА = McFriend.id("mine_web_stuck");
-   public static final class_2960 ШАХТА_РЕЛЬСЫ = McFriend.id("mine_rails");
-   public static final class_2960 ШАХТА_СПАВНЕР_ПАУКОВ = McFriend.id("mine_spawner_spiders");
-   public static final class_2960 ШАХТА_ТЕМНИЦА = McFriend.id("mine_dungeon_after");
-   public static final class_2960 ШАХТА_СПАВНЕР = McFriend.id("mine_dungeon_spawner");
-   public static final class_2960 ШАХТА_СПАВНЕР_СЛОМАН = McFriend.id("mine_spawner_broken");
-   public static final class_2960 ШАХТА_ФАКЕЛ = McFriend.id("mine_spawner_torch");
-   public static final class_2960 ШАХТА_КРЕПОСТЬ = McFriend.id("mine_stronghold_first");
-   public static final class_2960 ШАХТА_БИБЛИОТЕКА = McFriend.id("mine_library");
-   public static final class_2960 ШАХТА_РАМКА = McFriend.id("mine_end_portal_room");
-   public static final class_2960 ШАХТА_ЧЕШУЙНИЦА = McFriend.id("mine_silverfish");
-   public static final class_2960 ШАХТА_ПОРТАЛ_КРАЙ = McFriend.id("mine_end_portal_open");
-   public static final class_2960 ШАХТА_ГОРОД = McFriend.id("mine_ancient_city_first");
-   public static final class_2960 ШАХТА_КРИКУН = McFriend.id("mine_shrieker");
-   public static final class_2960 ШАХТА_ВАРДЕН = McFriend.id("mine_warden");
-   public static final class_2960 ШАХТА_ЗАЛЫ = McFriend.id("mine_trial_first");
-   public static final class_2960 ШАХТА_ИСПЫТАНИЕ = McFriend.id("mine_trial_start");
-   public static final class_2960 ШАХТА_БРИЗ = McFriend.id("mine_breeze_first");
-   public static final class_2960 ШАХТА_ХРАНИЛИЩЕ = McFriend.id("mine_vault_open");
-   public static final class_2960 ШАХТА_РАЗРУШЕННЫЙ_ПОРТАЛ = McFriend.id("mine_ruined_portal");
-   public static final class_2960 ШАХТА_ПОРТАЛ_АД = McFriend.id("mine_nether_portal_lit");
-   public static final class_2960 ШАХТА_ТЬМА = McFriend.id("mine_deep_dark_first");
-   public static final class_2960 ШАХТА_ЖЕОДА = McFriend.id("mine_geode_first");
-   public static final class_2960 ШАХТА_ЖЕОДА_ИГРАЕТ = McFriend.id("mine_geode_play");
-   public static final class_2960 ШАХТА_КОСТИ = McFriend.id("mine_fossil_first");
-   public static final class_2960 ШАХТА_КАНЬОН = McFriend.id("mine_canyon_first");
-   public static final class_2960 ШАХТА_КАНЬОН_ЛАВА = McFriend.id("mine_canyon_lava");
-   public static final class_2960 ШАХТА_ОГРОМНАЯ = McFriend.id("mine_huge_cave_first");
-   public static final class_2960 ШАХТА_СЛИЗЕНЬ = McFriend.id("mine_slime_first");
-   public static final class_2960 ШАХТА_ВЕРНУЛСЯ = McFriend.id("mine_nether_return");
-   public static final class_2960 ШАХТА_ДРАКОН = McFriend.id("mine_end_dragon_won");
-   public static final class_2960 ГОРИТ = McFriend.id("on_fire");
-   public static final class_2960 ШАХТА_НАУЧИЛСЯ = McFriend.id("mine_pickaxe_learned");
-   public static final class_2960 ШАХТА_ПЕРВЫЙ_УГОЛЬ = McFriend.id("mine_first_coal");
-   public static final class_2960 ШАХТА_ПЕРВОЕ_ЖЕЛЕЗО = McFriend.id("mine_first_iron");
-   public static final class_2960 ШАХТА_ПЕРВЫЙ_ЛАЗУРИТ = McFriend.id("mine_first_lapis");
-   public static final class_2960 ШАХТА_ПЕРВОЕ_ЗОЛОТО = McFriend.id("mine_first_gold");
-   public static final class_2960 ШАХТА_ПЕРВАЯ_КРАСНАЯ = McFriend.id("mine_first_redstone");
-   public static final class_2960 ШАХТА_ПЕРВЫЙ_АЛМАЗ = McFriend.id("mine_first_diamond");
-   public static final class_2960 ШАХТА_ПЕРВЫЙ_ИЗУМРУД = McFriend.id("mine_first_emerald");
-   public static final class_2960 ШАХТА_ОТДАЛ_РУДУ = McFriend.id("mine_ore_give");
-   public static final class_2960 САМ_В_ШАХТУ_ИДУ = McFriend.id("mine_solo_go");
-   public static final class_2960 САМ_В_ШАХТУ_ПОСЛЕ_ДОЖДЯ = McFriend.id("mine_solo_rain");
-   public static final class_2960 САМ_В_ШАХТУ_ТЫ_ПРИШЁЛ = McFriend.id("mine_solo_guest");
-   public static final class_2960 САМ_В_ШАХТУ_Я_С_ТОБОЙ = McFriend.id("mine_solo_with_you");
-   public static final class_2960 ШАХТА_КИРКА_ТРЕЩИТ = McFriend.id("mine_old_pickaxe_worn");
-   public static final class_2960 ШАХТА_КИРКА_ХОЗЯЙКИ_ВСЁ = McFriend.id("mine_old_pickaxe_broke");
-   public static final class_2960 ШАХТА_ДАЙ_КИРКУ = McFriend.id("mine_pickaxe_ask");
-   public static final class_2960 ШАХТА_КИРКА_ВСЁ = McFriend.id("mine_pickaxe_broke");
-   public static final class_2960 ШАХТА_НЕ_ВЗЯТЬ = McFriend.id("mine_ore_cant_pickaxe");
-   public static final class_2960 ШАХТА_ЛАВА_ЗА = McFriend.id("mine_ore_lava_behind");
-   public static final class_2960 ШАХТА_ЛАВА_У = McFriend.id("mine_ore_lava_near");
-   public static final class_2960 ШАХТА_УСТАЛ = McFriend.id("mine_tired_stop");
-   public static final class_2960 ШАХТА_БЕЗ_СИЛ = McFriend.id("mine_exhausted_home");
-   public static final class_2960 СОН_НЕТ_ВТОРОЙ = McFriend.id("sleep_no_bed_near_you");
-   public static final class_2960 СОН_ТЫ_ПОСТАВИЛ = McFriend.id("sleep_bed_you_placed");
-   public static final class_2960 СОН_ОДИН_ДАЛЕКО = McFriend.id("sleep_woke_alone_far");
-   public static final class_2960 СОН_ТЫ_НЕДАЛЕКО = McFriend.id("sleep_woke_you_near");
-   public static final class_2960 СОН_ТЫ_ТУТ = McFriend.id("sleep_woke_you_here");
-   public static final Set<class_2960> ШАХТА_МЕСТА = Set.of(
+   public static final Identifier ИНВ_ДОМОЙ = McFriend.id("inv_go_unload");
+   public static final Identifier ИНВ_ЗАБИТ = McFriend.id("inv_follow_full");
+   public static final Identifier ИНВ_ВЫКИНУЛ = McFriend.id("inv_drop");
+   public static final Identifier ИНВ_ДОГОНЮ = McFriend.id("inv_follow_unload");
+   public static final Set<Identifier> ИНВЕНТАРЬ = Set.of(ИНВ_ДОМОЙ, ИНВ_ЗАБИТ, ИНВ_ВЫКИНУЛ, ИНВ_ДОГОНЮ);
+   public static final Identifier ШАХТА_ВСКРЫЛ = McFriend.id("mine_ore_opened");
+   public static final Identifier ШАХТА_ЗАМЕТИЛ = McFriend.id("mine_ore_seen");
+   public static final Identifier ШАХТА_СЛЫШУ_БОЮСЬ = McFriend.id("mine_heard_scared");
+   public static final Identifier ШАХТА_СЛЫШУ_НЕ_БОЮСЬ = McFriend.id("mine_heard_brave");
+   public static final Identifier ШАХТА_ОТДАЮ = McFriend.id("mine_ore_return");
+   public static final Identifier ШАХТА_ПРИМЕТА = McFriend.id("mine_danger_signs");
+   public static final Identifier ШАХТА_ПЫШНАЯ = McFriend.id("mine_lush_first");
+   public static final Identifier ШАХТА_ЯГОДЫ_ЧТО = McFriend.id("mine_berries_ask");
+   public static final Identifier ШАХТА_ЯГОДЫ_СЪЕЛ = McFriend.id("mine_berries_ate");
+   public static final Identifier ШАХТА_КАРСТОВАЯ = McFriend.id("mine_dripstone_first");
+   public static final Identifier ШАХТА_ВСПОМНИЛ = McFriend.id("mine_first_meet_recall");
+   public static final Identifier ШАХТА_ПРОСИТСЯ = McFriend.id("mine_ask_along");
+   public static final Identifier ШАХТА_ПОШЛИ = McFriend.id("mine_ask_yes");
+   public static final Identifier ШАХТА_НЕ_ВЗЯЛ = McFriend.id("mine_ask_no");
+   public static final Identifier ШАХТА_ДНЁМ_ПРОСИТСЯ = McFriend.id("ask_mine_day");
+   public static final Identifier ШАХТА_ДНЁМ_ПОШЛИ = McFriend.id("ask_mine_day_yes");
+   public static final Identifier ШАХТА_ДНЁМ_НЕТ = McFriend.id("ask_mine_day_no");
+   public static final Identifier БОЙ_ПРОСИТСЯ_НОЧЬЮ = McFriend.id("ask_fight_night");
+   public static final Identifier БОЙ_ХОТЕЛ_ДРАТЬСЯ = McFriend.id("ask_bed_wanted");
+   public static final Identifier ДОЛГИЙ_ПУТЬ = McFriend.id("follow_long_way");
+   public static final Identifier ДОЛГИЙ_БЕГ = McFriend.id("follow_run_long");
+   public static final Identifier ШАХТА_ЗАБРОШЕННАЯ = McFriend.id("mine_mineshaft_first");
+   public static final Identifier ШАХТА_ТЕЛЕЖКА = McFriend.id("mine_cart_chest");
+   public static final Identifier ШАХТА_ПАУТИНА = McFriend.id("mine_web_stuck");
+   public static final Identifier ШАХТА_РЕЛЬСЫ = McFriend.id("mine_rails");
+   public static final Identifier ШАХТА_СПАВНЕР_ПАУКОВ = McFriend.id("mine_spawner_spiders");
+   public static final Identifier ШАХТА_ТЕМНИЦА = McFriend.id("mine_dungeon_after");
+   public static final Identifier ШАХТА_СПАВНЕР = McFriend.id("mine_dungeon_spawner");
+   public static final Identifier ШАХТА_СПАВНЕР_СЛОМАН = McFriend.id("mine_spawner_broken");
+   public static final Identifier ШАХТА_ФАКЕЛ = McFriend.id("mine_spawner_torch");
+   public static final Identifier ШАХТА_КРЕПОСТЬ = McFriend.id("mine_stronghold_first");
+   public static final Identifier ШАХТА_БИБЛИОТЕКА = McFriend.id("mine_library");
+   public static final Identifier ШАХТА_РАМКА = McFriend.id("mine_end_portal_room");
+   public static final Identifier ШАХТА_ЧЕШУЙНИЦА = McFriend.id("mine_silverfish");
+   public static final Identifier ШАХТА_ПОРТАЛ_КРАЙ = McFriend.id("mine_end_portal_open");
+   public static final Identifier ШАХТА_ГОРОД = McFriend.id("mine_ancient_city_first");
+   public static final Identifier ШАХТА_КРИКУН = McFriend.id("mine_shrieker");
+   public static final Identifier ШАХТА_ВАРДЕН = McFriend.id("mine_warden");
+   public static final Identifier ШАХТА_ЗАЛЫ = McFriend.id("mine_trial_first");
+   public static final Identifier ШАХТА_ИСПЫТАНИЕ = McFriend.id("mine_trial_start");
+   public static final Identifier ШАХТА_БРИЗ = McFriend.id("mine_breeze_first");
+   public static final Identifier ШАХТА_ХРАНИЛИЩЕ = McFriend.id("mine_vault_open");
+   public static final Identifier ШАХТА_РАЗРУШЕННЫЙ_ПОРТАЛ = McFriend.id("mine_ruined_portal");
+   public static final Identifier ШАХТА_ПОРТАЛ_АД = McFriend.id("mine_nether_portal_lit");
+   public static final Identifier ШАХТА_ТЬМА = McFriend.id("mine_deep_dark_first");
+   public static final Identifier ШАХТА_ЖЕОДА = McFriend.id("mine_geode_first");
+   public static final Identifier ШАХТА_ЖЕОДА_ИГРАЕТ = McFriend.id("mine_geode_play");
+   public static final Identifier ШАХТА_КОСТИ = McFriend.id("mine_fossil_first");
+   public static final Identifier ШАХТА_КАНЬОН = McFriend.id("mine_canyon_first");
+   public static final Identifier ШАХТА_КАНЬОН_ЛАВА = McFriend.id("mine_canyon_lava");
+   public static final Identifier ШАХТА_ОГРОМНАЯ = McFriend.id("mine_huge_cave_first");
+   public static final Identifier ШАХТА_СЛИЗЕНЬ = McFriend.id("mine_slime_first");
+   public static final Identifier ШАХТА_ВЕРНУЛСЯ = McFriend.id("mine_nether_return");
+   public static final Identifier ШАХТА_ДРАКОН = McFriend.id("mine_end_dragon_won");
+   public static final Identifier ГОРИТ = McFriend.id("on_fire");
+   public static final Identifier ШАХТА_НАУЧИЛСЯ = McFriend.id("mine_pickaxe_learned");
+   public static final Identifier ШАХТА_ПЕРВЫЙ_УГОЛЬ = McFriend.id("mine_first_coal");
+   public static final Identifier ШАХТА_ПЕРВОЕ_ЖЕЛЕЗО = McFriend.id("mine_first_iron");
+   public static final Identifier ШАХТА_ПЕРВЫЙ_ЛАЗУРИТ = McFriend.id("mine_first_lapis");
+   public static final Identifier ШАХТА_ПЕРВОЕ_ЗОЛОТО = McFriend.id("mine_first_gold");
+   public static final Identifier ШАХТА_ПЕРВАЯ_КРАСНАЯ = McFriend.id("mine_first_redstone");
+   public static final Identifier ШАХТА_ПЕРВЫЙ_АЛМАЗ = McFriend.id("mine_first_diamond");
+   public static final Identifier ШАХТА_ПЕРВЫЙ_ИЗУМРУД = McFriend.id("mine_first_emerald");
+   public static final Identifier ШАХТА_ОТДАЛ_РУДУ = McFriend.id("mine_ore_give");
+   public static final Identifier САМ_В_ШАХТУ_ИДУ = McFriend.id("mine_solo_go");
+   public static final Identifier САМ_В_ШАХТУ_ПОСЛЕ_ДОЖДЯ = McFriend.id("mine_solo_rain");
+   public static final Identifier САМ_В_ШАХТУ_ТЫ_ПРИШЁЛ = McFriend.id("mine_solo_guest");
+   public static final Identifier САМ_В_ШАХТУ_Я_С_ТОБОЙ = McFriend.id("mine_solo_with_you");
+   public static final Identifier ШАХТА_КИРКА_ТРЕЩИТ = McFriend.id("mine_old_pickaxe_worn");
+   public static final Identifier ШАХТА_КИРКА_ХОЗЯЙКИ_ВСЁ = McFriend.id("mine_old_pickaxe_broke");
+   public static final Identifier ШАХТА_ДАЙ_КИРКУ = McFriend.id("mine_pickaxe_ask");
+   public static final Identifier ШАХТА_КИРКА_ВСЁ = McFriend.id("mine_pickaxe_broke");
+   public static final Identifier ШАХТА_НЕ_ВЗЯТЬ = McFriend.id("mine_ore_cant_pickaxe");
+   public static final Identifier ШАХТА_ЛАВА_ЗА = McFriend.id("mine_ore_lava_behind");
+   public static final Identifier ШАХТА_ЛАВА_У = McFriend.id("mine_ore_lava_near");
+   public static final Identifier ШАХТА_УСТАЛ = McFriend.id("mine_tired_stop");
+   public static final Identifier ШАХТА_БЕЗ_СИЛ = McFriend.id("mine_exhausted_home");
+   public static final Identifier СОН_НЕТ_ВТОРОЙ = McFriend.id("sleep_no_bed_near_you");
+   public static final Identifier СОН_ТЫ_ПОСТАВИЛ = McFriend.id("sleep_bed_you_placed");
+   public static final Identifier СОН_ОДИН_ДАЛЕКО = McFriend.id("sleep_woke_alone_far");
+   public static final Identifier СОН_ТЫ_НЕДАЛЕКО = McFriend.id("sleep_woke_you_near");
+   public static final Identifier СОН_ТЫ_ТУТ = McFriend.id("sleep_woke_you_here");
+   public static final Set<Identifier> ШАХТА_МЕСТА = Set.of(
       ШАХТА_ЗАБРОШЕННАЯ,
       ШАХТА_ТЕЛЕЖКА,
       ШАХТА_ПАУТИНА,
@@ -522,7 +522,7 @@ public final class Lines {
       ШАХТА_ВЕРНУЛСЯ,
       ШАХТА_ДРАКОН
    );
-   public static final Set<class_2960> ШАХТА = вместе(
+   public static final Set<Identifier> ШАХТА = вместе(
       ШАХТА_МЕСТА,
       ШАХТА_ВСКРЫЛ,
       ШАХТА_ЗАМЕТИЛ,
@@ -569,27 +569,27 @@ public final class Lines {
       СОН_ТЫ_НЕДАЛЕКО,
       СОН_ТЫ_ТУТ
    );
-   public static final class_2960 БОЙ_ДАЙ = McFriend.id("fight_gear_ask");
-   public static final class_2960 БОЙ_КУЛАКАМИ = McFriend.id("fight_gear_fists");
-   public static final class_2960 БОЙ_СЛОМАЛОСЬ = McFriend.id("fight_gear_broke");
-   public static final class_2960 БОЙ_СТРЕЛ_НЕТ = McFriend.id("fight_arrows_out");
-   public static final class_2960 БОЙ_МИМО = McFriend.id("fight_dodge");
-   public static final class_2960 БОЙ_В_ЩИТ = McFriend.id("fight_shield_arrow");
-   public static final class_2960 БОЙ_КРИПЕР_ОТСКОК = McFriend.id("fight_creeper_hop");
-   public static final class_2960 БОЙ_КРИПЕР_ЦЕЛ = McFriend.id("fight_creeper_safe");
-   public static final class_2960 БОЙ_КРИПЕР_ЗАДЕЛО = McFriend.id("fight_creeper_hurt");
-   public static final class_2960 БОЙ_КРИПЕР_ЩИТ = McFriend.id("fight_creeper_pit");
-   public static final class_2960 БОЙ_БРОСИЛ = McFriend.id("foe_escort_left");
-   public static final class_2960 БОЙ_С_ТОБОЙ_СНОВА = McFriend.id("foe_with_you_again");
-   public static final class_2960 БОЙ_ДАЛЬШЕ_САМ = McFriend.id("foe_escort_self");
-   public static final class_2960 БОЙ_ИЗ_НОРЫ_ДОМОЙ = McFriend.id("foe_burrow_self");
-   public static final class_2960 БОЙ_Я_ТУТ = McFriend.id("foe_burrow_here");
-   public static final class_2960 БОЙ_ОН_ТУТ = McFriend.id("foe_burrow_still");
-   public static final class_2960 БОЙ_НЕ_УХОДИ = McFriend.id("foe_burrow_dontgo");
-   public static final class_2960 БОЙ_ВЫЛЕЗ = McFriend.id("foe_burrow_out");
-   public static final class_2960 БОЙ_КОРОБКА = McFriend.id("foe_box");
-   public static final class_2960 БОЙ_ДРУГОЕ = McFriend.id("fight_gear_more");
-   public static final Set<class_2960> БОЙ = Set.of(
+   public static final Identifier БОЙ_ДАЙ = McFriend.id("fight_gear_ask");
+   public static final Identifier БОЙ_КУЛАКАМИ = McFriend.id("fight_gear_fists");
+   public static final Identifier БОЙ_СЛОМАЛОСЬ = McFriend.id("fight_gear_broke");
+   public static final Identifier БОЙ_СТРЕЛ_НЕТ = McFriend.id("fight_arrows_out");
+   public static final Identifier БОЙ_МИМО = McFriend.id("fight_dodge");
+   public static final Identifier БОЙ_В_ЩИТ = McFriend.id("fight_shield_arrow");
+   public static final Identifier БОЙ_КРИПЕР_ОТСКОК = McFriend.id("fight_creeper_hop");
+   public static final Identifier БОЙ_КРИПЕР_ЦЕЛ = McFriend.id("fight_creeper_safe");
+   public static final Identifier БОЙ_КРИПЕР_ЗАДЕЛО = McFriend.id("fight_creeper_hurt");
+   public static final Identifier БОЙ_КРИПЕР_ЩИТ = McFriend.id("fight_creeper_pit");
+   public static final Identifier БОЙ_БРОСИЛ = McFriend.id("foe_escort_left");
+   public static final Identifier БОЙ_С_ТОБОЙ_СНОВА = McFriend.id("foe_with_you_again");
+   public static final Identifier БОЙ_ДАЛЬШЕ_САМ = McFriend.id("foe_escort_self");
+   public static final Identifier БОЙ_ИЗ_НОРЫ_ДОМОЙ = McFriend.id("foe_burrow_self");
+   public static final Identifier БОЙ_Я_ТУТ = McFriend.id("foe_burrow_here");
+   public static final Identifier БОЙ_ОН_ТУТ = McFriend.id("foe_burrow_still");
+   public static final Identifier БОЙ_НЕ_УХОДИ = McFriend.id("foe_burrow_dontgo");
+   public static final Identifier БОЙ_ВЫЛЕЗ = McFriend.id("foe_burrow_out");
+   public static final Identifier БОЙ_КОРОБКА = McFriend.id("foe_box");
+   public static final Identifier БОЙ_ДРУГОЕ = McFriend.id("fight_gear_more");
+   public static final Set<Identifier> БОЙ = Set.of(
       БОЙ_ЗАМЕТИЛ,
       БОЙ_К_ТЕБЕ,
       БОЙ_ЗА_СПИНОЙ,
@@ -661,62 +661,62 @@ public final class Lines {
       "rose_bush"
    );
    public static final List<String> ЦВЕТЫ_ОСОБЫЕ = List.of("wither_rose", "torchflower", "pitcher_plant");
-   public static final class_2960 ЦВЕТЫ_РАЗНЫЕ = McFriend.id("flower_many");
-   public static final Set<class_2960> ЦВЕТЫ = цветы();
-   public static final class_2960 ЕДА_ПРОСИТ = McFriend.id("hunger_ask");
-   public static final class_2960 ЕДА_НАПОМНИТЬ = McFriend.id("hunger_remind");
-   public static final class_2960 ЕДА_СПАСИБО = McFriend.id("hunger_thanks");
-   public static final class_2960 ЕДА_НЕ_ЕДА = McFriend.id("hunger_not_food");
-   public static final class_2960 ЕДА_НУ_ЛАДНО = McFriend.id("hunger_never_mind");
-   public static final class_2960 ЕДА_СХОЖУ = McFriend.id("hunger_go");
-   public static final class_2960 ЕДА_ПОЕЛ = McFriend.id("hunger_back");
-   public static final class_2960 ЕДА_МОЁ = McFriend.id("hunger_mine");
-   public static final class_2960 ЕДА_МОЁ_СПАСИБО = McFriend.id("hunger_mine_thanks");
-   public static final class_2960 ЕДА_МОЁ_НЕТ = McFriend.id("hunger_mine_no");
-   public static final class_2960 ДОБЫЧА_ЗЛЮСЬ = McFriend.id("hunger_mine_refuse");
-   public static final class_2960 ДОБЫЧА_ДРОВА_ЗЛЮСЬ = McFriend.id("hunger_mine_wood_refuse");
-   public static final class_2960 ЕДА_ОТДАЁТ_СВОЮ = McFriend.id("hunger_give_own");
-   public static final class_2960 ЕДА_ОХОТА = McFriend.id("hunger_hunt");
-   public static final class_2960 ЕДА_ДОБЫЛ = McFriend.id("hunger_got");
-   public static final class_2960 ЕДА_СЫРОЕ = McFriend.id("hunger_raw");
-   public static final class_2960 ЕДА_ЛЕНЬ = McFriend.id("hunger_lazy_ask");
-   public static final class_2960 ЕДА_ОХОТА_НЕ_ВЫШЛА = McFriend.id("hunger_hunt_fail");
-   public static final class_2960 ЕДА_ЗВЕРЬ_В_ВОДЕ = McFriend.id("hunger_animal_water");
-   public static final class_2960 ЕДА_МЯСО_В_ВОДЕ = McFriend.id("hunger_meat_water");
-   public static final class_2960 ЕДА_НЕ_ДОСТАТЬ_КОРОВУ = McFriend.id("hunger_cant_reach_cow");
-   public static final class_2960 ЕДА_НЕ_ДОСТАТЬ_СВИНЬЮ = McFriend.id("hunger_cant_reach_pig");
-   public static final class_2960 ЕДА_НЕ_ДОСТАТЬ_ОВЦУ = McFriend.id("hunger_cant_reach_sheep");
-   public static final class_2960 ЕДА_НЕ_ДОСТАТЬ_КУРИЦУ = McFriend.id("hunger_cant_reach_chicken");
-   public static final class_2960 ЕДА_ЗАМЕТИЛ = McFriend.id("hunger_spotted");
-   public static final class_2960 ЕДА_ОБОШЁЛ = McFriend.id("hunger_around_empty");
-   public static final class_2960 ЕДА_ДОМОЙ = McFriend.id("hunger_go_home");
-   public static final class_2960 ЕДА_ПРИШЁЛ = McFriend.id("hunger_came_to_you");
-   public static final class_2960 ЕДА_УБЕЖАЛ = McFriend.id("hunger_escaped");
-   public static final class_2960 НАЙДИ_ИДУ = McFriend.id("hunger_fetch_ok");
-   public static final class_2960 НАЙДИ_ДОЖДЬ = McFriend.id("hunger_fetch_rain");
-   public static final class_2960 НАЙДИ_УСТАЛ = McFriend.id("hunger_fetch_tired");
-   public static final class_2960 НАЙДИ_ПОД_ЗЕМЛЁЙ = McFriend.id("hunger_fetch_underground");
-   public static final class_2960 НАЙДИ_ДЕРЖИ = McFriend.id("hunger_fetch_give");
-   public static final class_2960 НАЙДИ_НИЧЕГО = McFriend.id("hunger_fetch_none");
-   public static final class_2960 НАЙДИ_СЪЕЛ = McFriend.id("hunger_fetch_eat_own");
-   public static final class_2960 НАЙДИ_НАШЁЛ_ТЕБЯ = McFriend.id("hunger_fetch_found_you");
-   public static final class_2960 НАЙДИ_ПОЛНЫЙ = McFriend.id("hunger_fetch_full");
-   public static final class_2960 НАЙДИ_ЗЛЮСЬ_УДАРЫ = McFriend.id("hunger_fetch_refuse_hit");
-   public static final class_2960 НАЙДИ_ЗЛЮСЬ_СТЕНА = McFriend.id("hunger_fetch_refuse_wall");
-   public static final class_2960 НАЙДИ_ЗЛЮСЬ_ДОБЫЧА = McFriend.id("hunger_fetch_refuse_loot");
-   public static final class_2960 НАЙДИ_ЗЛЮСЬ_ВОДА = McFriend.id("hunger_fetch_refuse_push");
-   public static final class_2960 НАЙДИ_ЗА_МНОЙ_ДЕРЖИ = McFriend.id("hunger_fetch_follow_give");
-   public static final class_2960 НАЙДИ_ЗА_МНОЙ_ПУСТО = McFriend.id("hunger_fetch_follow_empty");
-   public static final class_2960 ЕДА_БУРЧИТ = McFriend.id("hunger_follow_grumble");
-   public static final class_2960 ЕДА_ТЫ_ЕШЬ = McFriend.id("hunger_you_eat");
-   public static final class_2960 ЕДА_ЖДАЛ = McFriend.id("hunger_long_waited");
-   public static final class_2960 ЕДА_ЖИТЕЛЬ = McFriend.id("hunger_village_house");
-   public static final class_2960 ЕДА_ЗОЛОТО = McFriend.id("hunger_golden_given");
-   public static final class_2960 ЕДА_ЗОЛОТО_СЪЕЛ = McFriend.id("hunger_golden_eaten");
-   public static final class_2960 ЕДА_БЕЗ_ПРОСЬБЫ = McFriend.id("hunger_unasked_thanks");
-   public static final class_2960 ЕДА_БЕЗ_ПРОСЬБЫ_МНОГО = McFriend.id("hunger_unasked_plenty");
-   public static final class_2960 ЕДА_ЗОЛОТО_ВМЕСТО = McFriend.id("hunger_golden_instead");
-   public static final Set<class_2960> НАЙДИ = Set.of(
+   public static final Identifier ЦВЕТЫ_РАЗНЫЕ = McFriend.id("flower_many");
+   public static final Set<Identifier> ЦВЕТЫ = цветы();
+   public static final Identifier ЕДА_ПРОСИТ = McFriend.id("hunger_ask");
+   public static final Identifier ЕДА_НАПОМНИТЬ = McFriend.id("hunger_remind");
+   public static final Identifier ЕДА_СПАСИБО = McFriend.id("hunger_thanks");
+   public static final Identifier ЕДА_НЕ_ЕДА = McFriend.id("hunger_not_food");
+   public static final Identifier ЕДА_НУ_ЛАДНО = McFriend.id("hunger_never_mind");
+   public static final Identifier ЕДА_СХОЖУ = McFriend.id("hunger_go");
+   public static final Identifier ЕДА_ПОЕЛ = McFriend.id("hunger_back");
+   public static final Identifier ЕДА_МОЁ = McFriend.id("hunger_mine");
+   public static final Identifier ЕДА_МОЁ_СПАСИБО = McFriend.id("hunger_mine_thanks");
+   public static final Identifier ЕДА_МОЁ_НЕТ = McFriend.id("hunger_mine_no");
+   public static final Identifier ДОБЫЧА_ЗЛЮСЬ = McFriend.id("hunger_mine_refuse");
+   public static final Identifier ДОБЫЧА_ДРОВА_ЗЛЮСЬ = McFriend.id("hunger_mine_wood_refuse");
+   public static final Identifier ЕДА_ОТДАЁТ_СВОЮ = McFriend.id("hunger_give_own");
+   public static final Identifier ЕДА_ОХОТА = McFriend.id("hunger_hunt");
+   public static final Identifier ЕДА_ДОБЫЛ = McFriend.id("hunger_got");
+   public static final Identifier ЕДА_СЫРОЕ = McFriend.id("hunger_raw");
+   public static final Identifier ЕДА_ЛЕНЬ = McFriend.id("hunger_lazy_ask");
+   public static final Identifier ЕДА_ОХОТА_НЕ_ВЫШЛА = McFriend.id("hunger_hunt_fail");
+   public static final Identifier ЕДА_ЗВЕРЬ_В_ВОДЕ = McFriend.id("hunger_animal_water");
+   public static final Identifier ЕДА_МЯСО_В_ВОДЕ = McFriend.id("hunger_meat_water");
+   public static final Identifier ЕДА_НЕ_ДОСТАТЬ_КОРОВУ = McFriend.id("hunger_cant_reach_cow");
+   public static final Identifier ЕДА_НЕ_ДОСТАТЬ_СВИНЬЮ = McFriend.id("hunger_cant_reach_pig");
+   public static final Identifier ЕДА_НЕ_ДОСТАТЬ_ОВЦУ = McFriend.id("hunger_cant_reach_sheep");
+   public static final Identifier ЕДА_НЕ_ДОСТАТЬ_КУРИЦУ = McFriend.id("hunger_cant_reach_chicken");
+   public static final Identifier ЕДА_ЗАМЕТИЛ = McFriend.id("hunger_spotted");
+   public static final Identifier ЕДА_ОБОШЁЛ = McFriend.id("hunger_around_empty");
+   public static final Identifier ЕДА_ДОМОЙ = McFriend.id("hunger_go_home");
+   public static final Identifier ЕДА_ПРИШЁЛ = McFriend.id("hunger_came_to_you");
+   public static final Identifier ЕДА_УБЕЖАЛ = McFriend.id("hunger_escaped");
+   public static final Identifier НАЙДИ_ИДУ = McFriend.id("hunger_fetch_ok");
+   public static final Identifier НАЙДИ_ДОЖДЬ = McFriend.id("hunger_fetch_rain");
+   public static final Identifier НАЙДИ_УСТАЛ = McFriend.id("hunger_fetch_tired");
+   public static final Identifier НАЙДИ_ПОД_ЗЕМЛЁЙ = McFriend.id("hunger_fetch_underground");
+   public static final Identifier НАЙДИ_ДЕРЖИ = McFriend.id("hunger_fetch_give");
+   public static final Identifier НАЙДИ_НИЧЕГО = McFriend.id("hunger_fetch_none");
+   public static final Identifier НАЙДИ_СЪЕЛ = McFriend.id("hunger_fetch_eat_own");
+   public static final Identifier НАЙДИ_НАШЁЛ_ТЕБЯ = McFriend.id("hunger_fetch_found_you");
+   public static final Identifier НАЙДИ_ПОЛНЫЙ = McFriend.id("hunger_fetch_full");
+   public static final Identifier НАЙДИ_ЗЛЮСЬ_УДАРЫ = McFriend.id("hunger_fetch_refuse_hit");
+   public static final Identifier НАЙДИ_ЗЛЮСЬ_СТЕНА = McFriend.id("hunger_fetch_refuse_wall");
+   public static final Identifier НАЙДИ_ЗЛЮСЬ_ДОБЫЧА = McFriend.id("hunger_fetch_refuse_loot");
+   public static final Identifier НАЙДИ_ЗЛЮСЬ_ВОДА = McFriend.id("hunger_fetch_refuse_push");
+   public static final Identifier НАЙДИ_ЗА_МНОЙ_ДЕРЖИ = McFriend.id("hunger_fetch_follow_give");
+   public static final Identifier НАЙДИ_ЗА_МНОЙ_ПУСТО = McFriend.id("hunger_fetch_follow_empty");
+   public static final Identifier ЕДА_БУРЧИТ = McFriend.id("hunger_follow_grumble");
+   public static final Identifier ЕДА_ТЫ_ЕШЬ = McFriend.id("hunger_you_eat");
+   public static final Identifier ЕДА_ЖДАЛ = McFriend.id("hunger_long_waited");
+   public static final Identifier ЕДА_ЖИТЕЛЬ = McFriend.id("hunger_village_house");
+   public static final Identifier ЕДА_ЗОЛОТО = McFriend.id("hunger_golden_given");
+   public static final Identifier ЕДА_ЗОЛОТО_СЪЕЛ = McFriend.id("hunger_golden_eaten");
+   public static final Identifier ЕДА_БЕЗ_ПРОСЬБЫ = McFriend.id("hunger_unasked_thanks");
+   public static final Identifier ЕДА_БЕЗ_ПРОСЬБЫ_МНОГО = McFriend.id("hunger_unasked_plenty");
+   public static final Identifier ЕДА_ЗОЛОТО_ВМЕСТО = McFriend.id("hunger_golden_instead");
+   public static final Set<Identifier> НАЙДИ = Set.of(
       НАЙДИ_ИДУ,
       НАЙДИ_ДОЖДЬ,
       НАЙДИ_УСТАЛ,
@@ -729,10 +729,10 @@ public final class Lines {
       НАЙДИ_ЗА_МНОЙ_ДЕРЖИ,
       НАЙДИ_ЗА_МНОЙ_ПУСТО
    );
-   public static final Set<class_2960> ЕДА = Set.of(
+   public static final Set<Identifier> ЕДА = Set.of(
       ЕДА_ПРОСИТ, ЕДА_НАПОМНИТЬ, ЕДА_СПАСИБО, ЕДА_НЕ_ЕДА, ЕДА_НУ_ЛАДНО, ЕДА_СХОЖУ, ЕДА_ПОЕЛ, ЕДА_МОЁ, ЕДА_МОЁ_СПАСИБО, ЕДА_МОЁ_НЕТ
    );
-   private static final List<class_2960> НЕ_ЗВЕРИ = List.of(
+   private static final List<Identifier> НЕ_ЗВЕРИ = List.of(
       МЫСЛЬ,
       ЖЕЛЕЗО_ДАЙ,
       ЖЕЛЕЗО_СПАСИБО,
@@ -1099,12 +1099,12 @@ public final class Lines {
       СОН_ТЫ_НЕДАЛЕКО,
       СОН_ТЫ_ТУТ
    );
-   private static final Map<class_2960, Integer> ПРИОРИТЕТ = new LinkedHashMap<>();
+   private static final Map<Identifier, Integer> ПРИОРИТЕТ = new LinkedHashMap<>();
    private static final double РЯДОМ = 16.0;
    private static final Pattern МЕТКА = Pattern.compile("\\[([^\\]]+)\\]");
    private static final Pattern ХВОСТ = Pattern.compile("\\s*\\[([^\\]]+)\\]\\s*$");
-   private static final Map<class_2960, List<Lines.Реплика>> ПРО = new LinkedHashMap<>();
-   private static final Map<class_2960, String> ЗОВУТ = new LinkedHashMap<>();
+   private static final Map<Identifier, List<Lines.Реплика>> ПРО = new LinkedHashMap<>();
+   private static final Map<Identifier, String> ЗОВУТ = new LinkedHashMap<>();
    private static int отложено;
    private static final String ПАПКА = "assets/mcfriend/lines/";
    private static final Pattern С_НОМЕРОМ = Pattern.compile("^\\d+\\.\\s*(.*)$");
@@ -1129,14 +1129,14 @@ public final class Lines {
       Map.entry("страх", 16)
    );
    static final double ТЕБЕ_СЛЫШНО = 16.0;
-   private static final Map<class_2960, Integer> ВЗГЛЯД = new LinkedHashMap<>();
-   private static final Map<class_2960, String> ГОЛОС = new LinkedHashMap<>();
-   private static final Map<class_2960, String> ГОЛОС_СНАЧАЛА = new LinkedHashMap<>();
-   private static final Map<class_2960, class_2960> ГРУППА = new LinkedHashMap<>();
+   private static final Map<Identifier, Integer> ВЗГЛЯД = new LinkedHashMap<>();
+   private static final Map<Identifier, String> ГОЛОС = new LinkedHashMap<>();
+   private static final Map<Identifier, String> ГОЛОС_СНАЧАЛА = new LinkedHashMap<>();
+   private static final Map<Identifier, Identifier> ГРУППА = new LinkedHashMap<>();
    private static final Pattern ГРУППА_СТРОКА = Pattern.compile("^группа\\s+([a-z0-9_]+)$");
-   private static final Set<class_2960> БОИТСЯ = new HashSet<>();
-   private static final Set<class_2960> ВЕНОЙ = new HashSet<>();
-   private static final Map<class_2960, Double> ИЗДАЛЕКА = new LinkedHashMap<>();
+   private static final Set<Identifier> БОИТСЯ = new HashSet<>();
+   private static final Set<Identifier> ВЕНОЙ = new HashSet<>();
+   private static final Map<Identifier, Double> ИЗДАЛЕКА = new LinkedHashMap<>();
    private static final Pattern ИЗДАЛЕКА_СТРОКА = Pattern.compile("^издалека(?:\\s+(\\d+))?$");
    private static final double ИЗДАЛЕКА_ОБЫЧНО = 16.0;
    private static final double ВЫСОКО = Math.sin(Math.toRadians(60.0));
@@ -1278,12 +1278,12 @@ public final class Lines {
          : (сил < 5.0 ? ЭНЕРГИЯ_МЕТКИ.get(1) : (сил < 7.0 ? ЭНЕРГИЯ_МЕТКИ.get(2) : (сил < 9.0 ? ЭНЕРГИЯ_МЕТКИ.get(3) : ЭНЕРГИЯ_МЕТКИ.get(4))));
    }
 
-   public static class_2960 подарок(String род, String место) {
+   public static Identifier подарок(String род, String место) {
       return McFriend.id("gift_" + род + "_" + место);
    }
 
-   private static Set<class_2960> подарки() {
-      Set<class_2960> все = new LinkedHashSet<>();
+   private static Set<Identifier> подарки() {
+      Set<Identifier> все = new LinkedHashSet<>();
 
       for (String род : List.of("pickaxe", "axe", "shovel", "hoe")) {
          for (String место : List.of("thanks", "spare", "third", "better_spare", "better_main")) {
@@ -1298,18 +1298,18 @@ public final class Lines {
       return Collections.unmodifiableSet(все);
    }
 
-   private static Set<class_2960> вместе(Set<class_2960> было, class_2960... ещё) {
-      Set<class_2960> все = new HashSet<>(было);
+   private static Set<Identifier> вместе(Set<Identifier> было, Identifier... ещё) {
+      Set<Identifier> все = new HashSet<>(было);
       Collections.addAll(все, ещё);
       return Set.copyOf(все);
    }
 
-   public static class_2960 цветок(String имя) {
+   public static Identifier цветок(String имя) {
       return McFriend.id("flower_" + имя);
    }
 
-   private static Set<class_2960> цветы() {
-      Set<class_2960> все = new LinkedHashSet<>();
+   private static Set<Identifier> цветы() {
+      Set<Identifier> все = new LinkedHashSet<>();
 
       for (String имя : ЦВЕТЫ_ОБЫЧНЫЕ) {
          все.add(цветок(имя));
@@ -1323,7 +1323,7 @@ public final class Lines {
       return Collections.unmodifiableSet(все);
    }
 
-   public static boolean дождь(class_2960 вид) {
+   public static boolean дождь(Identifier вид) {
       return ДОЖДЬ_НАЧАЛСЯ.equals(вид)
          || ДОЖДЬ_БЕЖИТ.equals(вид)
          || ДОЖДЬ_УКРЫЛСЯ.equals(вид)
@@ -1334,11 +1334,11 @@ public final class Lines {
          || СНЕГ.equals(вид);
    }
 
-   public static boolean грохот(class_2960 вид) {
+   public static boolean грохот(Identifier вид) {
       return ВЗРЫВ.equals(вид) || МОЛНИЯ.equals(вид) || СПРЯТАЛСЯ.equals(вид) || КРОВАТЬ.equals(вид) || ФИТИЛЬ.equals(вид) || ПОСЛЕ_ФИТИЛЯ.equals(вид);
    }
 
-   public static boolean вода(class_2960 вид) {
+   public static boolean вода(Identifier вид) {
       return ПЕРЕД_ВОДОЙ.equals(вид) || ПЛЮХ.equals(вид) || ВЫЛЕЗ.equals(вид);
    }
 
@@ -1347,8 +1347,8 @@ public final class Lines {
       return встроенное != null ? встроенное : Trick.свой(слово);
    }
 
-   private static boolean тыРядом(class_1297 кто) {
-      return кто.method_37908().method_8604(кто.method_23317(), кто.method_23318(), кто.method_23321(), 16.0, ты -> !ты.method_7325() && ты.method_5805())
+   private static boolean тыРядом(Entity кто) {
+      return кто.level().getNearestPlayer(кто.getX(), кто.getY(), кто.getZ(), 16.0, ты -> !ты.isSpectator() && ты.isAlive())
          != null;
    }
 
@@ -1387,8 +1387,8 @@ public final class Lines {
       отложено = 0;
       ГРУППА.clear();
 
-      for (class_2960 вид : class_7923.field_41177.method_10235()) {
-         List<String> строки = прочитать("minecraft".equals(вид.method_12836()) ? вид.method_12832() : вид.method_12836() + "_" + вид.method_12832());
+      for (Identifier вид : BuiltInRegistries.ENTITY_TYPE.keySet()) {
+         List<String> строки = прочитать("minecraft".equals(вид.getNamespace()) ? вид.getPath() : вид.getNamespace() + "_" + вид.getPath());
          if (строки != null) {
             String группа = группа(строки);
             if (группа != null) {
@@ -1399,45 +1399,45 @@ public final class Lines {
          }
       }
 
-      for (class_2960 группа : new LinkedHashSet<>(ГРУППА.values())) {
-         List<String> строки = прочитать(группа.method_12832());
+      for (Identifier группа : new LinkedHashSet<>(ГРУППА.values())) {
+         List<String> строки = прочитать(группа.getPath());
          if (строки == null) {
             McFriend.LOGGER
                .warn(
-                  "Реплики: группы «{}» нет — файла {}{}.md не нашлось", new Object[]{группа.method_12832(), "assets/mcfriend/lines/", группа.method_12832()}
+                  "Реплики: группы «{}» нет — файла {}{}.md не нашлось", new Object[]{группа.getPath(), "assets/mcfriend/lines/", группа.getPath()}
                );
          } else {
             разобрать(группа, строки);
          }
       }
 
-      for (class_2960 что : НЕ_ЗВЕРИ) {
-         List<String> строки = прочитать(что.method_12832());
+      for (Identifier что : НЕ_ЗВЕРИ) {
+         List<String> строки = прочитать(что.getPath());
          if (строки != null) {
             разобрать(что, строки);
          }
       }
 
-      for (class_2960 что : ЦВЕТЫ) {
-         List<String> строки = прочитать(что.method_12832());
+      for (Identifier что : ЦВЕТЫ) {
+         List<String> строки = прочитать(что.getPath());
          if (строки != null) {
             разобрать(что, строки);
          }
       }
 
-      for (class_2960 что : ЕДА) {
-         List<String> строки = прочитать(что.method_12832());
+      for (Identifier что : ЕДА) {
+         List<String> строки = прочитать(что.getPath());
          if (строки != null) {
             разобрать(что, строки);
          }
       }
 
-      for (class_2960 что : ПОДАРКИ) {
-         List<String> строки = прочитать(что.method_12832());
+      for (Identifier что : ПОДАРКИ) {
+         List<String> строки = прочитать(что.getPath());
          if (строки != null) {
             разобрать(что, строки);
          } else {
-            McFriend.LOGGER.warn("Реплики: нет файла {}{}.md (инструменты, список беты п. 22)", "assets/mcfriend/lines/", что.method_12832());
+            McFriend.LOGGER.warn("Реплики: нет файла {}{}.md (инструменты, список беты п. 22)", "assets/mcfriend/lines/", что.getPath());
          }
       }
 
@@ -1445,8 +1445,8 @@ public final class Lines {
       McFriend.LOGGER.info("Реплики: {} зверей, {} фраз; ещё {} ждут условий и пока молчат", new Object[]{ПРО.size(), всего, отложено});
    }
 
-   private static void разобрать(class_2960 вид, List<String> строки) {
-      ЗОВУТ.put(вид, вид.method_12832());
+   private static void разобрать(Identifier вид, List<String> строки) {
+      ЗОВУТ.put(вид, вид.getPath());
       ПРИОРИТЕТ.put(вид, 1);
 
       for (String сырая : строки) {
@@ -1642,15 +1642,15 @@ public final class Lines {
       }
    }
 
-   public static boolean знаем(class_1297 кто) {
+   public static boolean знаем(Entity кто) {
       return знаем(имя(кто));
    }
 
-   public static boolean знаем(class_2960 вид) {
+   public static boolean знаем(Identifier вид) {
       return !ПРО.getOrDefault(вид, List.of()).isEmpty();
    }
 
-   public static boolean сМетками(class_2960 вид, Set<String> метки) {
+   public static boolean сМетками(Identifier вид, Set<String> метки) {
       for (Lines.Реплика р : ПРО.getOrDefault(вид, List.of())) {
          if (р.условия().containsAll(метки)) {
             return true;
@@ -1660,7 +1660,7 @@ public final class Lines {
       return false;
    }
 
-   public static boolean сМеткой(class_2960 вид, String метка) {
+   public static boolean сМеткой(Identifier вид, String метка) {
       for (Lines.Реплика р : ПРО.getOrDefault(вид, List.of())) {
          if (р.условия().contains(метка)) {
             return true;
@@ -1670,19 +1670,19 @@ public final class Lines {
       return false;
    }
 
-   public static Lines.Фраза про(class_1297 кто, Met встречи, class_5819 жребий) {
+   public static Lines.Фраза про(Entity кто, Met встречи, RandomSource жребий) {
       return про(имя(кто), кто, встречи, жребий);
    }
 
-   public static Lines.Фраза про(class_2960 вид, class_1297 кто, Met встречи, class_5819 жребий) {
+   public static Lines.Фраза про(Identifier вид, Entity кто, Met встречи, RandomSource жребий) {
       return про(вид, кто, встречи, жребий, Set.of());
    }
 
-   public static Lines.Фраза про(class_2960 вид, class_1297 кто, Met встречи, class_5819 жребий, Set<String> есть) {
+   public static Lines.Фраза про(Identifier вид, Entity кто, Met встречи, RandomSource жребий, Set<String> есть) {
       return про(вид, кто, встречи, жребий, есть, Set.of());
    }
 
-   public static Lines.Фраза про(class_2960 вид, class_1297 кто, Met встречи, class_5819 жребий, Set<String> есть, Set<String> нужно) {
+   public static Lines.Фраза про(Identifier вид, Entity кто, Met встречи, RandomSource жребий, Set<String> есть, Set<String> нужно) {
       List<Lines.Реплика> можно = new ArrayList<>();
 
       for (Lines.Реплика р : ПРО.getOrDefault(вид, List.of())) {
@@ -1748,7 +1748,7 @@ public final class Lines {
          }
       }
 
-      Lines.Реплика выбрана = свежие.get(жребий.method_43048(свежие.size()));
+      Lines.Реплика выбрана = свежие.get(жребий.nextInt(свежие.size()));
       String взята = выбрана.текст();
       было.add(взята);
       встречи.прошлая(вид, взята);
@@ -1759,7 +1759,7 @@ public final class Lines {
       return собрать(выбрана, вид);
    }
 
-   public static List<Lines.Фраза> все(class_2960 вид) {
+   public static List<Lines.Фраза> все(Identifier вид) {
       List<Lines.Фраза> все = new ArrayList<>();
 
       for (Lines.Реплика р : ПРО.getOrDefault(вид, List.of())) {
@@ -1769,7 +1769,7 @@ public final class Lines {
       return все;
    }
 
-   private static Lines.Фраза собрать(Lines.Реплика выбрана, class_2960 вид) {
+   private static Lines.Фраза собрать(Lines.Реплика выбрана, Identifier вид) {
       int взглядЗверя = взгляд(вид);
       String голосЗверя = голос(вид);
       String голосСначала = ГОЛОС_СНАЧАЛА.get(вид);
@@ -1789,7 +1789,7 @@ public final class Lines {
       return new Lines.Фраза(List.copyOf(куски), взглядЗверя, голосЗверя, Set.copyOf(повадки));
    }
 
-   public static Set<String> тексты(class_2960 вид, String условие) {
+   public static Set<String> тексты(Identifier вид, String условие) {
       Set<String> все = new HashSet<>();
 
       for (Lines.Реплика р : ПРО.getOrDefault(вид, List.of())) {
@@ -1801,7 +1801,7 @@ public final class Lines {
       return все;
    }
 
-   private static boolean выполнено(Lines.Реплика р, class_2960 вид, class_1297 кто, Met встречи, Set<String> есть) {
+   private static boolean выполнено(Lines.Реплика р, Identifier вид, Entity кто, Met встречи, Set<String> есть) {
       int встреч = встречи.встреч(вид);
 
       for (String условие : р.условия()) {
@@ -1811,14 +1811,14 @@ public final class Lines {
             case "уже видел" -> встреч > 0;
             case "один раз" -> !встречи.сказанаРаз(вид, р.текст());
             case "есть шерсть" -> {
-               if (кто instanceof class_1472 овца && !овца.method_6629()) {
+               if (кто instanceof Sheep овца && !овца.isSheared()) {
                   yield true;
                }
 
                yield false;
             }
             case "стриженая" -> {
-               if (кто instanceof class_1472 овца && овца.method_6629()) {
+               if (кто instanceof Sheep овца && овца.isSheared()) {
                   yield true;
                }
 
@@ -1839,7 +1839,7 @@ public final class Lines {
             case "первой" -> true;
             case "летает" -> летает(кто);
             case "висит" -> {
-               if (кто instanceof class_1420 мышь && мышь.method_6450()) {
+               if (кто instanceof Bat мышь && мышь.isResting()) {
                   yield true;
                }
 
@@ -1848,7 +1848,7 @@ public final class Lines {
             case "в снегу" -> вСнегу(кто);
             case "не в снегу" -> !вСнегу(кто);
             case "высоко" -> солнцеВысоко(кто);
-            case "полнолуние" -> кто.method_37908().method_30273() == 0;
+            case "полнолуние" -> кто.level().getMoonPhase() == 0;
             default -> ОБСТАНОВКА.contains(условие) && есть.contains(условие);
          };
          if (!да) {
@@ -1859,87 +1859,87 @@ public final class Lines {
       return true;
    }
 
-   public static boolean ручной(class_1297 кто) {
-      return кто instanceof class_1321 зверь ? зверь.method_6181() : кто instanceof class_1496 лошадь && лошадь.method_6727();
+   public static boolean ручной(Entity кто) {
+      return кто instanceof TamableAnimal зверь ? зверь.isTame() : кто instanceof AbstractHorse лошадь && лошадь.isTamed();
    }
 
-   private static boolean сидит(class_1297 кто) {
-      return кто instanceof class_1321 зверь && зверь.method_6172();
+   private static boolean сидит(Entity кто) {
+      return кто instanceof TamableAnimal зверь && зверь.isInSittingPose();
    }
 
-   public static boolean боится(class_1297 кто) {
+   public static boolean боится(Entity кто) {
       return БОИТСЯ.contains(имя(кто));
    }
 
-   public static boolean боится(class_2960 вид) {
+   public static boolean боится(Identifier вид) {
       return БОИТСЯ.contains(вид);
    }
 
-   public static boolean издалека(class_1297 кто) {
+   public static boolean издалека(Entity кто) {
       return ИЗДАЛЕКА.containsKey(имя(кто));
    }
 
-   public static double издалекаДаль(class_1297 кто) {
+   public static double издалекаДаль(Entity кто) {
       return ИЗДАЛЕКА.getOrDefault(имя(кто), 0.0);
    }
 
-   private static boolean летает(class_1297 кто) {
-      return кто instanceof class_1420 мышь && !мышь.method_6450();
+   private static boolean летает(Entity кто) {
+      return кто instanceof Bat мышь && !мышь.isResting();
    }
 
-   private static boolean сТорговцем(class_1297 кто) {
-      return !кто.method_37908().method_8390(class_3989.class, кто.method_5829().method_1014(16.0), class_1297::method_5805).isEmpty();
+   private static boolean сТорговцем(Entity кто) {
+      return !кто.level().getEntitiesOfClass(WanderingTrader.class, кто.getBoundingBox().inflate(16.0), Entity::isAlive).isEmpty();
    }
 
-   public static int приоритет(class_1297 кто) {
+   public static int приоритет(Entity кто) {
       return ПРИОРИТЕТ.getOrDefault(имя(кто), 1);
    }
 
-   public static int взгляд(class_2960 вид) {
+   public static int взгляд(Identifier вид) {
       return ВЗГЛЯД.getOrDefault(вид, 6);
    }
 
-   private static String голос(class_2960 вид) {
+   private static String голос(Identifier вид) {
       return ГОЛОС.getOrDefault(вид, "спокойно");
    }
 
-   private static boolean вСнегу(class_1297 кто) {
-      class_2338 где = кто.method_24515();
-      return ((class_1959)кто.method_37908().method_23753(где).comp_349()).method_33599(где);
+   private static boolean вСнегу(Entity кто) {
+      BlockPos где = кто.blockPosition();
+      return ((Biome)кто.level().getBiome(где).comp_349()).coldEnoughToSnow(где);
    }
 
-   private static boolean солнцеВысоко(class_1297 кто) {
-      return Math.cos(кто.method_37908().method_8442(1.0F)) >= ВЫСОКО;
+   private static boolean солнцеВысоко(Entity кто) {
+      return Math.cos(кто.level().getSunAngle(1.0F)) >= ВЫСОКО;
    }
 
-   private static boolean естьТакиеЖе(class_1297 кто) {
-      class_1299<?> вид = кто.method_5864();
-      return !кто.method_37908().method_8333(кто, кто.method_5829().method_1014(16.0), рядом -> рядом.method_5864() == вид && рядом.method_5805()).isEmpty();
+   private static boolean естьТакиеЖе(Entity кто) {
+      EntityType<?> вид = кто.getType();
+      return !кто.level().getEntities(кто, кто.getBoundingBox().inflate(16.0), рядом -> рядом.getType() == вид && рядом.isAlive()).isEmpty();
    }
 
-   public static class_2960 имя(class_1297 кто) {
-      class_2960 вид = class_7923.field_41177.method_10221(кто.method_5864());
+   public static Identifier имя(Entity кто) {
+      Identifier вид = BuiltInRegistries.ENTITY_TYPE.getKey(кто.getType());
       return ГРУППА.getOrDefault(вид, вид);
    }
 
-   public static String зовут(class_2960 вид) {
-      return ЗОВУТ.getOrDefault(вид, вид.method_12832());
+   public static String зовут(Identifier вид) {
+      return ЗОВУТ.getOrDefault(вид, вид.getPath());
    }
 
-   public static Map<class_2960, String> звери() {
+   public static Map<Identifier, String> звери() {
       return Collections.unmodifiableMap(ЗОВУТ);
    }
 
-   public static boolean незверь(class_2960 вид) {
+   public static boolean незверь(Identifier вид) {
       return НЕ_ЗВЕРИ.contains(вид) || ПОДАРКИ.contains(вид);
    }
 
-   public static int сколько(class_2960 вид) {
+   public static int сколько(Identifier вид) {
       return ПРО.getOrDefault(вид, List.of()).size();
    }
 
-   public static class_1299<?> вид(class_2960 имя) {
-      return (class_1299<?>)class_7923.field_41177.method_17966(имя).orElse(null);
+   public static EntityType<?> вид(Identifier имя) {
+      return (EntityType<?>)BuiltInRegistries.ENTITY_TYPE.getOptional(имя).orElse(null);
    }
 
    public record Кусок(String текст, int взгляд, String голос, int пауза, boolean моргнуть) {

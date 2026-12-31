@@ -7,23 +7,23 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.class_1657;
-import net.minecraft.class_18;
-import net.minecraft.class_2487;
-import net.minecraft.class_2499;
-import net.minecraft.class_2519;
-import net.minecraft.class_2561;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3417;
-import net.minecraft.class_3419;
-import net.minecraft.class_3532;
-import net.minecraft.class_4284;
-import net.minecraft.class_18.class_8645;
-import net.minecraft.class_7225.class_7874;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.world.level.saveddata.SavedData.Factory;
+import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.server.MinecraftServer;
 
-public final class AddonSkillsData extends class_18 {
+public final class AddonSkillsData extends SavedData {
    private static final String DATA_NAME = "borya_addon_skills";
    public static final int MAX_LEVEL = 8;
    public static final int[] XP_PER_LEVEL = new int[]{75, 120, 180, 260, 360, 490, 650};
@@ -63,11 +63,11 @@ public final class AddonSkillsData extends class_18 {
 
    public static int requiredUnlocksForTier(AddonBranch var0, int var1) {
       int[] var2 = var0 == AddonBranch.HERD ? TIER_REQUIRED_UNLOCKS_HERD : (var0 == AddonBranch.FISH ? TIER_REQUIRED_UNLOCKS_FISH : TIER_REQUIRED_UNLOCKS);
-      return var2[class_3532.method_15340(var1, 1, 5)];
+      return var2[Mth.clamp(var1, 1, 5)];
    }
 
    public static int requiredUnlocksForTier(int var0) {
-      return TIER_REQUIRED_UNLOCKS[class_3532.method_15340(var0, 1, 5)];
+      return TIER_REQUIRED_UNLOCKS[Mth.clamp(var0, 1, 5)];
    }
 
    public static int unlockedBeforeTier(AddonBranch var0, Set<String> var1, int var2) {
@@ -92,13 +92,13 @@ public final class AddonSkillsData extends class_18 {
       }
    }
 
-   public static class_8645<AddonSkillsData> factory() {
-      return new class_8645(AddonSkillsData::new, AddonSkillsData::load, (class_4284)null);
+   public static Factory<AddonSkillsData> factory() {
+      return new Factory(AddonSkillsData::new, AddonSkillsData::load, (DataFixTypes)null);
    }
 
    public static void loadForServer(MinecraftServer var0) {
-      class_3218 var1 = var0.method_30002();
-      active = (AddonSkillsData)var1.method_17983().method_17924(factory(), "borya_addon_skills");
+      ServerLevel var1 = var0.method_30002();
+      active = (AddonSkillsData)var1.getDataStorage().computeIfAbsent(factory(), "borya_addon_skills");
    }
 
    public static double getAllBranchXpBonusRate() {
@@ -215,13 +215,13 @@ public final class AddonSkillsData extends class_18 {
 
    public synchronized boolean toggleAutoGarden() {
       this.autoGardenEnabled = !this.autoGardenEnabled;
-      this.method_80();
+      this.setDirty();
       return this.autoGardenEnabled;
    }
 
    public synchronized boolean toggleAutoHerd() {
       this.autoHerdEnabled = !this.autoHerdEnabled;
-      this.method_80();
+      this.setDirty();
       return this.autoHerdEnabled;
    }
 
@@ -245,7 +245,7 @@ public final class AddonSkillsData extends class_18 {
          var4.sawSpecialEvent = true;
       }
 
-      this.method_80();
+      this.setDirty();
       return var4.observations;
    }
 
@@ -266,11 +266,11 @@ public final class AddonSkillsData extends class_18 {
       }
 
       var3.xp = 0;
-      this.method_80();
+      this.setDirty();
       if (var1 != null) {
-         for (class_3222 var5 : var1.method_3760().method_14571()) {
-            var5.method_7353(class_2561.method_43470("§6[Боря] §aОткрыта ветка " + var2.ruTitle + "! §7Нажми K, чтобы выбрать первый навык."), false);
-            var5.method_37908().method_8396((class_1657)null, var5.method_24515(), class_3417.field_15195, class_3419.field_15248, 0.75F, 1.15F);
+         for (ServerPlayer var5 : var1.method_3760().getPlayers()) {
+            var5.displayClientMessage(Component.literal("§6[Боря] §aОткрыта ветка " + var2.ruTitle + "! §7Нажми K, чтобы выбрать первый навык."), false);
+            var5.level().playSound((Player)null, var5.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.75F, 1.15F);
          }
 
          AddonNetworking.syncToAll(var1, this);
@@ -279,7 +279,7 @@ public final class AddonSkillsData extends class_18 {
       return true;
    }
 
-   public synchronized boolean unlock(MinecraftServer var1, class_3222 var2, AddonSkill var3) {
+   public synchronized boolean unlock(MinecraftServer var1, ServerPlayer var2, AddonSkill var3) {
       if (!this.canUnlock(var3)) {
          return false;
       }
@@ -290,9 +290,9 @@ public final class AddonSkillsData extends class_18 {
          var4.shownTier = var3.tier;
       }
 
-      this.method_80();
+      this.setDirty();
       if (var2 != null) {
-         var2.method_7353(class_2561.method_43470("§6[Боря] §eОткрыт навык " + var3.title + " §7(" + var3.branch.ruTitle + ")"), true);
+         var2.displayClientMessage(Component.literal("§6[Боря] §eОткрыт навык " + var3.title + " §7(" + var3.branch.ruTitle + ")"), true);
       }
 
       if (var1 != null) {
@@ -325,15 +325,15 @@ public final class AddonSkillsData extends class_18 {
                var4.level++;
             }
 
-            this.method_80();
+            this.setDirty();
             if (var1 != null) {
                if (var6) {
                   boolean var13 = var4.unlocked.size() < AddonSkill.forBranch(var2).size();
                   String var9 = var13 ? " §7Нажми K, чтобы открыть навыки." : " §eБесконечная прокачка!";
 
-                  for (class_3222 var11 : var1.method_3760().method_14571()) {
-                     var11.method_7353(class_2561.method_43470("§6[Боря] §aНовый уровень в ветке " + var2.ruTitle + " (ур. " + var4.level + ")!" + var9), false);
-                     var11.method_37908().method_8396((class_1657)null, var11.method_24515(), class_3417.field_14709, class_3419.field_15248, 0.65F, 1.25F);
+                  for (ServerPlayer var11 : var1.method_3760().getPlayers()) {
+                     var11.displayClientMessage(Component.literal("§6[Боря] §aНовый уровень в ветке " + var2.ruTitle + " (ур. " + var4.level + ")!" + var9), false);
+                     var11.level().playSound((Player)null, var11.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.65F, 1.25F);
                   }
                }
 
@@ -346,10 +346,10 @@ public final class AddonSkillsData extends class_18 {
    public synchronized void markTierSeen(MinecraftServer var1, AddonBranch var2, int var3) {
       if (var2 != null) {
          AddonSkillsData.BranchState var4 = this.state(var2);
-         int var5 = class_3532.method_15340(var3, 1, 5);
+         int var5 = Mth.clamp(var3, 1, 5);
          if (var5 > var4.shownTier) {
             var4.shownTier = var5;
-            this.method_80();
+            this.setDirty();
             if (var1 != null) {
                AddonNetworking.syncToAll(var1, this);
             }
@@ -369,7 +369,7 @@ public final class AddonSkillsData extends class_18 {
          }
       }
 
-      this.method_80();
+      this.setDirty();
       if (var1 != null) {
          AddonNetworking.syncToAll(var1, this);
       }
@@ -381,20 +381,20 @@ public final class AddonSkillsData extends class_18 {
          this.learnedSeeds.add(var1);
       }
 
-      this.method_80();
+      this.setDirty();
       return this.plantedCount;
    }
 
    public synchronized void recordFailedPlantItem(String var1) {
       if (var1 != null && !var1.isEmpty()) {
          this.failedPlantItems.add(var1);
-         this.method_80();
+         this.setDirty();
       }
    }
 
    public synchronized int recordCreeperPenalty() {
       this.creeperPenalties++;
-      this.method_80();
+      this.setDirty();
       return this.creeperPenalties;
    }
 
@@ -415,99 +415,99 @@ public final class AddonSkillsData extends class_18 {
       this.failedPlantItems.clear();
       this.autoGardenEnabled = false;
       this.autoHerdEnabled = false;
-      this.method_80();
+      this.setDirty();
       if (var1 != null) {
          AddonNetworking.syncToAll(var1, this);
       }
    }
 
-   public class_2487 method_75(class_2487 var1, class_7874 var2) {
+   public CompoundTag save(CompoundTag var1, Provider var2) {
       for (AddonBranch var6 : AddonBranch.values()) {
          AddonSkillsData.BranchState var7 = this.state(var6);
-         class_2487 var8 = new class_2487();
-         var8.method_10556("discovered", var7.discovered);
-         var8.method_10569("observations", var7.observations);
-         var8.method_10556("sawSpecial", var7.sawSpecialEvent);
-         var8.method_10569("level", var7.level);
-         var8.method_10569("xp", var7.xp);
-         var8.method_10569("shownTier", var7.shownTier);
-         class_2499 var9 = new class_2499();
+         CompoundTag var8 = new CompoundTag();
+         var8.putBoolean("discovered", var7.discovered);
+         var8.putInt("observations", var7.observations);
+         var8.putBoolean("sawSpecial", var7.sawSpecialEvent);
+         var8.putInt("level", var7.level);
+         var8.putInt("xp", var7.xp);
+         var8.putInt("shownTier", var7.shownTier);
+         ListTag var9 = new ListTag();
 
          for (String var11 : var7.unlocked) {
-            var9.add(class_2519.method_23256(var11));
+            var9.add(StringTag.valueOf(var11));
          }
 
-         var8.method_10566("unlocked", var9);
-         var1.method_10566(var6.id, var8);
+         var8.put("unlocked", var9);
+         var1.put(var6.id, var8);
       }
 
-      var1.method_10569("plantedCount", this.plantedCount);
-      var1.method_10569("creeperPenalties", this.creeperPenalties);
-      var1.method_10556("autoGardenEnabled", this.autoGardenEnabled);
-      var1.method_10556("autoHerdEnabled", this.autoHerdEnabled);
-      class_2499 var12 = new class_2499();
+      var1.putInt("plantedCount", this.plantedCount);
+      var1.putInt("creeperPenalties", this.creeperPenalties);
+      var1.putBoolean("autoGardenEnabled", this.autoGardenEnabled);
+      var1.putBoolean("autoHerdEnabled", this.autoHerdEnabled);
+      ListTag var12 = new ListTag();
 
       for (String var15 : this.learnedSeeds) {
-         var12.add(class_2519.method_23256(var15));
+         var12.add(StringTag.valueOf(var15));
       }
 
-      var1.method_10566("learnedSeeds", var12);
-      class_2499 var14 = new class_2499();
+      var1.put("learnedSeeds", var12);
+      ListTag var14 = new ListTag();
 
       for (String var17 : this.failedPlantItems) {
-         var14.add(class_2519.method_23256(var17));
+         var14.add(StringTag.valueOf(var17));
       }
 
-      var1.method_10566("failedPlantItems", var14);
+      var1.put("failedPlantItems", var14);
       return var1;
    }
 
-   private static AddonSkillsData load(class_2487 var0, class_7874 var1) {
+   private static AddonSkillsData load(CompoundTag var0, Provider var1) {
       AddonSkillsData var2 = new AddonSkillsData();
 
       for (AddonBranch var6 : AddonBranch.values()) {
-         if (var0.method_10573(var6.id, 10)) {
-            class_2487 var7 = var0.method_10562(var6.id);
+         if (var0.contains(var6.id, 10)) {
+            CompoundTag var7 = var0.getCompound(var6.id);
             AddonSkillsData.BranchState var8 = var2.state(var6);
             var8.unlocked.clear();
-            class_2499 var9 = var7.method_10554("unlocked", 8);
+            ListTag var9 = var7.getList("unlocked", 8);
 
             for (int var10 = 0; var10 < var9.size(); var10++) {
-               String var11 = var9.method_10608(var10);
+               String var11 = var9.getString(var10);
                if (AddonSkill.byId(var11) != null) {
                   var8.unlocked.add(var11);
                }
             }
 
-            boolean var16 = var7.method_10545("discovered");
+            boolean var16 = var7.contains("discovered");
             if (var16) {
-               var8.discovered = var7.method_10577("discovered");
+               var8.discovered = var7.getBoolean("discovered");
             } else {
-               var8.discovered = !var8.unlocked.isEmpty() || var7.method_10550("xp") > 0 || var7.method_10550("level") > 1;
+               var8.discovered = !var8.unlocked.isEmpty() || var7.getInt("xp") > 0 || var7.getInt("level") > 1;
             }
 
-            var8.observations = class_3532.method_15340(var7.method_10550("observations"), 0, 14);
-            var8.sawSpecialEvent = var7.method_10577("sawSpecial");
-            var8.level = var8.discovered ? Math.max(1, var7.method_10550("level")) : 0;
-            var8.xp = var8.discovered ? Math.max(0, var7.method_10550("xp")) : 0;
-            var8.shownTier = class_3532.method_15340(Math.max(var7.method_10550("shownTier"), var8.computedTier(var6)), 1, 5);
+            var8.observations = Mth.clamp(var7.getInt("observations"), 0, 14);
+            var8.sawSpecialEvent = var7.getBoolean("sawSpecial");
+            var8.level = var8.discovered ? Math.max(1, var7.getInt("level")) : 0;
+            var8.xp = var8.discovered ? Math.max(0, var7.getInt("xp")) : 0;
+            var8.shownTier = Mth.clamp(Math.max(var7.getInt("shownTier"), var8.computedTier(var6)), 1, 5);
          }
       }
 
-      var2.plantedCount = Math.max(0, var0.method_10550("plantedCount"));
-      var2.creeperPenalties = Math.max(0, var0.method_10550("creeperPenalties"));
-      var2.autoGardenEnabled = var0.method_10577("autoGardenEnabled");
-      var2.autoHerdEnabled = var0.method_10577("autoHerdEnabled");
-      class_2499 var12 = var0.method_10554("learnedSeeds", 8);
+      var2.plantedCount = Math.max(0, var0.getInt("plantedCount"));
+      var2.creeperPenalties = Math.max(0, var0.getInt("creeperPenalties"));
+      var2.autoGardenEnabled = var0.getBoolean("autoGardenEnabled");
+      var2.autoHerdEnabled = var0.getBoolean("autoHerdEnabled");
+      ListTag var12 = var0.getList("learnedSeeds", 8);
 
       for (int var13 = 0; var13 < var12.size(); var13++) {
-         var2.learnedSeeds.add(var12.method_10608(var13));
+         var2.learnedSeeds.add(var12.getString(var13));
       }
 
-      class_2499 var14 = var0.method_10554("failedPlantItems", 8);
+      ListTag var14 = var0.getList("failedPlantItems", 8);
 
       for (int var15 = 0; var15 < var14.size(); var15++) {
-         var2.failedPlantItems.add(var14.method_10608(var15));
+         var2.failedPlantItems.add(var14.getString(var15));
       }
 
       return var2;
@@ -536,7 +536,7 @@ public final class AddonSkillsData extends class_18 {
          }
 
          int var2 = this.xpNeededForNext(var1);
-         return var2 <= 0 ? 1.0F : class_3532.method_15363((float)this.xp / var2, 0.0F, 1.0F);
+         return var2 <= 0 ? 1.0F : Mth.clamp((float)this.xp / var2, 0.0F, 1.0F);
       }
 
       public int computedTier(AddonBranch var1) {

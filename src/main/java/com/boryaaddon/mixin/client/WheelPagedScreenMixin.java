@@ -4,10 +4,10 @@ import com.boryaaddon.client.WheelPageState;
 import java.lang.reflect.Field;
 import java.util.List;
 import net.donila.friend.client.wheel.WheelScreen;
-import net.minecraft.class_310;
-import net.minecraft.class_327;
-import net.minecraft.class_332;
-import net.minecraft.class_437;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = WheelScreen.class, remap = false)
-public abstract class WheelPagedScreenMixin extends class_437 {
+public abstract class WheelPagedScreenMixin extends Screen {
    @Unique
    private static Field boryaaddon$btnXField;
    @Unique
@@ -66,7 +66,7 @@ public abstract class WheelPagedScreenMixin extends class_437 {
       }
    }
 
-   @Inject(method = "method_25426()V", at = @At("HEAD"), remap = false)
+   @Inject(method = "init()V", at = @At("HEAD"), remap = false)
    private void boryaaddon$resetPageOnOpen(CallbackInfo var1) {
       if (!this.начато) {
          WheelPageState.reset();
@@ -75,8 +75,8 @@ public abstract class WheelPagedScreenMixin extends class_437 {
 
    @Inject(target = @Desc("разложить"), at = @At("HEAD"))
    private void boryaaddon$resetCenterBeforeLayout(CallbackInfo var1) {
-      if (this.field_22790 > 0) {
-         this.cy = this.field_22790 / 2.0F;
+      if (this.height > 0) {
+         this.cy = this.height / 2.0F;
       }
    }
 
@@ -84,7 +84,7 @@ public abstract class WheelPagedScreenMixin extends class_437 {
    private void boryaaddon$clampWheelBelowPageBar(CallbackInfo var1) {
       if (this.папка == null || this.папка.isEmpty()) {
          if (WheelPageState.isPagingActive() && this.кнопки != null && !this.кнопки.isEmpty()) {
-            int var2 = this.field_22790;
+            int var2 = this.height;
             if (var2 > 40) {
                boryaaddon$ensureButtonFields(this.кнопки.get(0));
                if (boryaaddon$btnXField != null && boryaaddon$btnYField != null) {
@@ -171,7 +171,7 @@ public abstract class WheelPagedScreenMixin extends class_437 {
       }
    }
 
-   @Inject(method = "method_25404(III)Z", at = @At("HEAD"), cancellable = true, remap = false)
+   @Inject(method = "keyPressed(III)Z", at = @At("HEAD"), cancellable = true, remap = false)
    private void boryaaddon$switchPageWithAD(int var1, int var2, int var3, CallbackInfoReturnable<Boolean> var4) {
       if (this.папка == null || this.папка.isEmpty()) {
          if (WheelPageState.isPagingActive()) {
@@ -188,12 +188,12 @@ public abstract class WheelPagedScreenMixin extends class_437 {
       }
    }
 
-   @Inject(method = "method_25394(Lnet/minecraft/class_332;IIF)V", at = @At("TAIL"), remap = false)
-   private void boryaaddon$renderPageBar(class_332 var1, int var2, int var3, float var4, CallbackInfo var5) {
+   @Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V", at = @At("TAIL"), remap = false)
+   private void boryaaddon$renderPageBar(GuiGraphics var1, int var2, int var3, float var4, CallbackInfo var5) {
       if (var1 != null && (this.папка == null || this.папка.isEmpty()) && WheelPageState.isPagingActive()) {
-         class_310 var6 = class_310.method_1551();
-         if (var6 != null && var6.field_1772 != null) {
-            class_327 var7 = var6.field_1772;
+         Minecraft var6 = Minecraft.getInstance();
+         if (var6 != null && var6.font != null) {
+            Font var7 = var6.font;
             String var8 = "§e[A]  §f"
                + WheelPageState.getCurrentPageTitle()
                + " §7("
@@ -201,13 +201,13 @@ public abstract class WheelPagedScreenMixin extends class_437 {
                + "/"
                + WheelPageState.getTotalPages()
                + ")  §e[D]";
-            int var9 = var7.method_1727(var8);
-            int var10 = var1.method_51421() / 2;
+            int var9 = var7.width(var8);
+            int var10 = var1.guiWidth() / 2;
             byte var11 = 6;
             int var12 = var10 - var9 / 2;
-            var1.method_25294(var12 - 10, var11 - 3, var12 + var9 + 10, var11 + 11, -1206906856);
-            var1.method_25294(var12 - 10, var11 + 11, var12 + var9 + 10, var11 + 12, -865184600);
-            var1.method_25303(var7, var8, var12, var11, 16777215);
+            var1.fill(var12 - 10, var11 - 3, var12 + var9 + 10, var11 + 11, -1206906856);
+            var1.fill(var12 - 10, var11 + 11, var12 + var9 + 10, var11 + 12, -865184600);
+            var1.drawString(var7, var8, var12, var11, 16777215);
          }
       }
    }

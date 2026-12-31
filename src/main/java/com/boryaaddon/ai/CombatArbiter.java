@@ -7,16 +7,16 @@ import java.util.WeakHashMap;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.task.Fight;
 import net.donila.friend.task.Foe;
-import net.minecraft.class_1297;
-import net.minecraft.class_1308;
-import net.minecraft.class_1309;
-import net.minecraft.class_1548;
-import net.minecraft.class_1569;
-import net.minecraft.class_1588;
-import net.minecraft.class_1937;
-import net.minecraft.class_2338;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.level.Level;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 
 public final class CombatArbiter {
    private static final Map<BoryaEntity, CombatLease> LEASES = Collections.synchronizedMap(new WeakHashMap<>());
@@ -32,8 +32,8 @@ public final class CombatArbiter {
       return LEASES.computeIfAbsent(who, ignored -> new CombatLease());
    }
 
-   private static boolean present(class_1309 mob, class_3218 world) {
-      return mob != null && mob.method_37908() == world && !mob.method_31481() && mob.method_5805() && mob.method_6032() > 0.0F;
+   private static boolean present(LivingEntity mob, ServerLevel world) {
+      return mob != null && mob.level() == world && !mob.isRemoved() && mob.isAlive() && mob.getHealth() > 0.0F;
    }
 
    private static int flags(BoryaEntity who) {
@@ -43,13 +43,13 @@ public final class CombatArbiter {
          flags |= 2;
       }
 
-      if (who.method_6032() <= who.method_6063() * 0.25F) {
+      if (who.getHealth() <= who.getMaxHealth() * 0.25F) {
          flags |= 4;
       }
 
       if (who.ordered()
          || who.вПутиДомой()
-         || who.method_5765()
+         || who.isPassenger()
          || who.выбирается()
          || BoryaFollowHelper.isStayMode(who)
          || ElytraFlightHelper.isFlying(who)
@@ -62,15 +62,15 @@ public final class CombatArbiter {
    }
 
    public static boolean canShieldCharge(BoryaEntity who) {
-      return !BoryaCombatHelper.isUnavailable(who) && CoreBugFixHooks.canBoryaFight() && CombatLease.allowGuard(flags(who)) && who.method_5968() == null;
+      return !BoryaCombatHelper.isUnavailable(who) && CoreBugFixHooks.canBoryaFight() && CombatLease.allowGuard(flags(who)) && who.getTarget() == null;
    }
 
-   public static void tierFour(BoryaEntity who, class_3218 world, class_3222 player, AddonBoryaState.Data data, long now, double distance) {
-      if (canShieldCharge(who) && world != null && present(player, world) && who.method_37908() == world) {
+   public static void tierFour(BoryaEntity who, ServerLevel world, ServerPlayer player, AddonBoryaState.Data data, long now, double distance) {
+      if (canShieldCharge(who) && world != null && present(player, world) && who.level() == world) {
          GhastAndCommandFixes.tickForFriendTier4(who, world, player, data, now, distance);
-         class_1309 accepted = who.method_5968();
+         LivingEntity accepted = who.getTarget();
          if (accepted != null && present(accepted, world)) {
-            state(who).acquired(accepted.method_5667(), now);
+            state(who).acquired(accepted.getUUID(), now);
          }
       }
    }
@@ -79,26 +79,26 @@ public final class CombatArbiter {
       return candidate && canShieldCharge(who);
    }
 
-   public static void propose(BoryaEntity who, class_1309 mob) {
-      class_1937 var3;
-      if (who != null && (var3 = who.method_37908()) instanceof class_3218) {
-         class_3218 world = (class_3218)var3;
-         if (mob instanceof class_1308 && who != mob && present(mob, world) && (mob instanceof class_1588 || mob instanceof class_1569)) {
-            state(who).propose(mob.method_5667(), world.method_8510());
+   public static void propose(BoryaEntity who, LivingEntity mob) {
+      Level var3;
+      if (who != null && (var3 = who.level()) instanceof ServerLevel) {
+         ServerLevel world = (ServerLevel)var3;
+         if (mob instanceof Mob && who != mob && present(mob, world) && (mob instanceof Monster || mob instanceof Enemy)) {
+            state(who).propose(mob.getUUID(), world.getGameTime());
             return;
          }
       }
    }
 
-   public static void playerAssist(class_3218 world, class_3222 player, class_1309 mob) {
-      if (world != null && present(player, world) && present(mob, world) && !player.method_7325() && CoreBugFixHooks.canBoryaFight()) {
+   public static void playerAssist(ServerLevel world, ServerPlayer player, LivingEntity mob) {
+      if (world != null && present(player, world) && present(mob, world) && !player.isSpectator() && CoreBugFixHooks.canBoryaFight()) {
          BoryaEntity best = null;
          double score = Double.POSITIVE_INFINITY;
 
-         for (BoryaEntity who : world.method_8390(BoryaEntity.class, player.method_5829().method_1014(22.0), e -> !BoryaCombatHelper.isUnavailable(e))) {
+         for (BoryaEntity who : world.getEntitiesOfClass(BoryaEntity.class, player.getBoundingBox().inflate(22.0), e -> !BoryaCombatHelper.isUnavailable(e))) {
             UUID owner = BoryaMultiplayerHelper.getOwnerUuid(who);
-            boolean mine = player.method_5667().equals(owner);
-            double candidate = CombatLease.ownerScore(mine, owner != null && !mine, who.method_5858(player));
+            boolean mine = player.getUUID().equals(owner);
+            double candidate = CombatLease.ownerScore(mine, owner != null && !mine, who.distanceToSqr(player));
             if (candidate < score && (mine || CoreBugFixHooks.findOwnedNearestPlayer(world, who, 22.0) == player)) {
                best = who;
                score = candidate;
@@ -111,17 +111,17 @@ public final class CombatArbiter {
       }
    }
 
-   public static void accept(BoryaEntity who, class_1309 target) {
-      class_1937 var3;
-      if ((var3 = who.method_37908()) instanceof class_3218) {
-         class_3218 world = (class_3218)var3;
+   public static void accept(BoryaEntity who, LivingEntity target) {
+      Level var3;
+      if ((var3 = who.level()) instanceof ServerLevel) {
+         ServerLevel world = (ServerLevel)var3;
          if (present(target, world) && who != target) {
-            if (who.method_5968() != target) {
-               who.method_5980(target);
+            if (who.getTarget() != target) {
+               who.setTarget(target);
             }
 
-            if (who.method_5968() == target) {
-               state(who).acquired(target.method_5667(), world.method_8510());
+            if (who.getTarget() == target) {
+               state(who).acquired(target.getUUID(), world.getGameTime());
             }
 
             return;
@@ -129,45 +129,45 @@ public final class CombatArbiter {
       }
    }
 
-   private static boolean validAssist(BoryaEntity who, class_3218 world, class_1308 mob) {
+   private static boolean validAssist(BoryaEntity who, ServerLevel world, Mob mob) {
       return present(mob, world)
          && who != mob
-         && who.method_5858(mob) <= 484.0
-         && !(mob instanceof class_1548 creeper && HumanCombatAndCreeper.isCreeperSwelling(creeper))
+         && who.distanceToSqr(mob) <= 484.0
+         && !(mob instanceof Creeper creeper && HumanCombatAndCreeper.isCreeperSwelling(creeper))
          && !CoreBugFixHooks.isProtectedNonHostileMob(who, mob)
          && !CoreBugFixHooks.isUnsafeDimensionCombatTarget(who, mob);
    }
 
    public static boolean beforeGuardian(BoryaEntity who) {
-      class_1937 var2;
-      if (!BoryaCombatHelper.isUnavailable(who) && (var2 = who.method_37908()) instanceof class_3218) {
-         class_3218 world = (class_3218)var2;
+      Level var2;
+      if (!BoryaCombatHelper.isUnavailable(who) && (var2 = who.level()) instanceof ServerLevel) {
+         ServerLevel world = (ServerLevel)var2;
          int f = flags(who);
          boolean nativeFight = (f & 1) != 0;
          boolean retreat = (f & 2) != 0;
          boolean reserved = (f & 8) != 0;
          boolean ready = CombatLease.allowGuard(f);
          CombatLease state = state(who);
-         long now = world.method_8510();
-         class_1309 old = who.method_5968();
+         long now = world.getGameTime();
+         LivingEntity old = who.getTarget();
          boolean stale = old != null && (!present(old, world) || old == who);
          boolean drop = state.release(
-            old == null ? null : old.method_5667(),
+            old == null ? null : old.getUUID(),
             now,
             nativeFight,
             retreat,
             reserved,
             old == null || (f & 4) == 0 && CoreBugFixHooks.canBoryaFight(),
-            old != null && !stale ? who.method_5858(old) : 0.0
+            old != null && !stale ? who.distanceToSqr(old) : 0.0
          );
-         if ((stale || drop) && who.method_5968() == old) {
-            who.method_5980(null);
+         if ((stale || drop) && who.getTarget() == old) {
+            who.setTarget(null);
          }
 
-         UUID id = state.take(now, ready && who.method_5968() == null);
-         class_1297 var16;
-         if (id != null && CoreBugFixHooks.canBoryaFight() && (var16 = world.method_14190(id)) instanceof class_1308) {
-            class_1308 mob = (class_1308)var16;
+         UUID id = state.take(now, ready && who.getTarget() == null);
+         Entity var16;
+         if (id != null && CoreBugFixHooks.canBoryaFight() && (var16 = world.getEntity(id)) instanceof Mob) {
+            Mob mob = (Mob)var16;
             if (validAssist(who, world, mob)) {
                BoryaCombatHelper.ensureMeleeWeaponEquipped(who);
                accept(who, mob);
@@ -179,8 +179,8 @@ public final class CombatArbiter {
             state.updateFollow(true, explicit, reserved);
          }
 
-         if (state.updateFollow(nativeFight || retreat || who.method_5968() != null, explicit, reserved)) {
-            who.method_5942().method_6340();
+         if (state.updateFollow(nativeFight || retreat || who.getTarget() != null, explicit, reserved)) {
+            who.getNavigation().stop();
             BoryaFollowHelper.onFollowStarted(who);
          }
 
@@ -194,14 +194,14 @@ public final class CombatArbiter {
       }
    }
 
-   public static boolean chase(BoryaEntity who, class_2338 pos) {
-      class_2338 previous = who.цельХода();
-      return previous != null && CombatLease.reusePath(who.ищетДорогу(), who.getRoute() != null && !who.getRoute().isEmpty(), previous.method_10262(pos))
+   public static boolean chase(BoryaEntity who, BlockPos pos) {
+      BlockPos previous = who.цельХода();
+      return previous != null && CombatLease.reusePath(who.ищетДорогу(), who.getRoute() != null && !who.getRoute().isEmpty(), previous.distSqr(pos))
          ? true
          : who.sendTo(pos);
    }
 
-   public static boolean validStrike(class_1309 target, BoryaEntity who, class_3218 world) {
-      return who != target && who.method_37908() == world && present(target, world);
+   public static boolean validStrike(LivingEntity target, BoryaEntity who, ServerLevel world) {
+      return who != target && who.level() == world && present(target, world);
    }
 }

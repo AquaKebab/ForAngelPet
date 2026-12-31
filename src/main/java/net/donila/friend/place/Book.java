@@ -7,38 +7,38 @@ import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.Predicate;
-import net.minecraft.class_18;
-import net.minecraft.class_2338;
-import net.minecraft.class_2487;
-import net.minecraft.class_2499;
-import net.minecraft.class_3218;
-import net.minecraft.class_4284;
-import net.minecraft.class_18.class_8645;
-import net.minecraft.class_7225.class_7874;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.world.level.saveddata.SavedData.Factory;
+import net.minecraft.core.HolderLookup.Provider;
 
-public final class Book extends class_18 {
+public final class Book extends SavedData {
    private static final String FILE = "mcfriend_места";
-   private static final class_8645<Book> FACTORY = new class_8645(Book::new, (tag, lookup) -> {
+   private static final Factory<Book> FACTORY = new Factory(Book::new, (tag, lookup) -> {
       Book book = new Book();
       book.load(tag);
       return book;
-   }, class_4284.field_45079);
+   }, DataFixTypes.SAVED_DATA_MAP_DATA);
    public static final long FRESH = 6000L;
    public static final int LIMIT = 2000;
-   private final Map<class_2338, Book.Note> notes = new HashMap<>();
+   private final Map<BlockPos, Book.Note> notes = new HashMap<>();
    private long tidied = Long.MIN_VALUE;
    private static final long TIDY_EVERY = 20L;
 
-   public static Book of(class_3218 level) {
-      return (Book)level.method_17983().method_17924(FACTORY, "mcfriend_места");
+   public static Book of(ServerLevel level) {
+      return (Book)level.getDataStorage().computeIfAbsent(FACTORY, "mcfriend_места");
    }
 
-   public class_2487 method_75(class_2487 tag, class_7874 lookup) {
+   public CompoundTag save(CompoundTag tag, Provider lookup) {
       this.save(tag);
       return tag;
    }
 
-   public void own(class_2338 where, Book.Whose whose) {
+   public void own(BlockPos where, Book.Whose whose) {
       if (whose == Book.Whose.UNKNOWN) {
          Book.Note note = this.notes.get(where);
          if (note != null) {
@@ -49,17 +49,17 @@ public final class Book extends class_18 {
          }
       } else {
          this.at(where).whose = whose;
-         this.method_80();
+         this.setDirty();
       }
    }
 
-   public class_2338 nearestOwn(class_2338 from, double radius, Predicate<class_2338> fits) {
-      class_2338 best = null;
+   public BlockPos nearestOwn(BlockPos from, double radius, Predicate<BlockPos> fits) {
+      BlockPos best = null;
       double closest = radius * radius;
 
-      for (Entry<class_2338, Book.Note> one : this.notes.entrySet()) {
+      for (Entry<BlockPos, Book.Note> one : this.notes.entrySet()) {
          if (one.getValue().whose == Book.Whose.OWN) {
-            double away = one.getKey().method_10262(from);
+            double away = one.getKey().distSqr(from);
             if (!(away > closest) && (fits == null || fits.test(one.getKey()))) {
                closest = away;
                best = one.getKey();
@@ -70,34 +70,34 @@ public final class Book extends class_18 {
       return best;
    }
 
-   public Book.Whose whose(class_2338 where) {
+   public Book.Whose whose(BlockPos where) {
       Book.Note note = this.notes.get(where);
       return note == null ? Book.Whose.UNKNOWN : note.whose;
    }
 
-   public void looked(class_2338 where, Set<String> found, long now) {
+   public void looked(BlockPos where, Set<String> found, long now) {
       Book.Note note = this.at(where);
       note.lookedAt = now;
       note.found = found != null && !found.isEmpty() ? Set.copyOf(found) : Set.of();
       this.maybeTidy(now);
    }
 
-   public long since(class_2338 where, long now) {
+   public long since(BlockPos where, long now) {
       Book.Note note = this.notes.get(where);
       return note != null && note.lookedAt >= 0L && now - note.lookedAt <= 6000L ? now - note.lookedAt : -1L;
    }
 
-   public boolean found(class_2338 where, String mark, long now) {
+   public boolean found(BlockPos where, String mark, long now) {
       return this.since(where, now) < 0L ? false : this.notes.get(where).found.contains(mark);
    }
 
-   public class_2338 nearest(class_2338 from, String mark, long now) {
-      class_2338 best = null;
+   public BlockPos nearest(BlockPos from, String mark, long now) {
+      BlockPos best = null;
       double closest = Double.MAX_VALUE;
 
-      for (Entry<class_2338, Book.Note> one : this.notes.entrySet()) {
+      for (Entry<BlockPos, Book.Note> one : this.notes.entrySet()) {
          if (one.getValue().found.contains(mark) && this.since(one.getKey(), now) >= 0L) {
-            double away = one.getKey().method_10262(from);
+            double away = one.getKey().distSqr(from);
             if (away < closest) {
                closest = away;
                best = one.getKey();
@@ -116,7 +116,7 @@ public final class Book extends class_18 {
 
    public void tidy(long now) {
       this.tidied = now;
-      Iterator<Entry<class_2338, Book.Note>> walk = this.notes.entrySet().iterator();
+      Iterator<Entry<BlockPos, Book.Note>> walk = this.notes.entrySet().iterator();
       int shortOnes = 0;
 
       while (walk.hasNext()) {
@@ -155,46 +155,46 @@ public final class Book extends class_18 {
       return this.notes.size();
    }
 
-   public void save(class_2487 tag) {
-      class_2499 list = new class_2499();
+   public void save(CompoundTag tag) {
+      ListTag list = new ListTag();
 
-      for (Entry<class_2338, Book.Note> one : this.notes.entrySet()) {
+      for (Entry<BlockPos, Book.Note> one : this.notes.entrySet()) {
          if (one.getValue().whose != Book.Whose.UNKNOWN) {
-            class_2487 note = new class_2487();
-            note.method_10569("х", one.getKey().method_10263());
-            note.method_10569("у", one.getKey().method_10264());
-            note.method_10569("з", one.getKey().method_10260());
-            note.method_10582("чьё", one.getValue().whose.name());
+            CompoundTag note = new CompoundTag();
+            note.putInt("х", one.getKey().getX());
+            note.putInt("у", one.getKey().getY());
+            note.putInt("з", one.getKey().getZ());
+            note.putString("чьё", one.getValue().whose.name());
             list.add(note);
          }
       }
 
-      tag.method_10566("Места", list);
+      tag.put("Места", list);
    }
 
-   public void load(class_2487 tag) {
+   public void load(CompoundTag tag) {
       this.notes.clear();
-      class_2499 list = tag.method_10554("Места", 10);
+      ListTag list = tag.getList("Места", 10);
 
       for (int i = 0; i < list.size(); i++) {
-         class_2487 note = list.method_10602(i);
+         CompoundTag note = list.getCompound(i);
 
          Book.Whose whose;
          try {
-            whose = Book.Whose.valueOf(note.method_10558("чьё"));
+            whose = Book.Whose.valueOf(note.getString("чьё"));
          } catch (IllegalArgumentException unknown) {
             continue;
          }
 
-         this.at(new class_2338(note.method_10550("х"), note.method_10550("у"), note.method_10550("з"))).whose = whose;
+         this.at(new BlockPos(note.getInt("х"), note.getInt("у"), note.getInt("з"))).whose = whose;
       }
    }
 
-   private Book.Note at(class_2338 where) {
-      return this.notes.computeIfAbsent(where.method_10062(), any -> new Book.Note());
+   private Book.Note at(BlockPos where) {
+      return this.notes.computeIfAbsent(where.immutable(), any -> new Book.Note());
    }
 
-   public String say(class_2338 where, long now) {
+   public String say(BlockPos where, long now) {
       Book.Note note = this.notes.get(where);
       if (note == null) {
          return "ничего не знаю";

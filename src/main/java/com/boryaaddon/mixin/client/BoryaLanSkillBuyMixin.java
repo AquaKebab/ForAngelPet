@@ -7,7 +7,7 @@ import net.donila.friend.skills.BoryaProgress;
 import net.donila.friend.skills.FightProgress;
 import net.donila.friend.skills.MineProgress;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.class_310;
+import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Desc;
@@ -20,8 +20,8 @@ public abstract class BoryaLanSkillBuyMixin {
    private static void boryaaddon$forwardLanBuy(String var0, CallbackInfoReturnable<Boolean> var1) {
       if (var0 != null && !var0.isBlank()) {
          try {
-            class_310 var2 = class_310.method_1551();
-            if (var2 == null || var2.method_1576() != null || var2.method_1562() == null) {
+            Minecraft var2 = Minecraft.getInstance();
+            if (var2 == null || var2.getSingleplayerServer() != null || var2.getConnection() == null) {
                return;
             }
 

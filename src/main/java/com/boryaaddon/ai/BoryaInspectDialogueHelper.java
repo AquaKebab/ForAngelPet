@@ -7,54 +7,54 @@ import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_1297;
-import net.minecraft.class_1304;
-import net.minecraft.class_1309;
-import net.minecraft.class_1429;
-import net.minecraft.class_1531;
-import net.minecraft.class_1533;
-import net.minecraft.class_1534;
-import net.minecraft.class_1542;
-import net.minecraft.class_1588;
-import net.minecraft.class_1657;
-import net.minecraft.class_1688;
-import net.minecraft.class_1690;
-import net.minecraft.class_1738;
-import net.minecraft.class_1743;
-import net.minecraft.class_1747;
-import net.minecraft.class_1749;
-import net.minecraft.class_1753;
-import net.minecraft.class_1755;
-import net.minecraft.class_1764;
-import net.minecraft.class_1769;
-import net.minecraft.class_1772;
-import net.minecraft.class_1787;
-import net.minecraft.class_1792;
-import net.minecraft.class_1794;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_1808;
-import net.minecraft.class_1810;
-import net.minecraft.class_1812;
-import net.minecraft.class_1819;
-import net.minecraft.class_1820;
-import net.minecraft.class_1821;
-import net.minecraft.class_1826;
-import net.minecraft.class_1829;
-import net.minecraft.class_1833;
-import net.minecraft.class_2248;
-import net.minecraft.class_2302;
-import net.minecraft.class_2338;
-import net.minecraft.class_243;
-import net.minecraft.class_2680;
-import net.minecraft.class_2741;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_4174;
-import net.minecraft.class_7923;
-import net.minecraft.class_9304;
-import net.minecraft.class_9334;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.entity.decoration.painting.Painting;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.boat.Boat;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.BoatItem;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.DyeItem;
+import net.minecraft.world.item.EnchantedBookItem;
+import net.minecraft.world.item.FishingRodItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.HoeItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MinecartItem;
+import net.minecraft.world.item.PickaxeItem;
+import net.minecraft.world.item.PotionItem;
+import net.minecraft.world.item.ShieldItem;
+import net.minecraft.world.item.ShearsItem;
+import net.minecraft.world.item.ShovelItem;
+import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.TippedArrowItem;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.core.component.DataComponents;
 
 public final class BoryaInspectDialogueHelper {
    private static final Random RNG = new Random();
@@ -67,30 +67,30 @@ public final class BoryaInspectDialogueHelper {
       LAST_LINE_BY_KEY.clear();
    }
 
-   public static void handlePingInspect(BoryaEntity var0, class_3218 var1, class_3222 var2, int var3, class_1297 var4, class_2338 var5) {
+   public static void handlePingInspect(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, int var3, Entity var4, BlockPos var5) {
       if (var0 != null && var1 != null && !var0.погиб() && !var0.вОбмороке()) {
          if (var3 == 1 && var4 != null) {
             inspectEntity(var0, var1, var2, var4);
          } else if (var5 != null) {
             inspectBlock(var0, var1, var5);
          } else {
-            if (var2 != null && !var2.method_6047().method_7960()) {
-               inspectItem(var0, var1, var2.method_6047(), var2.method_33571());
+            if (var2 != null && !var2.getMainHandItem().isEmpty()) {
+               inspectItem(var0, var1, var2.getMainHandItem(), var2.getEyePosition());
             }
          }
       }
    }
 
-   public static void inspectBlock(BoryaEntity var0, class_3218 var1, class_2338 var2) {
-      if (var0 != null && var1 != null && var2 != null && !var0.погиб() && !var0.вОбмороке() && var1.method_8477(var2)) {
-         class_2680 var3 = var1.method_8320(var2);
-         class_2248 var4 = var3.method_26204();
-         class_243 var5 = class_243.method_24953(var2);
-         class_2960 var6 = class_7923.field_41175.method_10221(var4);
-         String var7 = var6 == null ? "" : var6.method_12832().toLowerCase(Locale.ROOT);
+   public static void inspectBlock(BoryaEntity var0, ServerLevel var1, BlockPos var2) {
+      if (var0 != null && var1 != null && var2 != null && !var0.погиб() && !var0.вОбмороке() && var1.isLoaded(var2)) {
+         BlockState var3 = var1.getBlockState(var2);
+         Block var4 = var3.getBlock();
+         Vec3 var5 = Vec3.atCenterOf(var2);
+         Identifier var6 = BuiltInRegistries.BLOCK.getKey(var4);
+         String var7 = var6 == null ? "" : var6.getPath().toLowerCase(Locale.ROOT);
          String var8 = safeBlockName(var4);
-         class_1792 var9 = var4.method_8389();
-         class_1799 var10 = var9 != null && var9 != class_1802.field_8162 ? new class_1799(var9) : class_1799.field_8037;
+         Item var9 = var4.asItem();
+         ItemStack var10 = var9 != null && var9 != Items.AIR ? new ItemStack(var9) : ItemStack.EMPTY;
          List var11 = collectBlockStateFlavor(var3, var8);
          BoryaInspectLoreDb.Entry var12 = BoryaInspectLoreDb.getItemOrBlock(var7);
          if (var12 == null) {
@@ -109,24 +109,24 @@ public final class BoryaInspectDialogueHelper {
       }
    }
 
-   public static void inspectItem(BoryaEntity var0, class_1799 var1, class_243 var2) {
-      if (var0 != null && var1 != null && !var1.method_7960() && !var0.погиб() && !var0.вОбмороке()) {
-         class_3218 var3 = var0.method_37908() instanceof class_3218 var4 ? var4 : null;
+   public static void inspectItem(BoryaEntity var0, ItemStack var1, Vec3 var2) {
+      if (var0 != null && var1 != null && !var1.isEmpty() && !var0.погиб() && !var0.вОбмороке()) {
+         ServerLevel var3 = var0.level() instanceof ServerLevel var4 ? var4 : null;
          inspectItem(var0, var3, var1, var2);
       }
    }
 
-   public static void inspectItem(BoryaEntity var0, class_3218 var1, class_1799 var2, class_243 var3) {
-      if (var0 != null && var2 != null && !var2.method_7960() && !var0.погиб() && !var0.вОбмороке()) {
-         class_2960 var4 = class_7923.field_41178.method_10221(var2.method_7909());
-         String var5 = var4 == null ? "" : var4.method_12832().toLowerCase(Locale.ROOT);
+   public static void inspectItem(BoryaEntity var0, ServerLevel var1, ItemStack var2, Vec3 var3) {
+      if (var0 != null && var2 != null && !var2.isEmpty() && !var0.погиб() && !var0.вОбмороке()) {
+         Identifier var4 = BuiltInRegistries.ITEM.getKey(var2.getItem());
+         String var5 = var4 == null ? "" : var4.getPath().toLowerCase(Locale.ROOT);
          String var6 = safeItemName(var2);
          List var7 = collectItemStackFlavor(var2, var6);
          BoryaInspectLoreDb.Entry var8 = BoryaInspectLoreDb.getItemOrBlock(var5);
          if (var8 == null) {
-            class_2680 var14 = null;
-            if (var2.method_7909() instanceof class_1747 var15) {
-               var14 = var15.method_7711().method_9564();
+            BlockState var14 = null;
+            if (var2.getItem() instanceof BlockItem var15) {
+               var14 = var15.getBlock().defaultBlockState();
             }
 
             BoryaInspectDialogueHelper.Reply var16 = buildComprehensiveItemOrBlockReply(var5, var6, var2, var14, var7);
@@ -144,13 +144,13 @@ public final class BoryaInspectDialogueHelper {
       }
    }
 
-   private static void inspectEntity(BoryaEntity var0, class_3218 var1, class_3222 var2, class_1297 var3) {
-      class_243 var4 = var3.method_33571();
-      if (var3 instanceof class_1542 var5 && !var5.method_6983().method_7960()) {
-         inspectItem(var0, var1, var5.method_6983(), var3.method_19538());
-      } else if (var3 instanceof class_1533 var17) {
-         class_1799 var21 = var17.method_6940();
-         if (!var21.method_7960()) {
+   private static void inspectEntity(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, Entity var3) {
+      Vec3 var4 = var3.getEyePosition();
+      if (var3 instanceof ItemEntity var5 && !var5.getItem().isEmpty()) {
+         inspectItem(var0, var1, var5.getItem(), var3.position());
+      } else if (var3 instanceof ItemFrame var17) {
+         ItemStack var21 = var17.getItem();
+         if (!var21.isEmpty()) {
             inspectItem(var0, var1, var21, var4);
          } else {
             speakAndEmote(
@@ -167,14 +167,14 @@ public final class BoryaInspectDialogueHelper {
                var4
             );
          }
-      } else if (var3 instanceof class_1531 var16) {
+      } else if (var3 instanceof ArmorStand var16) {
          ArrayList var20 = new ArrayList();
 
-         for (class_1304 var10 : new class_1304[]{
-            class_1304.field_6169, class_1304.field_6174, class_1304.field_6172, class_1304.field_6166, class_1304.field_6173
+         for (EquipmentSlot var10 : new EquipmentSlot[]{
+            EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.MAINHAND
          }) {
-            class_1799 var11 = var16.method_6118(var10);
-            if (!var11.method_7960()) {
+            ItemStack var11 = var16.getItemBySlot(var10);
+            if (!var11.isEmpty()) {
                var20.add(safeItemName(var11));
             }
          }
@@ -209,7 +209,7 @@ public final class BoryaInspectDialogueHelper {
                var4
             );
          }
-      } else if (var3 instanceof class_1534) {
+      } else if (var3 instanceof Painting) {
          speakAndEmote(
             var0,
             var1,
@@ -223,7 +223,7 @@ public final class BoryaInspectDialogueHelper {
             7,
             var4
          );
-      } else if (var3 instanceof class_1690) {
+      } else if (var3 instanceof Boat) {
          speakAndEmote(
             var0,
             var1,
@@ -237,7 +237,7 @@ public final class BoryaInspectDialogueHelper {
             8,
             var4
          );
-      } else if (var3 instanceof class_1688) {
+      } else if (var3 instanceof AbstractMinecart) {
          speakAndEmote(
             var0,
             var1,
@@ -252,10 +252,10 @@ public final class BoryaInspectDialogueHelper {
             var4
          );
       } else if (var3 == var0) {
-         if (var2 != null && !var2.method_6047().method_7960()) {
-            inspectItem(var0, var1, var2.method_6047(), var2.method_33571());
+         if (var2 != null && !var2.getMainHandItem().isEmpty()) {
+            inspectItem(var0, var1, var2.getMainHandItem(), var2.getEyePosition());
          } else {
-            String var15 = BoryaMultiplayerHelper.getDisplayNick(var0, var1 != null ? var1.method_8503() : null);
+            String var15 = BoryaMultiplayerHelper.getDisplayNick(var0, var1 != null ? var1.getServer() : null);
             speakAndEmote(
                var0,
                var1,
@@ -268,11 +268,11 @@ public final class BoryaInspectDialogueHelper {
                ),
                "радость",
                6,
-               var2 != null ? var2.method_33571() : var4
+               var2 != null ? var2.getEyePosition() : var4
             );
          }
       } else if (var3 instanceof BoryaEntity var12 && var12 != var0) {
-         BoryaMultiplayerData.Profile var19 = BoryaMultiplayerHelper.getProfile(var12, var1 != null ? var1.method_8503() : null);
+         BoryaMultiplayerData.Profile var19 = BoryaMultiplayerHelper.getProfile(var12, var1 != null ? var1.getServer() : null);
          if (var19 != null) {
             String var23 = var19.displayNick();
             String var27 = var19.furColorName().toLowerCase(Locale.ROOT);
@@ -310,10 +310,10 @@ public final class BoryaInspectDialogueHelper {
                var4
             );
          }
-      } else if (var3 instanceof class_1657 var14) {
-         String var18 = var14.method_5477().getString();
+      } else if (var3 instanceof Player var14) {
+         String var18 = var14.getName().getString();
          if (BoryaMultiplayerHelper.isOwnedByOther(var0, var14)) {
-            String var22 = BoryaMultiplayerHelper.getOwnerName(var0, var1 != null ? var1.method_8503() : null);
+            String var22 = BoryaMultiplayerHelper.getOwnerName(var0, var1 != null ? var1.getServer() : null);
             String var26 = var22 != null ? var22 : "моего хозяина";
             speakAndEmote(
                var0,
@@ -344,14 +344,14 @@ public final class BoryaInspectDialogueHelper {
             );
          }
       } else {
-         class_2960 var13 = class_7923.field_41177.method_10221(var3.method_5864());
-         String var6 = var13 == null ? "" : var13.method_12832().toLowerCase(Locale.ROOT);
+         Identifier var13 = BuiltInRegistries.ENTITY_TYPE.getKey(var3.getType());
+         String var6 = var13 == null ? "" : var13.getPath().toLowerCase(Locale.ROOT);
          BoryaInspectLoreDb.Entry var7 = BoryaInspectLoreDb.getEntity(var6);
          if (var7 != null) {
             speakAndEmote(var0, var1, "ent:" + var6, List.of(var7.lines()), var7.mood(), var7.emoteId(), var4);
          } else {
-            String var8 = var3.method_5476().getString();
-            if (var3 instanceof class_1588) {
+            String var8 = var3.getDisplayName().getString();
+            if (var3 instanceof Monster) {
                speakAndEmote(
                   var0,
                   var1,
@@ -366,7 +366,7 @@ public final class BoryaInspectDialogueHelper {
                   5,
                   var4
                );
-            } else if (var3 instanceof class_1429) {
+            } else if (var3 instanceof Animal) {
                speakAndEmote(
                   var0,
                   var1,
@@ -381,7 +381,7 @@ public final class BoryaInspectDialogueHelper {
                   6,
                   var4
                );
-            } else if (var3 instanceof class_1309) {
+            } else if (var3 instanceof LivingEntity) {
                speakAndEmote(
                   var0,
                   var1,
@@ -415,9 +415,9 @@ public final class BoryaInspectDialogueHelper {
    }
 
    private static BoryaInspectDialogueHelper.Reply buildComprehensiveItemOrBlockReply(
-      String var0, String var1, class_1799 var2, class_2680 var3, List<String> var4
+      String var0, String var1, ItemStack var2, BlockState var3, List<String> var4
    ) {
-      class_1792 var5 = var2.method_7960() ? null : var2.method_7909();
+      Item var5 = var2.isEmpty() ? null : var2.getItem();
       String var6 = extractColorRu(var0);
       String var7 = extractWoodRu(var0);
       String var8 = extractMaterialRu(var0);
@@ -553,26 +553,26 @@ public final class BoryaInspectDialogueHelper {
          var9.add(var1 + "! Древняя археологическая находка! Из четырех черепков можно собрать узорную вазу!");
          var9.add("Ух ты, " + var1 + "! Настоящий экспонат для нашего домашнего музея!");
          var9.add(var1 + "! А в готовую узорную вазу можно даже спрятать стак предметов!");
-      } else if (var5 instanceof class_1826 || var0.endsWith("_spawn_egg")) {
+      } else if (var5 instanceof SpawnEggItem || var0.endsWith("_spawn_egg")) {
          var10 = "удивление";
          var11 = 8;
          var9.add(var1 + "! Одно нажатие по земле, и прямо тут появится это существо!");
          var9.add("Волшебное яйцо призыва! " + var1 + ", только смотри не выпусти кого-нибудь опасного дома!");
          var9.add("Ого, " + var1 + "! В выживании такое не найти, магия творческого режима!");
-      } else if (var5 instanceof class_1772 || var0.equals("enchanted_book")) {
+      } else if (var5 instanceof EnchantedBookItem || var0.equals("enchanted_book")) {
          var10 = "радость";
          var11 = 8;
          var9.add("Зачарованная книга! Неси на наковальню, усилим броню или кирку.");
          var9.add("Светится чарами! Глянь на наковальне, что за чар выпал.");
          var9.add("Книжка с чарами! Пригодится в хозяйстве.");
-      } else if (var5 instanceof class_1812 || var5 instanceof class_1833 || var0.contains("potion")) {
+      } else if (var5 instanceof PotionItem || var5 instanceof TippedArrowItem || var0.contains("potion")) {
          var10 = "удивление";
          var11 = 7;
          if (var0.contains("splash")) {
             var9.add(var1 + "! Взрывное зелье, кидаешь под ноги или во врага и срабатывает мгновенно!");
          } else if (var0.contains("lingering")) {
             var9.add(var1 + "! Туманное зелье с дыханием дракона, оставляет целое облако эффекта!");
-         } else if (var5 instanceof class_1833) {
+         } else if (var5 instanceof TippedArrowItem) {
             var9.add(var1 + "! Стрелы с эффектом зелья, врагам точно не понравится!");
          } else {
             var9.add(var1 + "! Выпей в нужный момент, алхимия не раз спасала в сложных боях!");
@@ -580,63 +580,63 @@ public final class BoryaInspectDialogueHelper {
 
          var9.add("Буль-буль! " + var1 + " светится так загадочно, надеюсь это полезный эффект!");
          var9.add("Алхимический коктейль! " + var1 + " всегда приятно иметь в запасе!");
-      } else if (var5 instanceof class_1829) {
+      } else if (var5 instanceof SwordItem) {
          var10 = "радость";
          var11 = 15;
          var9.add(var1 + "! Верный клинок для ближнего боя" + (var8 != null ? " из " + var8 : "") + "!");
          var9.add("Острый " + var1 + "! С ним ни зомби, ни паутина не страшны!");
          var9.add(var1 + "! Добавь сюда Остроту и Добычу, и монстры сами разбегутся!");
          var9.add("Хорошее оружие! Держи " + var1 + " на первом слоте, чтобы всегда успеть ударить!");
-      } else if (var5 instanceof class_1810) {
+      } else if (var5 instanceof PickaxeItem) {
          var10 = "радость";
          var11 = 15;
          var9.add(var1 + "! Главный инструмент для шахты, без кирки в майнкрафте никуда!");
          var9.add("Крепкий " + var1 + "! Пойдем добывать алмазы и обсидиан!");
          var9.add(var1 + "! Если повесить Эффективность и Удачу, пещеры будут таять на глазах!");
          var9.add("Отличная кирка! Стук-стук по камню, и полные карманы руды!");
-      } else if (var5 instanceof class_1743) {
+      } else if (var5 instanceof AxeItem) {
          var10 = "радость";
          var11 = 15;
          var9.add(var1 + "! И деревья рубит мигом, и по врагам бьет мощно, да еще и щиты пробивает!");
          var9.add("Универсальный " + var1 + "! А правой кнопкой можно счищать кору с бревен!");
          var9.add(var1 + "! Незаменимый инструмент для лесоруба и воина!");
-      } else if (var5 instanceof class_1821) {
+      } else if (var5 instanceof ShovelItem) {
          var10 = "спокойно";
          var11 = 15;
          var9.add(var1 + "! Земля, песок и гравий с ней разлетаются за секунду!");
          var9.add("Полезная лопата! А еще ей можно делать красивые тропинки на траве и тушить костры!");
          var9.add(var1 + "! Копать фундамент под дом без нее было бы мучением!");
-      } else if (var5 instanceof class_1794) {
+      } else if (var5 instanceof HoeItem) {
          var10 = "спокойно";
          var11 = 7;
          var9.add(var1 + "! Не только для грядок, мотыгой еще быстрее всего ломаются листва, сено и скалк!");
          var9.add("Фермерский инструмент! Вспахал землю у воды, посадил пшеницу и еда обеспечена!");
          var9.add(var1 + "! Многие ее недооценивают, а зря, в древнем городе без мотыги никак!");
-      } else if (var5 instanceof class_1753 || var5 instanceof class_1764) {
+      } else if (var5 instanceof BowItem || var5 instanceof CrossbowItem) {
          var10 = "радость";
          var11 = 8;
          var9.add(var1 + "! Лучший способ разобраться с крипером или гастом с безопасного расстояния!");
-         var9.add("Дальнобойная штука! Не забудь запастись стрелами" + (var5 instanceof class_1764 ? " или фейерверками" : "") + "!");
+         var9.add("Дальнобойная штука! Не забудь запастись стрелами" + (var5 instanceof CrossbowItem ? " или фейерверками" : "") + "!");
          var9.add(var1 + "! Меткий выстрел решает половину боя еще до того, как враг добежит!");
-      } else if (var5 instanceof class_1819) {
+      } else if (var5 instanceof ShieldItem) {
          var10 = "радость";
          var11 = 15;
          var9.add(var1 + "! Блокирует стрелы скелетов и даже взрыв крипера! Спасал нас тысячу раз!");
          var9.add("Надежная защита! На верстаке к щиту можно прикрепить красивое знамя!");
          var9.add(var1 + "! Держи во второй руке и не бойся засад в темных пещерах!");
-      } else if (var5 instanceof class_1787) {
+      } else if (var5 instanceof FishingRodItem) {
          var10 = "радость";
          var11 = 10;
          var9.add(var1 + "! УРА, РЫБАЛКА! Я готов сидеть у воды хоть весь день ради свежей трески!");
          var9.add("Удочка! Кроме вкусной рыбки можно выловить седла, бирки и зачарованные книги!");
          var9.add(var1 + "! Пойдем на бережок, закинем поплавок и отдохнем!");
-      } else if (var5 instanceof class_1820) {
+      } else if (var5 instanceof ShearsItem) {
          var10 = "радость";
          var11 = 15;
          var9.add(var1 + "! Стричь овечек, добывать листву, паутину и соты из ульев!");
          var9.add("Острые ножницы! Чик-чик, и шерсть в кармане, только мои усы не подстригай!");
          var9.add(var1 + "! А еще ими можно вырезать рожицу на тыкве!");
-      } else if (var5 instanceof class_1738 || var0.endsWith("_horse_armor") || var0.equals("wolf_armor")) {
+      } else if (var5 instanceof ArmorItem || var0.endsWith("_horse_armor") || var0.equals("wolf_armor")) {
          var10 = "радость";
          var11 = 15;
          if (!var0.contains("horse_armor") && !var0.contains("wolf_armor")) {
@@ -653,8 +653,8 @@ public final class BoryaInspectDialogueHelper {
             var9.add("Стильная броня для питомца! " + var1 + " убережет от лишних царапин!");
             var9.add(var1 + "! Выглядит внушительно и красиво!");
          }
-      } else if (var5 != null && var2.method_57826(class_9334.field_50075)) {
-         class_4174 var20 = (class_4174)var2.method_57824(class_9334.field_50075);
+      } else if (var5 != null && var2.has(DataComponents.FOOD)) {
+         FoodProperties var20 = (FoodProperties)var2.get(DataComponents.FOOD);
          boolean var13 = var0.equals("beef")
             || var0.equals("porkchop")
             || var0.equals("chicken")
@@ -676,19 +676,19 @@ public final class BoryaInspectDialogueHelper {
             var9.add(var1 + "! Запасай еду в поход, на голодный желудок особо не попрыгаешь!");
             var9.add("Мяу, " + var1 + "! От одного вида живот заурчал!");
          }
-      } else if (var5 instanceof class_1755 || var0.endsWith("_bucket")) {
+      } else if (var5 instanceof BucketItem || var0.endsWith("_bucket")) {
          var10 = "радость";
          var11 = 3;
          var9.add(var1 + "! Ведро в майнкрафте это мультитул: вода, лава, молоко и даже рыбки!");
          var9.add("Полезная штука! " + var1 + " всегда стоит держать под рукой на панели!");
          var9.add(var1 + "! Особенно круто ловить падение ведром воды, если успеешь нажать!");
-      } else if (var5 instanceof class_1749 || var0.endsWith("_boat") || var0.endsWith("_raft")) {
+      } else if (var5 instanceof BoatItem || var0.endsWith("_boat") || var0.endsWith("_raft")) {
          var10 = "радость";
          var11 = 8;
          var9.add(var1 + "! Спускай на воду, и поплывем искать новые земли и сокровища!");
          var9.add("Отличный транспорт! " + var1 + " вместит нас обоих без проблем!");
          var9.add(var1 + "! А на льду это вообще самый быстрый транспорт в мире!");
-      } else if (var5 instanceof class_1808 || var0.endsWith("_minecart")) {
+      } else if (var5 instanceof MinecartItem || var0.endsWith("_minecart")) {
          var10 = "радость";
          var11 = 4;
          var9.add(var1 + "! Ставь на рельсы и запускай наш подземный экспресс!");
@@ -714,7 +714,7 @@ public final class BoryaInspectDialogueHelper {
          || var0.contains("glass")
          || var0.endsWith("_candle")
          || var0.endsWith("_banner")
-         || var5 instanceof class_1769
+         || var5 instanceof DyeItem
          || var0.endsWith("_dye")) {
          var10 = "радость";
          var11 = 15;
@@ -735,7 +735,7 @@ public final class BoryaInspectDialogueHelper {
             var9.add(var1 + "! Флаг нашего отряда! Его можно украсить на ткацком станке и повесить на щит!");
             var9.add("Стильное знамя!" + var19 + " Ткни по нему картой, и на карте появится метка!");
             var9.add(var1 + "! Гордо развевается на ветру!");
-         } else if (!(var5 instanceof class_1769) && !var0.endsWith("_dye")) {
+         } else if (!(var5 instanceof DyeItem) && !var0.endsWith("_dye")) {
             var9.add(var1 + "! Яркий декоративный блок для стильных построек!" + var19);
             var9.add("Отличный цвет!" + var19 + " С " + var1 + " любая база будет выглядеть как с картинки!");
             var9.add(var1 + "! Строители обожают этот материал за сочный цвет!");
@@ -910,7 +910,7 @@ public final class BoryaInspectDialogueHelper {
          && !var0.equals("dragon_breath")) {
          var10 = "вопрос";
          var11 = 7;
-         if (var3 != null && var3.method_26213() >= 8) {
+         if (var3 != null && var3.getLightEmission() >= 8) {
             var10 = "радость";
             var11 = 8;
             var9.add(var1 + "! Ярко светит, мобы рядом не заспавнятся.");
@@ -919,7 +919,7 @@ public final class BoryaInspectDialogueHelper {
 
          if (var3 != null) {
             try {
-               if (var3.method_26204().method_36555() >= 10.0F) {
+               if (var3.getBlock().defaultDestroyTime() >= 10.0F) {
                   var9.add(var1 + "! Прочная штука, просто так не сломаешь.");
                }
             } catch (Throwable var15) {
@@ -946,51 +946,51 @@ public final class BoryaInspectDialogueHelper {
       return new BoryaInspectDialogueHelper.Reply(var10, var11, var9);
    }
 
-   private static List<String> collectBlockStateFlavor(class_2680 var0, String var1) {
+   private static List<String> collectBlockStateFlavor(BlockState var0, String var1) {
       ArrayList var2 = new ArrayList();
       if (var0 == null) {
          return var2;
       }
 
-      if (var0.method_26204() instanceof class_2302 var3) {
-         if (var3.method_9825(var0)) {
+      if (var0.getBlock() instanceof CropBlock var3) {
+         if (var3.isMaxAge(var0)) {
             var2.add(var1 + " уже полностью созрели! Самое время собирать урожай!");
          } else {
             var2.add(var1 + " еще подрастают! Посыпь костной мукой, если хочешь ускорить!");
          }
       }
 
-      if (var0.method_28498(class_2741.field_12548) && Boolean.TRUE.equals(var0.method_11654(class_2741.field_12548))) {
+      if (var0.hasProperty(BlockStateProperties.LIT) && Boolean.TRUE.equals(var0.getValue(BlockStateProperties.LIT))) {
          var2.add(var1 + " сейчас вовсю горит! Тепло идет прямо до моих усов!");
       }
 
-      if (var0.method_28498(class_2741.field_12484) && Boolean.TRUE.equals(var0.method_11654(class_2741.field_12484))) {
+      if (var0.hasProperty(BlockStateProperties.POWERED) && Boolean.TRUE.equals(var0.getValue(BlockStateProperties.POWERED))) {
          var2.add("О, смотри, " + var1 + " прямо сейчас под сигналом редстоуна!");
       }
 
-      if (var0.method_28498(class_2741.field_12544) && Boolean.TRUE.equals(var0.method_11654(class_2741.field_12544))) {
+      if (var0.hasProperty(BlockStateProperties.HAS_RECORD) && Boolean.TRUE.equals(var0.getValue(BlockStateProperties.HAS_RECORD))) {
          var2.add("Внутри проигрывателя уже крутится пластинка! Пойдем танцевать!");
       }
 
       return var2;
    }
 
-   private static List<String> collectItemStackFlavor(class_1799 var0, String var1) {
+   private static List<String> collectItemStackFlavor(ItemStack var0, String var1) {
       ArrayList var2 = new ArrayList();
-      if (var0 != null && !var0.method_7960()) {
-         class_9304 var3 = (class_9304)var0.method_57824(class_9334.field_49633);
-         if (var3 != null && !var3.method_57543()) {
+      if (var0 != null && !var0.isEmpty()) {
+         ItemEnchantments var3 = (ItemEnchantments)var0.get(DataComponents.ENCHANTMENTS);
+         if (var3 != null && !var3.isEmpty()) {
             var2.add("Ого, " + var1 + " еще и зачарован! Красиво переливается магией, береги его!");
          }
 
-         if (var0.method_7963() && var0.method_7936() > 0) {
-            float var4 = 1.0F - (float)var0.method_7919() / var0.method_7936();
+         if (var0.isDamageableItem() && var0.getMaxDamage() > 0) {
+            float var4 = 1.0F - (float)var0.getDamageValue() / var0.getMaxDamage();
             if (var4 <= 0.18F) {
                var2.add("Осторожнее, " + var1 + " уже почти сломался! Срочно почини на наковальне или Починкой!");
             }
          }
 
-         if (var0.method_7947() >= 64) {
+         if (var0.getCount() >= 64) {
             var2.add("Целый полный стак! " + var1 + " у нас с хорошим запасом!");
          }
 
@@ -1000,9 +1000,9 @@ public final class BoryaInspectDialogueHelper {
       }
    }
 
-   private static void speakAndEmote(BoryaEntity var0, class_3218 var1, String var2, List<String> var3, String var4, int var5, class_243 var6) {
+   private static void speakAndEmote(BoryaEntity var0, ServerLevel var1, String var2, List<String> var3, String var4, int var5, Vec3 var6) {
       if (var3 != null && !var3.isEmpty()) {
-         String var7 = var0.method_5667().toString() + "|" + var2;
+         String var7 = var0.getUUID().toString() + "|" + var2;
          int var8 = LAST_LINE_BY_KEY.getOrDefault(var7, -1);
          int var9;
          if (var3.size() == 1) {
@@ -1047,9 +1047,9 @@ public final class BoryaInspectDialogueHelper {
       }
    }
 
-   private static String safeItemName(class_1799 var0) {
+   private static String safeItemName(ItemStack var0) {
       try {
-         String var1 = var0.method_7964().getString();
+         String var1 = var0.getHoverName().getString();
          if (var1 != null && !var1.isBlank()) {
             return var1;
          }
@@ -1059,9 +1059,9 @@ public final class BoryaInspectDialogueHelper {
       return "этот предмет";
    }
 
-   private static String safeBlockName(class_2248 var0) {
+   private static String safeBlockName(Block var0) {
       try {
-         String var1 = var0.method_9518().getString();
+         String var1 = var0.getName().getString();
          if (var1 != null && !var1.isBlank()) {
             return var1;
          }

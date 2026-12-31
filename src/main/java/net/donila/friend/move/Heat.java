@@ -11,21 +11,21 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
-import net.minecraft.class_1922;
-import net.minecraft.class_1937;
-import net.minecraft.class_2246;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_2680;
-import net.minecraft.class_2791;
-import net.minecraft.class_2818;
-import net.minecraft.class_2826;
-import net.minecraft.class_3486;
-import net.minecraft.class_3610;
-import net.minecraft.class_3612;
-import net.minecraft.class_4076;
-import net.minecraft.class_2338.class_2339;
-import net.minecraft.class_2350.class_2353;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.core.SectionPos;
+import net.minecraft.core.BlockPos.MutableBlockPos;
+import net.minecraft.core.Direction.Plane;
 
 public final class Heat implements Hazard {
    public static final int REACH = 3;
@@ -34,10 +34,10 @@ public final class Heat implements Hazard {
    private static final int AHEAD_TICKS = 60;
    private static final double[] TOLL = new double[]{100.0, 20.0, 8.0, 3.0};
    public static final Heat NONE = new Heat(null, null, false);
-   private static final Predicate<class_2680> HOT = Heat::hot;
+   private static final Predicate<BlockState> HOT = Heat::hot;
    private static final byte[] COLD_FIELD = new byte[0];
    private static final long[] NOTHING = new long[0];
-   private final class_1922 level;
+   private final BlockGetter level;
    private final Heat.Sections sections;
    private final int dropOff;
    private final int steps;
@@ -45,61 +45,61 @@ public final class Heat implements Hazard {
    private final Set<Long> future = new HashSet<>();
    private final Map<Long, byte[]> fields = new HashMap<>();
 
-   private Heat(class_1922 level, Heat.Sections sections, boolean ultraWarm) {
+   private Heat(BlockGetter level, Heat.Sections sections, boolean ultraWarm) {
       this.level = level;
       this.sections = sections;
       this.dropOff = ultraWarm ? 1 : 2;
       this.steps = Math.max(1, 60 / (ultraWarm ? 10 : 30));
    }
 
-   public static Heat of(class_1922 level) {
+   public static Heat of(BlockGetter level) {
       if (level instanceof Snapshot snapshot) {
          return new Heat(level, snapshot::section, snapshot.ultraWarm());
       } else {
-         return level instanceof class_1937 live && !live.method_8608()
-            ? new Heat(level, (x, y, z) -> section(live, x, y, z), live.method_8597().comp_644())
+         return level instanceof Level live && !live.isClientSide()
+            ? new Heat(level, (x, y, z) -> section(live, x, y, z), live.dimensionType().comp_644())
             : NONE;
       }
    }
 
-   private static class_2826 section(class_1937 level, int sectionX, int sectionY, int sectionZ) {
-      class_2791 chunk = level.method_8398().method_12126(sectionX, sectionZ, false);
-      if (!(chunk instanceof class_2818 full)) {
+   private static LevelChunkSection section(Level level, int sectionX, int sectionY, int sectionZ) {
+      ChunkAccess chunk = level.getChunkSource().getChunk(sectionX, sectionZ, false);
+      if (!(chunk instanceof LevelChunk full)) {
          return null;
       } else {
-         class_2826[] all = full.method_12006();
-         int index = full.method_31603(sectionY);
+         LevelChunkSection[] all = full.getSections();
+         int index = full.getSectionIndexFromSectionY(sectionY);
          if (index >= 0 && index < all.length) {
-            class_2826 section = all[index];
-            return section != null && !section.method_38292() ? section : null;
+            LevelChunkSection section = all[index];
+            return section != null && !section.hasOnlyAir() ? section : null;
          } else {
             return null;
          }
       }
    }
 
-   private static boolean hot(class_2680 state) {
-      return state.method_26227().method_15767(class_3486.field_15518)
-         || state.method_27852(class_2246.field_10036)
-         || state.method_27852(class_2246.field_22089);
+   private static boolean hot(BlockState state) {
+      return state.getFluidState().is(FluidTags.LAVA)
+         || state.is(Blocks.FIRE)
+         || state.is(Blocks.SOUL_FIRE);
    }
 
-   public int at(class_2338 pos) {
+   public int at(BlockPos pos) {
       if (this.sections == null) {
          return 6;
       }
 
-      byte[] field = this.field(pos.method_10263() >> 4, pos.method_10264() >> 4, pos.method_10260() >> 4);
-      return field == COLD_FIELD ? 6 : field[index(pos.method_10263() & 15, pos.method_10264() & 15, pos.method_10260() & 15)];
+      byte[] field = this.field(pos.getX() >> 4, pos.getY() >> 4, pos.getZ() >> 4);
+      return field == COLD_FIELD ? 6 : field[index(pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15)];
    }
 
    @Override
-   public int body(class_2338 feet) {
-      return Math.min(this.at(feet), this.at(feet.method_10084()));
+   public int body(BlockPos feet) {
+      return Math.min(this.at(feet), this.at(feet.above()));
    }
 
    @Override
-   public double toll(class_2338 feet, double walkCost) {
+   public double toll(BlockPos feet, double walkCost) {
       int heat = this.body(feet);
       return heat > 3 ? 0.0 : TOLL[heat] * walkCost;
    }
@@ -109,7 +109,7 @@ public final class Heat implements Hazard {
    }
 
    private byte[] field(int sectionX, int sectionY, int sectionZ) {
-      long key = class_4076.method_18685(sectionX, sectionY, sectionZ);
+      long key = SectionPos.asLong(sectionX, sectionY, sectionZ);
       byte[] known = this.fields.get(key);
       if (known != null) {
          return known;
@@ -128,9 +128,9 @@ public final class Heat implements Hazard {
          for (int dy = -1; dy <= 1; dy++) {
             for (int dz = -1; dz <= 1; dz++) {
                for (long packed : this.sources(sectionX + dx, sectionY + dy, sectionZ + dz)) {
-                  int x = class_2338.method_10061(packed) - baseX;
-                  int y = class_2338.method_10071(packed) - baseY;
-                  int z = class_2338.method_10083(packed) - baseZ;
+                  int x = BlockPos.getX(packed) - baseX;
+                  int y = BlockPos.getY(packed) - baseY;
+                  int z = BlockPos.getZ(packed) - baseZ;
                   if (x >= 0 && y >= 0 && z >= 0 && x < size && y < size && z < size) {
                      if (far == null) {
                         far = new byte[size * size * size];
@@ -160,7 +160,7 @@ public final class Heat implements Hazard {
          return COLD_FIELD;
       }
 
-      class_2339 cell = new class_2339();
+      MutableBlockPos cell = new MutableBlockPos();
 
       for (int level = 0; level < 5; level++) {
          IntArrayList now = wave[level];
@@ -182,9 +182,9 @@ public final class Heat implements Hazard {
                            int n = (ny * size + nz) * size + nx;
                            if (far[n] > level + 1) {
                               if (open[n] == 0) {
-                                 cell.method_10103(baseX + nx, baseY + ny, baseZ + nz);
-                                 class_2680 state = this.level.method_8320(cell);
-                                 open[n] = (byte)(state.method_26220(this.level, cell).method_1110() ? 1 : 2);
+                                 cell.set(baseX + nx, baseY + ny, baseZ + nz);
+                                 BlockState state = this.level.getBlockState(cell);
+                                 open[n] = (byte)(state.getCollisionShape(this.level, cell).isEmpty() ? 1 : 2);
                               }
 
                               if (open[n] == 1) {
@@ -224,33 +224,33 @@ public final class Heat implements Hazard {
    }
 
    private long[] sources(int sectionX, int sectionY, int sectionZ) {
-      long key = class_4076.method_18685(sectionX, sectionY, sectionZ);
+      long key = SectionPos.asLong(sectionX, sectionY, sectionZ);
       long[] known = this.sources.get(key);
       if (known != null) {
          return known;
       }
 
-      class_2826 section = this.sections.at(sectionX, sectionY, sectionZ);
-      if (section != null && section.method_19523(HOT)) {
+      LevelChunkSection section = this.sections.at(sectionX, sectionY, sectionZ);
+      if (section != null && section.maybeHas(HOT)) {
          LongArrayList found = new LongArrayList();
          List<Heat.Flow> flows = new ArrayList<>();
          int baseX = sectionX << 4;
          int baseY = sectionY << 4;
          int baseZ = sectionZ << 4;
-         class_2339 cell = new class_2339();
+         MutableBlockPos cell = new MutableBlockPos();
 
          for (int y = 0; y < 16; y++) {
             for (int z = 0; z < 16; z++) {
                for (int x = 0; x < 16; x++) {
-                  class_2680 state = section.method_12254(x, y, z);
+                  BlockState state = section.getBlockState(x, y, z);
                   if (hot(state)) {
-                     cell.method_10103(baseX + x, baseY + y, baseZ + z);
-                     class_3610 fluid = state.method_26227();
-                     if (!fluid.method_15767(class_3486.field_15518)) {
-                        found.add(cell.method_10063());
+                     cell.set(baseX + x, baseY + y, baseZ + z);
+                     FluidState fluid = state.getFluidState();
+                     if (!fluid.is(FluidTags.LAVA)) {
+                        found.add(cell.asLong());
                      } else if (!this.buried(cell)) {
-                        found.add(cell.method_10063());
-                        flows.add(new Heat.Flow(cell.method_10062(), fluid.method_15771() ? 8 : fluid.method_15761(), fluid.method_15771()));
+                        found.add(cell.asLong());
+                        flows.add(new Heat.Flow(cell.immutable(), fluid.isSource() ? 8 : fluid.getAmount(), fluid.isSource()));
                      }
                   }
                }
@@ -267,9 +267,9 @@ public final class Heat implements Hazard {
       }
    }
 
-   private boolean buried(class_2338 cell) {
-      for (class_2350 side : class_2350.values()) {
-         if (!this.level.method_8316(cell.method_10093(side)).method_15767(class_3486.field_15518)) {
+   private boolean buried(BlockPos cell) {
+      for (Direction side : Direction.values()) {
+         if (!this.level.getFluidState(cell.relative(side)).is(FluidTags.LAVA)) {
             return false;
          }
       }
@@ -289,7 +289,7 @@ public final class Heat implements Hazard {
          while (true) {
             if (var7.hasNext()) {
                Heat.Flow flow = (Heat.Flow)var7.next();
-               class_2338 below = flow.pos().method_10074();
+               BlockPos below = flow.pos().below();
                boolean falls = this.holds(below);
                if (falls) {
                   this.reach(below, 8, seen, found, next);
@@ -304,15 +304,15 @@ public final class Heat implements Hazard {
                   continue;
                }
 
-               Iterator var12 = class_2353.field_11062.iterator();
+               Iterator var12 = Plane.HORIZONTAL.iterator();
 
                while (true) {
                   if (!var12.hasNext()) {
                      continue label44;
                   }
 
-                  class_2350 side = (class_2350)var12.next();
-                  class_2338 aside = flow.pos().method_10093(side);
+                  Direction side = (Direction)var12.next();
+                  BlockPos aside = flow.pos().relative(side);
                   if (this.holds(aside)) {
                      this.reach(aside, left, seen, found, next);
                   }
@@ -325,8 +325,8 @@ public final class Heat implements Hazard {
       }
    }
 
-   private void reach(class_2338 pos, int amount, Set<Long> seen, LongArrayList found, List<Heat.Flow> next) {
-      long packed = pos.method_10063();
+   private void reach(BlockPos pos, int amount, Set<Long> seen, LongArrayList found, List<Heat.Flow> next) {
+      long packed = pos.asLong();
       if (seen.add(packed)) {
          found.add(packed);
          this.future.add(packed);
@@ -334,16 +334,16 @@ public final class Heat implements Hazard {
       }
    }
 
-   private boolean holds(class_2338 pos) {
-      class_2680 state = this.level.method_8320(pos);
-      return !state.method_26227().method_15769() ? false : state.method_26188(class_3612.field_15908);
+   private boolean holds(BlockPos pos) {
+      BlockState state = this.level.getBlockState(pos);
+      return !state.getFluidState().isEmpty() ? false : state.canBeReplaced(Fluids.LAVA);
    }
 
-   private record Flow(class_2338 pos, int amount, boolean source) {
+   private record Flow(BlockPos pos, int amount, boolean source) {
    }
 
    @FunctionalInterface
    private interface Sections {
-      class_2826 at(int var1, int var2, int var3);
+      LevelChunkSection at(int var1, int var2, int var3);
    }
 }

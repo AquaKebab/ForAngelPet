@@ -9,11 +9,11 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.Disconnect;
-import net.minecraft.class_304;
-import net.minecraft.class_310;
-import net.minecraft.class_3675;
-import net.minecraft.class_3675.class_306;
-import net.minecraft.class_3675.class_307;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.InputConstants.Key;
+import com.mojang.blaze3d.platform.InputConstants.Type;
 import org.lwjgl.glfw.GLFW;
 
 public final class BoryaVoiceController {
@@ -25,7 +25,7 @@ public final class BoryaVoiceController {
    private static final AtomicBoolean REGISTERED = new AtomicBoolean(false);
    private static final AtomicInteger SESSION_GEN = new AtomicInteger(0);
    private static final BoryaMicRecorder RECORDER = new BoryaMicRecorder();
-   private static class_304 pushToTalkKey;
+   private static KeyMapping pushToTalkKey;
    private static volatile BoryaVoiceController.State state = BoryaVoiceController.State.IDLE;
    private static volatile String toastText = "";
    private static volatile int toastColor = -8656756;
@@ -39,15 +39,15 @@ public final class BoryaVoiceController {
 
    public static void registerClient() {
       if (REGISTERED.compareAndSet(false, true)) {
-         pushToTalkKey = KeyBindingHelper.registerKeyBinding(new class_304("key.boryaaichat.push_to_talk", class_307.field_1668, 85, "category.boryaaichat"));
+         pushToTalkKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.boryaaichat.push_to_talk", Type.KEYSYM, 85, "category.boryaaichat"));
          ClientTickEvents.END_CLIENT_TICK.register(BoryaVoiceController::onClientTick);
          ClientPlayConnectionEvents.DISCONNECT.register((Disconnect)(var0, var1) -> resetAll());
       }
    }
 
-   private static void onClientTick(class_310 var0) {
-      if (var0 != null && var0.field_1724 != null && var0.field_1687 != null) {
-         if (var0.field_1755 != null) {
+   private static void onClientTick(Minecraft var0) {
+      if (var0 != null && var0.player != null && var0.level != null) {
+         if (var0.screen != null) {
             if (state == BoryaVoiceController.State.RECORDING) {
                SESSION_GEN.incrementAndGet();
                RECORDER.cancel();
@@ -59,7 +59,7 @@ public final class BoryaVoiceController {
          } else {
             boolean var1 = isPushToTalkDown(var0);
             if (pushToTalkKey != null) {
-               while (pushToTalkKey.method_1436()) {
+               while (pushToTalkKey.consumeClick()) {
                }
             }
 
@@ -112,7 +112,7 @@ public final class BoryaVoiceController {
       }
    }
 
-   private static void finishRecording(class_310 var0, BoryaAiConfig var1) {
+   private static void finishRecording(Minecraft var0, BoryaAiConfig var1) {
       int var2 = SESSION_GEN.get();
       long var3 = RECORDER.getElapsedMs();
       state = BoryaVoiceController.State.TRANSCRIBING;
@@ -138,7 +138,7 @@ public final class BoryaVoiceController {
                      BoryaVoiceSttClient.transcribeAsync(var4.wavBytes(), var1, var5).whenComplete((var2xx, var3xx) -> var0.execute(() -> {
                         if (var2 == SESSION_GEN.get()) {
                            state = BoryaVoiceController.State.IDLE;
-                           if (var0.field_1724 != null && var0.field_1687 != null) {
+                           if (var0.player != null && var0.level != null) {
                               if (var3xx == null && var2xx != null && var2xx.ok()) {
                                  String var5xx = var2xx.text() != null ? var2xx.text().trim() : "";
                                  if (var5xx.isEmpty()) {
@@ -146,8 +146,8 @@ public final class BoryaVoiceController {
                                  } else {
                                     if (ClientPlayNetworking.canSend(BoryaVoiceNetwork.VoiceTranscriptPayload.TYPE)) {
                                        ClientPlayNetworking.send(new BoryaVoiceNetwork.VoiceTranscriptPayload(var5xx));
-                                    } else if (var0.field_1724.field_3944 != null) {
-                                       var0.field_1724.field_3944.method_45730("borya " + var5xx);
+                                    } else if (var0.player.connection != null) {
+                                       var0.player.connection.sendCommand("borya " + var5xx);
                                     }
 
                                     showToast("«" + trimTo(var5xx, 44) + "»", -8656756, 2600L);
@@ -239,28 +239,28 @@ public final class BoryaVoiceController {
       return toastColor;
    }
 
-   private static boolean isPushToTalkDown(class_310 var0) {
-      if (pushToTalkKey == null || pushToTalkKey.method_1415()) {
+   private static boolean isPushToTalkDown(Minecraft var0) {
+      if (pushToTalkKey == null || pushToTalkKey.isUnbound()) {
          return false;
       }
 
-      if (pushToTalkKey.method_1434()) {
+      if (pushToTalkKey.isDown()) {
          return true;
       }
 
       try {
-         class_306 var1 = KeyBindingHelper.getBoundKeyOf(pushToTalkKey);
-         if (var1 == null || var1.equals(class_3675.field_16237)) {
+         Key var1 = KeyBindingHelper.getBoundKeyOf(pushToTalkKey);
+         if (var1 == null || var1.equals(InputConstants.UNKNOWN)) {
             return false;
          }
 
-         long var2 = var0.method_22683().method_4490();
-         if (var1.method_1442() == class_307.field_1668) {
-            return var1.method_1444() > 0 && class_3675.method_15987(var2, var1.method_1444());
+         long var2 = var0.getWindow().handle();
+         if (var1.getType() == Type.KEYSYM) {
+            return var1.getValue() > 0 && InputConstants.isKeyDown(var2, var1.getValue());
          }
 
-         if (var1.method_1442() == class_307.field_1672) {
-            return var1.method_1444() >= 0 && GLFW.glfwGetMouseButton(var2, var1.method_1444()) == 1;
+         if (var1.getType() == Type.MOUSE) {
+            return var1.getValue() >= 0 && GLFW.glfwGetMouseButton(var2, var1.getValue()) == 1;
          }
       } catch (Throwable var4) {
       }
@@ -268,14 +268,14 @@ public final class BoryaVoiceController {
       return false;
    }
 
-   public static void setBoundKey(class_306 var0) {
+   public static void setBoundKey(Key var0) {
       if (pushToTalkKey != null && var0 != null) {
          try {
-            pushToTalkKey.method_1422(var0);
-            class_304.method_1426();
-            class_310 var1 = class_310.method_1551();
-            if (var1 != null && var1.field_1690 != null) {
-               var1.field_1690.method_1640();
+            pushToTalkKey.setKey(var0);
+            KeyMapping.resetMapping();
+            Minecraft var1 = Minecraft.getInstance();
+            if (var1 != null && var1.options != null) {
+               var1.options.save();
             }
          } catch (Throwable var2) {
          }
@@ -283,7 +283,7 @@ public final class BoryaVoiceController {
    }
 
    public static void resetBoundKeyToDefault() {
-      setBoundKey(class_307.field_1668.method_1447(85));
+      setBoundKey(Type.KEYSYM.getOrCreate(85));
    }
 
    public static String getKeyLabel() {
@@ -292,7 +292,7 @@ public final class BoryaVoiceController {
       }
 
       try {
-         String var0 = pushToTalkKey.method_16007().getString();
+         String var0 = pushToTalkKey.getTranslatedKeyMessage().getString();
          return var0 != null && !var0.isBlank() ? var0 : "U";
       } catch (Throwable var1) {
          return "U";

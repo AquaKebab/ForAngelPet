@@ -15,10 +15,10 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.ServerSt
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.class_1657;
-import net.minecraft.class_1937;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.MinecraftServer;
 
 public final class CoopDialogSync implements ModInitializer {
@@ -44,32 +44,32 @@ public final class CoopDialogSync implements ModInitializer {
    }
 
    public static void committed(BoryaEntity b, int seq, String line, boolean directed) {
-      class_1937 var5;
-      if ((var5 = b.method_37908()) instanceof class_3218) {
-         class_3218 world = (class_3218)var5;
-         if (world.method_8503().method_18854()) {
-            String dimension = world.method_27983().method_29177().toString();
+      Level var5;
+      if ((var5 = b.level()) instanceof ServerLevel) {
+         ServerLevel world = (ServerLevel)var5;
+         if (world.getServer().isSameThread()) {
+            String dimension = world.dimension().identifier().toString();
             if (dimension.length() > 256) {
                return;
             }
 
-            DialogPayload packet = new DialogPayload(b.method_5628(), b.method_5667(), seq, dimension, DialogPayload.limit(line));
+            DialogPayload packet = new DialogPayload(b.getId(), b.getUUID(), seq, dimension, DialogPayload.limit(line));
             ACTIVE.put(b, new CoopDialogSync.Speech(packet, directed, tick));
             return;
          }
       }
    }
 
-   public static boolean visible(BoryaEntity b, class_1657 p) {
+   public static boolean visible(BoryaEntity b, Player p) {
       return p != null
-         && p.method_37908() == b.method_37908()
-         && p.method_5805()
-         && !p.method_7325()
-         && !b.method_31481()
-         && b.method_5805()
-         && !b.method_5767()
-         && !b.method_5756(p)
-         && p.method_5858(b) <= 576.0;
+         && p.level() == b.level()
+         && p.isAlive()
+         && !p.isSpectator()
+         && !b.isRemoved()
+         && b.isAlive()
+         && !b.isInvisible()
+         && !b.isInvisibleTo(p)
+         && p.distanceToSqr(b) <= 576.0;
    }
 
    static boolean recipient(boolean directed, UUID owner, UUID viewer) {
@@ -85,10 +85,10 @@ public final class CoopDialogSync implements ModInitializer {
          CoopDialogSync.Speech speech = entry.getValue();
          DialogPayload packet = speech.packet();
          int age = tick - speech.start();
-         class_1937 var8;
-         if (!b.method_31481() && b.method_5805() && age <= 240 && (var8 = b.method_37908()) instanceof class_3218) {
-            class_3218 world = (class_3218)var8;
-            if (world.method_8503() == server && world.method_27983().method_29177().toString().equals(packet.dimension())) {
+         Level var8;
+         if (!b.isRemoved() && b.isAlive() && age <= 240 && (var8 = b.level()) instanceof ServerLevel) {
+            ServerLevel world = (ServerLevel)var8;
+            if (world.getServer() == server && world.dimension().identifier().toString().equals(packet.dimension())) {
                if (age % 20 == 0) {
                   if (packet.line().isEmpty()) {
                      it.remove();
@@ -96,8 +96,8 @@ public final class CoopDialogSync implements ModInitializer {
 
                   UUID owner = speech.directed() ? BoryaMultiplayerHelper.getOwnerUuid(b) : null;
 
-                  for (class_3222 p : PlayerLookup.tracking(b)) {
-                     if (visible(b, p) && recipient(speech.directed(), owner, p.method_5667())) {
+                  for (ServerPlayer p : PlayerLookup.tracking(b)) {
+                     if (visible(b, p) && recipient(speech.directed(), owner, p.getUUID())) {
                         try {
                            if (ServerPlayNetworking.canSend(p, DialogPayload.TYPE)) {
                               ServerPlayNetworking.send(p, packet);

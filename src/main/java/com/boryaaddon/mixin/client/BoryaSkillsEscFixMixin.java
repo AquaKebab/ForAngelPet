@@ -2,9 +2,9 @@ package com.boryaaddon.mixin.client;
 
 import com.boryaaddon.client.BoryaCoopBranchClient;
 import net.donila.friend.client.skills.SkillsScreen;
-import net.minecraft.class_156;
-import net.minecraft.class_304;
-import net.minecraft.class_310;
+import net.minecraft.util.Util;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -26,45 +26,45 @@ public abstract class BoryaSkillsEscFixMixin {
    @Unique
    private static void boryaaddon$suppressImmediateReopen() {
       SkillsScreen.шахтуСразу = false;
-      boryaaddon$lastClosedMs = class_156.method_658();
+      boryaaddon$lastClosedMs = Util.getMillis();
       ждётОтпускания = true;
-      class_304 var0 = SkillsScreen.клавиша;
+      KeyMapping var0 = SkillsScreen.клавиша;
       if (var0 != null) {
-         var0.method_23481(false);
+         var0.setDown(false);
 
-         while (var0.method_1436()) {
+         while (var0.consumeClick()) {
          }
       }
    }
 
-   @Inject(method = "method_25404(III)Z", at = @At("HEAD"), remap = false)
+   @Inject(method = "keyPressed(III)Z", at = @At("HEAD"), remap = false)
    private void boryaaddon$clearAutoReopenOnKey(int var1, int var2, int var3, CallbackInfoReturnable<Boolean> var4) {
       if (var1 == 256) {
          boryaaddon$suppressImmediateReopen();
       } else {
-         class_304 var5 = SkillsScreen.клавиша;
-         if (var5 != null && var5.method_1417(var1, var2)) {
+         KeyMapping var5 = SkillsScreen.клавиша;
+         if (var5 != null && var5.matches(var1, var2)) {
             SkillsScreen.шахтуСразу = false;
             ждётОтпускания = true;
-            boryaaddon$lastClosedMs = class_156.method_658();
+            boryaaddon$lastClosedMs = Util.getMillis();
          }
       }
    }
 
-   @Inject(method = "method_25432()V", at = @At("HEAD"), remap = false)
+   @Inject(method = "removed()V", at = @At("HEAD"), remap = false)
    private void boryaaddon$suppressReopenOnRemoved(CallbackInfo var1) {
       if (!this.позади) {
          boryaaddon$suppressImmediateReopen();
       }
    }
 
-   @Inject(target = @Desc(value = "можноОткрыть", args = class_310.class, ret = boolean.class), at = @At("HEAD"), cancellable = true, remap = false)
-   private static void boryaaddon$cooldownAfterClose(class_310 var0, CallbackInfoReturnable<Boolean> var1) {
-      long var2 = class_156.method_658() - boryaaddon$lastClosedMs;
+   @Inject(target = @Desc(value = "можноОткрыть", args = Minecraft.class, ret = boolean.class), at = @At("HEAD"), cancellable = true, remap = false)
+   private static void boryaaddon$cooldownAfterClose(Minecraft var0, CallbackInfoReturnable<Boolean> var1) {
+      long var2 = Util.getMillis() - boryaaddon$lastClosedMs;
       if (var2 >= 0L && var2 < 300L) {
-         class_304 var4 = SkillsScreen.клавиша;
+         KeyMapping var4 = SkillsScreen.клавиша;
          if (var4 != null) {
-            while (var4.method_1436()) {
+            while (var4.consumeClick()) {
             }
          }
 
@@ -73,8 +73,8 @@ public abstract class BoryaSkillsEscFixMixin {
    }
 
    @Inject(
-      method = "method_25402(DDI)Z",
-      at = @At(value = "INVOKE", target = "Lnet/minecraft/class_310;method_1507(Lnet/minecraft/class_437;)V", ordinal = 2),
+      method = "mouseClicked(DDI)Z",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;setScreen(Lnet/minecraft/client/gui/screens/Screen;)V", ordinal = 2),
       remap = false
    )
    private void boryaaddon$preserveParentForBranchScreen(double var1, double var3, int var5, CallbackInfoReturnable<Boolean> var6) {

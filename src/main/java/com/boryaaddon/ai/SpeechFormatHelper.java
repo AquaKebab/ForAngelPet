@@ -5,8 +5,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.class_2561;
-import net.minecraft.class_3222;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 
 public final class SpeechFormatHelper {
    private static final Map<UUID, Long> LAST_PING_MS = new ConcurrentHashMap<>();
@@ -42,15 +42,15 @@ public final class SpeechFormatHelper {
       LAST_PING_MS.clear();
    }
 
-   public static boolean isPingReady(class_3222 var0) {
+   public static boolean isPingReady(ServerPlayer var0) {
       if (var0 == null) {
          return false;
       } else {
          long var1 = System.currentTimeMillis();
-         Long var3 = LAST_PING_MS.get(var0.method_5667());
+         Long var3 = LAST_PING_MS.get(var0.getUUID());
          if (var3 != null && var1 - var3 < 5000L) {
             long var4 = Math.max(1L, (5000L - (var1 - var3) + 999L) / 1000L);
-            var0.method_7353(class_2561.method_43470("§7Подсветка Бори перезаряжается (" + var4 + " сек)"), true);
+            var0.displayClientMessage(Component.literal("§7Подсветка Бори перезаряжается (" + var4 + " сек)"), true);
             return false;
          } else {
             return true;
@@ -58,13 +58,13 @@ public final class SpeechFormatHelper {
       }
    }
 
-   public static void recordPing(class_3222 var0) {
+   public static void recordPing(ServerPlayer var0) {
       if (var0 != null) {
-         LAST_PING_MS.put(var0.method_5667(), System.currentTimeMillis());
+         LAST_PING_MS.put(var0.getUUID(), System.currentTimeMillis());
       }
    }
 
-   public static boolean canPingHighlight(class_3222 var0) {
+   public static boolean canPingHighlight(ServerPlayer var0) {
       if (!isPingReady(var0)) {
          return false;
       }

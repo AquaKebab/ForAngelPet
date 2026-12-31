@@ -16,58 +16,58 @@ import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentHashMap;
 import net.donila.friend.box.Box;
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_1258;
-import net.minecraft.class_1263;
-import net.minecraft.class_1309;
-import net.minecraft.class_1533;
-import net.minecraft.class_1738;
-import net.minecraft.class_1744;
-import net.minecraft.class_1747;
-import net.minecraft.class_1753;
-import net.minecraft.class_1764;
-import net.minecraft.class_1770;
-import net.minecraft.class_1781;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_1812;
-import net.minecraft.class_1819;
-import net.minecraft.class_1829;
-import net.minecraft.class_1831;
-import net.minecraft.class_1937;
-import net.minecraft.class_2281;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_238;
-import net.minecraft.class_2382;
-import net.minecraft.class_239;
-import net.minecraft.class_2398;
-import net.minecraft.class_243;
-import net.minecraft.class_2551;
-import net.minecraft.class_2561;
-import net.minecraft.class_2586;
-import net.minecraft.class_2625;
-import net.minecraft.class_2680;
-import net.minecraft.class_2745;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3417;
-import net.minecraft.class_3419;
-import net.minecraft.class_3489;
-import net.minecraft.class_3708;
-import net.minecraft.class_3965;
-import net.minecraft.class_5321;
-import net.minecraft.class_7923;
-import net.minecraft.class_8242;
-import net.minecraft.class_239.class_240;
+import net.minecraft.world.CompoundContainer;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArrowItem;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.ElytraItem;
+import net.minecraft.world.item.FireworkRocketItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.PotionItem;
+import net.minecraft.world.item.ShieldItem;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.TieredItem;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.core.Vec3i;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.WallSignBlock;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.ChestType;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.level.block.BarrelBlock;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.entity.SignText;
+import net.minecraft.world.phys.HitResult.Type;
 
 public final class BoryaSmartChestHelper {
    private static final int SCAN_RADIUS = 22;
    private static final int KEEP_COOKED_RESERVE = 16;
    private static final long MAX_JOB_TICKS = 3600L;
    private static final Random RNG = new Random();
-   private static final Map<class_5321<class_1937>, Map<class_2338, BoryaSmartChestHelper.ChestMemory>> MEMORY = new ConcurrentHashMap<>();
+   private static final Map<ResourceKey<Level>, Map<BlockPos, BoryaSmartChestHelper.ChestMemory>> MEMORY = new ConcurrentHashMap<>();
    private static final Map<UUID, BoryaSmartChestHelper.StashJob> ACTIVE_JOBS = new ConcurrentHashMap<>();
    private static final Map<UUID, Long> LAST_LEARN_SPEAK_TICK = new ConcurrentHashMap<>();
    private static final Map<String, Long> RECENTLY_ANNOUNCED_CHEST = new ConcurrentHashMap<>();
@@ -83,22 +83,22 @@ public final class BoryaSmartChestHelper {
    }
 
    public static boolean isActive(BoryaEntity var0) {
-      return var0 != null && ACTIVE_JOBS.containsKey(var0.method_5667());
+      return var0 != null && ACTIVE_JOBS.containsKey(var0.getUUID());
    }
 
-   private static void returnCarriedItems(BoryaEntity var0, class_3218 var1, BoryaSmartChestHelper.StashJob var2, class_2338 var3) {
+   private static void returnCarriedItems(BoryaEntity var0, ServerLevel var1, BoryaSmartChestHelper.StashJob var2, BlockPos var3) {
       if (var0 != null && var2 != null && !var2.carrying.isEmpty()) {
-         class_1263 var4 = var1 != null && var3 != null ? resolveContainer(var1, var3) : null;
+         Container var4 = var1 != null && var3 != null ? resolveContainer(var1, var3) : null;
 
-         for (class_1799 var6 : var2.carrying) {
-            if (var6 != null && !var6.method_7960()) {
-               class_1799 var7 = var4 != null ? insertInto(var4, var6) : var6;
-               if (!var7.method_7960()) {
+         for (ItemStack var6 : var2.carrying) {
+            if (var6 != null && !var6.isEmpty()) {
+               ItemStack var7 = var4 != null ? insertInto(var4, var6) : var6;
+               if (!var7.isEmpty()) {
                   var7 = var0.stow(var7);
                }
 
-               if (!var7.method_7960()) {
-                  var0.method_5775(var7);
+               if (!var7.isEmpty()) {
+                  var0.spawnAtLocation(var7);
                }
             }
          }
@@ -109,11 +109,11 @@ public final class BoryaSmartChestHelper {
 
    public static void cancel(BoryaEntity var0) {
       if (var0 != null) {
-         BoryaSmartChestHelper.StashJob var1 = ACTIVE_JOBS.remove(var0.method_5667());
+         BoryaSmartChestHelper.StashJob var1 = ACTIVE_JOBS.remove(var0.getUUID());
          if (var1 != null) {
-            if (var0.method_37908() instanceof class_3218 var2) {
+            if (var0.level() instanceof ServerLevel var2) {
                closeOpenLid(var2, var1);
-               class_2338 var6 = var1.activeTransfer != null ? var1.activeTransfer.fromChest : null;
+               BlockPos var6 = var1.activeTransfer != null ? var1.activeTransfer.fromChest : null;
                returnCarriedItems(var0, var2, var1, var6);
             }
 
@@ -123,65 +123,65 @@ public final class BoryaSmartChestHelper {
             }
 
             try {
-               var0.method_5942().method_6340();
+               var0.getNavigation().stop();
             } catch (Throwable var4) {
             }
          }
       }
    }
 
-   public static void onBoryaHurt(BoryaEntity var0, class_1309 var1) {
-      if (var0 != null && var1 != null && ACTIVE_JOBS.containsKey(var0.method_5667())) {
+   public static void onBoryaHurt(BoryaEntity var0, LivingEntity var1) {
+      if (var0 != null && var1 != null && ACTIVE_JOBS.containsKey(var0.getUUID())) {
          cancel(var0);
       }
    }
 
-   public static BoryaSmartChestHelper.Category categorize(class_1799 var0) {
-      if (var0 != null && !var0.method_7960()) {
-         class_1792 var1 = var0.method_7909();
+   public static BoryaSmartChestHelper.Category categorize(ItemStack var0) {
+      if (var0 != null && !var0.isEmpty()) {
+         Item var1 = var0.getItem();
          String var2 = itemPath(var0);
-         if (var1 == class_1802.field_8713
-            || var1 == class_1802.field_8665
-            || var1 == class_1802.field_8797
-            || var1 == class_1802.field_8187
-            || var1 == class_1802.field_17533) {
+         if (var1 == Items.COAL
+            || var1 == Items.CHARCOAL
+            || var1 == Items.COAL_BLOCK
+            || var1 == Items.LAVA_BUCKET
+            || var1 == Items.DRIED_KELP_BLOCK) {
             return BoryaSmartChestHelper.Category.FUEL;
          }
 
          if (BoryaTaczCompatHelper.isTaczGear(var0)
-            || var1 instanceof class_1829
-            || var1 instanceof class_1831
-            || var1 instanceof class_1738
-            || var1 instanceof class_1753
-            || var1 instanceof class_1764
-            || var1 instanceof class_1819
-            || var1 instanceof class_1770
-            || var1 instanceof class_1744
-            || var1 instanceof class_1781
-            || var1 == class_1802.field_8547
-            || var1 == class_1802.field_49814
-            || var1 == class_1802.field_8884
-            || var1 == class_1802.field_8868
-            || var1 == class_1802.field_8378
-            || var1 == class_1802.field_8288
-            || var1 == class_1802.field_27070
-            || var1 == class_1802.field_42716
-            || var1 == class_1802.field_8251
-            || var1 == class_1802.field_8557) {
+            || var1 instanceof SwordItem
+            || var1 instanceof TieredItem
+            || var1 instanceof ArmorItem
+            || var1 instanceof BowItem
+            || var1 instanceof CrossbowItem
+            || var1 instanceof ShieldItem
+            || var1 instanceof ElytraItem
+            || var1 instanceof ArrowItem
+            || var1 instanceof FireworkRocketItem
+            || var1 == Items.TRIDENT
+            || var1 == Items.MACE
+            || var1 == Items.FLINT_AND_STEEL
+            || var1 == Items.SHEARS
+            || var1 == Items.FISHING_ROD
+            || var1 == Items.TOTEM_OF_UNDYING
+            || var1 == Items.SPYGLASS
+            || var1 == Items.BRUSH
+            || var1 == Items.COMPASS
+            || var1 == Items.CLOCK) {
             return BoryaSmartChestHelper.Category.TOOLS_COMBAT;
          }
 
          if (BoryaCookingHelper.isCookedOutput(var0)
             || BoryaCookingHelper.isCookableRawFood(var0)
             || BoryaCookingHelper.isReadyToEatFood(var0)
-            || var1 == class_1802.field_8463
-            || var1 == class_1802.field_8367
-            || var1 == class_1802.field_8071
-            || var1 == class_1802.field_17534
-            || var1 == class_1802.field_8103
-            || var1 == class_1802.field_8803
-            || var1 == class_1802.field_8479
-            || var1 == class_1802.field_8861) {
+            || var1 == Items.GOLDEN_APPLE
+            || var1 == Items.ENCHANTED_GOLDEN_APPLE
+            || var1 == Items.GOLDEN_CARROT
+            || var1 == Items.CAKE
+            || var1 == Items.MILK_BUCKET
+            || var1 == Items.EGG
+            || var1 == Items.SUGAR
+            || var1 == Items.WHEAT) {
             return BoryaSmartChestHelper.Category.FOOD;
          }
 
@@ -229,25 +229,25 @@ public final class BoryaSmartChestHelper {
             return BoryaSmartChestHelper.Category.REDSTONE;
          }
 
-         if (var1 instanceof class_1812
-            || var1 == class_1802.field_8598
-            || var1 == class_1802.field_8529
-            || var1 == class_1802.field_8674
-            || var1 == class_1802.field_8360
-            || var1 == class_1802.field_8407
-            || var1 == class_1802.field_8287
-            || var1 == class_1802.field_8469
-            || var1 == class_1802.field_8790
-            || var1 == class_1802.field_8597
-            || var1 == class_1802.field_8711
-            || var1 == class_1802.field_8135
-            || var1 == class_1802.field_8070
-            || var1 == class_1802.field_8073
-            || var1 == class_1802.field_8614
-            || var1 == class_1802.field_8183
-            || var1 == class_1802.field_8740
-            || var1 == class_1802.field_8613
-            || var1 == class_1802.field_8759) {
+         if (var1 instanceof PotionItem
+            || var1 == Items.ENCHANTED_BOOK
+            || var1 == Items.BOOK
+            || var1 == Items.WRITABLE_BOOK
+            || var1 == Items.WRITTEN_BOOK
+            || var1 == Items.PAPER
+            || var1 == Items.EXPERIENCE_BOTTLE
+            || var1 == Items.GLASS_BOTTLE
+            || var1 == Items.NETHER_WART
+            || var1 == Items.GLISTERING_MELON_SLICE
+            || var1 == Items.FERMENTED_SPIDER_EYE
+            || var1 == Items.MAGMA_CREAM
+            || var1 == Items.GHAST_TEAR
+            || var1 == Items.RABBIT_FOOT
+            || var1 == Items.PHANTOM_MEMBRANE
+            || var1 == Items.BLAZE_POWDER
+            || var1 == Items.BREWING_STAND
+            || var1 == Items.DRAGON_BREATH
+            || var1 == Items.LAPIS_LAZULI) {
             return BoryaSmartChestHelper.Category.MAGIC_BOOKS;
          }
 
@@ -270,23 +270,23 @@ public final class BoryaSmartChestHelper {
             return BoryaSmartChestHelper.Category.NETHER_END;
          }
 
-         if (var1 == class_1802.field_8606
-            || var1 == class_1802.field_8324
-            || var1 == class_1802.field_8276
-            || var1 == class_1802.field_8054
-            || var1 == class_1802.field_8511
-            || var1 == class_1802.field_8680
-            || var1 == class_1802.field_8777
-            || var1 == class_1802.field_8745
-            || var1 == class_1802.field_8153
-            || var1 == class_1802.field_8794
-            || var1 == class_1802.field_28410
-            || var1 == class_1802.field_8662
-            || var1 == class_1802.field_8434
-            || var1 == class_1802.field_20414
-            || var1 == class_1802.field_8161
-            || var1 == class_1802.field_47830
-            || var1 == class_1802.field_49821) {
+         if (var1 == Items.BONE
+            || var1 == Items.BONE_MEAL
+            || var1 == Items.STRING
+            || var1 == Items.GUNPOWDER
+            || var1 == Items.ROTTEN_FLESH
+            || var1 == Items.SPIDER_EYE
+            || var1 == Items.SLIME_BALL
+            || var1 == Items.LEATHER
+            || var1 == Items.FEATHER
+            || var1 == Items.INK_SAC
+            || var1 == Items.GLOW_INK_SAC
+            || var1 == Items.PRISMARINE_SHARD
+            || var1 == Items.PRISMARINE_CRYSTALS
+            || var1 == Items.HONEYCOMB
+            || var1 == Items.TURTLE_SCUTE
+            || var1 == Items.ARMADILLO_SCUTE
+            || var1 == Items.BREEZE_ROD) {
             return BoryaSmartChestHelper.Category.MOB_LOOT;
          }
 
@@ -337,7 +337,7 @@ public final class BoryaSmartChestHelper {
                || var2.equals("kelp")) {
                return BoryaSmartChestHelper.Category.FARM_PLANTS;
             } else {
-               return var1 instanceof class_1747 ? BoryaSmartChestHelper.Category.STONE_BLOCKS : BoryaSmartChestHelper.Category.MISC;
+               return var1 instanceof BlockItem ? BoryaSmartChestHelper.Category.STONE_BLOCKS : BoryaSmartChestHelper.Category.MISC;
             }
          } else {
             return BoryaSmartChestHelper.Category.WOOD;
@@ -358,17 +358,17 @@ public final class BoryaSmartChestHelper {
          || var0.contains("bamboo");
    }
 
-   public static List<class_2338> getChestBlockPositions(class_3218 var0, class_2338 var1) {
+   public static List<BlockPos> getChestBlockPositions(ServerLevel var0, BlockPos var1) {
       ArrayList var2 = new ArrayList(2);
-      class_2338 var3 = canonicalPos(var0, var1);
+      BlockPos var3 = canonicalPos(var0, var1);
       var2.add(var3);
-      if (var0 != null && var0.method_8477(var3)) {
-         class_2680 var4 = var0.method_8320(var3);
-         if (var4.method_26204() instanceof class_2281 && var4.method_28498(class_2281.field_10770)) {
-            class_2745 var5 = (class_2745)var4.method_11654(class_2281.field_10770);
-            if (var5 != class_2745.field_12569) {
-               class_2350 var6 = class_2281.method_9758(var4);
-               class_2338 var7 = var3.method_10093(var6);
+      if (var0 != null && var0.isLoaded(var3)) {
+         BlockState var4 = var0.getBlockState(var3);
+         if (var4.getBlock() instanceof ChestBlock && var4.hasProperty(ChestBlock.TYPE)) {
+            ChestType var5 = (ChestType)var4.getValue(ChestBlock.TYPE);
+            if (var5 != ChestType.SINGLE) {
+               Direction var6 = ChestBlock.getConnectedDirection(var4);
+               BlockPos var7 = var3.relative(var6);
                if (!var7.equals(var3)) {
                   var2.add(var7);
                }
@@ -381,18 +381,18 @@ public final class BoryaSmartChestHelper {
       }
    }
 
-   public static List<class_1799> getAttachedFrameItems(class_3218 var0, class_2338 var1) {
+   public static List<ItemStack> getAttachedFrameItems(ServerLevel var0, BlockPos var1) {
       ArrayList var2 = new ArrayList();
       if (var0 != null && var1 != null) {
          List var3 = getChestBlockPositions(var0, var1);
-         class_238 var4 = new class_238(var1).method_1009(2.2, 1.5, 2.2);
+         AABB var4 = new AABB(var1).inflate(2.2, 1.5, 2.2);
 
-         for (class_1533 var7 : var0.method_8390(class_1533.class, var4, var0x -> var0x != null && var0x.method_5805())) {
-            class_1799 var8 = var7.method_6940();
-            if (var8 != null && !var8.method_7960()) {
-               class_2338 var9 = var7.method_59940().method_10093(var7.method_5735().method_10153());
+         for (ItemFrame var7 : var0.getEntitiesOfClass(ItemFrame.class, var4, var0x -> var0x != null && var0x.isAlive())) {
+            ItemStack var8 = var7.getItem();
+            if (var8 != null && !var8.isEmpty()) {
+               BlockPos var9 = var7.getPos().relative(var7.getDirection().getOpposite());
 
-               for (class_2338 var11 : var3) {
+               for (BlockPos var11 : var3) {
                   if (var11.equals(var9)) {
                      var2.add(var8);
                      break;
@@ -407,29 +407,29 @@ public final class BoryaSmartChestHelper {
       }
    }
 
-   public static String getAttachedSignText(class_3218 var0, class_2338 var1) {
+   public static String getAttachedSignText(ServerLevel var0, BlockPos var1) {
       if (var0 != null && var1 != null) {
          List var2 = getChestBlockPositions(var0, var1);
          StringBuilder var3 = new StringBuilder();
          HashSet var4 = new HashSet();
-         class_2350[] var5 = new class_2350[]{
-            class_2350.field_11043, class_2350.field_11035, class_2350.field_11034, class_2350.field_11039, class_2350.field_11036
+         Direction[] var5 = new Direction[]{
+            Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST, Direction.UP
          };
 
-         for (class_2338 var7 : var2) {
-            for (class_2350 var11 : var5) {
-               class_2338 var12 = var7.method_10093(var11);
-               if (var4.add(var12) && var0.method_8477(var12) && var0.method_8321(var12) instanceof class_2625 var14) {
-                  class_2680 var15 = var0.method_8320(var12);
-                  if (var15.method_26204() instanceof class_2551) {
-                     class_2350 var16 = (class_2350)var15.method_11654(class_2551.field_11726);
-                     if (!var12.method_10093(var16.method_10153()).equals(var7)) {
+         for (BlockPos var7 : var2) {
+            for (Direction var11 : var5) {
+               BlockPos var12 = var7.relative(var11);
+               if (var4.add(var12) && var0.isLoaded(var12) && var0.getBlockEntity(var12) instanceof SignBlockEntity var14) {
+                  BlockState var15 = var0.getBlockState(var12);
+                  if (var15.getBlock() instanceof WallSignBlock) {
+                     Direction var16 = (Direction)var15.getValue(WallSignBlock.FACING);
+                     if (!var12.relative(var16.getOpposite()).equals(var7)) {
                         continue;
                      }
                   }
 
-                  appendSignText(var3, var14.method_49853());
-                  appendSignText(var3, var14.method_49854());
+                  appendSignText(var3, var14.getFrontText());
+                  appendSignText(var3, var14.getBackText());
                }
             }
          }
@@ -440,10 +440,10 @@ public final class BoryaSmartChestHelper {
       }
    }
 
-   private static void appendSignText(StringBuilder var0, class_8242 var1) {
+   private static void appendSignText(StringBuilder var0, SignText var1) {
       if (var1 != null) {
          for (int var2 = 0; var2 < 4; var2++) {
-            class_2561 var3 = var1.method_49859(var2, false);
+            Component var3 = var1.getMessage(var2, false);
             if (var3 != null) {
                String var4 = var3.getString();
                if (var4 != null && !var4.isBlank()) {
@@ -508,19 +508,19 @@ public final class BoryaSmartChestHelper {
       }
    }
 
-   public static boolean isChestProtected(class_3218 var0, class_2338 var1) {
-      if (var0 != null && var1 != null && var0.method_8477(var1)) {
+   public static boolean isChestProtected(ServerLevel var0, BlockPos var1) {
+      if (var0 != null && var1 != null && var0.isLoaded(var1)) {
          List var2 = getChestBlockPositions(var0, var1);
-         BoryaMultiplayerData var3 = BoryaMultiplayerData.get(var0.method_8503());
+         BoryaMultiplayerData var3 = BoryaMultiplayerData.get(var0.getServer());
          if (var3 != null) {
-            for (class_2338 var5 : var2) {
+            for (BlockPos var5 : var2) {
                if (var3.isChestLocked(var0, var5)) {
                   return true;
                }
             }
          }
 
-         class_2338 var6 = var2.isEmpty() ? canonicalPos(var0, var1) : (class_2338)var2.get(0);
+         BlockPos var6 = var2.isEmpty() ? canonicalPos(var0, var1) : (BlockPos)var2.get(0);
          String var7 = getAttachedSignText(var0, var6);
          return isPrivateSignText(var7);
       } else {
@@ -539,22 +539,22 @@ public final class BoryaSmartChestHelper {
       }
    }
 
-   public static void onBlockBroken(class_3218 var0, class_2338 var1) {
+   public static void onBlockBroken(ServerLevel var0, BlockPos var1) {
       if (var0 != null && var1 != null) {
-         BoryaMultiplayerData var2 = BoryaMultiplayerData.get(var0.method_8503());
+         BoryaMultiplayerData var2 = BoryaMultiplayerData.get(var0.getServer());
          if (var2 != null && var2.unlockChest(var0, var1)) {
             BoryaPetNetwork.broadcastLockedChests(var0);
          }
       }
    }
 
-   public static void onPlayerClosedChest(class_3218 var0, class_3222 var1, class_1263 var2) {
+   public static void onPlayerClosedChest(ServerLevel var0, ServerPlayer var1, Container var2) {
       if (var0 != null && var1 != null && var2 != null) {
-         class_2338 var3 = resolveContainerBlockPos(var0, var1, var2);
+         BlockPos var3 = resolveContainerBlockPos(var0, var1, var2);
          if (var3 != null) {
-            class_2338 var4 = canonicalPos(var0, var3);
+            BlockPos var4 = canonicalPos(var0, var3);
             if (!isChestProtected(var0, var4)) {
-               class_1263 var5 = resolveContainer(var0, var4);
+               Container var5 = resolveContainer(var0, var4);
                if (var5 == null) {
                   var5 = var2;
                }
@@ -563,9 +563,9 @@ public final class BoryaSmartChestHelper {
                HashSet var7 = new HashSet();
                int var8 = 0;
 
-               for (int var9 = 0; var9 < var5.method_5439(); var9++) {
-                  class_1799 var10 = var5.method_5438(var9);
-                  if (var10 != null && !var10.method_7960()) {
+               for (int var9 = 0; var9 < var5.getContainerSize(); var9++) {
+                  ItemStack var10 = var5.getItem(var9);
+                  if (var10 != null && !var10.isEmpty()) {
                      var8++;
                      String var11 = itemPath(var10);
                      if (!var11.isEmpty()) {
@@ -578,7 +578,7 @@ public final class BoryaSmartChestHelper {
                }
 
                if (var8 == 0) {
-                  Map var23 = MEMORY.get(var0.method_27983());
+                  Map var23 = MEMORY.get(var0.dimension());
                   if (var23 != null) {
                      var23.remove(var4);
                   }
@@ -594,13 +594,13 @@ public final class BoryaSmartChestHelper {
                   }
 
                   BoryaSmartChestHelper.Category var26 = var22 != null && var24 * 100 / var8 >= 55 ? var22 : null;
-                  Map var28 = MEMORY.computeIfAbsent(var0.method_27983(), var0x -> new ConcurrentHashMap<>());
+                  Map var28 = MEMORY.computeIfAbsent(var0.dimension(), var0x -> new ConcurrentHashMap<>());
                   BoryaSmartChestHelper.ChestMemory var13 = var28.computeIfAbsent(var4, var0x -> new BoryaSmartChestHelper.ChestMemory());
                   BoryaSmartChestHelper.Category var14 = var13.dominantCategory;
                   var13.exactItems.clear();
                   var13.exactItems.addAll(var7);
                   var13.dominantCategory = var26;
-                  var13.updatedAtTick = var0.method_8510();
+                  var13.updatedAtTick = var0.getGameTime();
                   BoryaEntity var15 = BoryaCookingHelper.findNearestBorya(var0, var1, 16.0);
                   if (var15 != null) {
                      try {
@@ -608,9 +608,9 @@ public final class BoryaSmartChestHelper {
                      } catch (Throwable var21) {
                      }
 
-                     long var16 = var0.method_8510();
-                     String var18 = var0.method_27983().method_29177() + "|" + var4.method_10063() + "|" + var26;
-                     Long var19 = LAST_LEARN_SPEAK_TICK.get(var15.method_5667());
+                     long var16 = var0.getGameTime();
+                     String var18 = var0.dimension().identifier() + "|" + var4.asLong() + "|" + var26;
+                     Long var19 = LAST_LEARN_SPEAK_TICK.get(var15.getUUID());
                      Long var20 = RECENTLY_ANNOUNCED_CHEST.get(var18);
                      if (var26 != null
                         && var26 != BoryaSmartChestHelper.Category.MISC
@@ -620,11 +620,11 @@ public final class BoryaSmartChestHelper {
                         && (var20 == null || var16 - var20 >= 6000L)
                         && !BoryaPetHelper.isAnyPetSessionActive(var15)
                         && !isActive(var15)) {
-                        LAST_LEARN_SPEAK_TICK.put(var15.method_5667(), var16);
+                        LAST_LEARN_SPEAK_TICK.put(var15.getUUID(), var16);
                         RECENTLY_ANNOUNCED_CHEST.put(var18, var16);
-                        PortalAndDimensionHelper.facePointSmoothly(var15, class_243.method_24953(var4));
+                        PortalAndDimensionHelper.facePointSmoothly(var15, Vec3.atCenterOf(var4));
                         AddonSpeech.speakExact(
-                           var15, "Ага, запомнил! В этот сундук складываем " + var26.ruLabel + "!", "радость", 6, null, class_243.method_24953(var4)
+                           var15, "Ага, запомнил! В этот сундук складываем " + var26.ruLabel + "!", "радость", 6, null, Vec3.atCenterOf(var4)
                         );
                      }
                   }
@@ -634,17 +634,17 @@ public final class BoryaSmartChestHelper {
       }
    }
 
-   private static class_2338 resolveContainerBlockPos(class_3218 var0, class_3222 var1, class_1263 var2) {
-      if (var2 instanceof class_2586 var4) {
-         return var4.method_10997() == var0 && !var4.method_11015() ? var4.method_11016() : null;
+   private static BlockPos resolveContainerBlockPos(ServerLevel var0, ServerPlayer var1, Container var2) {
+      if (var2 instanceof BlockEntity var4) {
+         return var4.getLevel() == var0 && !var4.isRemoved() ? var4.getBlockPos() : null;
       } else {
-         return var2 instanceof class_1258 var3
-            ? CoreBugFixHooks.findBlockEntityNearby(var0, var1.method_24515(), 6, 4, 4, var1x -> var1x instanceof class_1263 var2x && var3.method_5405(var2x))
+         return var2 instanceof CompoundContainer var3
+            ? CoreBugFixHooks.findBlockEntityNearby(var0, var1.blockPosition(), 6, 4, 4, var1x -> var1x instanceof Container var2x && var3.contains(var2x))
             : null;
       }
    }
 
-   private static Map<class_2338, BoryaSmartChestHelper.ChestSnapshot> buildChestSnapshots(BoryaEntity var0, class_3218 var1, List<class_2338> var2) {
+   private static Map<BlockPos, BoryaSmartChestHelper.ChestSnapshot> buildChestSnapshots(BoryaEntity var0, ServerLevel var1, List<BlockPos> var2) {
       LinkedHashMap var3 = new LinkedHashMap();
       if (var1 != null && var2 != null && !var2.isEmpty()) {
          double var4 = Double.POSITIVE_INFINITY;
@@ -656,33 +656,33 @@ public final class BoryaSmartChestHelper {
          ArrayList var16 = new ArrayList(var2.size());
          HashSet var17 = new HashSet();
 
-         for (class_2338 var19 : var2) {
+         for (BlockPos var19 : var2) {
             if (var19 != null) {
-               class_2338 var20 = canonicalPos(var1, var19);
+               BlockPos var20 = canonicalPos(var1, var19);
                if (var17.add(var20) && !isChestProtected(var1, var20)) {
                   var16.add(var20);
-                  if (var20.method_10263() < var4) {
-                     var4 = var20.method_10263();
+                  if (var20.getX() < var4) {
+                     var4 = var20.getX();
                   }
 
-                  if (var20.method_10264() < var6) {
-                     var6 = var20.method_10264();
+                  if (var20.getY() < var6) {
+                     var6 = var20.getY();
                   }
 
-                  if (var20.method_10260() < var8) {
-                     var8 = var20.method_10260();
+                  if (var20.getZ() < var8) {
+                     var8 = var20.getZ();
                   }
 
-                  if (var20.method_10263() + 1 > var10) {
-                     var10 = var20.method_10263() + 1;
+                  if (var20.getX() + 1 > var10) {
+                     var10 = var20.getX() + 1;
                   }
 
-                  if (var20.method_10264() + 1 > var12) {
-                     var12 = var20.method_10264() + 1;
+                  if (var20.getY() + 1 > var12) {
+                     var12 = var20.getY() + 1;
                   }
 
-                  if (var20.method_10260() + 1 > var14) {
-                     var14 = var20.method_10260() + 1;
+                  if (var20.getZ() + 1 > var14) {
+                     var14 = var20.getZ() + 1;
                   }
                }
             }
@@ -693,21 +693,21 @@ public final class BoryaSmartChestHelper {
          }
 
          HashMap var35 = new HashMap();
-         class_238 var36 = new class_238(var4, var6, var8, var10, var12, var14).method_1009(2.5, 1.5, 2.5);
+         AABB var36 = new AABB(var4, var6, var8, var10, var12, var14).inflate(2.5, 1.5, 2.5);
 
-         for (class_1533 var22 : var1.method_8390(class_1533.class, var36, var0x -> var0x != null && var0x.method_5805())) {
-            class_1799 var23 = var22.method_6940();
-            if (var23 != null && !var23.method_7960()) {
-               class_2338 var24 = var22.method_59940().method_10093(var22.method_5735().method_10153()).method_10062();
+         for (ItemFrame var22 : var1.getEntitiesOfClass(ItemFrame.class, var36, var0x -> var0x != null && var0x.isAlive())) {
+            ItemStack var23 = var22.getItem();
+            if (var23 != null && !var23.isEmpty()) {
+               BlockPos var24 = var22.getPos().relative(var22.getDirection().getOpposite()).immutable();
                var35.computeIfAbsent(var24, var0x -> new ArrayList<>()).add(var23);
             }
          }
 
-         Map var38 = MEMORY.get(var1.method_27983());
-         class_2338 var39 = var0 != null ? var0.method_24515() : null;
+         Map var38 = MEMORY.get(var1.dimension());
+         BlockPos var39 = var0 != null ? var0.blockPosition() : null;
 
-         for (class_2338 var41 : var16) {
-            class_1263 var25 = resolveContainer(var1, var41);
+         for (BlockPos var41 : var16) {
+            Container var25 = resolveContainer(var1, var41);
             if (var25 != null) {
                BoryaSmartChestHelper.ChestSnapshot var26 = new BoryaSmartChestHelper.ChestSnapshot();
                var26.canon = var41;
@@ -715,7 +715,7 @@ public final class BoryaSmartChestHelper {
                List var27 = getChestBlockPositions(var1, var41);
                ArrayList var28 = null;
 
-               for (class_2338 var30 : var27) {
+               for (BlockPos var30 : var27) {
                   List var31 = (List)var35.get(var30);
                   if (var31 != null && !var31.isEmpty()) {
                      if (var28 == null) {
@@ -737,13 +737,13 @@ public final class BoryaSmartChestHelper {
 
                var26.mem = var38 != null ? (BoryaSmartChestHelper.ChestMemory)var38.get(var41) : null;
                HashMap var43 = new HashMap();
-               int var44 = var25.method_5439();
+               int var44 = var25.getContainerSize();
 
                for (int var32 = 0; var32 < var44; var32++) {
-                  class_1799 var33 = var25.method_5438(var32);
-                  if (var33 != null && !var33.method_7960()) {
+                  ItemStack var33 = var25.getItem(var32);
+                  if (var33 != null && !var33.isEmpty()) {
                      var26.totalStacks++;
-                     var26.containedItems.add(var33.method_7909());
+                     var26.containedItems.add(var33.getItem());
                      BoryaSmartChestHelper.Category var34 = categorize(var33);
                      var26.containedCats.add(var34);
                      var43.merge(var34, 1, Integer::sum);
@@ -758,7 +758,7 @@ public final class BoryaSmartChestHelper {
                }
 
                if (var39 != null) {
-                  double var46 = Math.sqrt(var39.method_10262(var41));
+                  double var46 = Math.sqrt(var39.distSqr(var41));
                   var26.distPenalty = (int)Math.min(30.0, var46 * 1.2);
                }
 
@@ -772,8 +772,8 @@ public final class BoryaSmartChestHelper {
       }
    }
 
-   private static int scoreChestSnapshot(BoryaSmartChestHelper.ChestSnapshot var0, class_1799 var1, boolean var2) {
-      if (var0 == null || var0.container == null || var1 == null || var1.method_7960()) {
+   private static int scoreChestSnapshot(BoryaSmartChestHelper.ChestSnapshot var0, ItemStack var1, boolean var2) {
+      if (var0 == null || var0.container == null || var1 == null || var1.isEmpty()) {
          return Integer.MIN_VALUE;
       }
 
@@ -788,8 +788,8 @@ public final class BoryaSmartChestHelper {
          boolean var6 = false;
          boolean var7 = false;
 
-         for (class_1799 var9 : var0.frameItems) {
-            if (class_1799.method_7984(var9, var1)) {
+         for (ItemStack var9 : var0.frameItems) {
+            if (ItemStack.isSameItem(var9, var1)) {
                var6 = true;
             } else if (categorize(var9) == var3) {
                var7 = true;
@@ -830,7 +830,7 @@ public final class BoryaSmartChestHelper {
       if (var0.totalStacks == 0) {
          var5 += 10;
       } else {
-         boolean var10 = var0.containedItems.contains(var1.method_7909());
+         boolean var10 = var0.containedItems.contains(var1.getItem());
          if (var10) {
             var5 += 350;
          }
@@ -849,9 +849,9 @@ public final class BoryaSmartChestHelper {
       return var5 - var0.distPenalty;
    }
 
-   private static class_2338 findBestChestFromSnapshots(class_1799 var0, Map<class_2338, BoryaSmartChestHelper.ChestSnapshot> var1) {
-      if (var0 != null && !var0.method_7960() && var1 != null && !var1.isEmpty()) {
-         class_2338 var2 = null;
+   private static BlockPos findBestChestFromSnapshots(ItemStack var0, Map<BlockPos, BoryaSmartChestHelper.ChestSnapshot> var1) {
+      if (var0 != null && !var0.isEmpty() && var1 != null && !var1.isEmpty()) {
+         BlockPos var2 = null;
          int var3 = Integer.MIN_VALUE;
 
          for (BoryaSmartChestHelper.ChestSnapshot var5 : var1.values()) {
@@ -868,7 +868,7 @@ public final class BoryaSmartChestHelper {
       }
    }
 
-   private static boolean doesItemBelongInChestSnapshot(class_2338 var0, class_1799 var1, Map<class_2338, BoryaSmartChestHelper.ChestSnapshot> var2) {
+   private static boolean doesItemBelongInChestSnapshot(BlockPos var0, ItemStack var1, Map<BlockPos, BoryaSmartChestHelper.ChestSnapshot> var2) {
       if (var0 != null && var2 != null && var2.size() > 1) {
          BoryaSmartChestHelper.ChestSnapshot var3 = (BoryaSmartChestHelper.ChestSnapshot)var2.get(var0);
          if (var3 == null) {
@@ -897,18 +897,18 @@ public final class BoryaSmartChestHelper {
       }
    }
 
-   public static int scoreChestForItem(BoryaEntity var0, class_3218 var1, class_2338 var2, class_1799 var3) {
+   public static int scoreChestForItem(BoryaEntity var0, ServerLevel var1, BlockPos var2, ItemStack var3) {
       return scoreChestForItem(var0, var1, var2, var3, true);
    }
 
-   public static int scoreChestForItem(BoryaEntity var0, class_3218 var1, class_2338 var2, class_1799 var3, boolean var4) {
-      if (var1 != null && var2 != null && var3 != null && !var3.method_7960()) {
-         class_2338 var5 = canonicalPos(var1, var2);
+   public static int scoreChestForItem(BoryaEntity var0, ServerLevel var1, BlockPos var2, ItemStack var3, boolean var4) {
+      if (var1 != null && var2 != null && var3 != null && !var3.isEmpty()) {
+         BlockPos var5 = canonicalPos(var1, var2);
          if (isChestProtected(var1, var5)) {
             return Integer.MIN_VALUE;
          }
 
-         class_1263 var6 = resolveContainer(var1, var5);
+         Container var6 = resolveContainer(var1, var5);
          if (var6 != null && (!var4 || canAcceptSome(var6, var3))) {
             BoryaSmartChestHelper.Category var7 = categorize(var3);
             String var8 = itemPath(var3);
@@ -918,8 +918,8 @@ public final class BoryaSmartChestHelper {
                boolean var11 = false;
                boolean var12 = false;
 
-               for (class_1799 var14 : var10) {
-                  if (class_1799.method_7984(var14, var3)) {
+               for (ItemStack var14 : var10) {
+                  if (ItemStack.isSameItem(var14, var3)) {
                      var11 = true;
                   } else if (categorize(var14) == var7) {
                      var12 = true;
@@ -949,7 +949,7 @@ public final class BoryaSmartChestHelper {
                }
             }
 
-            Map var24 = MEMORY.get(var1.method_27983());
+            Map var24 = MEMORY.get(var1.dimension());
             BoryaSmartChestHelper.ChestMemory var25 = var24 != null ? (BoryaSmartChestHelper.ChestMemory)var24.get(var5) : null;
             if (var25 != null) {
                if (!var8.isEmpty() && var25.exactItems.contains(var8)) {
@@ -968,11 +968,11 @@ public final class BoryaSmartChestHelper {
             int var16 = 0;
             HashMap var17 = new HashMap();
 
-            for (int var18 = 0; var18 < var6.method_5439(); var18++) {
-               class_1799 var19 = var6.method_5438(var18);
-               if (var19 != null && !var19.method_7960()) {
+            for (int var18 = 0; var18 < var6.getContainerSize(); var18++) {
+               ItemStack var19 = var6.getItem(var18);
+               if (var19 != null && !var19.isEmpty()) {
                   var15++;
-                  if (class_1799.method_7984(var19, var3)) {
+                  if (ItemStack.isSameItem(var19, var3)) {
                      var26 = true;
                   }
 
@@ -1014,7 +1014,7 @@ public final class BoryaSmartChestHelper {
             }
 
             if (var0 != null) {
-               double var28 = Math.sqrt(var0.method_24515().method_10262(var5));
+               double var28 = Math.sqrt(var0.blockPosition().distSqr(var5));
                var9 -= (int)Math.min(30.0, var28 * 1.2);
             }
 
@@ -1027,12 +1027,12 @@ public final class BoryaSmartChestHelper {
       }
    }
 
-   public static class_2338 findBestChestForItem(BoryaEntity var0, class_3218 var1, class_1799 var2, List<class_2338> var3) {
-      if (var1 != null && var2 != null && !var2.method_7960() && var3 != null && !var3.isEmpty()) {
-         class_2338 var4 = null;
+   public static BlockPos findBestChestForItem(BoryaEntity var0, ServerLevel var1, ItemStack var2, List<BlockPos> var3) {
+      if (var1 != null && var2 != null && !var2.isEmpty() && var3 != null && !var3.isEmpty()) {
+         BlockPos var4 = null;
          int var5 = Integer.MIN_VALUE;
 
-         for (class_2338 var7 : var3) {
+         for (BlockPos var7 : var3) {
             int var8 = scoreChestForItem(var0, var1, var7, var2);
             if (var8 > var5) {
                var5 = var8;
@@ -1046,9 +1046,9 @@ public final class BoryaSmartChestHelper {
       }
    }
 
-   public static boolean doesItemBelongInChest(BoryaEntity var0, class_3218 var1, class_2338 var2, class_1799 var3, List<class_2338> var4) {
+   public static boolean doesItemBelongInChest(BoryaEntity var0, ServerLevel var1, BlockPos var2, ItemStack var3, List<BlockPos> var4) {
       if (var2 != null && var4 != null && var4.size() > 1) {
-         class_2338 var5 = canonicalPos(var1, var2);
+         BlockPos var5 = canonicalPos(var1, var2);
          int var6 = scoreChestForItem(var0, var1, var5, var3);
          if (var6 == Integer.MIN_VALUE) {
             return false;
@@ -1056,8 +1056,8 @@ public final class BoryaSmartChestHelper {
 
          int var7 = Integer.MIN_VALUE;
 
-         for (class_2338 var9 : var4) {
-            class_2338 var10 = canonicalPos(var1, var9);
+         for (BlockPos var9 : var4) {
+            BlockPos var10 = canonicalPos(var1, var9);
             if (!var10.equals(var5)) {
                int var11 = scoreChestForItem(var0, var1, var10, var3);
                if (var11 > var7) {
@@ -1072,47 +1072,47 @@ public final class BoryaSmartChestHelper {
       }
    }
 
-   public static void compactAndSortContainer(class_1263 var0) {
+   public static void compactAndSortContainer(Container var0) {
       if (var0 != null) {
          try {
-            int var1 = var0.method_5439();
+            int var1 = var0.getContainerSize();
             ArrayList var2 = new ArrayList();
 
             for (int var3 = 0; var3 < var1; var3++) {
-               class_1799 var4 = var0.method_5438(var3);
-               if (var4 != null && !var4.method_7960()) {
-                  class_1799 var5 = var4.method_7972();
+               ItemStack var4 = var0.getItem(var3);
+               if (var4 != null && !var4.isEmpty()) {
+                  ItemStack var5 = var4.copy();
 
-                  for (class_1799 var7 : var2) {
-                     if (var5.method_7960()) {
+                  for (ItemStack var7 : var2) {
+                     if (var5.isEmpty()) {
                         break;
                      }
 
-                     int var8 = Math.min(var7.method_7914(), var0.method_5444());
-                     if (class_1799.method_31577(var7, var5) && var7.method_7947() < var8) {
-                        int var9 = Math.min(var5.method_7947(), var8 - var7.method_7947());
-                        var7.method_7933(var9);
-                        var5.method_7934(var9);
+                     int var8 = Math.min(var7.getMaxStackSize(), var0.getMaxStackSize());
+                     if (ItemStack.isSameItemSameComponents(var7, var5) && var7.getCount() < var8) {
+                        int var9 = Math.min(var5.getCount(), var8 - var7.getCount());
+                        var7.grow(var9);
+                        var5.shrink(var9);
                      }
                   }
 
-                  if (!var5.method_7960()) {
+                  if (!var5.isEmpty()) {
                      var2.add(var5);
                   }
                }
             }
 
             var2.sort(
-               Comparator.<class_1799>comparingInt(var0x -> categorize(var0x).ordinal())
+               Comparator.<ItemStack>comparingInt(var0x -> categorize(var0x).ordinal())
                   .thenComparing(BoryaSmartChestHelper::itemPath)
-                  .thenComparing(Comparator.comparingInt(class_1799::method_7947).reversed())
+                  .thenComparing(Comparator.comparingInt(ItemStack::getCount).reversed())
             );
 
             for (int var11 = 0; var11 < var1; var11++) {
-               var0.method_5447(var11, var11 < var2.size() ? (class_1799)var2.get(var11) : class_1799.field_8037);
+               var0.setItem(var11, var11 < var2.size() ? (ItemStack)var2.get(var11) : ItemStack.EMPTY);
             }
 
-            var0.method_5431();
+            var0.setChanged();
          } catch (Throwable var10) {
          }
       }
@@ -1190,7 +1190,7 @@ public final class BoryaSmartChestHelper {
          || var0.contains("разгрузи мешок");
    }
 
-   public static boolean tryHandleChat(class_3218 var0, class_3222 var1, String var2) {
+   public static boolean tryHandleChat(ServerLevel var0, ServerPlayer var1, String var2) {
       if (var0 == null || var1 == null || !isSmartChestChatCommand(var2)) {
          return false;
       }
@@ -1211,7 +1211,7 @@ public final class BoryaSmartChestHelper {
       if (isStopPhrase(var2)) {
          if (isActive(var3)) {
             cancel(var3);
-            speak(var3, "Хорошо, останавливаю разбор сундуков!", "спокойно", 3, var1.method_33571());
+            speak(var3, "Хорошо, останавливаю разбор сундуков!", "спокойно", 3, var1.getEyePosition());
             return true;
          } else {
             return false;
@@ -1226,44 +1226,44 @@ public final class BoryaSmartChestHelper {
       }
    }
 
-   private static boolean handleLockOrUnlockLookedChest(class_3218 var0, class_3222 var1, boolean var2) {
-      class_239 var3 = var1.method_5745(6.0, 0.0F, false);
+   private static boolean handleLockOrUnlockLookedChest(ServerLevel var0, ServerPlayer var1, boolean var2) {
+      HitResult var3 = var1.pick(6.0, 0.0F, false);
       BoryaEntity var4 = BoryaCookingHelper.findNearestBorya(var0, var1, 28.0);
-      if (var3 instanceof class_3965 var5 && var3.method_17783() == class_240.field_1332) {
-         class_2338 var6 = var5.method_17777();
-         class_2680 var7 = var0.method_8320(var6);
-         if (!(var7.method_26204() instanceof class_2281) && !(var7.method_26204() instanceof class_3708)) {
+      if (var3 instanceof BlockHitResult var5 && var3.getType() == Type.BLOCK) {
+         BlockPos var6 = var5.getBlockPos();
+         BlockState var7 = var0.getBlockState(var6);
+         if (!(var7.getBlock() instanceof ChestBlock) && !(var7.getBlock() instanceof BarrelBlock)) {
             notifyChestPrivacy(var1, var4, "Это не сундук и не бочка! Посмотри прямо на нужный сундук!", "вопрос", 6);
             return true;
          }
 
-         BoryaMultiplayerData var8 = BoryaMultiplayerData.get(var0.method_8503());
+         BoryaMultiplayerData var8 = BoryaMultiplayerData.get(var0.getServer());
          if (var8 == null) {
             return true;
          }
 
          List var9 = getChestBlockPositions(var0, var6);
-         class_2338 var10 = var9.isEmpty() ? canonicalPos(var0, var6) : (class_2338)var9.get(0);
+         BlockPos var10 = var9.isEmpty() ? canonicalPos(var0, var6) : (BlockPos)var9.get(0);
          if (var2) {
-            for (class_2338 var12 : var9) {
+            for (BlockPos var12 : var9) {
                var8.lockChest(var0, var12);
             }
 
-            Map var14 = MEMORY.get(var0.method_27983());
+            Map var14 = MEMORY.get(var0.dimension());
             if (var14 != null) {
                var14.remove(var10);
             }
 
             BoryaPetNetwork.broadcastLockedChests(var0);
-            var0.method_8396(null, var10, class_3417.field_15131, class_3419.field_15245, 0.75F, 1.2F);
-            var0.method_14199(
-               class_2398.field_29642, var10.method_10263() + 0.5, var10.method_10264() + 1.05, var10.method_10260() + 0.5, 10, 0.35, 0.2, 0.35, 0.02
+            var0.playSound(null, var10, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.75F, 1.2F);
+            var0.sendParticles(
+               ParticleTypes.WAX_ON, var10.getX() + 0.5, var10.getY() + 1.05, var10.getZ() + 0.5, 10, 0.35, 0.2, 0.35, 0.02
             );
             notifyChestPrivacy(var1, var4, "Понял! Этот сундук теперь твой личный, ни одной лапой туда больше не залезу!", "спокойно", 8);
          } else {
             boolean var15 = false;
 
-            for (class_2338 var13 : var9) {
+            for (BlockPos var13 : var9) {
                if (var8.unlockChest(var0, var13)) {
                   var15 = true;
                }
@@ -1273,9 +1273,9 @@ public final class BoryaSmartChestHelper {
                BoryaPetNetwork.broadcastLockedChests(var0);
             }
 
-            var0.method_8396(null, var10, class_3417.field_15082, class_3419.field_15245, 0.75F, 1.15F);
-            var0.method_14199(
-               class_2398.field_29643, var10.method_10263() + 0.5, var10.method_10264() + 1.05, var10.method_10260() + 0.5, 10, 0.35, 0.2, 0.35, 0.02
+            var0.playSound(null, var10, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.75F, 1.15F);
+            var0.sendParticles(
+               ParticleTypes.WAX_OFF, var10.getX() + 0.5, var10.getY() + 1.05, var10.getZ() + 0.5, 10, 0.35, 0.2, 0.35, 0.02
             );
             if (isPrivateSignText(getAttachedSignText(var0, var10))) {
                notifyChestPrivacy(
@@ -1295,27 +1295,27 @@ public final class BoryaSmartChestHelper {
       }
    }
 
-   private static void notifyChestPrivacy(class_3222 var0, BoryaEntity var1, String var2, String var3, int var4) {
+   private static void notifyChestPrivacy(ServerPlayer var0, BoryaEntity var1, String var2, String var3, int var4) {
       if (var1 != null) {
-         speak(var1, var2, var3, var4, var0 != null ? var0.method_33571() : null);
+         speak(var1, var2, var3, var4, var0 != null ? var0.getEyePosition() : null);
       } else if (var0 != null) {
-         var0.method_7353(class_2561.method_43470("[Боря] " + var2), false);
+         var0.displayClientMessage(Component.literal("[Боря] " + var2), false);
       }
    }
 
-   public static void memorizeAllNearbyChests(BoryaEntity var0, class_3218 var1, class_3222 var2) {
-      List var3 = scanChests(var1, var0.method_24515());
-      class_243 var4 = var2 != null ? var2.method_33571() : null;
+   public static void memorizeAllNearbyChests(BoryaEntity var0, ServerLevel var1, ServerPlayer var2) {
+      List var3 = scanChests(var1, var0.blockPosition());
+      Vec3 var4 = var2 != null ? var2.getEyePosition() : null;
       if (var3.isEmpty()) {
          speak(var0, "Рядом нет сундуков или бочек, чтобы их запомнить!", "вопрос", 6, var4);
       } else {
-         Map var5 = MEMORY.computeIfAbsent(var1.method_27983(), var0x -> new ConcurrentHashMap<>());
+         Map var5 = MEMORY.computeIfAbsent(var1.dimension(), var0x -> new ConcurrentHashMap<>());
          int var6 = 0;
          int var7 = 0;
 
-         for (class_2338 var9 : var3) {
-            class_2338 var10 = canonicalPos(var1, var9);
-            class_1263 var11 = resolveContainer(var1, var10);
+         for (BlockPos var9 : var3) {
+            BlockPos var10 = canonicalPos(var1, var9);
+            Container var11 = resolveContainer(var1, var10);
             if (var11 != null) {
                var7++;
                String var12 = getAttachedSignText(var1, var10);
@@ -1330,9 +1330,9 @@ public final class BoryaSmartChestHelper {
                HashMap var16 = new HashMap();
                int var17 = 0;
 
-               for (int var18 = 0; var18 < var11.method_5439(); var18++) {
-                  class_1799 var19 = var11.method_5438(var18);
-                  if (var19 != null && !var19.method_7960()) {
+               for (int var18 = 0; var18 < var11.getContainerSize(); var18++) {
+                  ItemStack var19 = var11.getItem(var18);
+                  if (var19 != null && !var19.isEmpty()) {
                      var17++;
                      String var20 = itemPath(var19);
                      if (!var20.isEmpty()) {
@@ -1346,7 +1346,7 @@ public final class BoryaSmartChestHelper {
                if (var13 != null) {
                   var15.dominantCategory = var13;
                } else if (!var14.isEmpty()) {
-                  var15.dominantCategory = categorize((class_1799)var14.get(0));
+                  var15.dominantCategory = categorize((ItemStack)var14.get(0));
                } else if (var17 > 0) {
                   BoryaSmartChestHelper.Category var24 = null;
                   int var25 = 0;
@@ -1361,7 +1361,7 @@ public final class BoryaSmartChestHelper {
                   var15.dominantCategory = var24 != null && var25 * 100 / var17 >= 50 ? var24 : null;
                }
 
-               var15.updatedAtTick = var1.method_8510();
+               var15.updatedAtTick = var1.getGameTime();
 
                try {
                   BoryaSmeltHelper.rememberSortedChest(var0, var1, var10, var11);
@@ -1375,10 +1375,10 @@ public final class BoryaSmartChestHelper {
       }
    }
 
-   public static void requestSmartStashOrder(BoryaEntity var0, class_3218 var1, class_3222 var2, boolean var3) {
+   public static void requestSmartStashOrder(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, boolean var3) {
       if (var0 != null && var1 != null && !BoryaCombatHelper.isUnavailable(var0)) {
-         class_243 var4 = var2 != null ? var2.method_33571() : null;
-         List var5 = scanChests(var1, var0.method_24515());
+         Vec3 var4 = var2 != null ? var2.getEyePosition() : null;
+         List var5 = scanChests(var1, var0.blockPosition());
          if (var5.isEmpty()) {
             speak(var0, "Рядом нет сундуков или бочек, некуда складывать вещи!", "вопрос", 7, var4);
          } else {
@@ -1389,20 +1389,20 @@ public final class BoryaSmartChestHelper {
 
             cancel(var0);
             cancelCompetingForStash(var0);
-            if (var0.method_5765()) {
-               var0.method_5848();
+            if (var0.isPassenger()) {
+               var0.stopRiding();
             }
 
-            long var7 = var1.method_8510();
+            long var7 = var1.getGameTime();
             BoryaSmartChestHelper.StashJob var9 = new BoryaSmartChestHelper.StashJob();
             var9.reorganizeChests = var3;
             var9.phase = BoryaSmartChestHelper.Phase.PLAN;
-            var9.playerUuid = var2 != null ? var2.method_5667() : null;
+            var9.playerUuid = var2 != null ? var2.getUUID() : null;
             var9.startedTick = var7;
             var9.untilTick = var7 + 3600L;
             var9.cachedChests = var5;
             var9.cachedChestsTick = var7;
-            ACTIVE_JOBS.put(var0.method_5667(), var9);
+            ACTIVE_JOBS.put(var0.getUUID(), var9);
             String var10 = var3 && !var6
                ? "В мешке лишнего нет, но сейчас аккуратно разберу и отсортирую сундуки по местам!"
                : "Понял! Сейчас аккуратно разложу вещи по нужным сундукам, всё по полочкам!";
@@ -1411,23 +1411,23 @@ public final class BoryaSmartChestHelper {
       }
    }
 
-   public static void tick(BoryaEntity var0, class_3218 var1) {
+   public static void tick(BoryaEntity var0, ServerLevel var1) {
       if (var0 != null && var1 != null) {
-         BoryaSmartChestHelper.StashJob var2 = ACTIVE_JOBS.get(var0.method_5667());
+         BoryaSmartChestHelper.StashJob var2 = ACTIVE_JOBS.get(var0.getUUID());
          if (var2 != null) {
-            if (BoryaCombatHelper.isUnavailable(var0) || !var0.method_5805() || var0.method_6113()) {
+            if (BoryaCombatHelper.isUnavailable(var0) || !var0.isAlive() || var0.isSleeping()) {
                cancel(var0);
             } else if (!BoryaPetHelper.isAnyPetSessionActive(var0) && !CreeperRepairHelper.isRepairing(var0)) {
-               long var3 = var1.method_8510();
+               long var3 = var1.getGameTime();
                if (var3 >= var2.untilTick) {
                   finishJob(var0, var1, var2);
                } else {
-                  if (var0.method_5765()) {
-                     var0.method_5848();
+                  if (var0.isPassenger()) {
+                     var0.stopRiding();
                   }
 
-                  class_1309 var5 = var0.method_5968();
-                  if (var5 != null && var5.method_5805() && var0.method_5858(var5) <= 25.0) {
+                  LivingEntity var5 = var0.getTarget();
+                  if (var5 != null && var5.isAlive() && var0.distanceToSqr(var5) <= 25.0) {
                      closeOpenLid(var1, var2);
                   } else {
                      if (var3 >= var2.nextInterruptTick) {
@@ -1440,7 +1440,7 @@ public final class BoryaSmartChestHelper {
                      }
 
                      if (var2.phase == BoryaSmartChestHelper.Phase.PLAN || var2.cachedChests.isEmpty() || var3 - var2.cachedChestsTick >= 40L) {
-                        var2.cachedChests = scanChests(var1, var0.method_24515());
+                        var2.cachedChests = scanChests(var1, var0.blockPosition());
                         var2.cachedChestsTick = var3;
                      }
 
@@ -1474,7 +1474,7 @@ public final class BoryaSmartChestHelper {
       }
    }
 
-   private static void stepPlan(BoryaEntity var0, class_3218 var1, long var2, BoryaSmartChestHelper.StashJob var4, List<class_2338> var5) {
+   private static void stepPlan(BoryaEntity var0, ServerLevel var1, long var2, BoryaSmartChestHelper.StashJob var4, List<BlockPos> var5) {
       closeOpenLid(var1, var4);
       if (!var4.carrying.isEmpty()) {
          returnCarriedItems(var0, var1, var4, null);
@@ -1482,7 +1482,7 @@ public final class BoryaSmartChestHelper {
 
       ArrayList var6 = new ArrayList();
 
-      for (class_2338 var8 : var5) {
+      for (BlockPos var8 : var5) {
          if (!var4.unreachableChests.contains(var8)) {
             var6.add(var8);
          }
@@ -1497,22 +1497,22 @@ public final class BoryaSmartChestHelper {
             LinkedHashMap var9 = new LinkedHashMap();
 
             for (int var11 : var19) {
-               class_1799 var12 = var0.bag().method_5438(var11);
-               class_2338 var13 = findBestChestFromSnapshots(var12, var20);
+               ItemStack var12 = var0.bag().getItem(var11);
+               BlockPos var13 = findBestChestFromSnapshots(var12, var20);
                if (var13 != null) {
-                  var9.merge(var13, var12.method_7947(), Integer::sum);
+                  var9.merge(var13, var12.getCount(), Integer::sum);
                }
             }
 
-            class_2338 var24 = null;
+            BlockPos var24 = null;
             double var26 = -Double.MAX_VALUE;
 
             for (Entry var14 : var9.entrySet()) {
-               double var15 = Math.sqrt(var0.method_24515().method_10262((class_2382)var14.getKey()));
+               double var15 = Math.sqrt(var0.blockPosition().distSqr((Vec3i)var14.getKey()));
                double var17 = ((Integer)var14.getValue()).intValue() * 2.0 - var15;
                if (var17 > var26) {
                   var26 = var17;
-                  var24 = (class_2338)var14.getKey();
+                  var24 = (BlockPos)var14.getKey();
                }
             }
 
@@ -1539,10 +1539,10 @@ public final class BoryaSmartChestHelper {
                }
             }
 
-            for (class_2338 var23 : var6) {
+            for (BlockPos var23 : var6) {
                if (!var4.visitedForSort.contains(var23)) {
-                  class_1263 var25 = resolveContainer(var1, var23);
-                  if (var25 != null && !var25.method_5442()) {
+                  Container var25 = resolveContainer(var1, var23);
+                  if (var25 != null && !var25.isEmpty()) {
                      var4.targetChest = var23;
                      var4.expectingDeposit = false;
                      var4.phase = BoryaSmartChestHelper.Phase.WALK_CHEST;
@@ -1558,13 +1558,13 @@ public final class BoryaSmartChestHelper {
       }
    }
 
-   private static void stepWalkChest(BoryaEntity var0, class_3218 var1, long var2, BoryaSmartChestHelper.StashJob var4) {
+   private static void stepWalkChest(BoryaEntity var0, ServerLevel var1, long var2, BoryaSmartChestHelper.StashJob var4) {
       if (var4.targetChest == null) {
          var4.phase = BoryaSmartChestHelper.Phase.PLAN;
       } else if (moveCloser(var0, var4.targetChest, var2, var4)) {
          var0.stop();
-         var0.method_5942().method_6340();
-         class_243 var5 = class_243.method_24953(var4.targetChest);
+         var0.getNavigation().stop();
+         Vec3 var5 = Vec3.atCenterOf(var4.targetChest);
          PortalAndDimensionHelper.facePointSmoothly(var0, var5);
 
          try {
@@ -1578,17 +1578,17 @@ public final class BoryaSmartChestHelper {
       }
    }
 
-   private static void stepOpenAndAct(BoryaEntity var0, class_3218 var1, long var2, BoryaSmartChestHelper.StashJob var4, List<class_2338> var5) {
+   private static void stepOpenAndAct(BoryaEntity var0, ServerLevel var1, long var2, BoryaSmartChestHelper.StashJob var4, List<BlockPos> var5) {
       if (var4.targetChest == null) {
          var4.phase = BoryaSmartChestHelper.Phase.PLAN;
       } else {
-         PortalAndDimensionHelper.facePointSmoothly(var0, class_243.method_24953(var4.targetChest));
+         PortalAndDimensionHelper.facePointSmoothly(var0, Vec3.atCenterOf(var4.targetChest));
          if (var2 >= var4.pauseUntilTick) {
-            class_1263 var6 = resolveContainer(var1, var4.targetChest);
+            Container var6 = resolveContainer(var1, var4.targetChest);
             if (var6 != null) {
                ArrayList var7 = new ArrayList();
 
-               for (class_2338 var9 : var5) {
+               for (BlockPos var9 : var5) {
                   if (!var4.unreachableChests.contains(var9)) {
                      var7.add(var9);
                   }
@@ -1607,12 +1607,12 @@ public final class BoryaSmartChestHelper {
                }
 
                if (var11 > 0) {
-                  var1.method_8396(null, var4.targetChest, class_3417.field_15197, class_3419.field_15248, 0.65F, 1.12F);
-                  var1.method_14199(
-                     class_2398.field_11211,
-                     var4.targetChest.method_10263() + 0.5,
-                     var4.targetChest.method_10264() + 1.1,
-                     var4.targetChest.method_10260() + 0.5,
+                  var1.playSound(null, var4.targetChest, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.65F, 1.12F);
+                  var1.sendParticles(
+                     ParticleTypes.HAPPY_VILLAGER,
+                     var4.targetChest.getX() + 0.5,
+                     var4.targetChest.getY() + 1.1,
+                     var4.targetChest.getZ() + 0.5,
                      3,
                      0.25,
                      0.15,
@@ -1634,20 +1634,20 @@ public final class BoryaSmartChestHelper {
       }
    }
 
-   private static void stepTidyPickup(BoryaEntity var0, class_3218 var1, long var2, BoryaSmartChestHelper.StashJob var4) {
+   private static void stepTidyPickup(BoryaEntity var0, ServerLevel var1, long var2, BoryaSmartChestHelper.StashJob var4) {
       BoryaSmartChestHelper.TransferPlan var5 = var4.activeTransfer;
       if (var5 == null || var5.fromChest == null || var5.toChest == null) {
          var4.activeTransfer = null;
          var4.phase = BoryaSmartChestHelper.Phase.PLAN;
       } else if (moveCloser(var0, var5.fromChest, var2, var4)) {
          var0.stop();
-         var0.method_5942().method_6340();
-         PortalAndDimensionHelper.facePointSmoothly(var0, class_243.method_24953(var5.fromChest));
+         var0.getNavigation().stop();
+         PortalAndDimensionHelper.facePointSmoothly(var0, Vec3.atCenterOf(var5.fromChest));
          BoryaSmartBrain.forceVisibleSwing(var0, var1, true);
-         class_1263 var6 = resolveContainer(var1, var5.fromChest);
+         Container var6 = resolveContainer(var1, var5.fromChest);
          if (var6 != null) {
-            class_1799 var7 = extractSameItem(var6, var5.sample, var5.maxCount);
-            if (!var7.method_7960()) {
+            ItemStack var7 = extractSameItem(var6, var5.sample, var5.maxCount);
+            if (!var7.isEmpty()) {
                var4.carrying.add(var7);
                compactAndSortContainer(var6);
                var4.phase = BoryaSmartChestHelper.Phase.TIDY_DELIVER;
@@ -1660,28 +1660,28 @@ public final class BoryaSmartChestHelper {
       }
    }
 
-   private static void stepTidyDeliver(BoryaEntity var0, class_3218 var1, long var2, BoryaSmartChestHelper.StashJob var4) {
+   private static void stepTidyDeliver(BoryaEntity var0, ServerLevel var1, long var2, BoryaSmartChestHelper.StashJob var4) {
       BoryaSmartChestHelper.TransferPlan var5 = var4.activeTransfer;
       if (var5 == null || var5.toChest == null || var4.carrying.isEmpty()) {
          var4.activeTransfer = null;
          var4.phase = BoryaSmartChestHelper.Phase.PLAN;
       } else if (moveCloser(var0, var5.toChest, var2, var4)) {
          var0.stop();
-         var0.method_5942().method_6340();
-         PortalAndDimensionHelper.facePointSmoothly(var0, class_243.method_24953(var5.toChest));
+         var0.getNavigation().stop();
+         PortalAndDimensionHelper.facePointSmoothly(var0, Vec3.atCenterOf(var5.toChest));
          BoryaSmartBrain.forceVisibleSwing(var0, var1, true);
-         class_1263 var6 = resolveContainer(var1, var5.toChest);
+         Container var6 = resolveContainer(var1, var5.toChest);
          if (var6 != null) {
             ArrayList var7 = new ArrayList();
 
-            for (class_1799 var9 : var4.carrying) {
-               int var10 = var9.method_7947();
-               class_1799 var11 = insertInto(var6, var9);
-               if (var11.method_7947() < var10) {
+            for (ItemStack var9 : var4.carrying) {
+               int var10 = var9.getCount();
+               ItemStack var11 = insertInto(var6, var9);
+               if (var11.getCount() < var10) {
                   var4.movedBetweenChests++;
                }
 
-               if (!var11.method_7960()) {
+               if (!var11.isEmpty()) {
                   var7.add(var11);
                }
             }
@@ -1694,7 +1694,7 @@ public final class BoryaSmartChestHelper {
 
             compactAndSortContainer(var6);
             var4.visitedForSort.add(var5.toChest);
-            var1.method_8396(null, var5.toChest, class_3417.field_15197, class_3419.field_15248, 0.65F, 1.15F);
+            var1.playSound(null, var5.toChest, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.65F, 1.15F);
          } else {
             returnCarriedItems(var0, var1, var4, var5.fromChest);
          }
@@ -1704,7 +1704,7 @@ public final class BoryaSmartChestHelper {
       }
    }
 
-   private static void buildReorganizeTransfers(BoryaEntity var0, class_3218 var1, List<class_2338> var2, List<BoryaSmartChestHelper.TransferPlan> var3) {
+   private static void buildReorganizeTransfers(BoryaEntity var0, ServerLevel var1, List<BlockPos> var2, List<BoryaSmartChestHelper.TransferPlan> var3) {
       if (var2.size() >= 2) {
          Map var4 = buildChestSnapshots(var0, var1, var2);
          if (var4.size() >= 2) {
@@ -1715,15 +1715,15 @@ public final class BoryaSmartChestHelper {
                   break;
                }
 
-               class_2338 var8 = var7.canon;
-               class_1263 var9 = var7.container;
+               BlockPos var8 = var7.canon;
+               Container var9 = var7.container;
                if (var9 != null) {
-                  for (int var10 = 0; var10 < var9.method_5439() && var5 < 16; var10++) {
-                     class_1799 var11 = var9.method_5438(var10);
-                     if (var11 != null && !var11.method_7960()) {
+                  for (int var10 = 0; var10 < var9.getContainerSize() && var5 < 16; var10++) {
+                     ItemStack var11 = var9.getItem(var10);
+                     if (var11 != null && !var11.isEmpty()) {
                         int var12 = scoreChestSnapshot(var7, var11, false);
                         if (var12 != Integer.MIN_VALUE) {
-                           class_2338 var13 = null;
+                           BlockPos var13 = null;
                            int var14 = Integer.MIN_VALUE;
 
                            for (BoryaSmartChestHelper.ChestSnapshot var16 : var4.values()) {
@@ -1738,8 +1738,8 @@ public final class BoryaSmartChestHelper {
                               BoryaSmartChestHelper.TransferPlan var18 = new BoryaSmartChestHelper.TransferPlan();
                               var18.fromChest = var8;
                               var18.toChest = var13;
-                              var18.sample = var11.method_46651(1);
-                              var18.maxCount = var11.method_7947();
+                              var18.sample = var11.copyWithCount(1);
+                              var18.maxCount = var11.getCount();
                               var3.add(var18);
                               var5++;
                            }
@@ -1752,21 +1752,21 @@ public final class BoryaSmartChestHelper {
       }
    }
 
-   private static void finishJob(BoryaEntity var0, class_3218 var1, BoryaSmartChestHelper.StashJob var2) {
+   private static void finishJob(BoryaEntity var0, ServerLevel var1, BoryaSmartChestHelper.StashJob var2) {
       closeOpenLid(var1, var2);
-      class_2338 var3 = var2.activeTransfer != null ? var2.activeTransfer.fromChest : null;
+      BlockPos var3 = var2.activeTransfer != null ? var2.activeTransfer.fromChest : null;
       returnCarriedItems(var0, var1, var2, var3);
-      ACTIVE_JOBS.remove(var0.method_5667());
+      ACTIVE_JOBS.remove(var0.getUUID());
 
       try {
          var0.stop();
-         var0.method_5942().method_6340();
+         var0.getNavigation().stop();
       } catch (Throwable var7) {
       }
 
-      class_243 var4 = null;
-      if (var2.playerUuid != null && var1.method_14190(var2.playerUuid) instanceof class_3222 var5) {
-         var4 = var5.method_33571();
+      Vec3 var4 = null;
+      if (var2.playerUuid != null && var1.getEntity(var2.playerUuid) instanceof ServerPlayer var5) {
+         var4 = var5.getEyePosition();
       }
 
       String var8;
@@ -1785,28 +1785,28 @@ public final class BoryaSmartChestHelper {
       speak(var0, var8, "радость", 8, var4);
    }
 
-   private static boolean isProtectedBoryaGear(class_1799 var0) {
-      if (var0 != null && !var0.method_7960()) {
-         class_1792 var1 = var0.method_7909();
-         return var0.method_31573(class_3489.field_16444)
+   private static boolean isProtectedBoryaGear(ItemStack var0) {
+      if (var0 != null && !var0.isEmpty()) {
+         Item var1 = var0.getItem();
+         return var0.is(ItemTags.BEDS)
             || BoryaTaczCompatHelper.isTaczGear(var0)
-            || var1 instanceof class_1829
-            || var1 instanceof class_1831
-            || var1 instanceof class_1738
-            || var1 instanceof class_1753
-            || var1 instanceof class_1764
-            || var1 instanceof class_1819
-            || var1 instanceof class_1770
-            || var1 instanceof class_1744
-            || var1 instanceof class_1781
-            || var1 == class_1802.field_8547
-            || var1 == class_1802.field_49814
-            || var1 == class_1802.field_8288
-            || var1 == class_1802.field_8810
-            || var1 == class_1802.field_8705
-            || var1 == class_1802.field_8378
-            || var1 == class_1802.field_8868
-            || var1 == class_1802.field_8884;
+            || var1 instanceof SwordItem
+            || var1 instanceof TieredItem
+            || var1 instanceof ArmorItem
+            || var1 instanceof BowItem
+            || var1 instanceof CrossbowItem
+            || var1 instanceof ShieldItem
+            || var1 instanceof ElytraItem
+            || var1 instanceof ArrowItem
+            || var1 instanceof FireworkRocketItem
+            || var1 == Items.TRIDENT
+            || var1 == Items.MACE
+            || var1 == Items.TOTEM_OF_UNDYING
+            || var1 == Items.TORCH
+            || var1 == Items.WATER_BUCKET
+            || var1 == Items.FISHING_ROD
+            || var1 == Items.SHEARS
+            || var1 == Items.FLINT_AND_STEEL;
       } else {
          return true;
       }
@@ -1819,15 +1819,15 @@ public final class BoryaSmartChestHelper {
    private static List<Integer> findStashableBagSlots(BoryaEntity var0) {
       ArrayList var1 = new ArrayList();
       if (var0 != null && var0.bag() != null) {
-         class_1263 var2 = var0.bag();
+         Container var2 = var0.bag();
          int var3 = AddonBoryaState.mainBagLimit(var2);
          int var4 = 0;
 
          for (int var5 = 0; var5 < var3; var5++) {
-            class_1799 var6 = var2.method_5438(var5);
-            if (var6 != null && !var6.method_7960() && !isProtectedBoryaGear(var6)) {
+            ItemStack var6 = var2.getItem(var5);
+            if (var6 != null && !var6.isEmpty() && !isProtectedBoryaGear(var6)) {
                if (BoryaCookingHelper.isReadyToEatFood(var6)) {
-                  var4 += var6.method_7947();
+                  var4 += var6.getCount();
                   if (var4 <= 16) {
                      continue;
                   }
@@ -1843,18 +1843,18 @@ public final class BoryaSmartChestHelper {
       }
    }
 
-   private static int depositMatchingBagItemsIntoChest(BoryaEntity var0, class_3218 var1, class_2338 var2, class_1263 var3, List<class_2338> var4) {
-      class_1263 var5 = var0.bag();
+   private static int depositMatchingBagItemsIntoChest(BoryaEntity var0, ServerLevel var1, BlockPos var2, Container var3, List<BlockPos> var4) {
+      Container var5 = var0.bag();
       int var6 = AddonBoryaState.mainBagLimit(var5);
       int var7 = 0;
       int var8 = 0;
-      class_2338 var9 = canonicalPos(var1, var2);
+      BlockPos var9 = canonicalPos(var1, var2);
       Map var10 = var4 != null && var4.size() > 1 ? buildChestSnapshots(var0, var1, var4) : null;
 
       for (int var11 = 0; var11 < var6; var11++) {
-         class_1799 var12 = var5.method_5438(var11);
-         if (var12 != null && !var12.method_7960() && !isProtectedBoryaGear(var12)) {
-            int var13 = var12.method_7947();
+         ItemStack var12 = var5.getItem(var11);
+         if (var12 != null && !var12.isEmpty() && !isProtectedBoryaGear(var12)) {
+            int var13 = var12.getCount();
             if (BoryaCookingHelper.isReadyToEatFood(var12)) {
                int var14 = Math.max(0, 16 - var8);
                int var15 = Math.min(var14, var13);
@@ -1866,13 +1866,13 @@ public final class BoryaSmartChestHelper {
             }
 
             if (var10 == null || doesItemBelongInChestSnapshot(var9, var12, var10)) {
-               class_1799 var17 = var12.method_46651(var13);
-               class_1799 var18 = insertInto(var3, var17);
-               int var16 = var13 - var18.method_7947();
+               ItemStack var17 = var12.copyWithCount(var13);
+               ItemStack var18 = insertInto(var3, var17);
+               int var16 = var13 - var18.getCount();
                if (var16 > 0) {
-                  var12.method_7934(var16);
-                  if (var12.method_7960()) {
-                     var5.method_5447(var11, class_1799.field_8037);
+                  var12.shrink(var16);
+                  if (var12.isEmpty()) {
+                     var5.setItem(var11, ItemStack.EMPTY);
                   }
 
                   var7 += var16;
@@ -1882,41 +1882,41 @@ public final class BoryaSmartChestHelper {
       }
 
       if (var7 > 0) {
-         var5.method_5431();
-         var3.method_5431();
+         var5.setChanged();
+         var3.setChanged();
       }
 
       return var7;
    }
 
-   public static List<class_2338> scanChests(class_3218 var0, class_2338 var1) {
+   public static List<BlockPos> scanChests(ServerLevel var0, BlockPos var1) {
       try {
          List var2 = ChestSortLogic.findStorageChests(var0, var1, 22);
          ArrayList var3 = new ArrayList(var2.size());
 
-         for (class_2338 var5 : var2) {
+         for (BlockPos var5 : var2) {
             if (!isChestProtected(var0, var5)) {
                var3.add(var5);
             }
          }
 
-         var3.sort(Comparator.comparingDouble(var1x -> var1x.method_10262(var1)));
+         var3.sort(Comparator.comparingDouble(var1x -> var1x.distSqr(var1)));
          return var3;
       } catch (Throwable var6) {
          return List.of();
       }
    }
 
-   public static class_2338 canonicalPos(class_3218 var0, class_2338 var1) {
+   public static BlockPos canonicalPos(ServerLevel var0, BlockPos var1) {
       try {
-         class_2338 var2 = ChestSortLogic.canonicalChestPos(var0, var1);
-         return var2 != null ? var2.method_10062() : var1.method_10062();
+         BlockPos var2 = ChestSortLogic.canonicalChestPos(var0, var1);
+         return var2 != null ? var2.immutable() : var1.immutable();
       } catch (Throwable var3) {
-         return var1.method_10062();
+         return var1.immutable();
       }
    }
 
-   public static class_1263 resolveContainer(class_3218 var0, class_2338 var1) {
+   public static Container resolveContainer(ServerLevel var0, BlockPos var1) {
       try {
          return ChestSortLogic.resolveContainer(var0, var1);
       } catch (Throwable var3) {
@@ -1924,15 +1924,15 @@ public final class BoryaSmartChestHelper {
       }
    }
 
-   private static boolean canAcceptSome(class_1263 var0, class_1799 var1) {
-      if (var0 != null && var1 != null && !var1.method_7960()) {
-         for (int var2 = 0; var2 < var0.method_5439(); var2++) {
-            class_1799 var3 = var0.method_5438(var2);
-            if (var3.method_7960()) {
+   private static boolean canAcceptSome(Container var0, ItemStack var1) {
+      if (var0 != null && var1 != null && !var1.isEmpty()) {
+         for (int var2 = 0; var2 < var0.getContainerSize(); var2++) {
+            ItemStack var3 = var0.getItem(var2);
+            if (var3.isEmpty()) {
                return true;
             }
 
-            if (class_1799.method_31577(var3, var1) && var3.method_7947() < var3.method_7914()) {
+            if (ItemStack.isSameItemSameComponents(var3, var1) && var3.getCount() < var3.getMaxStackSize()) {
                return true;
             }
          }
@@ -1943,73 +1943,73 @@ public final class BoryaSmartChestHelper {
       }
    }
 
-   private static class_1799 insertInto(class_1263 var0, class_1799 var1) {
-      if (var0 != null && var1 != null && !var1.method_7960()) {
+   private static ItemStack insertInto(Container var0, ItemStack var1) {
+      if (var0 != null && var1 != null && !var1.isEmpty()) {
          int var2 = AddonBoryaState.mainBagLimit(var0);
-         class_1799 var3 = var1.method_7972();
+         ItemStack var3 = var1.copy();
 
-         for (int var4 = 0; var4 < var2 && !var3.method_7960(); var4++) {
-            class_1799 var5 = var0.method_5438(var4);
-            if (!var5.method_7960() && class_1799.method_31577(var5, var3)) {
-               int var6 = Math.min(var5.method_7914(), var0.method_5444()) - var5.method_7947();
+         for (int var4 = 0; var4 < var2 && !var3.isEmpty(); var4++) {
+            ItemStack var5 = var0.getItem(var4);
+            if (!var5.isEmpty() && ItemStack.isSameItemSameComponents(var5, var3)) {
+               int var6 = Math.min(var5.getMaxStackSize(), var0.getMaxStackSize()) - var5.getCount();
                if (var6 > 0) {
-                  int var7 = Math.min(var6, var3.method_7947());
-                  var5.method_7933(var7);
-                  var3.method_7934(var7);
+                  int var7 = Math.min(var6, var3.getCount());
+                  var5.grow(var7);
+                  var3.shrink(var7);
                }
             }
          }
 
-         for (int var8 = 0; var8 < var2 && !var3.method_7960(); var8++) {
-            if (var0.method_5438(var8).method_7960() && var0.method_5437(var8, var3)) {
-               int var9 = Math.min(var3.method_7914(), Math.min(var0.method_5444(), var3.method_7947()));
-               var0.method_5447(var8, var3.method_7971(var9));
+         for (int var8 = 0; var8 < var2 && !var3.isEmpty(); var8++) {
+            if (var0.getItem(var8).isEmpty() && var0.canPlaceItem(var8, var3)) {
+               int var9 = Math.min(var3.getMaxStackSize(), Math.min(var0.getMaxStackSize(), var3.getCount()));
+               var0.setItem(var8, var3.split(var9));
             }
          }
 
-         var0.method_5431();
+         var0.setChanged();
          return var3;
       } else {
-         return var1 == null ? class_1799.field_8037 : var1;
+         return var1 == null ? ItemStack.EMPTY : var1;
       }
    }
 
-   private static class_1799 extractSameItem(class_1263 var0, class_1799 var1, int var2) {
-      if (var0 != null && var1 != null && !var1.method_7960() && var2 > 0) {
-         class_1799 var3 = class_1799.field_8037;
+   private static ItemStack extractSameItem(Container var0, ItemStack var1, int var2) {
+      if (var0 != null && var1 != null && !var1.isEmpty() && var2 > 0) {
+         ItemStack var3 = ItemStack.EMPTY;
          int var4 = var2;
 
-         for (int var5 = 0; var5 < var0.method_5439() && var4 > 0; var5++) {
-            class_1799 var6 = var0.method_5438(var5);
-            if (!var6.method_7960() && class_1799.method_31577(var6, var1)) {
-               int var7 = Math.min(var4, var6.method_7947());
-               if (var3.method_7960()) {
-                  var3 = var6.method_46651(var7);
+         for (int var5 = 0; var5 < var0.getContainerSize() && var4 > 0; var5++) {
+            ItemStack var6 = var0.getItem(var5);
+            if (!var6.isEmpty() && ItemStack.isSameItemSameComponents(var6, var1)) {
+               int var7 = Math.min(var4, var6.getCount());
+               if (var3.isEmpty()) {
+                  var3 = var6.copyWithCount(var7);
                } else {
-                  var3.method_7933(var7);
+                  var3.grow(var7);
                }
 
-               var6.method_7934(var7);
-               if (var6.method_7960()) {
-                  var0.method_5447(var5, class_1799.field_8037);
+               var6.shrink(var7);
+               if (var6.isEmpty()) {
+                  var0.setItem(var5, ItemStack.EMPTY);
                }
 
                var4 -= var7;
             }
          }
 
-         if (!var3.method_7960()) {
-            var0.method_5431();
+         if (!var3.isEmpty()) {
+            var0.setChanged();
          }
 
          return var3;
       } else {
-         return class_1799.field_8037;
+         return ItemStack.EMPTY;
       }
    }
 
-   private static boolean moveCloser(BoryaEntity var0, class_2338 var1, long var2, BoryaSmartChestHelper.StashJob var4) {
-      if (!(var0.method_37908() instanceof class_3218 var5 && var1 != null)) {
+   private static boolean moveCloser(BoryaEntity var0, BlockPos var1, long var2, BoryaSmartChestHelper.StashJob var4) {
+      if (!(var0.level() instanceof ServerLevel var5 && var1 != null)) {
          return false;
       } else {
          if (CoreBugFixHooks.hasDirectBlockReach(var0, var5, var1, 2.15, 1.55)) {
@@ -2020,28 +2020,28 @@ public final class BoryaSmartChestHelper {
             return true;
          }
 
-         class_243 var13 = class_243.method_24953(var1);
+         Vec3 var13 = Vec3.atCenterOf(var1);
          if (CoreBugFixHooks.hasLineOfSightToBlock(var0, var5, var1)) {
             PortalAndDimensionHelper.facePointSmoothly(var0, var13);
          }
 
-         long var7 = var0.method_5799() ? 6L : 8L;
-         if (var2 - var4.lastMoveTick >= var7 || var0.method_5942().method_6357()) {
+         long var7 = var0.isInWater() ? 6L : 8L;
+         if (var2 - var4.lastMoveTick >= var7 || var0.getNavigation().isDone()) {
             var4.lastMoveTick = var2;
             CoreBugFixHooks.navigateToWorkTarget(var0, var5, var1, 1.12);
          }
 
          if (!var1.equals(var4.progressTarget)) {
-            var4.progressTarget = var1.method_10062();
-            var4.bestTargetDistSq = var0.method_5707(var13);
+            var4.progressTarget = var1.immutable();
+            var4.bestTargetDistSq = var0.distanceToSqr(var13);
             var4.noProgressTicks = 0;
             var4.stuckTicks = 0;
          }
 
          if (var2 >= var4.nextMoveCheckTick) {
             var4.nextMoveCheckTick = var2 + 20L;
-            class_243 var9 = var0.method_19538();
-            double var10 = var9.method_1025(var13);
+            Vec3 var9 = var0.position();
+            double var10 = var9.distanceToSqr(var13);
             if (var10 < var4.bestTargetDistSq - 0.55) {
                var4.bestTargetDistSq = var10;
                var4.noProgressTicks = 0;
@@ -2049,7 +2049,7 @@ public final class BoryaSmartChestHelper {
                var4.noProgressTicks += 20;
             }
 
-            if (var4.lastPos != null && var9.method_1025(var4.lastPos) < 0.09) {
+            if (var4.lastPos != null && var9.distanceToSqr(var4.lastPos) < 0.09) {
                var4.stuckTicks += 20;
             } else {
                var4.stuckTicks = 0;
@@ -2062,7 +2062,7 @@ public final class BoryaSmartChestHelper {
                var4.progressTarget = null;
                var4.bestTargetDistSq = Double.MAX_VALUE;
                var0.stop();
-               var0.method_5942().method_6340();
+               var0.getNavigation().stop();
                var4.unreachableChests.add(var1);
                var4.visitedForSort.add(var1);
                if (var4.targetChest != null) {
@@ -2072,7 +2072,7 @@ public final class BoryaSmartChestHelper {
                }
 
                if (!var4.carrying.isEmpty()) {
-                  class_2338 var12 = var4.activeTransfer != null ? var4.activeTransfer.fromChest : null;
+                  BlockPos var12 = var4.activeTransfer != null ? var4.activeTransfer.fromChest : null;
                   returnCarriedItems(var0, var5, var4, var12);
                }
 
@@ -2085,28 +2085,28 @@ public final class BoryaSmartChestHelper {
       }
    }
 
-   private static void openLid(class_3218 var0, BoryaSmartChestHelper.StashJob var1, class_2338 var2) {
+   private static void openLid(ServerLevel var0, BoryaSmartChestHelper.StashJob var1, BlockPos var2) {
       closeOpenLid(var0, var1);
 
       try {
-         if (var0 != null && var2 != null && var0.method_8477(var2)) {
+         if (var0 != null && var2 != null && var0.isLoaded(var2)) {
             Box.open(var0, var2);
-            var1.openLidPos = var2.method_10062();
-            var1.openLidDim = var0.method_27983();
+            var1.openLidPos = var2.immutable();
+            var1.openLidDim = var0.dimension();
          }
       } catch (Throwable var4) {
       }
    }
 
-   private static void closeOpenLid(class_3218 var0, BoryaSmartChestHelper.StashJob var1) {
+   private static void closeOpenLid(ServerLevel var0, BoryaSmartChestHelper.StashJob var1) {
       if (var1 != null && var1.openLidPos != null) {
          try {
-            class_3218 var2 = var0;
-            if (var1.openLidDim != null && var0 != null && var0.method_8503() != null && !var0.method_27983().equals(var1.openLidDim)) {
-               var2 = var0.method_8503().method_3847(var1.openLidDim);
+            ServerLevel var2 = var0;
+            if (var1.openLidDim != null && var0 != null && var0.getServer() != null && !var0.dimension().equals(var1.openLidDim)) {
+               var2 = var0.getServer().method_3847(var1.openLidDim);
             }
 
-            if (var2 != null && var2.method_8477(var1.openLidPos)) {
+            if (var2 != null && var2.isLoaded(var1.openLidPos)) {
                Box.close(var2, var1.openLidPos);
             }
          } catch (Throwable var3) {
@@ -2127,7 +2127,7 @@ public final class BoryaSmartChestHelper {
          AddonBoryaState.stopOrder(var0);
          GhastAndCommandFixes.cancelSpotAndFollowForExternalOrder(var0);
          var0.stop();
-         var0.method_5942().method_6340();
+         var0.getNavigation().stop();
          PortalAndDimensionHelper.interruptCompetingTasks(var0);
       } catch (Throwable var2) {
       }
@@ -2165,16 +2165,16 @@ public final class BoryaSmartChestHelper {
       }
    }
 
-   private static String itemPath(class_1799 var0) {
-      if (var0 != null && !var0.method_7960()) {
-         class_2960 var1 = class_7923.field_41178.method_10221(var0.method_7909());
-         return var1 != null ? var1.method_12832() : "";
+   private static String itemPath(ItemStack var0) {
+      if (var0 != null && !var0.isEmpty()) {
+         Identifier var1 = BuiltInRegistries.ITEM.getKey(var0.getItem());
+         return var1 != null ? var1.getPath() : "";
       } else {
          return "";
       }
    }
 
-   private static void speak(BoryaEntity var0, String var1, String var2, int var3, class_243 var4) {
+   private static void speak(BoryaEntity var0, String var1, String var2, int var3, Vec3 var4) {
       try {
          AddonSpeech.speakExact(var0, var1, var2, var3, null, var4);
       } catch (Throwable var6) {
@@ -2209,13 +2209,13 @@ public final class BoryaSmartChestHelper {
    }
 
    private static final class ChestSnapshot {
-      class_2338 canon;
-      class_1263 container;
-      List<class_1799> frameItems = List.of();
+      BlockPos canon;
+      Container container;
+      List<ItemStack> frameItems = List.of();
       BoryaSmartChestHelper.Category signCat;
       BoryaSmartChestHelper.ChestMemory mem;
       int totalStacks;
-      Set<class_1792> containedItems = new HashSet<>();
+      Set<Item> containedItems = new HashSet<>();
       Set<BoryaSmartChestHelper.Category> containedCats = new HashSet<>();
       BoryaSmartChestHelper.Category liveDom;
       int liveDomCount;
@@ -2236,15 +2236,15 @@ public final class BoryaSmartChestHelper {
       boolean expectingDeposit;
       BoryaSmartChestHelper.Phase phase;
       UUID playerUuid;
-      class_2338 targetChest;
-      class_2338 openLidPos;
-      class_5321<class_1937> openLidDim;
+      BlockPos targetChest;
+      BlockPos openLidPos;
+      ResourceKey<Level> openLidDim;
       BoryaSmartChestHelper.TransferPlan activeTransfer;
-      final List<class_1799> carrying = new ArrayList<>();
+      final List<ItemStack> carrying = new ArrayList<>();
       final List<BoryaSmartChestHelper.TransferPlan> transferQueue = new ArrayList<>();
-      final Set<class_2338> visitedForSort = new HashSet<>();
-      final Set<class_2338> unreachableChests = new HashSet<>();
-      List<class_2338> cachedChests = List.of();
+      final Set<BlockPos> visitedForSort = new HashSet<>();
+      final Set<BlockPos> unreachableChests = new HashSet<>();
+      List<BlockPos> cachedChests = List.of();
       long cachedChestsTick = -9999L;
       long nextInterruptTick = 0L;
       long nextMoveCheckTick = 0L;
@@ -2253,8 +2253,8 @@ public final class BoryaSmartChestHelper {
       long pauseUntilTick;
       long lastMoveTick;
       int stuckTicks;
-      class_243 lastPos;
-      class_2338 progressTarget;
+      Vec3 lastPos;
+      BlockPos progressTarget;
       double bestTargetDistSq = Double.MAX_VALUE;
       int noProgressTicks;
       int depositedItems;
@@ -2263,9 +2263,9 @@ public final class BoryaSmartChestHelper {
    }
 
    private static final class TransferPlan {
-      class_2338 fromChest;
-      class_2338 toChest;
-      class_1799 sample;
+      BlockPos fromChest;
+      BlockPos toChest;
+      ItemStack sample;
       int maxCount;
    }
 }

@@ -1,8 +1,8 @@
 package com.boryaaddon.mixin;
 
 import net.donila.friend.skills.WorldSkills;
-import net.minecraft.class_2487;
-import net.minecraft.class_7225.class_7874;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup.Provider;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.gen.Invoker;
@@ -21,7 +21,7 @@ public interface WorldSkillsAccessor {
    }
 
    @Invoker("load")
-   static WorldSkills boryaaddon$read(class_2487 tag, class_7874 registries) {
+   static WorldSkills boryaaddon$read(CompoundTag tag, Provider registries) {
       throw new AssertionError();
    }
 }

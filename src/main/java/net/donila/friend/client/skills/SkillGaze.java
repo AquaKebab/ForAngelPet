@@ -287,7 +287,7 @@ final class SkillGaze {
 
    private static double промежуток(double среднее) {
       double пол = Math.max(1.0, Math.floor(среднее * 20.0 * 0.25 + 0.5));
-      double тиков = Math.floor(Math.min(-Math.log(1.0 - SkillSounds.СЛУЧАЙ.method_43058()) * среднее * 20.0, среднее * 20.0 * 5.0) + 0.5);
+      double тиков = Math.floor(Math.min(-Math.log(1.0 - SkillSounds.СЛУЧАЙ.nextDouble()) * среднее * 20.0, среднее * 20.0 * 5.0) + 0.5);
       return Math.max(пол, тиков) / 20.0;
    }
 
@@ -318,8 +318,8 @@ final class SkillGaze {
          }
 
          if (now >= this.ждётДо) {
-            double угол = SkillSounds.СЛУЧАЙ.method_43058() * 2.0 * Math.PI;
-            double даль = Math.sqrt(SkillSounds.СЛУЧАЙ.method_43058()) * размах;
+            double угол = SkillSounds.СЛУЧАЙ.nextDouble() * 2.0 * Math.PI;
+            double даль = Math.sqrt(SkillSounds.СЛУЧАЙ.nextDouble()) * размах;
             this.плавЦель[0] = Math.cos(угол) * даль;
             this.плавЦель[1] = Math.sin(угол) * даль * 0.6;
             this.ждётДо = 0L;
@@ -335,7 +335,7 @@ final class SkillGaze {
       long t = now - this.моргнуть;
       if (t < 0L || !(t <= 233.0)) {
          this.моргнуть = now;
-         this.двойное = SkillSounds.СЛУЧАЙ.method_43058() < 0.2;
+         this.двойное = SkillSounds.СЛУЧАЙ.nextDouble() < 0.2;
       }
    }
 
@@ -350,8 +350,8 @@ final class SkillGaze {
             this.двойное = false;
             this.моргнуть = now + 120L;
          } else {
-            this.двойное = SkillSounds.СЛУЧАЙ.method_43058() < 0.2;
-            this.моргнуть = now + 2000L + (long)(SkillSounds.СЛУЧАЙ.method_43058() * 4000.0);
+            this.двойное = SkillSounds.СЛУЧАЙ.nextDouble() < 0.2;
+            this.моргнуть = now + 2000L + (long)(SkillSounds.СЛУЧАЙ.nextDouble() * 4000.0);
          }
 
          return 0.0;

@@ -11,8 +11,8 @@ import java.util.Optional;
 import net.donila.friend.McFriend;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_3298;
-import net.minecraft.class_3300;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManager;
 
 @Environment(EnvType.CLIENT)
 final class SkillClip {
@@ -93,13 +93,13 @@ final class SkillClip {
       return true;
    }
 
-   static SkillClip загрузить(class_3300 ресурсы) {
-      Optional<class_3298> r = ресурсы.method_14486(McFriend.id("skills/clip.json"));
+   static SkillClip загрузить(ResourceManager ресурсы) {
+      Optional<Resource> r = ресурсы.getResource(McFriend.id("skills/clip.json"));
       if (r.isEmpty()) {
          return null;
       }
 
-      try (InputStream in = r.get().method_14482()) {
+      try (InputStream in = r.get().open()) {
          return прочитать(in);
       } catch (Exception беда) {
          McFriend.LOGGER.warn("Навыки: удар меча не прочитался — {}", беда.toString());

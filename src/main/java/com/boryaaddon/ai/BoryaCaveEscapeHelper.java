@@ -11,44 +11,44 @@ import java.util.function.Predicate;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.skills.MineProgress;
-import net.minecraft.class_11;
-import net.minecraft.class_1263;
-import net.minecraft.class_1268;
-import net.minecraft.class_1293;
-import net.minecraft.class_1294;
-import net.minecraft.class_1304;
-import net.minecraft.class_1313;
-import net.minecraft.class_1588;
-import net.minecraft.class_1747;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_1937;
-import net.minecraft.class_1944;
-import net.minecraft.class_2246;
-import net.minecraft.class_2338;
-import net.minecraft.class_2349;
-import net.minecraft.class_2350;
-import net.minecraft.class_2398;
-import net.minecraft.class_2399;
-import net.minecraft.class_243;
-import net.minecraft.class_2498;
-import net.minecraft.class_2533;
-import net.minecraft.class_2541;
-import net.minecraft.class_2555;
-import net.minecraft.class_2561;
-import net.minecraft.class_2680;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3417;
-import net.minecraft.class_3419;
-import net.minecraft.class_3481;
-import net.minecraft.class_3486;
-import net.minecraft.class_3489;
-import net.minecraft.class_4050;
-import net.minecraft.class_7923;
-import net.minecraft.class_2338.class_2339;
-import net.minecraft.class_2350.class_2353;
+import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.VineBlock;
+import net.minecraft.world.level.block.WallTorchBlock;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.BlockPos.MutableBlockPos;
+import net.minecraft.core.Direction.Plane;
 import net.minecraft.server.MinecraftServer;
 
 public final class BoryaCaveEscapeHelper {
@@ -112,13 +112,13 @@ public final class BoryaCaveEscapeHelper {
       BAMBOO_STUCK_STATE.clear();
    }
 
-   private static boolean isAnyPlayerOnNetherRoofNear(class_3218 var0, double var1, double var3, double var5) {
+   private static boolean isAnyPlayerOnNetherRoofNear(ServerLevel var0, double var1, double var3, double var5) {
       double var7 = var5 * var5;
 
-      for (class_3222 var10 : var0.method_18456()) {
-         if (var10 != null && var10.method_5805() && !var10.method_7325() && var10.method_23318() >= 123.5) {
-            double var11 = var10.method_23317() - var1;
-            double var13 = var10.method_23321() - var3;
+      for (ServerPlayer var10 : var0.players()) {
+         if (var10 != null && var10.isAlive() && !var10.isSpectator() && var10.getY() >= 123.5) {
+            double var11 = var10.getX() - var1;
+            double var13 = var10.getZ() - var3;
             if (var11 * var11 + var13 * var13 <= var7) {
                return true;
             }
@@ -128,12 +128,12 @@ public final class BoryaCaveEscapeHelper {
       return false;
    }
 
-   public static boolean interceptNetherRoofTeleport(BoryaEntity var0, class_3218 var1, double var2, double var4, double var6) {
+   public static boolean interceptNetherRoofTeleport(BoryaEntity var0, ServerLevel var1, double var2, double var4, double var6) {
       if (var0 == null || var1 == null || Boolean.TRUE.equals(IN_ROOF_REDIRECT.get())) {
          return false;
       }
 
-      if (!class_1937.field_25180.equals(var1.method_27983()) || var4 < 122.5) {
+      if (!Level.NETHER.equals(var1.dimension()) || var4 < 122.5) {
          return false;
       }
 
@@ -141,19 +141,19 @@ public final class BoryaCaveEscapeHelper {
          return false;
       }
 
-      class_2338 var8 = findSafeSpotBelowNetherRoof(var0, var1, class_2338.method_49637(var2, 118.0, var6));
+      BlockPos var8 = findSafeSpotBelowNetherRoof(var0, var1, BlockPos.containing(var2, 118.0, var6));
       if (var8 != null) {
          IN_ROOF_REDIRECT.set(Boolean.TRUE);
 
          try {
-            if (var0.method_37908() != var1) {
-               var0.method_48105(var1, var8.method_10263() + 0.5, var8.method_10264() + 0.05, var8.method_10260() + 0.5, Set.of(), var0.method_36454(), 0.0F);
+            if (var0.level() != var1) {
+               var0.teleportTo(var1, var8.getX() + 0.5, var8.getY() + 0.05, var8.getZ() + 0.5, Set.of(), var0.getYRot(), 0.0F);
             } else {
-               var0.method_5859(var8.method_10263() + 0.5, var8.method_10264() + 0.05, var8.method_10260() + 0.5);
+               var0.teleportTo(var8.getX() + 0.5, var8.getY() + 0.05, var8.getZ() + 0.5);
             }
 
-            var0.method_18799(class_243.field_1353);
-            var0.field_6017 = 0.0F;
+            var0.setDeltaMovement(Vec3.ZERO);
+            var0.fallDistance = 0.0F;
          } finally {
             IN_ROOF_REDIRECT.set(Boolean.FALSE);
          }
@@ -162,17 +162,17 @@ public final class BoryaCaveEscapeHelper {
       return true;
    }
 
-   private static void tickNetherRoofSafety(BoryaEntity var0, class_3218 var1, long var2) {
-      if (class_1937.field_25180.equals(var1.method_27983()) && !(var0.method_23318() < 122.5)) {
-         if (!isAnyPlayerOnNetherRoofNear(var1, var0.method_23317(), var0.method_23321(), 64.0)) {
-            UUID var4 = var0.method_5667();
+   private static void tickNetherRoofSafety(BoryaEntity var0, ServerLevel var1, long var2) {
+      if (Level.NETHER.equals(var1.dimension()) && !(var0.getY() < 122.5)) {
+         if (!isAnyPlayerOnNetherRoofNear(var1, var0.getX(), var0.getZ(), 64.0)) {
+            UUID var4 = var0.getUUID();
             if (var2 >= NETHER_ROOF_RESCUE_COOLDOWN.getOrDefault(var4, 0L)) {
                NETHER_ROOF_RESCUE_COOLDOWN.put(var4, var2 + 20L);
-               class_2338 var5 = findSafeSpotBelowNetherRoof(var0, var1, var0.method_24515());
+               BlockPos var5 = findSafeSpotBelowNetherRoof(var0, var1, var0.blockPosition());
                if (var5 != null) {
                   ElytraFlightHelper.forceLandIfFlying(var0);
-                  if (var0.method_5765()) {
-                     var0.method_5848();
+                  if (var0.isPassenger()) {
+                     var0.stopRiding();
                   }
 
                   if (var0.tasks() != null && var0.tasks().current() != null) {
@@ -187,31 +187,31 @@ public final class BoryaCaveEscapeHelper {
                   } catch (Throwable var12) {
                   }
 
-                  var0.method_5942().method_6340();
+                  var0.getNavigation().stop();
                   IN_ROOF_REDIRECT.set(Boolean.TRUE);
 
                   try {
-                     var0.method_5859(var5.method_10263() + 0.5, var5.method_10264() + 0.08, var5.method_10260() + 0.5);
+                     var0.teleportTo(var5.getX() + 0.5, var5.getY() + 0.08, var5.getZ() + 0.5);
                   } finally {
                      IN_ROOF_REDIRECT.set(Boolean.FALSE);
                   }
 
-                  var0.method_18799(class_243.field_1353);
-                  var0.method_5646();
-                  var0.field_6017 = 0.0F;
-                  var0.method_6092(new class_1293(class_1294.field_5918, 120, 0, false, false));
-                  var1.method_14199(
-                     class_2398.field_11214, var5.method_10263() + 0.5, var5.method_10264() + 0.8, var5.method_10260() + 0.5, 16, 0.35, 0.4, 0.35, 0.06
+                  var0.setDeltaMovement(Vec3.ZERO);
+                  var0.clearFire();
+                  var0.fallDistance = 0.0F;
+                  var0.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 120, 0, false, false));
+                  var1.sendParticles(
+                     ParticleTypes.PORTAL, var5.getX() + 0.5, var5.getY() + 0.8, var5.getZ() + 0.5, 16, 0.35, 0.4, 0.35, 0.06
                   );
                   if (!var0.погиб() && !var0.вОбмороке()) {
-                     class_3222 var6 = findNearestBelowRoofPlayer(var0, var1, 320.0);
+                     ServerPlayer var6 = findNearestBelowRoofPlayer(var0, var1, 320.0);
                      AddonSpeech.speakExact(
                         var0,
                         "Ого, как я вообще оказался над бедроком?! Спустился обратно вниз!",
                         "удивление",
                         6,
                         null,
-                        var6 != null ? var6.method_33571() : null
+                        var6 != null ? var6.getEyePosition() : null
                      );
                   }
                }
@@ -220,18 +220,18 @@ public final class BoryaCaveEscapeHelper {
       }
    }
 
-   private static class_3222 findNearestBelowRoofPlayer(BoryaEntity var0, class_3218 var1, double var2) {
-      class_3222 var4 = resolveOwnerOrNearestInLevel(var0, var1, var2);
-      if (var4 != null && var4.method_23318() < 122.0) {
+   private static ServerPlayer findNearestBelowRoofPlayer(BoryaEntity var0, ServerLevel var1, double var2) {
+      ServerPlayer var4 = resolveOwnerOrNearestInLevel(var0, var1, var2);
+      if (var4 != null && var4.getY() < 122.0) {
          return var4;
       }
 
-      class_3222 var5 = null;
+      ServerPlayer var5 = null;
       double var6 = var2 * var2;
 
-      for (class_3222 var9 : var1.method_18456()) {
-         if (var9 != null && var9.method_5805() && !var9.method_7325() && var9.method_23318() < 122.0) {
-            double var10 = var9.method_5858(var0);
+      for (ServerPlayer var9 : var1.players()) {
+         if (var9 != null && var9.isAlive() && !var9.isSpectator() && var9.getY() < 122.0) {
+            double var10 = var9.distanceToSqr(var0);
             if (var10 < var6) {
                var6 = var10;
                var5 = var9;
@@ -242,19 +242,19 @@ public final class BoryaCaveEscapeHelper {
       return var5;
    }
 
-   private static class_2338 findSafeSpotBelowNetherRoof(BoryaEntity var0, class_3218 var1, class_2338 var2) {
-      class_3222 var3 = findNearestBelowRoofPlayer(var0, var1, 320.0);
+   private static BlockPos findSafeSpotBelowNetherRoof(BoryaEntity var0, ServerLevel var1, BlockPos var2) {
+      ServerPlayer var3 = findNearestBelowRoofPlayer(var0, var1, 320.0);
       if (var3 != null) {
-         class_2338 var4 = var3.method_24515();
+         BlockPos var4 = var3.blockPosition();
 
          for (int var5 = 0; var5 <= 5; var5++) {
             for (int var6 = -var5; var6 <= var5; var6++) {
                for (int var7 = -var5; var7 <= var5; var7++) {
                   if (var5 <= 0 || Math.abs(var6) == var5 || Math.abs(var7) == var5) {
                      for (int var8 = -2; var8 <= 2; var8++) {
-                        class_2338 var9 = var4.method_10069(var6, var8, var7);
-                        if (var9.method_10264() < 122 && var1.method_8477(var9) && isDrySafeBlock(var1, var9)) {
-                           return var9.method_10062();
+                        BlockPos var9 = var4.offset(var6, var8, var7);
+                        if (var9.getY() < 122 && var1.isLoaded(var9) && isDrySafeBlock(var1, var9)) {
+                           return var9.immutable();
                         }
                      }
                   }
@@ -262,28 +262,28 @@ public final class BoryaCaveEscapeHelper {
             }
          }
 
-         if (var4.method_10264() < 122 && !var3.method_5771() && var1.method_8316(var4).method_15769()) {
-            return var4.method_10062();
+         if (var4.getY() < 122 && !var3.isInLava() && var1.getFluidState(var4).isEmpty()) {
+            return var4.immutable();
          }
       }
 
-      class_2339 var11 = new class_2339();
+      MutableBlockPos var11 = new MutableBlockPos();
 
       for (byte var12 = 0; var12 <= 16; var12 += 2) {
          for (int var13 = -var12; var13 <= var12; var13 += var12 == 0 ? 1 : 2) {
             for (int var14 = -var12; var14 <= var12; var14 += var12 == 0 ? 1 : 2) {
                if (var12 <= 0 || Math.abs(var13) == var12 || Math.abs(var14) == var12) {
-                  int var15 = var2.method_10263() + var13;
-                  int var16 = var2.method_10260() + var14;
+                  int var15 = var2.getX() + var13;
+                  int var16 = var2.getZ() + var14;
 
                   for (int var10 = 120; var10 >= 32; var10--) {
-                     var11.method_10103(var15, var10, var16);
-                     if (!var1.method_8477(var11)) {
+                     var11.set(var15, var10, var16);
+                     if (!var1.isLoaded(var11)) {
                         break;
                      }
 
                      if (isDrySafeBlock(var1, var11)) {
-                        return var11.method_10062();
+                        return var11.immutable();
                      }
                   }
                }
@@ -294,18 +294,18 @@ public final class BoryaCaveEscapeHelper {
       return null;
    }
 
-   public static void tickLavaSafety(BoryaEntity var0, class_3218 var1) {
-      if (var0 != null && var1 != null && !var0.method_31481()) {
-         UUID var2 = var0.method_5667();
-         long var3 = var1.method_8510();
+   public static void tickLavaSafety(BoryaEntity var0, ServerLevel var1) {
+      if (var0 != null && var1 != null && !var0.isRemoved()) {
+         UUID var2 = var0.getUUID();
+         long var3 = var1.getGameTime();
          tickNetherRoofSafety(var0, var1, var3);
          boolean var5 = var0.погиб() || var0.вОбмороке();
          if (var5) {
             WAS_DOWNED.add(var2);
             if (isInLavaOrHazard(var0, var1)) {
                moveOutOfLavaHazard(var0, var1, false);
-            } else if (var0.method_5809()) {
-               var0.method_5646();
+            } else if (var0.isOnFire()) {
+               var0.clearFire();
             }
 
             if (var0.погиб()) {
@@ -314,39 +314,39 @@ public final class BoryaCaveEscapeHelper {
          } else {
             DOWNED_REVIVE.remove(var2);
             if (WAS_DOWNED.remove(var2)) {
-               var0.method_5646();
-               var0.method_6092(new class_1293(class_1294.field_5918, 200, 0, false, true));
-               var0.method_6092(new class_1293(class_1294.field_5907, 80, 1, false, false));
+               var0.clearFire();
+               var0.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 200, 0, false, true));
+               var0.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 80, 1, false, false));
                if (isInLavaOrHazard(var0, var1)) {
                   moveOutOfLavaHazard(var0, var1, true);
                }
             } else {
-               if (var0.method_5740() && !ElytraFlightHelper.isFlying(var0) && !var0.method_5765()) {
-                  var0.method_5875(false);
+               if (var0.isNoGravity() && !ElytraFlightHelper.isFlying(var0) && !var0.isPassenger()) {
+                  var0.setNoGravity(false);
                }
 
-               if (var0.method_5805() && !var0.method_5765() && !ElytraFlightHelper.isFlying(var0)) {
-                  boolean var6 = var0.method_5771();
+               if (var0.isAlive() && !var0.isPassenger() && !ElytraFlightHelper.isFlying(var0)) {
+                  boolean var6 = var0.isInLava();
                   if (var6) {
-                     var0.field_6017 = 0.0F;
+                     var0.fallDistance = 0.0F;
                      if (var3 >= LAVA_HOP_COOLDOWN.getOrDefault(var2, 0L)) {
                         LAVA_HOP_COOLDOWN.put(var2, var3 + 5L);
-                        class_2338 var13 = findDryShoreNear(var1, var0.method_24515(), 14);
+                        BlockPos var13 = findDryShoreNear(var1, var0.blockPosition(), 14);
                         if (var13 != null) {
-                           var0.method_5942().method_6337(var13.method_10263() + 0.5, var13.method_10264(), var13.method_10260() + 0.5, 1.25);
-                           class_243 var14 = new class_243(
-                              var13.method_10263() + 0.5 - var0.method_23317(), 0.0, var13.method_10260() + 0.5 - var0.method_23321()
+                           var0.getNavigation().moveTo(var13.getX() + 0.5, var13.getY(), var13.getZ() + 0.5, 1.25);
+                           Vec3 var14 = new Vec3(
+                              var13.getX() + 0.5 - var0.getX(), 0.0, var13.getZ() + 0.5 - var0.getZ()
                            );
-                           double var16 = Math.hypot(var14.field_1352, var14.field_1350);
+                           double var16 = Math.hypot(var14.x, var14.z);
                            if (var16 > 0.1) {
-                              double var17 = var0.field_5976 ? 0.36 : Math.min(0.14, var0.method_18798().field_1351 + 0.06);
-                              var0.method_18800(var14.field_1352 / var16 * 0.16, var17, var14.field_1350 / var16 * 0.16);
-                              var0.field_6037 = true;
+                              double var17 = var0.horizontalCollision ? 0.36 : Math.min(0.14, var0.getDeltaMovement().y + 0.06);
+                              var0.setDeltaMovement(var14.x / var16 * 0.16, var17, var14.z / var16 * 0.16);
+                              var0.hurtMarked = true;
                            }
                         } else {
-                           double var15 = Math.min(0.14, var0.method_18798().field_1351 + 0.06);
-                           var0.method_18800(var0.method_18798().field_1352, var15, var0.method_18798().field_1350);
-                           var0.field_6037 = true;
+                           double var15 = Math.min(0.14, var0.getDeltaMovement().y + 0.06);
+                           var0.setDeltaMovement(var0.getDeltaMovement().x, var15, var0.getDeltaMovement().z);
+                           var0.hurtMarked = true;
                         }
                      }
 
@@ -354,24 +354,24 @@ public final class BoryaCaveEscapeHelper {
                   }
 
                   LAVA_AIR_STUCK_TICKS.remove(var2);
-                  if (!var0.method_6059(class_1294.field_5918) && var3 >= FIRE_STEP_COOLDOWN.getOrDefault(var2, 0L)) {
-                     class_2338 var7 = var0.method_24515();
-                     if (var1.method_8477(var7)) {
-                        class_2680 var8 = var1.method_8320(var7);
-                        if (var8.method_27852(class_2246.field_10036) || var8.method_27852(class_2246.field_22089)) {
+                  if (!var0.hasEffect(MobEffects.FIRE_RESISTANCE) && var3 >= FIRE_STEP_COOLDOWN.getOrDefault(var2, 0L)) {
+                     BlockPos var7 = var0.blockPosition();
+                     if (var1.isLoaded(var7)) {
+                        BlockState var8 = var1.getBlockState(var7);
+                        if (var8.is(Blocks.FIRE) || var8.is(Blocks.SOUL_FIRE)) {
                            FIRE_STEP_COOLDOWN.put(var2, var3 + 12L);
-                           class_2338 var9 = findDryShoreNear(var1, var7, 4);
+                           BlockPos var9 = findDryShoreNear(var1, var7, 4);
                            if (var9 != null) {
-                              var0.method_5942().method_6337(var9.method_10263() + 0.5, var9.method_10264(), var9.method_10260() + 0.5, 1.28);
-                              class_243 var10 = new class_243(
-                                 var9.method_10263() + 0.5 - var0.method_23317(), 0.0, var9.method_10260() + 0.5 - var0.method_23321()
+                              var0.getNavigation().moveTo(var9.getX() + 0.5, var9.getY(), var9.getZ() + 0.5, 1.28);
+                              Vec3 var10 = new Vec3(
+                                 var9.getX() + 0.5 - var0.getX(), 0.0, var9.getZ() + 0.5 - var0.getZ()
                               );
-                              double var11 = Math.hypot(var10.field_1352, var10.field_1350);
+                              double var11 = Math.hypot(var10.x, var10.z);
                               if (var11 > 0.1) {
-                                 var0.method_18800(
-                                    var10.field_1352 / var11 * 0.28, Math.max(var0.method_18798().field_1351, 0.15), var10.field_1350 / var11 * 0.28
+                                 var0.setDeltaMovement(
+                                    var10.x / var11 * 0.28, Math.max(var0.getDeltaMovement().y, 0.15), var10.z / var11 * 0.28
                                  );
-                                 var0.field_6037 = true;
+                                 var0.hurtMarked = true;
                               }
                            }
                         }
@@ -385,39 +385,39 @@ public final class BoryaCaveEscapeHelper {
       }
    }
 
-   private static void tickPowderSnowSafety(BoryaEntity var0, class_3218 var1, UUID var2, long var3) {
-      class_2338 var5 = var0.method_24515();
-      if (var1.method_8477(var5)) {
-         boolean var6 = var1.method_8320(var5).method_27852(class_2246.field_27879);
-         boolean var7 = var1.method_8320(var5.method_10084()).method_27852(class_2246.field_27879);
-         boolean var8 = var0.field_27857 || var6 || var7;
+   private static void tickPowderSnowSafety(BoryaEntity var0, ServerLevel var1, UUID var2, long var3) {
+      BlockPos var5 = var0.blockPosition();
+      if (var1.isLoaded(var5)) {
+         boolean var6 = var1.getBlockState(var5).is(Blocks.POWDER_SNOW);
+         boolean var7 = var1.getBlockState(var5.above()).is(Blocks.POWDER_SNOW);
+         boolean var8 = var0.isInPowderSnow || var6 || var7;
          if (!var8) {
             POWDER_SNOW_TICKS.remove(var2);
-         } else if (var0.method_6118(class_1304.field_6166).method_31574(class_1802.field_8370)) {
+         } else if (var0.getItemBySlot(EquipmentSlot.FEET).is(Items.LEATHER_BOOTS)) {
             POWDER_SNOW_TICKS.remove(var2);
          } else {
-            var0.method_32319(true);
+            var0.setIsInPowderSnow(true);
             int var9 = POWDER_SNOW_TICKS.getOrDefault(var2, 0) + 1;
             POWDER_SNOW_TICKS.put(var2, var9);
-            int var10 = var0.method_32315();
-            if (var0.method_32312() < var10) {
-               var0.method_32317(Math.min(var10, var0.method_32312() + 2));
+            int var10 = var0.getTicksRequiredToFreeze();
+            if (var0.getTicksFrozen() < var10) {
+               var0.setTicksFrozen(Math.min(var10, var0.getTicksFrozen() + 2));
             }
 
-            if (var9 >= 90 && var9 % 30 == 0 && var0.method_5805() && !var0.погиб() && !var0.вОбмороке()) {
-               var0.method_5643(var1.method_48963().method_48836(), 1.5F);
+            if (var9 >= 90 && var9 % 30 == 0 && var0.isAlive() && !var0.погиб() && !var0.вОбмороке()) {
+               var0.hurtClient(var1.damageSources().freeze(), 1.5F);
             }
 
-            if (var9 >= 12 && var3 >= POWDER_SNOW_SPEAK_COOLDOWN.getOrDefault(var2, 0L) && !var0.погиб() && !var0.вОбмороке() && !var0.method_6113()) {
+            if (var9 >= 12 && var3 >= POWDER_SNOW_SPEAK_COOLDOWN.getOrDefault(var2, 0L) && !var0.погиб() && !var0.вОбмороке() && !var0.isSleeping()) {
                POWDER_SNOW_SPEAK_COOLDOWN.put(var2, var3 + 200L);
                BoryaReactionAnimHelper.playEmote(var0, var1, 2, 44);
-               class_3222 var11 = resolveOwnerOrNearestInLevel(var0, var1, 24.0);
-               AddonSpeech.speakExact(var0, "Брр, провалился в рыхлый снег! Холодно, вылезаю!", "испуг", 16, null, var11 != null ? var11.method_33571() : null);
+               ServerPlayer var11 = resolveOwnerOrNearestInLevel(var0, var1, 24.0);
+               AddonSpeech.speakExact(var0, "Брр, провалился в рыхлый снег! Холодно, вылезаю!", "испуг", 16, null, var11 != null ? var11.getEyePosition() : null);
             }
 
             if (var3 >= POWDER_SNOW_COOLDOWN.getOrDefault(var2, 0L)) {
                POWDER_SNOW_COOLDOWN.put(var2, var3 + 6L);
-               class_2338 var24 = null;
+               BlockPos var24 = null;
                double var12 = Double.MAX_VALUE;
 
                for (int var14 = 1; var14 <= 4; var14++) {
@@ -425,23 +425,23 @@ public final class BoryaCaveEscapeHelper {
                      for (int var16 = -var14; var16 <= var14; var16++) {
                         if (Math.abs(var15) == var14 || Math.abs(var16) == var14) {
                            for (int var17 = 1; var17 >= -1; var17--) {
-                              class_2338 var18 = var5.method_10069(var15, var17, var16);
-                              if (var1.method_8477(var18)) {
-                                 class_2680 var19 = var1.method_8320(var18);
-                                 class_2680 var20 = var1.method_8320(var18.method_10084());
-                                 class_2680 var21 = var1.method_8320(var18.method_10074());
-                                 if (!var19.method_27852(class_2246.field_27879)
-                                    && !var20.method_27852(class_2246.field_27879)
-                                    && !var21.method_27852(class_2246.field_27879)
-                                    && var19.method_26220(var1, var18).method_1110()
-                                    && var20.method_26220(var1, var18.method_10084()).method_1110()
-                                    && !var21.method_26220(var1, var18.method_10074()).method_1110()
-                                    && var1.method_8316(var18).method_15769()
-                                    && var1.method_8316(var18.method_10074()).method_15769()) {
-                                    double var22 = var18.method_10262(var5);
+                              BlockPos var18 = var5.offset(var15, var17, var16);
+                              if (var1.isLoaded(var18)) {
+                                 BlockState var19 = var1.getBlockState(var18);
+                                 BlockState var20 = var1.getBlockState(var18.above());
+                                 BlockState var21 = var1.getBlockState(var18.below());
+                                 if (!var19.is(Blocks.POWDER_SNOW)
+                                    && !var20.is(Blocks.POWDER_SNOW)
+                                    && !var21.is(Blocks.POWDER_SNOW)
+                                    && var19.getCollisionShape(var1, var18).isEmpty()
+                                    && var20.getCollisionShape(var1, var18.above()).isEmpty()
+                                    && !var21.getCollisionShape(var1, var18.below()).isEmpty()
+                                    && var1.getFluidState(var18).isEmpty()
+                                    && var1.getFluidState(var18.below()).isEmpty()) {
+                                    double var22 = var18.distSqr(var5);
                                     if (var22 < var12) {
                                        var12 = var22;
-                                       var24 = var18.method_10062();
+                                       var24 = var18.immutable();
                                     }
                                     break;
                                  }
@@ -457,23 +457,23 @@ public final class BoryaCaveEscapeHelper {
                }
 
                if (var24 != null) {
-                  double var25 = var24.method_10263() + 0.5 - var0.method_23317();
-                  double var27 = var24.method_10260() + 0.5 - var0.method_23321();
+                  double var25 = var24.getX() + 0.5 - var0.getX();
+                  double var27 = var24.getZ() + 0.5 - var0.getZ();
                   double var28 = Math.max(0.2, Math.hypot(var25, var27));
-                  double var29 = var24.method_10264() <= var5.method_10264() && !var7 ? 0.22 : 0.38;
-                  var0.method_5784(class_1313.field_6308, new class_243(var25 / var28 * 0.28, var29 * 0.65, var27 / var28 * 0.28));
-                  var0.method_18800(var25 / var28 * 0.28, var29, var27 / var28 * 0.28);
-                  var0.field_6037 = true;
-                  var0.method_5942().method_6337(var24.method_10263() + 0.5, var24.method_10264(), var24.method_10260() + 0.5, 1.25);
+                  double var29 = var24.getY() <= var5.getY() && !var7 ? 0.22 : 0.38;
+                  var0.move(MoverType.SELF, new Vec3(var25 / var28 * 0.28, var29 * 0.65, var27 / var28 * 0.28));
+                  var0.setDeltaMovement(var25 / var28 * 0.28, var29, var27 / var28 * 0.28);
+                  var0.hurtMarked = true;
+                  var0.getNavigation().moveTo(var24.getX() + 0.5, var24.getY(), var24.getZ() + 0.5, 1.25);
                }
 
                if (var9 >= 24) {
-                  class_2338 var26 = var7 ? var5.method_10084() : (var6 ? var5 : null);
+                  BlockPos var26 = var7 ? var5.above() : (var6 ? var5 : null);
                   if (var26 != null && !TargetedMineLogic.isProtectedHouseBlock(var1, var0, var26, true)) {
-                     var0.method_6104(class_1268.field_5808);
-                     var1.method_8651(var26, false, var0);
-                     var0.method_18800(var0.method_18798().field_1352, 0.42, var0.method_18798().field_1350);
-                     var0.field_6037 = true;
+                     var0.swing(InteractionHand.MAIN_HAND);
+                     var1.destroyBlock(var26, false, var0);
+                     var0.setDeltaMovement(var0.getDeltaMovement().x, 0.42, var0.getDeltaMovement().z);
+                     var0.hurtMarked = true;
                   }
                }
             }
@@ -481,7 +481,7 @@ public final class BoryaCaveEscapeHelper {
       }
    }
 
-   private static void tickAutoSelfRevive(BoryaEntity var0, class_3218 var1, UUID var2, long var3) {
+   private static void tickAutoSelfRevive(BoryaEntity var0, ServerLevel var1, UUID var2, long var3) {
       BoryaCaveEscapeHelper.DownedReviveState var5 = DOWNED_REVIVE.computeIfAbsent(var2, var1x -> {
          BoryaCaveEscapeHelper.DownedReviveState var2x = new BoryaCaveEscapeHelper.DownedReviveState();
          var2x.hasTotem = hasRealTotem(var0);
@@ -495,17 +495,17 @@ public final class BoryaCaveEscapeHelper {
 
       if (!var5.announced) {
          var5.announced = true;
-         class_3222 var6 = resolveOwnerOrNearestInLevel(var0, var1, 256.0);
-         if (var6 == null && var1.method_8503() != null) {
+         ServerPlayer var6 = resolveOwnerOrNearestInLevel(var0, var1, 256.0);
+         if (var6 == null && var1.getServer() != null) {
             UUID var7 = BoryaMultiplayerHelper.getOwnerUuid(var0);
             if (var7 != null) {
-               var6 = var1.method_8503().method_3760().method_14602(var7);
+               var6 = var1.getServer().method_3760().getPlayer(var7);
             }
          }
 
-         if (var6 != null && !var6.method_14239()) {
-            var6.method_43496(
-               class_2561.method_43470(
+         if (var6 != null && !var6.hasDisconnected()) {
+            var6.sendSystemMessage(
+               Component.literal(
                   var5.hasTotem
                      ? "§6✦ §eБоря §8» §fпотерял сознание, но сработал §eТотем бессмертия§f! Он сам очнётся через 5 сек."
                      : "§6✦ §eБоря §8» §fпотерял сознание! Он §aсам придёт в себя через 45 сек §7(присядь рядом — оклемается вдвое быстрее, /боря очнись больше не нужен)."
@@ -516,8 +516,8 @@ public final class BoryaCaveEscapeHelper {
 
       boolean var14 = false;
       if (var3 % 4L == 0L) {
-         for (class_3222 var8 : var1.method_18456()) {
-            if (var8 != null && var8.method_5805() && !var8.method_7325() && var8.method_18276() && var8.method_5858(var0) <= 25.0) {
+         for (ServerPlayer var8 : var1.players()) {
+            if (var8 != null && var8.isAlive() && !var8.isSpectator() && var8.isCrouching() && var8.distanceToSqr(var0) <= 25.0) {
                var14 = true;
                break;
             }
@@ -526,7 +526,7 @@ public final class BoryaCaveEscapeHelper {
 
       var5.progressTicks += var14 ? 2 : 1;
       if (var14 && var3 % 24L == 0L) {
-         var1.method_14199(class_2398.field_11201, var0.method_23317(), var0.method_23318() + 0.6, var0.method_23321(), 2, 0.25, 0.12, 0.25, 0.02);
+         var1.sendParticles(ParticleTypes.HEART, var0.getX(), var0.getY() + 0.6, var0.getZ(), 2, 0.25, 0.12, 0.25, 0.02);
       }
 
       if (var5.progressTicks >= var5.targetTicks) {
@@ -540,34 +540,34 @@ public final class BoryaCaveEscapeHelper {
             return;
          }
 
-         var0.method_5646();
-         var0.field_6017 = 0.0F;
-         var0.method_18380(class_4050.field_18076);
+         var0.clearFire();
+         var0.fallDistance = 0.0F;
+         var0.setPose(Pose.STANDING);
          if (isInLavaOrHazard(var0, var1)) {
             moveOutOfLavaHazard(var0, var1, true);
          }
 
-         float var17 = Math.max(20.0F, var0.method_6063());
+         float var17 = Math.max(20.0F, var0.getMaxHealth());
          if (var16) {
-            var0.method_6033(Math.min(var17, var17 * 0.8F));
-            var0.method_6092(new class_1293(class_1294.field_5924, 100, 1, false, true));
-            var0.method_6092(new class_1293(class_1294.field_5898, 200, 1, false, true));
-            var0.method_6092(new class_1293(class_1294.field_5918, 300, 0, false, true));
-            var0.method_6092(new class_1293(class_1294.field_5907, 80, 1, false, false));
-            var1.method_8396(null, var0.method_24515(), class_3417.field_14931, class_3419.field_15254, 0.85F, 1.05F);
-            var1.method_14199(class_2398.field_11220, var0.method_23317(), var0.method_23318() + 1.0, var0.method_23321(), 24, 0.45, 0.65, 0.45, 0.22);
+            var0.setHealth(Math.min(var17, var17 * 0.8F));
+            var0.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 1, false, true));
+            var0.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 200, 1, false, true));
+            var0.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 300, 0, false, true));
+            var0.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 80, 1, false, false));
+            var1.playSound(null, var0.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.NEUTRAL, 0.85F, 1.05F);
+            var1.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, var0.getX(), var0.getY() + 1.0, var0.getZ(), 24, 0.45, 0.65, 0.45, 0.22);
          } else {
-            var0.method_6033(Math.min(var17, Math.max(10.0F, var17 * 0.55F)));
-            var0.method_6092(new class_1293(class_1294.field_5924, 100, 0, false, true));
-            var0.method_6092(new class_1293(class_1294.field_5918, 200, 0, false, true));
-            var0.method_6092(new class_1293(class_1294.field_5907, 80, 1, false, false));
-            var1.method_8396(null, var0.method_24515(), class_3417.field_14589, class_3419.field_15254, 0.78F, 1.06F);
-            var1.method_8396(null, var0.method_24515(), class_3417.field_26980, class_3419.field_15254, 0.55F, 1.18F);
-            var1.method_14199(class_2398.field_11201, var0.method_23317(), var0.method_23318() + 1.2, var0.method_23321(), 7, 0.35, 0.3, 0.35, 0.03);
-            var1.method_14199(class_2398.field_11211, var0.method_23317(), var0.method_23318() + 0.9, var0.method_23321(), 8, 0.35, 0.35, 0.35, 0.03);
+            var0.setHealth(Math.min(var17, Math.max(10.0F, var17 * 0.55F)));
+            var0.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 0, false, true));
+            var0.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 200, 0, false, true));
+            var0.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 80, 1, false, false));
+            var1.playSound(null, var0.blockPosition(), SoundEvents.CAT_PURREOW, SoundSource.NEUTRAL, 0.78F, 1.06F);
+            var1.playSound(null, var0.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 0.55F, 1.18F);
+            var1.sendParticles(ParticleTypes.HEART, var0.getX(), var0.getY() + 1.2, var0.getZ(), 7, 0.35, 0.3, 0.35, 0.03);
+            var1.sendParticles(ParticleTypes.HAPPY_VILLAGER, var0.getX(), var0.getY() + 0.9, var0.getZ(), 8, 0.35, 0.35, 0.35, 0.03);
          }
 
-         class_3222 var9 = resolveOwnerOrNearestInLevel(var0, var1, 64.0);
+         ServerPlayer var9 = resolveOwnerOrNearestInLevel(var0, var1, 64.0);
          String var10 = var16
             ? "Фух, тотем спас! Аж искры из глаз посыпались, но я снова в строю!"
             : (
@@ -579,12 +579,12 @@ public final class BoryaCaveEscapeHelper {
                         : "Фух, очнулся! Потянулся, отряхнулся — можно идти дальше!"
                   )
             );
-         AddonSpeech.speakExact(var0, var10, "радость", 9, null, var9 != null ? var9.method_33571() : null);
-         if (var1.method_8503() != null) {
+         AddonSpeech.speakExact(var0, var10, "радость", 9, null, var9 != null ? var9.getEyePosition() : null);
+         if (var1.getServer() != null) {
             UUID var11 = BoryaMultiplayerHelper.getOwnerUuid(var0);
-            class_3222 var12 = var11 != null ? var1.method_8503().method_3760().method_14602(var11) : null;
-            if (var12 != null && !var12.method_14239() && (var12.method_37908() != var1 || var12.method_5858(var0) > 576.0)) {
-               var12.method_43496(class_2561.method_43470("§6✦ §eБоря §8» §aсам пришёл в себя и снова на лапах!"));
+            ServerPlayer var12 = var11 != null ? var1.getServer().method_3760().getPlayer(var11) : null;
+            if (var12 != null && !var12.hasDisconnected() && (var12.level() != var1 || var12.distanceToSqr(var0) > 576.0)) {
+               var12.sendSystemMessage(Component.literal("§6✦ §eБоря §8» §aсам пришёл в себя и снова на лапах!"));
             }
          }
       }
@@ -595,11 +595,11 @@ public final class BoryaCaveEscapeHelper {
          return false;
       }
 
-      if (!var0.method_6047().method_31574(class_1802.field_8288) && !var0.method_6079().method_31574(class_1802.field_8288)) {
-         class_1263 var1 = var0.bag();
+      if (!var0.getMainHandItem().is(Items.TOTEM_OF_UNDYING) && !var0.getOffhandItem().is(Items.TOTEM_OF_UNDYING)) {
+         Container var1 = var0.bag();
          if (var1 != null) {
-            for (int var2 = 0; var2 < var1.method_5439(); var2++) {
-               if (var1.method_5438(var2).method_31574(class_1802.field_8288)) {
+            for (int var2 = 0; var2 < var1.getContainerSize(); var2++) {
+               if (var1.getItem(var2).is(Items.TOTEM_OF_UNDYING)) {
                   return true;
                }
             }
@@ -616,35 +616,35 @@ public final class BoryaCaveEscapeHelper {
          return false;
       }
 
-      class_1799 var1 = var0.method_6079();
-      if (var1.method_31574(class_1802.field_8288)) {
-         var1.method_7934(1);
-         if (var1.method_7960()) {
-            var0.method_6122(class_1268.field_5810, class_1799.field_8037);
+      ItemStack var1 = var0.getOffhandItem();
+      if (var1.is(Items.TOTEM_OF_UNDYING)) {
+         var1.shrink(1);
+         if (var1.isEmpty()) {
+            var0.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
          }
 
          return true;
       } else {
-         class_1799 var2 = var0.method_6047();
-         if (var2.method_31574(class_1802.field_8288)) {
-            var2.method_7934(1);
-            if (var2.method_7960()) {
-               var0.method_6122(class_1268.field_5808, class_1799.field_8037);
+         ItemStack var2 = var0.getMainHandItem();
+         if (var2.is(Items.TOTEM_OF_UNDYING)) {
+            var2.shrink(1);
+            if (var2.isEmpty()) {
+               var0.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             }
 
             return true;
          } else {
-            class_1263 var3 = var0.bag();
+            Container var3 = var0.bag();
             if (var3 != null) {
-               for (int var4 = 0; var4 < var3.method_5439(); var4++) {
-                  class_1799 var5 = var3.method_5438(var4);
-                  if (var5.method_31574(class_1802.field_8288)) {
-                     var5.method_7934(1);
-                     if (var5.method_7960()) {
-                        var3.method_5447(var4, class_1799.field_8037);
+               for (int var4 = 0; var4 < var3.getContainerSize(); var4++) {
+                  ItemStack var5 = var3.getItem(var4);
+                  if (var5.is(Items.TOTEM_OF_UNDYING)) {
+                     var5.shrink(1);
+                     if (var5.isEmpty()) {
+                        var3.setItem(var4, ItemStack.EMPTY);
                      }
 
-                     var3.method_5431();
+                     var3.setChanged();
                      return true;
                   }
                }
@@ -658,31 +658,31 @@ public final class BoryaCaveEscapeHelper {
    public static void boostDownedReviveShortly(BoryaEntity var0) {
       if (var0 != null && var0.погиб()) {
          BoryaCaveEscapeHelper.DownedReviveState var1 = DOWNED_REVIVE.computeIfAbsent(
-            var0.method_5667(), var0x -> new BoryaCaveEscapeHelper.DownedReviveState()
+            var0.getUUID(), var0x -> new BoryaCaveEscapeHelper.DownedReviveState()
          );
          var1.progressTicks = Math.max(var1.progressTicks, var1.targetTicks - 60);
       }
    }
 
-   private static boolean isHoveringOverLava(class_3218 var0, class_2338 var1) {
-      if (var1 != null && var0.method_8477(var1)) {
-         if (var0.method_8316(var1).method_15767(class_3486.field_15518)) {
+   private static boolean isHoveringOverLava(ServerLevel var0, BlockPos var1) {
+      if (var1 != null && var0.isLoaded(var1)) {
+         if (var0.getFluidState(var1).is(FluidTags.LAVA)) {
             return true;
          }
 
-         class_2339 var2 = new class_2339(var1.method_10263(), var1.method_10264(), var1.method_10260());
+         MutableBlockPos var2 = new MutableBlockPos(var1.getX(), var1.getY(), var1.getZ());
 
          for (int var3 = 1; var3 <= 5; var3++) {
-            var2.method_33098(var1.method_10264() - var3);
-            if (var2.method_10264() <= var0.method_31607()) {
+            var2.setY(var1.getY() - var3);
+            if (var2.getY() <= var0.getMinY()) {
                return false;
             }
 
-            if (var0.method_8316(var2).method_15767(class_3486.field_15518)) {
+            if (var0.getFluidState(var2).is(FluidTags.LAVA)) {
                return true;
             }
 
-            if (!var0.method_8320(var2).method_26220(var0, var2).method_1110()) {
+            if (!var0.getBlockState(var2).getCollisionShape(var0, var2).isEmpty()) {
                return false;
             }
          }
@@ -693,29 +693,29 @@ public final class BoryaCaveEscapeHelper {
       }
    }
 
-   private static boolean isInLavaOrHazard(BoryaEntity var0, class_3218 var1) {
-      class_2338 var2 = var0.method_24515();
-      if (var2.method_10264() <= var1.method_31607()) {
+   private static boolean isInLavaOrHazard(BoryaEntity var0, ServerLevel var1) {
+      BlockPos var2 = var0.blockPosition();
+      if (var2.getY() <= var1.getMinY()) {
          return true;
-      } else if (var0.method_5771()) {
+      } else if (var0.isInLava()) {
          return true;
-      } else if (!var1.method_8477(var2)) {
+      } else if (!var1.isLoaded(var2)) {
          return false;
-      } else if (!var1.method_8316(var2).method_15767(class_3486.field_15518) && !var1.method_8316(var2.method_10074()).method_15767(class_3486.field_15518)) {
-         class_2680 var3 = var1.method_8320(var2);
-         class_2680 var4 = var1.method_8320(var2.method_10074());
-         return var3.method_27852(class_2246.field_10036) || var3.method_27852(class_2246.field_22089) || var4.method_27852(class_2246.field_10092);
+      } else if (!var1.getFluidState(var2).is(FluidTags.LAVA) && !var1.getFluidState(var2.below()).is(FluidTags.LAVA)) {
+         BlockState var3 = var1.getBlockState(var2);
+         BlockState var4 = var1.getBlockState(var2.below());
+         return var3.is(Blocks.FIRE) || var3.is(Blocks.SOUL_FIRE) || var4.is(Blocks.MAGMA_BLOCK);
       } else {
          return true;
       }
    }
 
-   private static void moveOutOfLavaHazard(BoryaEntity var0, class_3218 var1, boolean var2) {
-      class_2338 var3 = findDryShoreNear(var1, var0.method_24515(), 24);
+   private static void moveOutOfLavaHazard(BoryaEntity var0, ServerLevel var1, boolean var2) {
+      BlockPos var3 = findDryShoreNear(var1, var0.blockPosition(), 24);
       if (var3 == null) {
-         class_3222 var4 = resolveOwnerOrNearestInLevel(var0, var1, 160.0);
+         ServerPlayer var4 = resolveOwnerOrNearestInLevel(var0, var1, 160.0);
          if (var4 != null) {
-            var3 = findSafeStandNear(var1, var4.method_24515());
+            var3 = findSafeStandNear(var1, var4.blockPosition());
          }
       }
 
@@ -725,38 +725,38 @@ public final class BoryaCaveEscapeHelper {
          } catch (Throwable var5) {
          }
 
-         var0.method_5942().method_6340();
-         if (var0.method_5765()) {
-            var0.method_5848();
+         var0.getNavigation().stop();
+         if (var0.isPassenger()) {
+            var0.stopRiding();
          }
 
-         var0.method_5859(var3.method_10263() + 0.5, var3.method_10264() + 0.08, var3.method_10260() + 0.5);
-         var0.method_18799(class_243.field_1353);
-         var0.method_5646();
-         var0.field_6017 = 0.0F;
-         var1.method_14199(class_2398.field_11251, var3.method_10263() + 0.5, var3.method_10264() + 0.6, var3.method_10260() + 0.5, 12, 0.3, 0.3, 0.3, 0.02);
+         var0.teleportTo(var3.getX() + 0.5, var3.getY() + 0.08, var3.getZ() + 0.5);
+         var0.setDeltaMovement(Vec3.ZERO);
+         var0.clearFire();
+         var0.fallDistance = 0.0F;
+         var1.sendParticles(ParticleTypes.SMOKE, var3.getX() + 0.5, var3.getY() + 0.6, var3.getZ() + 0.5, 12, 0.3, 0.3, 0.3, 0.02);
          if (var2) {
             AddonSpeech.speakExact(var0, "Фух, еле выкарабкался из этой лавы! Больше близко к ней не подойду!", "страх", 16, null, null);
          }
       }
    }
 
-   private static class_2338 findDryShoreNear(class_3218 var0, class_2338 var1, int var2) {
-      class_2338 var3 = null;
+   private static BlockPos findDryShoreNear(ServerLevel var0, BlockPos var1, int var2) {
+      BlockPos var3 = null;
       double var4 = Double.MAX_VALUE;
-      class_2339 var6 = new class_2339();
+      MutableBlockPos var6 = new MutableBlockPos();
 
       for (int var7 = 1; var7 <= var2; var7++) {
          for (int var8 = -var7; var8 <= var7; var8++) {
             for (int var9 = -var7; var9 <= var7; var9++) {
                if (Math.abs(var8) == var7 || Math.abs(var9) == var7) {
                   for (int var10 = -2; var10 <= 6; var10++) {
-                     var6.method_10103(var1.method_10263() + var8, var1.method_10264() + var10, var1.method_10260() + var9);
-                     if (var6.method_10264() > var0.method_31607() + 1 && var0.method_8477(var6) && isDrySafeBlock(var0, var6)) {
-                        double var11 = var6.method_10262(var1);
+                     var6.set(var1.getX() + var8, var1.getY() + var10, var1.getZ() + var9);
+                     if (var6.getY() > var0.getMinY() + 1 && var0.isLoaded(var6) && isDrySafeBlock(var0, var6)) {
+                        double var11 = var6.distSqr(var1);
                         if (var11 < var4) {
                            var4 = var11;
-                           var3 = var6.method_10062();
+                           var3 = var6.immutable();
                         }
                      }
                   }
@@ -772,32 +772,32 @@ public final class BoryaCaveEscapeHelper {
       return null;
    }
 
-   private static boolean isDrySafeBlock(class_3218 var0, class_2338 var1) {
-      if (class_1937.field_25180.equals(var0.method_27983()) && var1.method_10264() >= 123) {
+   private static boolean isDrySafeBlock(ServerLevel var0, BlockPos var1) {
+      if (Level.NETHER.equals(var0.dimension()) && var1.getY() >= 123) {
          return false;
       }
 
-      if (var0.method_8316(var1).method_15769() && var0.method_8316(var1.method_10074()).method_15769() && var0.method_8316(var1.method_10084()).method_15769()
+      if (var0.getFluidState(var1).isEmpty() && var0.getFluidState(var1.below()).isEmpty() && var0.getFluidState(var1.above()).isEmpty()
          )
        {
-         class_2680 var2 = var0.method_8320(var1);
-         class_2680 var3 = var0.method_8320(var1.method_10084());
-         class_2680 var4 = var0.method_8320(var1.method_10074());
-         if (class_1937.field_25180.equals(var0.method_27983()) && var1.method_10264() >= 120 && var4.method_27852(class_2246.field_9987)) {
+         BlockState var2 = var0.getBlockState(var1);
+         BlockState var3 = var0.getBlockState(var1.above());
+         BlockState var4 = var0.getBlockState(var1.below());
+         if (Level.NETHER.equals(var0.dimension()) && var1.getY() >= 120 && var4.is(Blocks.BEDROCK)) {
             return false;
-         } else if (!var2.method_26220(var0, var1).method_1110() || !var3.method_26220(var0, var1.method_10084()).method_1110()) {
+         } else if (!var2.getCollisionShape(var0, var1).isEmpty() || !var3.getCollisionShape(var0, var1.above()).isEmpty()) {
             return false;
          } else {
-            return !var2.method_27852(class_2246.field_10036)
-                  && !var2.method_27852(class_2246.field_22089)
-                  && !var2.method_27852(class_2246.field_10164)
-                  && !var2.method_27852(class_2246.field_17350)
-                  && !var2.method_27852(class_2246.field_23860)
-               ? var4.method_26206(var0, var1.method_10074(), class_2350.field_11036)
-                  && !var4.method_27852(class_2246.field_10092)
-                  && !var4.method_27852(class_2246.field_10029)
-                  && !var4.method_27852(class_2246.field_17350)
-                  && !var4.method_27852(class_2246.field_23860)
+            return !var2.is(Blocks.FIRE)
+                  && !var2.is(Blocks.SOUL_FIRE)
+                  && !var2.is(Blocks.LAVA)
+                  && !var2.is(Blocks.CAMPFIRE)
+                  && !var2.is(Blocks.SOUL_CAMPFIRE)
+               ? var4.isFaceSturdy(var0, var1.below(), Direction.UP)
+                  && !var4.is(Blocks.MAGMA_BLOCK)
+                  && !var4.is(Blocks.CACTUS)
+                  && !var4.is(Blocks.CAMPFIRE)
+                  && !var4.is(Blocks.SOUL_CAMPFIRE)
                : false;
          }
       } else {
@@ -805,27 +805,27 @@ public final class BoryaCaveEscapeHelper {
       }
    }
 
-   public static void scheduleFairCallRescue(BoryaEntity var0, class_3218 var1, class_3222 var2) {
+   public static void scheduleFairCallRescue(BoryaEntity var0, ServerLevel var1, ServerPlayer var2) {
       if (var0 != null && var1 != null && var2 != null) {
-         if (!BoryaFollowHelper.isStayMode(var0) && !var0.method_5765() && !var0.method_6113() && !var0.погиб() && !var0.вОбмороке()) {
-            long var3 = var1.method_8510();
-            if (var3 >= RESCUE_COOLDOWN.getOrDefault(var0.method_5667(), 0L)) {
-               double var5 = var0.method_5858(var2);
-               double var7 = var2.method_23318() - var0.method_23318();
+         if (!BoryaFollowHelper.isStayMode(var0) && !var0.isPassenger() && !var0.isSleeping() && !var0.погиб() && !var0.вОбмороке()) {
+            long var3 = var1.getGameTime();
+            if (var3 >= RESCUE_COOLDOWN.getOrDefault(var0.getUUID(), 0L)) {
+               double var5 = var0.distanceToSqr(var2);
+               double var7 = var2.getY() - var0.getY();
                if (var5 >= 400.0 || var7 >= 8.0) {
-                  PENDING_CALL_RESCUE.put(var0.method_5667(), new BoryaCaveEscapeHelper.CallRescue(var2.method_5667(), var5, var3 + 100L));
+                  PENDING_CALL_RESCUE.put(var0.getUUID(), new BoryaCaveEscapeHelper.CallRescue(var2.getUUID(), var5, var3 + 100L));
                }
             }
          }
       }
    }
 
-   public static void tick(BoryaEntity var0, class_3218 var1) {
-      if (var0 != null && var1 != null && var0.method_5805() && !var0.погиб() && !var0.вОбмороке() && !var0.method_6113() && !var0.method_5765()) {
-         long var2 = var1.method_8510();
+   public static void tick(BoryaEntity var0, ServerLevel var1) {
+      if (var0 != null && var1 != null && var0.isAlive() && !var0.погиб() && !var0.вОбмороке() && !var0.isSleeping() && !var0.isPassenger()) {
+         long var2 = var1.getGameTime();
          tickLadderClimb(var0, var1, var2);
          tickPitEscape(var0, var1, var2);
-         UUID var4 = var0.method_5667();
+         UUID var4 = var0.getUUID();
          if (var2 >= NEXT_SURFACE_CHECK_TICK.getOrDefault(var4, 0L)) {
             NEXT_SURFACE_CHECK_TICK.put(var4, var2 + 20L);
             tickOffhandTorchAndCaveLighting(var0, var1, var2);
@@ -834,57 +834,57 @@ public final class BoryaCaveEscapeHelper {
       }
    }
 
-   private static void tickOffhandTorchAndCaveLighting(BoryaEntity var0, class_3218 var1, long var2) {
+   private static void tickOffhandTorchAndCaveLighting(BoryaEntity var0, ServerLevel var1, long var2) {
       if (MineProgress.взят("факел")) {
-         class_2338 var4 = var0.method_24515();
-         int var5 = var1.method_8314(class_1944.field_9282, var4);
-         int var6 = var1.method_8314(class_1944.field_9284, var4);
-         boolean var7 = var5 <= 5 && (var6 <= 4 || var1.method_23886());
-         boolean var8 = var6 >= 10 && !var1.method_23886();
-         class_1799 var9 = var0.method_6079();
-         if (var7 && var9.method_7960()) {
-            class_1799 var15 = takeOneTorchFromBag(var0, var1, var2);
-            if (!var15.method_7960()) {
-               var0.method_5673(class_1304.field_6171, var15);
-               var9 = var0.method_6079();
+         BlockPos var4 = var0.blockPosition();
+         int var5 = var1.getBrightness(LightLayer.BLOCK, var4);
+         int var6 = var1.getBrightness(LightLayer.SKY, var4);
+         boolean var7 = var5 <= 5 && (var6 <= 4 || var1.isDarkOutside());
+         boolean var8 = var6 >= 10 && !var1.isDarkOutside();
+         ItemStack var9 = var0.getOffhandItem();
+         if (var7 && var9.isEmpty()) {
+            ItemStack var15 = takeOneTorchFromBag(var0, var1, var2);
+            if (!var15.isEmpty()) {
+               var0.setItemSlot(EquipmentSlot.OFFHAND, var15);
+               var9 = var0.getOffhandItem();
             }
-         } else if (var8 && var9.method_31574(class_1802.field_8810)) {
-            class_1799 var10 = var9.method_7972();
-            class_1799 var11 = var0.stow(var10);
-            var0.method_5673(class_1304.field_6171, var11.method_7960() ? class_1799.field_8037 : var11);
-            var9 = var0.method_6079();
+         } else if (var8 && var9.is(Items.TORCH)) {
+            ItemStack var10 = var9.copy();
+            ItemStack var11 = var0.stow(var10);
+            var0.setItemSlot(EquipmentSlot.OFFHAND, var11.isEmpty() ? ItemStack.EMPTY : var11);
+            var9 = var0.getOffhandItem();
          }
 
          AddonBoryaState.Data var16 = AddonBoryaState.of(var0);
          if (var16 != null && var2 >= var16.nextMineTorchTick) {
-            if (var0.method_5968() == null && !var0.method_5799() && !CoreBugFixHooks.isPhase8ExclusiveActive(var0)) {
+            if (var0.getTarget() == null && !var0.isInWater() && !CoreBugFixHooks.isPhase8ExclusiveActive(var0)) {
                if (var5 <= 2 && var6 <= 4 && !hasTorchNearby(var1, var4, 6)) {
-                  class_2680[] var17 = new class_2680[1];
-                  class_2338 var12 = findTorchPlaceTarget(var1, var4, var17);
+                  BlockState[] var17 = new BlockState[1];
+                  BlockPos var12 = findTorchPlaceTarget(var1, var4, var17);
                   if (var12 != null && var17[0] != null) {
                      boolean var13 = false;
-                     if (var9.method_31574(class_1802.field_8810)) {
-                        var9.method_7934(1);
-                        if (var9.method_7960()) {
-                           var0.method_5673(class_1304.field_6171, class_1799.field_8037);
-                           class_1799 var14 = takeOneTorchFromBag(var0, var1, var2);
-                           if (!var14.method_7960()) {
-                              var0.method_5673(class_1304.field_6171, var14);
+                     if (var9.is(Items.TORCH)) {
+                        var9.shrink(1);
+                        if (var9.isEmpty()) {
+                           var0.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+                           ItemStack var14 = takeOneTorchFromBag(var0, var1, var2);
+                           if (!var14.isEmpty()) {
+                              var0.setItemSlot(EquipmentSlot.OFFHAND, var14);
                            }
                         }
 
                         var13 = true;
                      } else {
-                        class_1799 var18 = takeOneTorchFromBag(var0, var1, var2);
-                        if (!var18.method_7960()) {
+                        ItemStack var18 = takeOneTorchFromBag(var0, var1, var2);
+                        if (!var18.isEmpty()) {
                            var13 = true;
                         }
                      }
 
                      if (var13) {
-                        var1.method_8652(var12, var17[0], 3);
-                        var0.method_6104(class_1268.field_5810);
-                        var1.method_8396(null, var12, class_3417.field_14718, class_3419.field_15245, 0.72F, 1.05F);
+                        var1.setBlock(var12, var17[0], 3);
+                        var0.swing(InteractionHand.OFF_HAND);
+                        var1.playSound(null, var12, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.72F, 1.05F);
                         var16.nextMineTorchTick = var2 + 160L;
                      }
                   }
@@ -894,19 +894,19 @@ public final class BoryaCaveEscapeHelper {
       }
    }
 
-   private static class_2338 findTorchPlaceTarget(class_3218 var0, class_2338 var1, class_2680[] var2) {
-      if (var0.method_8320(var1).method_26215() && var0.method_8320(var1.method_10074()).method_26206(var0, var1.method_10074(), class_2350.field_11036)) {
-         var2[0] = class_2246.field_10336.method_9564();
+   private static BlockPos findTorchPlaceTarget(ServerLevel var0, BlockPos var1, BlockState[] var2) {
+      if (var0.getBlockState(var1).isAir() && var0.getBlockState(var1.below()).isFaceSturdy(var0, var1.below(), Direction.UP)) {
+         var2[0] = Blocks.TORCH.defaultBlockState();
          return var1;
       }
 
-      class_2338[] var3 = new class_2338[]{var1, var1.method_10084()};
+      BlockPos[] var3 = new BlockPos[]{var1, var1.above()};
 
-      for (class_2338 var7 : var3) {
-         if (var0.method_8320(var7).method_26215()) {
-            for (class_2350 var9 : class_2353.field_11062) {
-               class_2680 var10 = (class_2680)class_2246.field_10099.method_9564().method_11657(class_2555.field_11731, var9);
-               if (var10.method_26184(var0, var7)) {
+      for (BlockPos var7 : var3) {
+         if (var0.getBlockState(var7).isAir()) {
+            for (Direction var9 : Plane.HORIZONTAL) {
+               BlockState var10 = (BlockState)Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, var9);
+               if (var10.canSurvive(var0, var7)) {
                   var2[0] = var10;
                   return var7;
                }
@@ -917,57 +917,57 @@ public final class BoryaCaveEscapeHelper {
       return null;
    }
 
-   private static class_1799 takeOneTorchFromBag(BoryaEntity var0, class_3218 var1, long var2) {
+   private static ItemStack takeOneTorchFromBag(BoryaEntity var0, ServerLevel var1, long var2) {
       if (var0 == null) {
-         return class_1799.field_8037;
+         return ItemStack.EMPTY;
       } else {
-         class_1263 var4 = var0.bag();
-         class_1799 var5 = extractOneTorchFromContainer(var4);
-         if (!var5.method_7960()) {
+         Container var4 = var0.bag();
+         ItemStack var5 = extractOneTorchFromContainer(var4);
+         if (!var5.isEmpty()) {
             return var5;
          } else {
-            class_1799 var6 = tryCraftTorchesInBag(var0, var4);
-            if (!var6.method_7960()) {
+            ItemStack var6 = tryCraftTorchesInBag(var0, var4);
+            if (!var6.isEmpty()) {
                return var6;
-            } else if (var1 != null && var2 >= TORCH_CHEST_COOLDOWN.getOrDefault(var0.method_5667(), 0L)) {
-               TORCH_CHEST_COOLDOWN.put(var0.method_5667(), var2 + 200L);
+            } else if (var1 != null && var2 >= TORCH_CHEST_COOLDOWN.getOrDefault(var0.getUUID(), 0L)) {
+               TORCH_CHEST_COOLDOWN.put(var0.getUUID(), var2 + 200L);
                return tryRestockTorchesFromChests(var0, var1, var4);
             } else {
-               return class_1799.field_8037;
+               return ItemStack.EMPTY;
             }
          }
       }
    }
 
-   private static class_1799 extractOneTorchFromContainer(class_1263 var0) {
+   private static ItemStack extractOneTorchFromContainer(Container var0) {
       if (var0 == null) {
-         return class_1799.field_8037;
+         return ItemStack.EMPTY;
       }
 
-      for (int var1 = 0; var1 < var0.method_5439(); var1++) {
-         class_1799 var2 = var0.method_5438(var1);
-         if (!var2.method_7960() && var2.method_31574(class_1802.field_8810)) {
-            class_1799 var3 = var2.method_7971(1);
-            if (var2.method_7960()) {
-               var0.method_5447(var1, class_1799.field_8037);
+      for (int var1 = 0; var1 < var0.getContainerSize(); var1++) {
+         ItemStack var2 = var0.getItem(var1);
+         if (!var2.isEmpty() && var2.is(Items.TORCH)) {
+            ItemStack var3 = var2.split(1);
+            if (var2.isEmpty()) {
+               var0.setItem(var1, ItemStack.EMPTY);
             }
 
-            var0.method_5431();
+            var0.setChanged();
             return var3;
          }
       }
 
-      return class_1799.field_8037;
+      return ItemStack.EMPTY;
    }
 
-   private static int findSlotMatching(class_1263 var0, Predicate<class_1799> var1) {
+   private static int findSlotMatching(Container var0, Predicate<ItemStack> var1) {
       if (var0 == null) {
          return -1;
       }
 
-      for (int var2 = 0; var2 < var0.method_5439(); var2++) {
-         class_1799 var3 = var0.method_5438(var2);
-         if (!var3.method_7960() && var1.test(var3)) {
+      for (int var2 = 0; var2 < var0.getContainerSize(); var2++) {
+         ItemStack var3 = var0.getItem(var2);
+         if (!var3.isEmpty() && var1.test(var3)) {
             return var2;
          }
       }
@@ -975,32 +975,32 @@ public final class BoryaCaveEscapeHelper {
       return -1;
    }
 
-   private static class_1792 planksItemForLog(class_1799 var0) {
-      String var1 = class_7923.field_41178.method_10221(var0.method_7909()).method_12832();
+   private static Item planksItemForLog(ItemStack var0) {
+      String var1 = BuiltInRegistries.ITEM.getKey(var0.getItem()).getPath();
       if (var1.contains("spruce")) {
-         return class_1802.field_8113;
+         return Items.SPRUCE_PLANKS;
       } else if (var1.contains("birch")) {
-         return class_1802.field_8191;
+         return Items.BIRCH_PLANKS;
       } else if (var1.contains("jungle")) {
-         return class_1802.field_8842;
+         return Items.JUNGLE_PLANKS;
       } else if (var1.contains("acacia")) {
-         return class_1802.field_8651;
+         return Items.ACACIA_PLANKS;
       } else if (var1.contains("dark_oak")) {
-         return class_1802.field_8404;
+         return Items.DARK_OAK_PLANKS;
       } else if (var1.contains("mangrove")) {
-         return class_1802.field_37507;
+         return Items.MANGROVE_PLANKS;
       } else if (var1.contains("cherry")) {
-         return class_1802.field_42687;
+         return Items.CHERRY_PLANKS;
       } else if (var1.contains("crimson")) {
-         return class_1802.field_22031;
+         return Items.CRIMSON_PLANKS;
       } else if (var1.contains("warped")) {
-         return class_1802.field_22032;
+         return Items.WARPED_PLANKS;
       } else {
-         return var1.contains("bamboo") ? class_1802.field_40213 : class_1802.field_8118;
+         return var1.contains("bamboo") ? Items.BAMBOO_PLANKS : Items.OAK_PLANKS;
       }
    }
 
-   private static boolean canBagReceiveSticks(class_1263 var0, int var1) {
+   private static boolean canBagReceiveSticks(Container var0, int var1) {
       if (var1 > 0) {
          return true;
       }
@@ -1008,12 +1008,12 @@ public final class BoryaCaveEscapeHelper {
       int var2 = AddonBoryaState.mainBagLimit(var0);
 
       for (int var3 = 0; var3 < var2; var3++) {
-         class_1799 var4 = var0.method_5438(var3);
-         if (var4.method_7960()) {
+         ItemStack var4 = var0.getItem(var3);
+         if (var4.isEmpty()) {
             return true;
          }
 
-         if (var4.method_31574(class_1802.field_8600) && var4.method_7947() <= var4.method_7914() - 4) {
+         if (var4.is(Items.STICK) && var4.getCount() <= var4.getMaxStackSize() - 4) {
             return true;
          }
       }
@@ -1021,155 +1021,155 @@ public final class BoryaCaveEscapeHelper {
       return false;
    }
 
-   private static boolean ensureSticksInBag(BoryaEntity var0, class_1263 var1) {
-      if (findSlotMatching(var1, var0x -> var0x.method_31574(class_1802.field_8600)) >= 0) {
+   private static boolean ensureSticksInBag(BoryaEntity var0, Container var1) {
+      if (findSlotMatching(var1, var0x -> var0x.is(Items.STICK)) >= 0) {
          return true;
       }
 
-      int var2 = findSlotMatching(var1, var0x -> var0x.method_31573(class_3489.field_15537));
+      int var2 = findSlotMatching(var1, var0x -> var0x.is(ItemTags.PLANKS));
       if (var2 >= 0) {
-         class_1799 var3 = var1.method_5438(var2);
-         if (var3.method_7947() >= 2) {
-            if (!canBagReceiveSticks(var1, var3.method_7947() == 2 ? 1 : 0)) {
+         ItemStack var3 = var1.getItem(var2);
+         if (var3.getCount() >= 2) {
+            if (!canBagReceiveSticks(var1, var3.getCount() == 2 ? 1 : 0)) {
                return false;
             }
 
-            var3.method_7934(2);
-            if (var3.method_7960()) {
-               var1.method_5447(var2, class_1799.field_8037);
+            var3.shrink(2);
+            if (var3.isEmpty()) {
+               var1.setItem(var2, ItemStack.EMPTY);
             }
 
-            var1.method_5431();
-            AddonBoryaState.stowOrDrop(var0, new class_1799(class_1802.field_8600, 4));
+            var1.setChanged();
+            AddonBoryaState.stowOrDrop(var0, new ItemStack(Items.STICK, 4));
             return true;
          }
 
-         for (int var4 = var2 + 1; var4 < var1.method_5439(); var4++) {
-            class_1799 var5 = var1.method_5438(var4);
-            if (!var5.method_7960() && var5.method_31573(class_3489.field_15537)) {
-               int var6 = (var3.method_7947() == 1 ? 1 : 0) + (var5.method_7947() == 1 ? 1 : 0);
+         for (int var4 = var2 + 1; var4 < var1.getContainerSize(); var4++) {
+            ItemStack var5 = var1.getItem(var4);
+            if (!var5.isEmpty() && var5.is(ItemTags.PLANKS)) {
+               int var6 = (var3.getCount() == 1 ? 1 : 0) + (var5.getCount() == 1 ? 1 : 0);
                if (!canBagReceiveSticks(var1, var6)) {
                   return false;
                }
 
-               var3.method_7934(1);
-               if (var3.method_7960()) {
-                  var1.method_5447(var2, class_1799.field_8037);
+               var3.shrink(1);
+               if (var3.isEmpty()) {
+                  var1.setItem(var2, ItemStack.EMPTY);
                }
 
-               var5.method_7934(1);
-               if (var5.method_7960()) {
-                  var1.method_5447(var4, class_1799.field_8037);
+               var5.shrink(1);
+               if (var5.isEmpty()) {
+                  var1.setItem(var4, ItemStack.EMPTY);
                }
 
-               var1.method_5431();
-               AddonBoryaState.stowOrDrop(var0, new class_1799(class_1802.field_8600, 4));
+               var1.setChanged();
+               AddonBoryaState.stowOrDrop(var0, new ItemStack(Items.STICK, 4));
                return true;
             }
          }
       }
 
-      int var7 = findSlotMatching(var1, var0x -> var0x.method_31573(class_3489.field_15539));
+      int var7 = findSlotMatching(var1, var0x -> var0x.is(ItemTags.LOGS));
       if (var7 >= 0) {
-         class_1799 var8 = var1.method_5438(var7);
+         ItemStack var8 = var1.getItem(var7);
          if (!canBagReceiveSticks(var1, 0)) {
             return false;
          }
 
-         class_1799 var9 = var8.method_7971(1);
-         if (var8.method_7960()) {
-            var1.method_5447(var7, class_1799.field_8037);
+         ItemStack var9 = var8.split(1);
+         if (var8.isEmpty()) {
+            var1.setItem(var7, ItemStack.EMPTY);
          }
 
-         var1.method_5431();
-         class_1792 var10 = planksItemForLog(var9);
-         AddonBoryaState.stowOrDrop(var0, new class_1799(class_1802.field_8600, 4));
-         AddonBoryaState.stowOrDrop(var0, new class_1799(var10, 2));
+         var1.setChanged();
+         Item var10 = planksItemForLog(var9);
+         AddonBoryaState.stowOrDrop(var0, new ItemStack(Items.STICK, 4));
+         AddonBoryaState.stowOrDrop(var0, new ItemStack(var10, 2));
          return true;
       } else {
          return false;
       }
    }
 
-   private static class_1799 tryCraftTorchesInBag(BoryaEntity var0, class_1263 var1) {
+   private static ItemStack tryCraftTorchesInBag(BoryaEntity var0, Container var1) {
       if (var0 != null && var1 != null) {
-         int var2 = findSlotMatching(var1, var0x -> var0x.method_31574(class_1802.field_8713) || var0x.method_31574(class_1802.field_8665));
+         int var2 = findSlotMatching(var1, var0x -> var0x.is(Items.COAL) || var0x.is(Items.CHARCOAL));
          if (var2 < 0) {
-            return class_1799.field_8037;
+            return ItemStack.EMPTY;
          }
 
          if (!ensureSticksInBag(var0, var1)) {
-            return class_1799.field_8037;
+            return ItemStack.EMPTY;
          }
 
-         int var3 = findSlotMatching(var1, var0x -> var0x.method_31574(class_1802.field_8600));
-         var2 = findSlotMatching(var1, var0x -> var0x.method_31574(class_1802.field_8713) || var0x.method_31574(class_1802.field_8665));
+         int var3 = findSlotMatching(var1, var0x -> var0x.is(Items.STICK));
+         var2 = findSlotMatching(var1, var0x -> var0x.is(Items.COAL) || var0x.is(Items.CHARCOAL));
          if (var2 >= 0 && var3 >= 0) {
-            class_1799 var4 = var1.method_5438(var2);
-            var4.method_7934(1);
-            if (var4.method_7960()) {
-               var1.method_5447(var2, class_1799.field_8037);
+            ItemStack var4 = var1.getItem(var2);
+            var4.shrink(1);
+            if (var4.isEmpty()) {
+               var1.setItem(var2, ItemStack.EMPTY);
             }
 
-            class_1799 var5 = var1.method_5438(var3);
-            var5.method_7934(1);
-            if (var5.method_7960()) {
-               var1.method_5447(var3, class_1799.field_8037);
+            ItemStack var5 = var1.getItem(var3);
+            var5.shrink(1);
+            if (var5.isEmpty()) {
+               var1.setItem(var3, ItemStack.EMPTY);
             }
 
-            var1.method_5431();
-            AddonBoryaState.stowOrDrop(var0, new class_1799(class_1802.field_8810, 3));
-            return new class_1799(class_1802.field_8810, 1);
+            var1.setChanged();
+            AddonBoryaState.stowOrDrop(var0, new ItemStack(Items.TORCH, 3));
+            return new ItemStack(Items.TORCH, 1);
          } else {
-            return class_1799.field_8037;
+            return ItemStack.EMPTY;
          }
       } else {
-         return class_1799.field_8037;
+         return ItemStack.EMPTY;
       }
    }
 
-   private static class_1799 tryRestockTorchesFromChests(BoryaEntity var0, class_3218 var1, class_1263 var2) {
-      List var3 = BoryaSmartChestHelper.scanChests(var1, var0.method_24515());
+   private static ItemStack tryRestockTorchesFromChests(BoryaEntity var0, ServerLevel var1, Container var2) {
+      List var3 = BoryaSmartChestHelper.scanChests(var1, var0.blockPosition());
       if (var3 != null && !var3.isEmpty()) {
-         var3.sort(Comparator.comparingDouble(var1x -> var1x.method_10262(var0.method_24515())));
+         var3.sort(Comparator.comparingDouble(var1x -> var1x.distSqr(var0.blockPosition())));
 
-         for (class_2338 var5 : var3) {
-            if (var5.method_10262(var0.method_24515()) > 100.0) {
+         for (BlockPos var5 : var3) {
+            if (var5.distSqr(var0.blockPosition()) > 100.0) {
                break;
             }
 
             if (!BoryaSmartChestHelper.isChestProtected(var1, var5)) {
-               class_1263 var6 = AddonBoryaState.resolveStorageContainer(var1, var5);
+               Container var6 = AddonBoryaState.resolveStorageContainer(var1, var5);
                if (var6 != null) {
-                  int var7 = pullItemsFromContainer(var6, var0x -> var0x.method_31574(class_1802.field_8810), 8, var0, true);
+                  int var7 = pullItemsFromContainer(var6, var0x -> var0x.is(Items.TORCH), 8, var0, true);
                   if (var7 > 0) {
-                     return new class_1799(class_1802.field_8810, 1);
+                     return new ItemStack(Items.TORCH, 1);
                   }
                }
             }
          }
 
-         boolean var9 = findSlotMatching(var2, var0x -> var0x.method_31574(class_1802.field_8713) || var0x.method_31574(class_1802.field_8665)) < 0;
+         boolean var9 = findSlotMatching(var2, var0x -> var0x.is(Items.COAL) || var0x.is(Items.CHARCOAL)) < 0;
          boolean var10 = findSlotMatching(
                var2,
-               var0x -> var0x.method_31574(class_1802.field_8600) || var0x.method_31573(class_3489.field_15537) || var0x.method_31573(class_3489.field_15539)
+               var0x -> var0x.is(Items.STICK) || var0x.is(ItemTags.PLANKS) || var0x.is(ItemTags.LOGS)
             )
             < 0;
          if (!var9 && !var10) {
-            return class_1799.field_8037;
+            return ItemStack.EMPTY;
          }
 
-         for (class_2338 var12 : var3) {
-            if (var12.method_10262(var0.method_24515()) > 100.0) {
+         for (BlockPos var12 : var3) {
+            if (var12.distSqr(var0.blockPosition()) > 100.0) {
                break;
             }
 
             if (!BoryaSmartChestHelper.isChestProtected(var1, var12)) {
-               class_1263 var8 = AddonBoryaState.resolveStorageContainer(var1, var12);
+               Container var8 = AddonBoryaState.resolveStorageContainer(var1, var12);
                if (var8 != null) {
                   if (var9
                      && pullItemsFromContainer(
-                           var8, var0x -> var0x.method_31574(class_1802.field_8713) || var0x.method_31574(class_1802.field_8665), 4, var0, false
+                           var8, var0x -> var0x.is(Items.COAL) || var0x.is(Items.CHARCOAL), 4, var0, false
                         )
                         > 0) {
                      var9 = false;
@@ -1177,7 +1177,7 @@ public final class BoryaCaveEscapeHelper {
 
                   if (var10
                      && pullItemsFromContainer(
-                           var8, var0x -> var0x.method_31574(class_1802.field_8600) || var0x.method_31573(class_3489.field_15537), 4, var0, false
+                           var8, var0x -> var0x.is(Items.STICK) || var0x.is(ItemTags.PLANKS), 4, var0, false
                         )
                         > 0) {
                      var10 = false;
@@ -1192,32 +1192,32 @@ public final class BoryaCaveEscapeHelper {
 
          return tryCraftTorchesInBag(var0, var2);
       } else {
-         return class_1799.field_8037;
+         return ItemStack.EMPTY;
       }
    }
 
-   private static int pullItemsFromContainer(class_1263 var0, Predicate<class_1799> var1, int var2, BoryaEntity var3, boolean var4) {
+   private static int pullItemsFromContainer(Container var0, Predicate<ItemStack> var1, int var2, BoryaEntity var3, boolean var4) {
       int var5 = 0;
       boolean var6 = false;
 
-      for (int var7 = 0; var7 < var0.method_5439() && var5 < var2; var7++) {
-         class_1799 var8 = var0.method_5438(var7);
-         if (!var8.method_7960() && var1.test(var8)) {
-            int var9 = Math.min(var2 - var5, var8.method_7947());
-            class_1799 var10 = var8.method_7971(var9);
-            if (var8.method_7960()) {
-               var0.method_5447(var7, class_1799.field_8037);
+      for (int var7 = 0; var7 < var0.getContainerSize() && var5 < var2; var7++) {
+         ItemStack var8 = var0.getItem(var7);
+         if (!var8.isEmpty() && var1.test(var8)) {
+            int var9 = Math.min(var2 - var5, var8.getCount());
+            ItemStack var10 = var8.split(var9);
+            if (var8.isEmpty()) {
+               var0.setItem(var7, ItemStack.EMPTY);
             }
 
-            var0.method_5431();
-            var5 += var10.method_7947();
-            if (var4 && !var6 && !var10.method_7960()) {
+            var0.setChanged();
+            var5 += var10.getCount();
+            if (var4 && !var6 && !var10.isEmpty()) {
                var6 = true;
-               var10.method_7934(1);
-               if (!var10.method_7960()) {
+               var10.shrink(1);
+               if (!var10.isEmpty()) {
                   AddonBoryaState.stowOrDrop(var3, var10);
                }
-            } else if (!var10.method_7960()) {
+            } else if (!var10.isEmpty()) {
                AddonBoryaState.stowOrDrop(var3, var10);
             }
          }
@@ -1226,20 +1226,20 @@ public final class BoryaCaveEscapeHelper {
       return var5;
    }
 
-   private static boolean hasTorchNearby(class_3218 var0, class_2338 var1, int var2) {
-      class_2339 var3 = new class_2339();
+   private static boolean hasTorchNearby(ServerLevel var0, BlockPos var1, int var2) {
+      MutableBlockPos var3 = new MutableBlockPos();
 
       for (int var4 = -var2; var4 <= var2; var4++) {
          for (int var5 = -2; var5 <= 2; var5++) {
             for (int var6 = -var2; var6 <= var2; var6++) {
-               var3.method_10103(var1.method_10263() + var4, var1.method_10264() + var5, var1.method_10260() + var6);
-               if (var0.method_8477(var3)) {
-                  class_2680 var7 = var0.method_8320(var3);
-                  if (var7.method_27852(class_2246.field_10336)
-                     || var7.method_27852(class_2246.field_10099)
-                     || var7.method_27852(class_2246.field_22092)
-                     || var7.method_27852(class_2246.field_22093)
-                     || var7.method_27852(class_2246.field_16541)) {
+               var3.set(var1.getX() + var4, var1.getY() + var5, var1.getZ() + var6);
+               if (var0.isLoaded(var3)) {
+                  BlockState var7 = var0.getBlockState(var3);
+                  if (var7.is(Blocks.TORCH)
+                     || var7.is(Blocks.WALL_TORCH)
+                     || var7.is(Blocks.SOUL_TORCH)
+                     || var7.is(Blocks.SOUL_WALL_TORCH)
+                     || var7.is(Blocks.LANTERN)) {
                      return true;
                   }
                }
@@ -1251,65 +1251,65 @@ public final class BoryaCaveEscapeHelper {
    }
 
    private static void releaseScaffoldCrouch(BoryaEntity var0) {
-      if (var0 != null && SCAFFOLD_DESCENDING.remove(var0.method_5667())) {
+      if (var0 != null && SCAFFOLD_DESCENDING.remove(var0.getUUID())) {
          try {
-            var0.method_5660(false);
+            var0.setShiftKeyDown(false);
          } catch (Throwable var2) {
          }
       }
    }
 
-   private static void tryOpenWoodenTrapdoor(class_3218 var0, class_2338 var1) {
-      if (var0.method_8477(var1)) {
-         class_2680 var2 = var0.method_8320(var1);
-         if (var2.method_26204() instanceof class_2533
-            && !var2.method_27852(class_2246.field_10453)
-            && !Boolean.TRUE.equals(var2.method_11654(class_2533.field_11631))) {
-            var0.method_8652(var1, (class_2680)var2.method_11657(class_2533.field_11631, true), 3);
-            var0.method_8396(null, var1, class_3417.field_14932, class_3419.field_15245, 0.7F, 1.0F);
+   private static void tryOpenWoodenTrapdoor(ServerLevel var0, BlockPos var1) {
+      if (var0.isLoaded(var1)) {
+         BlockState var2 = var0.getBlockState(var1);
+         if (var2.getBlock() instanceof TrapDoorBlock
+            && !var2.is(Blocks.IRON_TRAPDOOR)
+            && !Boolean.TRUE.equals(var2.getValue(TrapDoorBlock.OPEN))) {
+            var0.setBlock(var1, (BlockState)var2.setValue(TrapDoorBlock.OPEN, true), 3);
+            var0.playSound(null, var1, SoundEvents.WOODEN_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.7F, 1.0F);
          }
       }
    }
 
    public static void clearClimbGoal(BoryaEntity var0) {
       if (var0 != null) {
-         UUID var1 = var0.method_5667();
+         UUID var1 = var0.getUUID();
          ACTIVE_CLIMB_GOAL.remove(var1);
          CLIMB_PROGRESS.remove(var1);
          releaseScaffoldCrouch(var0);
       }
    }
 
-   public static boolean isAnyClimbable(class_2680 var0) {
+   public static boolean isAnyClimbable(BlockState var0) {
       return isLadderOrScaffold(var0) || isWildVine(var0);
    }
 
-   public static class_2338 findClimbApproachPos(class_3218 var0, class_2338 var1) {
+   public static BlockPos findClimbApproachPos(ServerLevel var0, BlockPos var1) {
       if (var0 != null && var1 != null) {
-         class_2338 var2 = var1.method_10062();
+         BlockPos var2 = var1.immutable();
 
          label58:
          for (int var3 = 0; var3 < 24; var3++) {
-            class_2338 var4 = var2.method_10074();
-            if (!var0.method_8477(var4)) {
+            BlockPos var4 = var2.below();
+            if (!var0.isLoaded(var4)) {
                break;
             }
 
-            class_2680 var5 = var0.method_8320(var4);
+            BlockState var5 = var0.getBlockState(var4);
             if (!isAnyClimbable(var5)) {
-               if (var5.method_26220(var0, var4).method_1110() && var0.method_8316(var4).method_15769()) {
-                  class_2338 var6 = var4;
+               if (var5.getCollisionShape(var0, var4).isEmpty() && var0.getFluidState(var4).isEmpty()) {
+                  BlockPos var6 = var4;
 
                   for (int var7 = 0; var7 < 3; var7++) {
-                     class_2338 var8 = var6.method_10074();
-                     if (!var0.method_8477(var8)) {
+                     BlockPos var8 = var6.below();
+                     if (!var0.isLoaded(var8)) {
                         break label58;
                      }
 
-                     if (var0.method_8320(var8).method_26206(var0, var8, class_2350.field_11036)
-                        && var0.method_8316(var6).method_15769()
-                        && var0.method_8320(var6).method_26220(var0, var6).method_1110()) {
-                        return var6.method_10062();
+                     if (var0.getBlockState(var8).isFaceSturdy(var0, var8, Direction.UP)
+                        && var0.getFluidState(var6).isEmpty()
+                        && var0.getBlockState(var6).getCollisionShape(var0, var6).isEmpty()) {
+                        return var6.immutable();
                      }
 
                      var6 = var8;
@@ -1321,59 +1321,59 @@ public final class BoryaCaveEscapeHelper {
             var2 = var4;
          }
 
-         if (var0.method_8320(var2.method_10074()).method_26206(var0, var2.method_10074(), class_2350.field_11036) && var0.method_8316(var2).method_15769()) {
-            return var2.method_10062();
+         if (var0.getBlockState(var2.below()).isFaceSturdy(var0, var2.below(), Direction.UP) && var0.getFluidState(var2).isEmpty()) {
+            return var2.immutable();
          }
 
-         class_2338 var9 = findNearestNonVineFloor(var0, var2);
-         return var9 != null ? var9 : var2.method_10062();
+         BlockPos var9 = findNearestNonVineFloor(var0, var2);
+         return var9 != null ? var9 : var2.immutable();
       } else {
          return var1;
       }
    }
 
-   public static void setExplicitClimbGoal(BoryaEntity var0, class_3218 var1, class_2338 var2, long var3) {
+   public static void setExplicitClimbGoal(BoryaEntity var0, ServerLevel var1, BlockPos var2, long var3) {
       if (var0 != null && var1 != null && var2 != null) {
-         UUID var5 = var0.method_5667();
-         long var6 = var1.method_8510();
+         UUID var5 = var0.getUUID();
+         long var6 = var1.getGameTime();
          LADDER_EXIT_COOLDOWN.remove(var5);
          CLIMB_PROGRESS.remove(var5);
-         class_2680 var8 = var1.method_8320(var2);
+         BlockState var8 = var1.getBlockState(var2);
          if (!isAnyClimbable(var8)) {
-            class_2338 var13 = var2.method_10084();
+            BlockPos var13 = var2.above();
             ACTIVE_CLIMB_GOAL.put(
-               var5, new BoryaCaveEscapeHelper.ClimbGoal(var13.method_10263() + 0.5, var13.method_10264(), var13.method_10260() + 0.5, var6 + var3, true, null)
+               var5, new BoryaCaveEscapeHelper.ClimbGoal(var13.getX() + 0.5, var13.getY(), var13.getZ() + 0.5, var6 + var3, true, null)
             );
          } else {
-            if (var2.method_10264() >= var0.method_31478() - 1) {
-               class_2338 var9 = var2.method_10062();
+            if (var2.getY() >= var0.getBlockY() - 1) {
+               BlockPos var9 = var2.immutable();
 
                for (int var10 = 0; var10 < 24; var10++) {
-                  class_2338 var11 = var9.method_10084();
-                  if (!var1.method_8477(var11) || !isAnyClimbable(var1.method_8320(var11))) {
+                  BlockPos var11 = var9.above();
+                  if (!var1.isLoaded(var11) || !isAnyClimbable(var1.getBlockState(var11))) {
                      break;
                   }
 
                   var9 = var11;
                }
 
-               class_2338 var14 = findBestTopLedge(var1, var9, var9.method_10263() + 0.5, var9.method_10260() + 0.5);
+               BlockPos var14 = findBestTopLedge(var1, var9, var9.getX() + 0.5, var9.getZ() + 0.5);
                if (var14 != null) {
                   ACTIVE_CLIMB_GOAL.put(
                      var5,
-                     new BoryaCaveEscapeHelper.ClimbGoal(var14.method_10263() + 0.5, var14.method_10264(), var14.method_10260() + 0.5, var6 + var3, true, var9)
+                     new BoryaCaveEscapeHelper.ClimbGoal(var14.getX() + 0.5, var14.getY(), var14.getZ() + 0.5, var6 + var3, true, var9)
                   );
                } else {
-                  double var15 = Math.max(var2.method_10264() + 0.5, var9.method_10264());
+                  double var15 = Math.max(var2.getY() + 0.5, var9.getY());
                   ACTIVE_CLIMB_GOAL.put(
-                     var5, new BoryaCaveEscapeHelper.ClimbGoal(var9.method_10263() + 0.5, var15, var9.method_10260() + 0.5, var6 + var3, true, var9)
+                     var5, new BoryaCaveEscapeHelper.ClimbGoal(var9.getX() + 0.5, var15, var9.getZ() + 0.5, var6 + var3, true, var9)
                   );
                }
             } else {
                ACTIVE_CLIMB_GOAL.put(
                   var5,
                   new BoryaCaveEscapeHelper.ClimbGoal(
-                     var2.method_10263() + 0.5, var2.method_10264(), var2.method_10260() + 0.5, var6 + var3, true, var2.method_10062()
+                     var2.getX() + 0.5, var2.getY(), var2.getZ() + 0.5, var6 + var3, true, var2.immutable()
                   )
                );
             }
@@ -1381,48 +1381,48 @@ public final class BoryaCaveEscapeHelper {
       }
    }
 
-   private static void alignFacingToClimbable(BoryaEntity var0, class_2680 var1) {
+   private static void alignFacingToClimbable(BoryaEntity var0, BlockState var1) {
       if (var1 != null) {
-         if (var1.method_27852(class_2246.field_9983) && var1.method_28498(class_2399.field_11253)) {
-            class_2350 var4 = ((class_2350)var1.method_11654(class_2399.field_11253)).method_10153();
-            float var5 = var4.method_10144();
-            var0.method_36456(var5);
-            var0.field_6283 = var5;
-            var0.method_5847(var5);
+         if (var1.is(Blocks.LADDER) && var1.hasProperty(LadderBlock.FACING)) {
+            Direction var4 = ((Direction)var1.getValue(LadderBlock.FACING)).getOpposite();
+            float var5 = var4.toYRot();
+            var0.setYRot(var5);
+            var0.yBodyRot = var5;
+            var0.setYHeadRot(var5);
          } else {
-            if (var1.method_27852(class_2246.field_10597)) {
-               class_2350 var2 = null;
-               if (var1.method_28498(class_2541.field_11706) && Boolean.TRUE.equals(var1.method_11654(class_2541.field_11706))) {
-                  var2 = class_2350.field_11043;
-               } else if (var1.method_28498(class_2541.field_11699) && Boolean.TRUE.equals(var1.method_11654(class_2541.field_11699))) {
-                  var2 = class_2350.field_11035;
-               } else if (var1.method_28498(class_2541.field_11702) && Boolean.TRUE.equals(var1.method_11654(class_2541.field_11702))) {
-                  var2 = class_2350.field_11034;
-               } else if (var1.method_28498(class_2541.field_11696) && Boolean.TRUE.equals(var1.method_11654(class_2541.field_11696))) {
-                  var2 = class_2350.field_11039;
+            if (var1.is(Blocks.VINE)) {
+               Direction var2 = null;
+               if (var1.hasProperty(VineBlock.NORTH) && Boolean.TRUE.equals(var1.getValue(VineBlock.NORTH))) {
+                  var2 = Direction.NORTH;
+               } else if (var1.hasProperty(VineBlock.SOUTH) && Boolean.TRUE.equals(var1.getValue(VineBlock.SOUTH))) {
+                  var2 = Direction.SOUTH;
+               } else if (var1.hasProperty(VineBlock.EAST) && Boolean.TRUE.equals(var1.getValue(VineBlock.EAST))) {
+                  var2 = Direction.EAST;
+               } else if (var1.hasProperty(VineBlock.WEST) && Boolean.TRUE.equals(var1.getValue(VineBlock.WEST))) {
+                  var2 = Direction.WEST;
                }
 
                if (var2 != null) {
-                  float var3 = var2.method_10144();
-                  var0.method_36456(var3);
-                  var0.field_6283 = var3;
-                  var0.method_5847(var3);
+                  float var3 = var2.toYRot();
+                  var0.setYRot(var3);
+                  var0.yBodyRot = var3;
+                  var0.setYHeadRot(var3);
                }
             }
          }
       }
    }
 
-   private static void tickLadderClimb(BoryaEntity var0, class_3218 var1, long var2) {
-      UUID var4 = var0.method_5667();
-      if (!BoryaFollowHelper.isStayMode(var0) && var0.method_5968() == null && !var0.method_6113() && !var0.method_5765()) {
+   private static void tickLadderClimb(BoryaEntity var0, ServerLevel var1, long var2) {
+      UUID var4 = var0.getUUID();
+      if (!BoryaFollowHelper.isStayMode(var0) && var0.getTarget() == null && !var0.isSleeping() && !var0.isPassenger()) {
          if (var2 < LADDER_EXIT_COOLDOWN.getOrDefault(var4, 0L)) {
             ACTIVE_CLIMB_GOAL.remove(var4);
-            var0.method_6100(false);
+            var0.setJumping(false);
             releaseScaffoldCrouch(var0);
          } else if (CoreBugFixHooks.isPhase8ExclusiveActive(var0) && !BoryaPortalAndSleepHelper.isSleepActive(var0)) {
             ACTIVE_CLIMB_GOAL.remove(var4);
-            var0.method_6100(false);
+            var0.setJumping(false);
             releaseScaffoldCrouch(var0);
          } else {
             boolean var5 = BoryaFollowHelper.isFollowingPlayer(var0) || PENDING_CALL_RESCUE.containsKey(var4);
@@ -1433,13 +1433,13 @@ public final class BoryaCaveEscapeHelper {
                var7 = null;
             }
 
-            class_243 var8 = GhastAndCommandFixes.getComeHereSpotTarget(var0);
-            class_243 var9 = BoryaPingHelper.getActivePingTargetVec(var0, var1);
+            Vec3 var8 = GhastAndCommandFixes.getComeHereSpotTarget(var0);
+            Vec3 var9 = BoryaPingHelper.getActivePingTargetVec(var0, var1);
             boolean var10 = false;
             boolean var11 = false;
             boolean var12 = false;
             boolean var13 = false;
-            class_2338 var14 = null;
+            BlockPos var14 = null;
             double var15;
             double var17;
             double var19;
@@ -1453,29 +1453,29 @@ public final class BoryaCaveEscapeHelper {
             } else if (var8 != null) {
                var11 = true;
                var13 = true;
-               var15 = var8.field_1352;
-               var17 = var8.field_1351;
-               var19 = var8.field_1350;
+               var15 = var8.x;
+               var17 = var8.y;
+               var19 = var8.z;
             } else if (var9 != null) {
                var12 = true;
                var13 = true;
-               var15 = var9.field_1352;
-               var17 = var9.field_1351;
-               var19 = var9.field_1350;
+               var15 = var9.x;
+               var17 = var9.y;
+               var19 = var9.z;
             } else if (var5) {
-               class_3222 var69 = resolveOwnerOrNearestInLevel(var0, var1, 96.0);
+               ServerPlayer var69 = resolveOwnerOrNearestInLevel(var0, var1, 96.0);
                if (var69 == null) {
                   ACTIVE_CLIMB_GOAL.remove(var4);
                   releaseScaffoldCrouch(var0);
                   return;
                }
 
-               var15 = var69.method_23317();
-               var17 = var69.method_23318();
-               var19 = var69.method_23321();
-               boolean var72 = isWildVine(var1.method_8320(var0.method_24515())) || isWildVine(var1.method_8320(var0.method_24515().method_10084()));
-               double var74 = Math.hypot(var15 - var0.method_23317(), var19 - var0.method_23321());
-               var13 = var72 && var17 - var0.method_23318() >= 1.8 && var74 <= 4.5;
+               var15 = var69.getX();
+               var17 = var69.getY();
+               var19 = var69.getZ();
+               boolean var72 = isWildVine(var1.getBlockState(var0.blockPosition())) || isWildVine(var1.getBlockState(var0.blockPosition().above()));
+               double var74 = Math.hypot(var15 - var0.getX(), var19 - var0.getZ());
+               var13 = var72 && var17 - var0.getY() >= 1.8 && var74 <= 4.5;
                ACTIVE_CLIMB_GOAL.remove(var4);
             } else if (var6) {
                HomeMemory.Дом var68 = var0.дом() != null ? var0.дом().дом() : null;
@@ -1491,12 +1491,12 @@ public final class BoryaCaveEscapeHelper {
                var13 = false;
                ACTIVE_CLIMB_GOAL.remove(var4);
             } else {
-               class_2338 var21 = null;
+               BlockPos var21 = null;
 
                try {
-                  class_11 var22 = var0.method_5942().method_6345();
-                  if (var22 != null && !var22.method_46()) {
-                     var21 = var22.method_48();
+                  Path var22 = var0.getNavigation().getPath();
+                  if (var22 != null && !var22.isDone()) {
+                     var21 = var22.getTarget();
                   }
                } catch (Throwable var66) {
                }
@@ -1509,10 +1509,10 @@ public final class BoryaCaveEscapeHelper {
                }
 
                if (var21 != null) {
-                  var15 = var21.method_10263() + 0.5;
-                  var17 = var21.method_10264();
-                  var19 = var21.method_10260() + 0.5;
-                  var13 = var1.method_8477(var21) && isWildVine(var1.method_8320(var21));
+                  var15 = var21.getX() + 0.5;
+                  var17 = var21.getY();
+                  var19 = var21.getZ() + 0.5;
+                  var13 = var1.isLoaded(var21) && isWildVine(var1.getBlockState(var21));
                } else if (var7 != null) {
                   var15 = var7.x;
                   var17 = var7.y;
@@ -1520,40 +1520,40 @@ public final class BoryaCaveEscapeHelper {
                   var13 = var7.explicitVineAllowed;
                   var14 = var7.preferredColumn;
                } else {
-                  class_3222 var71 = resolveOwnerOrNearestInLevel(var0, var1, 18.0);
-                  class_2338 var23 = var0.method_24515();
-                  boolean var24 = isAnyClimbable(var1.method_8320(var23))
-                     || isAnyClimbable(var1.method_8320(var23.method_10084()))
-                     || isAnyClimbable(var1.method_8320(var23.method_10095()))
-                     || isAnyClimbable(var1.method_8320(var23.method_10072()))
-                     || isAnyClimbable(var1.method_8320(var23.method_10078()))
-                     || isAnyClimbable(var1.method_8320(var23.method_10067()));
+                  ServerPlayer var71 = resolveOwnerOrNearestInLevel(var0, var1, 18.0);
+                  BlockPos var23 = var0.blockPosition();
+                  boolean var24 = isAnyClimbable(var1.getBlockState(var23))
+                     || isAnyClimbable(var1.getBlockState(var23.above()))
+                     || isAnyClimbable(var1.getBlockState(var23.north()))
+                     || isAnyClimbable(var1.getBlockState(var23.south()))
+                     || isAnyClimbable(var1.getBlockState(var23.east()))
+                     || isAnyClimbable(var1.getBlockState(var23.west()));
                   if (var71 == null
                      || !var24
-                     || !(var71.method_23318() - var0.method_23318() >= 1.2)
-                     || !(Math.hypot(var71.method_23317() - var0.method_23317(), var71.method_23321() - var0.method_23321()) <= 14.0)) {
+                     || !(var71.getY() - var0.getY() >= 1.2)
+                     || !(Math.hypot(var71.getX() - var0.getX(), var71.getZ() - var0.getZ()) <= 14.0)) {
                      ACTIVE_CLIMB_GOAL.remove(var4);
                      releaseScaffoldCrouch(var0);
                      return;
                   }
 
-                  var15 = var71.method_23317();
-                  var17 = var71.method_23318();
-                  var19 = var71.method_23321();
-                  boolean var25 = isWildVine(var1.method_8320(var23)) || isWildVine(var1.method_8320(var23.method_10084()));
-                  var13 = var25 && var17 - var0.method_23318() >= 1.8 && Math.hypot(var15 - var0.method_23317(), var19 - var0.method_23321()) <= 4.5;
+                  var15 = var71.getX();
+                  var17 = var71.getY();
+                  var19 = var71.getZ();
+                  boolean var25 = isWildVine(var1.getBlockState(var23)) || isWildVine(var1.getBlockState(var23.above()));
+                  var13 = var25 && var17 - var0.getY() >= 1.8 && Math.hypot(var15 - var0.getX(), var19 - var0.getZ()) <= 4.5;
                }
             }
 
-            class_2338 var70 = var0.method_24515();
-            class_2680 var73 = var1.method_8320(var70);
-            class_2680 var75 = var1.method_8320(var70.method_10084());
-            class_2680 var76 = var1.method_8320(var70.method_10074());
-            double var77 = var17 - var0.method_23318();
-            double var27 = Math.hypot(var15 - var0.method_23317(), var19 - var0.method_23321());
+            BlockPos var70 = var0.blockPosition();
+            BlockState var73 = var1.getBlockState(var70);
+            BlockState var75 = var1.getBlockState(var70.above());
+            BlockState var76 = var1.getBlockState(var70.below());
+            double var77 = var17 - var0.getY();
+            double var27 = Math.hypot(var15 - var0.getX(), var19 - var0.getZ());
             boolean var29 = var10 || var11 || var12;
             if (var10 && var27 <= 1.25 && Math.abs(var77) <= 0.85) {
-               if (!isAnyClimbable(var73) && var0.method_24828()) {
+               if (!isAnyClimbable(var73) && var0.onGround()) {
                   ACTIVE_CLIMB_GOAL.remove(var4);
                   CLIMB_PROGRESS.remove(var4);
                   releaseScaffoldCrouch(var0);
@@ -1561,47 +1561,47 @@ public final class BoryaCaveEscapeHelper {
                }
 
                if (isWildVine(var73) || isWildVine(var75)) {
-                  class_2338 var30 = isWildVine(var73) ? var70 : var70.method_10084();
-                  class_2338 var31 = findBestTopLedge(var1, var30, var15, var19);
+                  BlockPos var30 = isWildVine(var73) ? var70 : var70.above();
+                  BlockPos var31 = findBestTopLedge(var1, var30, var15, var19);
                   if (var31 == null) {
                      try {
                         var0.stop();
                      } catch (Throwable var59) {
                      }
 
-                     var0.method_5942().method_6340();
-                     alignFacingToClimbable(var0, var1.method_8320(var30));
-                     double var80 = var30.method_10263() + 0.5 - var0.method_23317();
-                     double var81 = var30.method_10260() + 0.5 - var0.method_23321();
-                     var0.method_18800(var80 * 0.18, 0.02, var81 * 0.18);
-                     var0.field_6017 = 0.0F;
-                     var0.field_6037 = true;
+                     var0.getNavigation().stop();
+                     alignFacingToClimbable(var0, var1.getBlockState(var30));
+                     double var80 = var30.getX() + 0.5 - var0.getX();
+                     double var81 = var30.getZ() + 0.5 - var0.getZ();
+                     var0.setDeltaMovement(var80 * 0.18, 0.02, var81 * 0.18);
+                     var0.fallDistance = 0.0F;
+                     var0.hurtMarked = true;
                      return;
                   }
                }
             }
 
             boolean var78 = isClimbable(var73, var13) || isClimbable(var75, var13);
-            boolean var79 = !var78 && isClimbable(var76, var13) && findBestTopLedge(var1, var70.method_10074(), var15, var19) != null;
-            boolean var32 = var73.method_27852(class_2246.field_16492)
-               || var75.method_27852(class_2246.field_16492)
-               || var1.method_8320(var70.method_10095()).method_27852(class_2246.field_16492)
-               || var1.method_8320(var70.method_10072()).method_27852(class_2246.field_16492)
-               || var1.method_8320(var70.method_10078()).method_27852(class_2246.field_16492)
-               || var1.method_8320(var70.method_10067()).method_27852(class_2246.field_16492);
-            boolean var33 = var73.method_27852(class_2246.field_9983)
-               || var75.method_27852(class_2246.field_9983)
-               || var76.method_27852(class_2246.field_9983)
-               || var1.method_8320(var70.method_10095()).method_27852(class_2246.field_9983)
-               || var1.method_8320(var70.method_10072()).method_27852(class_2246.field_9983)
-               || var1.method_8320(var70.method_10078()).method_27852(class_2246.field_9983)
-               || var1.method_8320(var70.method_10067()).method_27852(class_2246.field_9983);
+            boolean var79 = !var78 && isClimbable(var76, var13) && findBestTopLedge(var1, var70.below(), var15, var19) != null;
+            boolean var32 = var73.is(Blocks.SCAFFOLDING)
+               || var75.is(Blocks.SCAFFOLDING)
+               || var1.getBlockState(var70.north()).is(Blocks.SCAFFOLDING)
+               || var1.getBlockState(var70.south()).is(Blocks.SCAFFOLDING)
+               || var1.getBlockState(var70.east()).is(Blocks.SCAFFOLDING)
+               || var1.getBlockState(var70.west()).is(Blocks.SCAFFOLDING);
+            boolean var33 = var73.is(Blocks.LADDER)
+               || var75.is(Blocks.LADDER)
+               || var76.is(Blocks.LADDER)
+               || var1.getBlockState(var70.north()).is(Blocks.LADDER)
+               || var1.getBlockState(var70.south()).is(Blocks.LADDER)
+               || var1.getBlockState(var70.east()).is(Blocks.LADDER)
+               || var1.getBlockState(var70.west()).is(Blocks.LADDER);
             boolean var34;
             if (!var78 && !var79) {
                var34 = !var29 && !var32 && !var33 ? var77 >= 1.45 : var77 >= 0.7;
             } else {
-               class_2338 var35 = isClimbable(var73, var13) ? var70 : (isClimbable(var75, var13) ? var70.method_10084() : var70.method_10074());
-               var34 = var77 >= 0.2 || var77 >= -0.55 && (var79 || !isClimbable(var1.method_8320(var35.method_10084()), var13));
+               BlockPos var35 = isClimbable(var73, var13) ? var70 : (isClimbable(var75, var13) ? var70.above() : var70.below());
+               var34 = var77 >= 0.2 || var77 >= -0.55 && (var79 || !isClimbable(var1.getBlockState(var35.above()), var13));
             }
 
             boolean var82 = !var34 && (var29 ? var77 <= -1.35 : var77 <= -1.75);
@@ -1609,21 +1609,21 @@ public final class BoryaCaveEscapeHelper {
                if ((isWildVine(var73) || isWildVine(var75)) && !var10) {
                   ACTIVE_CLIMB_GOAL.remove(var4);
                   releaseScaffoldCrouch(var0);
-                  class_2338 var86 = findBestNonVineFloorToward(var1, var70, var15, var19);
+                  BlockPos var86 = findBestNonVineFloorToward(var1, var70, var15, var19);
                   if (var86 != null) {
-                     double var90 = var86.method_10263() + 0.5 - var0.method_23317();
-                     double var99 = var86.method_10260() + 0.5 - var0.method_23321();
+                     double var90 = var86.getX() + 0.5 - var0.getX();
+                     double var99 = var86.getZ() + 0.5 - var0.getZ();
                      double var109 = Math.max(0.25, Math.hypot(var90, var99));
-                     var0.method_5784(class_1313.field_6308, new class_243(var90 / var109 * 0.28, 0.08, var99 / var109 * 0.28));
-                     var0.method_18800(var90 / var109 * 0.3, 0.22, var99 / var109 * 0.3);
-                     var0.field_6037 = true;
+                     var0.move(MoverType.SELF, new Vec3(var90 / var109 * 0.28, 0.08, var99 / var109 * 0.28));
+                     var0.setDeltaMovement(var90 / var109 * 0.3, 0.22, var99 / var109 * 0.3);
+                     var0.hurtMarked = true;
                   } else {
-                     if (var73.method_27852(class_2246.field_10597)) {
-                        var1.method_8651(var70, false, var0);
+                     if (var73.is(Blocks.VINE)) {
+                        var1.destroyBlock(var70, false, var0);
                      }
 
-                     if (var75.method_27852(class_2246.field_10597)) {
-                        var1.method_8651(var70.method_10084(), false, var0);
+                     if (var75.is(Blocks.VINE)) {
+                        var1.destroyBlock(var70.above(), false, var0);
                      }
                   }
 
@@ -1633,54 +1633,54 @@ public final class BoryaCaveEscapeHelper {
                      ACTIVE_CLIMB_GOAL.remove(var4);
                   }
 
-                  var0.method_6100(false);
+                  var0.setJumping(false);
                   releaseScaffoldCrouch(var0);
                }
             } else if ((isWildVine(var73) || isWildVine(var75)) && !var13) {
                ACTIVE_CLIMB_GOAL.remove(var4);
                releaseScaffoldCrouch(var0);
-               class_2338 var85 = findBestNonVineFloorToward(var1, var70, var15, var19);
+               BlockPos var85 = findBestNonVineFloorToward(var1, var70, var15, var19);
                if (var85 != null) {
-                  double var89 = var85.method_10263() + 0.5 - var0.method_23317();
-                  double var98 = var85.method_10260() + 0.5 - var0.method_23321();
+                  double var89 = var85.getX() + 0.5 - var0.getX();
+                  double var98 = var85.getZ() + 0.5 - var0.getZ();
                   double var108 = Math.max(0.25, Math.hypot(var89, var98));
-                  var0.method_5784(class_1313.field_6308, new class_243(var89 / var108 * 0.28, 0.08, var98 / var108 * 0.28));
-                  var0.method_18800(var89 / var108 * 0.3, 0.22, var98 / var108 * 0.3);
-                  var0.field_6037 = true;
+                  var0.move(MoverType.SELF, new Vec3(var89 / var108 * 0.28, 0.08, var98 / var108 * 0.28));
+                  var0.setDeltaMovement(var89 / var108 * 0.3, 0.22, var98 / var108 * 0.3);
+                  var0.hurtMarked = true;
                } else {
-                  if (var73.method_27852(class_2246.field_10597)) {
-                     var1.method_8651(var70, false, var0);
+                  if (var73.is(Blocks.VINE)) {
+                     var1.destroyBlock(var70, false, var0);
                   }
 
-                  if (var75.method_27852(class_2246.field_10597)) {
-                     var1.method_8651(var70.method_10084(), false, var0);
+                  if (var75.is(Blocks.VINE)) {
+                     var1.destroyBlock(var70.above(), false, var0);
                   }
                }
 
                LADDER_EXIT_COOLDOWN.put(var4, var2 + 10L);
             } else if (var34 && (var78 || var79)) {
-               class_2338 var36 = isClimbable(var73, var13) ? var70 : (isClimbable(var75, var13) ? var70.method_10084() : var70.method_10074());
-               class_2680 var37 = var1.method_8320(var36);
-               boolean var38 = !var79 && isClimbable(var1.method_8320(var36.method_10084()), var13);
-               if (isClimbStalled(var4, var0.method_23318(), var2)) {
+               BlockPos var36 = isClimbable(var73, var13) ? var70 : (isClimbable(var75, var13) ? var70.above() : var70.below());
+               BlockState var37 = var1.getBlockState(var36);
+               boolean var38 = !var79 && isClimbable(var1.getBlockState(var36.above()), var13);
+               if (isClimbStalled(var4, var0.getY(), var2)) {
                   ACTIVE_CLIMB_GOAL.remove(var4);
                   releaseScaffoldCrouch(var0);
-                  class_2338 var94 = !var38 ? findBestTopLedge(var1, var36, var15, var19) : null;
+                  BlockPos var94 = !var38 ? findBestTopLedge(var1, var36, var15, var19) : null;
                   if (var94 != null) {
-                     var0.method_6100(false);
-                     var0.method_5859(var94.method_10263() + 0.5, var94.method_10264() + 0.05, var94.method_10260() + 0.5);
-                     var0.method_18800(0.0, 0.0, 0.0);
-                     var0.field_6017 = 0.0F;
-                     var0.field_6037 = true;
+                     var0.setJumping(false);
+                     var0.teleportTo(var94.getX() + 0.5, var94.getY() + 0.05, var94.getZ() + 0.5);
+                     var0.setDeltaMovement(0.0, 0.0, 0.0);
+                     var0.fallDistance = 0.0F;
+                     var0.hurtMarked = true;
                      LADDER_EXIT_COOLDOWN.put(var4, var2 + 26L);
                   } else {
-                     class_2338 var101 = findNearestNonVineFloor(var1, var70);
+                     BlockPos var101 = findNearestNonVineFloor(var1, var70);
                      if (var101 != null) {
-                        double var103 = var101.method_10263() + 0.5 - var0.method_23317();
-                        double var113 = var101.method_10260() + 0.5 - var0.method_23321();
+                        double var103 = var101.getX() + 0.5 - var0.getX();
+                        double var113 = var101.getZ() + 0.5 - var0.getZ();
                         double var45 = Math.max(0.25, Math.hypot(var103, var113));
-                        var0.method_18800(var103 / var45 * 0.28, 0.12, var113 / var45 * 0.28);
-                        var0.field_6037 = true;
+                        var0.setDeltaMovement(var103 / var45 * 0.28, 0.12, var113 / var45 * 0.28);
+                        var0.hurtMarked = true;
                      }
 
                      LADDER_EXIT_COOLDOWN.put(var4, var2 + 35L);
@@ -1696,41 +1696,41 @@ public final class BoryaCaveEscapeHelper {
                   } catch (Throwable var60) {
                   }
 
-                  var0.method_5942().method_6340();
-                  tryOpenWoodenTrapdoor(var1, var36.method_10084());
-                  tryOpenWoodenTrapdoor(var1, var36.method_10086(2));
+                  var0.getNavigation().stop();
+                  tryOpenWoodenTrapdoor(var1, var36.above());
+                  tryOpenWoodenTrapdoor(var1, var36.above(2));
                   alignFacingToClimbable(var0, var37);
                   if (!var38) {
-                     class_2338 var39 = findBestTopLedge(var1, var36, var15, var19);
+                     BlockPos var39 = findBestTopLedge(var1, var36, var15, var19);
                      if (var39 != null) {
-                        double var100 = var39.method_10263() + 0.5 - var0.method_23317();
-                        double var110 = var39.method_10260() + 0.5 - var0.method_23321();
+                        double var100 = var39.getX() + 0.5 - var0.getX();
+                        double var110 = var39.getZ() + 0.5 - var0.getZ();
                         double var115 = Math.hypot(var100, var110);
                         double var120 = Math.max(0.2, var115);
-                        double var48 = var36.method_10263() + 0.5 - var0.method_23317();
-                        double var50 = var36.method_10260() + 0.5 - var0.method_23321();
-                        var0.method_5660(false);
-                        var0.method_6100(true);
-                        var0.method_24830(false);
-                        var0.field_6007 = true;
-                        if (var0.method_23318() < var39.method_10264() - 0.06) {
-                           double var52 = Math.min(0.26, Math.max(0.14, var39.method_10264() + 0.08 - var0.method_23318()));
-                           boolean var54 = var0.method_23318() >= var39.method_10264() - 0.3;
+                        double var48 = var36.getX() + 0.5 - var0.getX();
+                        double var50 = var36.getZ() + 0.5 - var0.getZ();
+                        var0.setShiftKeyDown(false);
+                        var0.setJumping(true);
+                        var0.setOnGround(false);
+                        var0.hasImpulse = true;
+                        if (var0.getY() < var39.getY() - 0.06) {
+                           double var52 = Math.min(0.26, Math.max(0.14, var39.getY() + 0.08 - var0.getY()));
+                           boolean var54 = var0.getY() >= var39.getY() - 0.3;
                            double var55 = var54 ? var100 / var120 * 0.14 : var48 * 0.22;
                            double var57 = var54 ? var110 / var120 * 0.14 : var50 * 0.22;
-                           var0.method_5784(class_1313.field_6308, new class_243(var55, var52, var57));
-                           var0.method_18800(var55, 0.22, var57);
+                           var0.move(MoverType.SELF, new Vec3(var55, var52, var57));
+                           var0.setDeltaMovement(var55, 0.22, var57);
                         } else {
                            double var126 = Math.min(0.3, var115);
-                           var0.method_5784(class_1313.field_6308, new class_243(var100 / var120 * var126, 0.04, var110 / var120 * var126));
-                           var0.method_18800(var100 / var120 * 0.26, 0.08, var110 / var120 * 0.26);
+                           var0.move(MoverType.SELF, new Vec3(var100 / var120 * var126, 0.04, var110 / var120 * var126));
+                           var0.setDeltaMovement(var100 / var120 * 0.26, 0.08, var110 / var120 * 0.26);
                         }
 
-                        var0.field_6017 = 0.0F;
-                        var0.field_6037 = true;
-                        double var127 = Math.hypot(var39.method_10263() + 0.5 - var0.method_23317(), var39.method_10260() + 0.5 - var0.method_23321());
-                        if (var0.method_23318() >= var39.method_10264() - 0.1 && var127 <= 0.65) {
-                           var0.method_6100(false);
+                        var0.fallDistance = 0.0F;
+                        var0.hurtMarked = true;
+                        double var127 = Math.hypot(var39.getX() + 0.5 - var0.getX(), var39.getZ() + 0.5 - var0.getZ());
+                        if (var0.getY() >= var39.getY() - 0.1 && var127 <= 0.65) {
+                           var0.setJumping(false);
                            LADDER_EXIT_COOLDOWN.put(var4, var2 + 26L);
                            ACTIVE_CLIMB_GOAL.remove(var4);
                            CLIMB_PROGRESS.remove(var4);
@@ -1739,23 +1739,23 @@ public final class BoryaCaveEscapeHelper {
                         return;
                      }
 
-                     if (var37.method_27852(class_2246.field_16492)
-                        && var1.method_8320(var36.method_10084()).method_26220(var1, var36.method_10084()).method_1110()
-                        && var1.method_8320(var36.method_10086(2)).method_26220(var1, var36.method_10086(2)).method_1110()) {
-                        double var40 = var36.method_10263() + 0.5 - var0.method_23317();
-                        double var42 = var36.method_10260() + 0.5 - var0.method_23321();
-                        double var44 = var36.method_10264() + 1.04;
-                        double var46 = Math.min(0.26, Math.max(0.1, var44 - var0.method_23318()));
-                        var0.method_5660(false);
-                        var0.method_6100(true);
-                        var0.method_24830(false);
-                        var0.field_6007 = true;
-                        var0.method_5784(class_1313.field_6308, new class_243(var40 * 0.24, var46, var42 * 0.24));
-                        var0.method_18800(var40 * 0.18, 0.24, var42 * 0.18);
-                        var0.field_6017 = 0.0F;
-                        var0.field_6037 = true;
-                        if (var0.method_23318() >= var36.method_10264() + 0.96) {
-                           var0.method_6100(false);
+                     if (var37.is(Blocks.SCAFFOLDING)
+                        && var1.getBlockState(var36.above()).getCollisionShape(var1, var36.above()).isEmpty()
+                        && var1.getBlockState(var36.above(2)).getCollisionShape(var1, var36.above(2)).isEmpty()) {
+                        double var40 = var36.getX() + 0.5 - var0.getX();
+                        double var42 = var36.getZ() + 0.5 - var0.getZ();
+                        double var44 = var36.getY() + 1.04;
+                        double var46 = Math.min(0.26, Math.max(0.1, var44 - var0.getY()));
+                        var0.setShiftKeyDown(false);
+                        var0.setJumping(true);
+                        var0.setOnGround(false);
+                        var0.hasImpulse = true;
+                        var0.move(MoverType.SELF, new Vec3(var40 * 0.24, var46, var42 * 0.24));
+                        var0.setDeltaMovement(var40 * 0.18, 0.24, var42 * 0.18);
+                        var0.fallDistance = 0.0F;
+                        var0.hurtMarked = true;
+                        if (var0.getY() >= var36.getY() + 0.96) {
+                           var0.setJumping(false);
                            LADDER_EXIT_COOLDOWN.put(var4, var2 + 18L);
                            ACTIVE_CLIMB_GOAL.remove(var4);
                            CLIMB_PROGRESS.remove(var4);
@@ -1765,72 +1765,72 @@ public final class BoryaCaveEscapeHelper {
                      }
                   }
 
-                  double var93 = var36.method_10263() + 0.5 - var0.method_23317();
-                  double var41 = var36.method_10260() + 0.5 - var0.method_23321();
-                  boolean var43 = var37.method_27852(class_2246.field_16492) || var75.method_27852(class_2246.field_16492);
-                  var0.method_5660(false);
-                  var0.method_6100(true);
-                  var0.method_24830(false);
-                  var0.field_6007 = true;
+                  double var93 = var36.getX() + 0.5 - var0.getX();
+                  double var41 = var36.getZ() + 0.5 - var0.getZ();
+                  boolean var43 = var37.is(Blocks.SCAFFOLDING) || var75.is(Blocks.SCAFFOLDING);
+                  var0.setShiftKeyDown(false);
+                  var0.setJumping(true);
+                  var0.setOnGround(false);
+                  var0.hasImpulse = true;
                   if (var43) {
-                     var0.method_5993().method_6233();
-                     var0.method_5784(class_1313.field_6308, new class_243(var93 * 0.25, 0.26, var41 * 0.25));
-                     var0.method_18800(var93 * 0.24, 0.3, var41 * 0.24);
+                     var0.getJumpControl().jump();
+                     var0.move(MoverType.SELF, new Vec3(var93 * 0.25, 0.26, var41 * 0.25));
+                     var0.setDeltaMovement(var93 * 0.24, 0.3, var41 * 0.24);
                   } else {
-                     var0.method_5784(class_1313.field_6308, new class_243(var93 * 0.24, 0.22, var41 * 0.24));
-                     var0.method_18800(var93 * 0.18, 0.22, var41 * 0.18);
+                     var0.move(MoverType.SELF, new Vec3(var93 * 0.24, 0.22, var41 * 0.24));
+                     var0.setDeltaMovement(var93 * 0.18, 0.22, var41 * 0.18);
                   }
 
-                  var0.field_6017 = 0.0F;
-                  var0.field_6037 = true;
+                  var0.fallDistance = 0.0F;
+                  var0.hurtMarked = true;
                }
             } else if (!var82 || !isClimbable(var73, var13) && !isClimbable(var76, var13)) {
                releaseScaffoldCrouch(var0);
                boolean var84 = (var32 || var33) && var34 && var27 <= 14.0 && var77 >= 0.7;
                boolean var88 = (var29 || var5 || var6 || ACTIVE_CLIMB_GOAL.containsKey(var4) || var84)
                   && Math.abs(var77) >= (!var29 && !var32 && !var33 ? 1.5 : 0.7)
-                  && (var29 || var32 || var33 || var27 <= 24.0 || !var1.method_8311(var70.method_10084()));
+                  && (var29 || var32 || var33 || var27 <= 24.0 || !var1.canSeeSky(var70.above()));
                if (var88) {
                   boolean var92 = var10 || var29 && var13;
                   if (var34) {
-                     class_2338 var96 = findPreferredClimbBase(var1, var14, var70, var92);
+                     BlockPos var96 = findPreferredClimbBase(var1, var14, var70, var92);
                      if (var96 == null) {
                         var96 = findUpwardLadderBase(var1, var70, 2, var15, var19, var92, var29);
                      }
 
                      if (var96 != null
-                        && var96.method_10262(var70) <= 6.25
-                        && var96.method_10264() - var70.method_10264() >= -1
-                        && var96.method_10264() - var70.method_10264() <= 2) {
+                        && var96.distSqr(var70) <= 6.25
+                        && var96.getY() - var70.getY() >= -1
+                        && var96.getY() - var70.getY() <= 2) {
                         try {
                            var0.stop();
                         } catch (Throwable var62) {
                         }
 
-                        var0.method_5942().method_6340();
-                        class_2680 var102 = var1.method_8320(var96);
+                        var0.getNavigation().stop();
+                        BlockState var102 = var1.getBlockState(var96);
                         alignFacingToClimbable(var0, var102);
-                        var0.method_5660(false);
-                        double var107 = var96.method_10263() + 0.5 - var0.method_23317();
-                        double var114 = var96.method_10260() + 0.5 - var0.method_23321();
+                        var0.setShiftKeyDown(false);
+                        double var107 = var96.getX() + 0.5 - var0.getX();
+                        double var114 = var96.getZ() + 0.5 - var0.getZ();
                         double var119 = Math.max(0.2, Math.hypot(var107, var114));
-                        if ((var102.method_27852(class_2246.field_16492) || var102.method_27852(class_2246.field_9983) || isWildVine(var102))
-                           && var96.method_10264() <= var70.method_10264()) {
-                           var0.method_6100(false);
+                        if ((var102.is(Blocks.SCAFFOLDING) || var102.is(Blocks.LADDER) || isWildVine(var102))
+                           && var96.getY() <= var70.getY()) {
+                           var0.setJumping(false);
                            double var123 = Math.min(0.24, var119);
-                           var0.method_5784(class_1313.field_6308, new class_243(var107 / var119 * var123, 0.04, var114 / var119 * var123));
-                           var0.method_18800(var107 / var119 * 0.28, Math.max(0.04, var0.method_18798().field_1351), var114 / var119 * 0.28);
+                           var0.move(MoverType.SELF, new Vec3(var107 / var119 * var123, 0.04, var114 / var119 * var123));
+                           var0.setDeltaMovement(var107 / var119 * 0.28, Math.max(0.04, var0.getDeltaMovement().y), var114 / var119 * 0.28);
                         } else {
-                           var0.method_6100(true);
-                           var0.method_5993().method_6233();
-                           double var47 = var96.method_10264() > var70.method_10264() ? 0.42 : 0.26;
+                           var0.setJumping(true);
+                           var0.getJumpControl().jump();
+                           double var47 = var96.getY() > var70.getY() ? 0.42 : 0.26;
                            double var49 = Math.min(0.22, var119);
-                           var0.method_5784(class_1313.field_6308, new class_243(var107 / var119 * var49, 0.14, var114 / var119 * var49));
-                           var0.method_18800(var107 / var119 * 0.28, var47, var114 / var119 * 0.28);
+                           var0.move(MoverType.SELF, new Vec3(var107 / var119 * var49, 0.14, var114 / var119 * var49));
+                           var0.setDeltaMovement(var107 / var119 * 0.28, var47, var114 / var119 * 0.28);
                         }
 
-                        var0.field_6017 = 0.0F;
-                        var0.field_6037 = true;
+                        var0.fallDistance = 0.0F;
+                        var0.hurtMarked = true;
                         return;
                      }
                   }
@@ -1838,14 +1838,14 @@ public final class BoryaCaveEscapeHelper {
                   long var97 = var29 ? 6L : 10L;
                   if (var2 % var97 == 0L) {
                      if (var34) {
-                        class_2338 var105 = findPreferredClimbBase(var1, var14, var70, var92);
+                        BlockPos var105 = findPreferredClimbBase(var1, var14, var70, var92);
                         if (var105 == null) {
                            var105 = findUpwardLadderBase(var1, var70, 12, var15, var19, var92, var29);
                         }
 
                         if (var105 != null) {
-                           double var111 = Math.hypot(var105.method_10263() + 0.5 - var15, var105.method_10260() + 0.5 - var19);
-                           if (!var29 && var111 > var27 + 10.0 && var1.method_8311(var70.method_10084())) {
+                           double var111 = Math.hypot(var105.getX() + 0.5 - var15, var105.getZ() + 0.5 - var19);
+                           if (!var29 && var111 > var27 + 10.0 && var1.canSeeSky(var70.above())) {
                               return;
                            }
 
@@ -1853,33 +1853,33 @@ public final class BoryaCaveEscapeHelper {
                               ACTIVE_CLIMB_GOAL.put(var4, new BoryaCaveEscapeHelper.ClimbGoal(var15, var17, var19, var2 + 50L, var13, var14));
                            }
 
-                           if (var105.method_10262(var70) <= 6.25
-                              && var105.method_10264() - var70.method_10264() >= -1
-                              && var105.method_10264() - var70.method_10264() <= 2) {
+                           if (var105.distSqr(var70) <= 6.25
+                              && var105.getY() - var70.getY() >= -1
+                              && var105.getY() - var70.getY() <= 2) {
                               try {
                                  var0.stop();
                               } catch (Throwable var64) {
                               }
 
-                              var0.method_5942().method_6340();
-                              var0.method_5660(false);
-                              var0.method_6100(true);
-                              double var117 = var105.method_10263() + 0.5 - var0.method_23317();
-                              double var121 = var105.method_10260() + 0.5 - var0.method_23321();
+                              var0.getNavigation().stop();
+                              var0.setShiftKeyDown(false);
+                              var0.setJumping(true);
+                              double var117 = var105.getX() + 0.5 - var0.getX();
+                              double var121 = var105.getZ() + 0.5 - var0.getZ();
                               double var124 = Math.max(0.2, Math.hypot(var117, var121));
-                              double var125 = var105.method_10264() > var70.method_10264() ? 0.42 : 0.26;
-                              var0.method_18800(var117 / var124 * 0.28, var125, var121 / var124 * 0.28);
-                              var0.field_6037 = true;
+                              double var125 = var105.getY() > var70.getY() ? 0.42 : 0.26;
+                              var0.setDeltaMovement(var117 / var124 * 0.28, var125, var121 / var124 * 0.28);
+                              var0.hurtMarked = true;
                            } else {
-                              class_2338 var116 = findClimbApproachPos(var1, var105);
+                              BlockPos var116 = findClimbApproachPos(var1, var105);
                               CoreBugFixHooks.navigateToWorkTarget(var0, var1, var116 != null ? var116 : var105, 1.22);
                            }
                         }
                      } else if (var82) {
-                        class_2338 var106 = findDownwardLadderTop(var1, var70, 12, var15, var19, var92);
+                        BlockPos var106 = findDownwardLadderTop(var1, var70, 12, var15, var19, var92);
                         if (var106 != null) {
-                           double var112 = Math.hypot(var106.method_10263() + 0.5 - var15, var106.method_10260() + 0.5 - var19);
-                           if (!var29 && var112 > var27 + 10.0 && var1.method_8311(var70.method_10084())) {
+                           double var112 = Math.hypot(var106.getX() + 0.5 - var15, var106.getZ() + 0.5 - var19);
+                           if (!var29 && var112 > var27 + 10.0 && var1.canSeeSky(var70.above())) {
                               return;
                            }
 
@@ -1888,31 +1888,31 @@ public final class BoryaCaveEscapeHelper {
                            }
 
                            tryOpenWoodenTrapdoor(var1, var106);
-                           tryOpenWoodenTrapdoor(var1, var106.method_10084());
-                           if (var106.method_10262(var70) <= 4.0 && Math.abs(var106.method_10264() - (var70.method_10264() - 1)) <= 1) {
+                           tryOpenWoodenTrapdoor(var1, var106.above());
+                           if (var106.distSqr(var70) <= 4.0 && Math.abs(var106.getY() - (var70.getY() - 1)) <= 1) {
                               try {
                                  var0.stop();
                               } catch (Throwable var63) {
                               }
 
-                              var0.method_5942().method_6340();
-                              if (var1.method_8320(var106).method_27852(class_2246.field_16492)) {
-                                 var0.method_5660(true);
+                              var0.getNavigation().stop();
+                              if (var1.getBlockState(var106).is(Blocks.SCAFFOLDING)) {
+                                 var0.setShiftKeyDown(true);
                                  SCAFFOLD_DESCENDING.add(var4);
                               }
 
-                              double var118 = var106.method_10263() + 0.5 - var0.method_23317();
-                              double var122 = var106.method_10260() + 0.5 - var0.method_23321();
-                              var0.method_18800(var118 * 0.24, -0.16, var122 * 0.24);
-                              var0.field_6037 = true;
+                              double var118 = var106.getX() + 0.5 - var0.getX();
+                              double var122 = var106.getZ() + 0.5 - var0.getZ();
+                              var0.setDeltaMovement(var118 * 0.24, -0.16, var122 * 0.24);
+                              var0.hurtMarked = true;
                            } else {
-                              CoreBugFixHooks.navigateToWorkTarget(var0, var1, var106.method_10084(), 1.18);
+                              CoreBugFixHooks.navigateToWorkTarget(var0, var1, var106.above(), 1.18);
                            }
                         }
                      }
                   }
                }
-            } else if (isClimbStalled(var4, var0.method_23318(), var2)) {
+            } else if (isClimbStalled(var4, var0.getY(), var2)) {
                ACTIVE_CLIMB_GOAL.remove(var4);
                releaseScaffoldCrouch(var0);
                LADDER_EXIT_COOLDOWN.put(var4, var2 + 100L);
@@ -1926,25 +1926,25 @@ public final class BoryaCaveEscapeHelper {
                } catch (Throwable var61) {
                }
 
-               var0.method_5942().method_6340();
-               class_2338 var83 = isClimbable(var73, var13) ? var70 : var70.method_10074();
-               class_2680 var87 = var1.method_8320(var83);
+               var0.getNavigation().stop();
+               BlockPos var83 = isClimbable(var73, var13) ? var70 : var70.below();
+               BlockState var87 = var1.getBlockState(var83);
                tryOpenWoodenTrapdoor(var1, var70);
-               tryOpenWoodenTrapdoor(var1, var70.method_10074());
+               tryOpenWoodenTrapdoor(var1, var70.below());
                alignFacingToClimbable(var0, var87);
-               boolean var91 = var73.method_27852(class_2246.field_16492) || var76.method_27852(class_2246.field_16492);
+               boolean var91 = var73.is(Blocks.SCAFFOLDING) || var76.is(Blocks.SCAFFOLDING);
                if (var91) {
-                  var0.method_5660(true);
+                  var0.setShiftKeyDown(true);
                   SCAFFOLD_DESCENDING.add(var4);
                } else {
                   releaseScaffoldCrouch(var0);
                }
 
-               double var95 = var83.method_10263() + 0.5 - var0.method_23317();
-               double var104 = var83.method_10260() + 0.5 - var0.method_23321();
-               var0.method_18800(var95 * 0.22, -0.18, var104 * 0.22);
-               var0.field_6017 = 0.0F;
-               var0.field_6037 = true;
+               double var95 = var83.getX() + 0.5 - var0.getX();
+               double var104 = var83.getZ() + 0.5 - var0.getZ();
+               var0.setDeltaMovement(var95 * 0.22, -0.18, var104 * 0.22);
+               var0.fallDistance = 0.0F;
+               var0.hurtMarked = true;
             }
          }
       } else {
@@ -1953,35 +1953,35 @@ public final class BoryaCaveEscapeHelper {
       }
    }
 
-   private static boolean isBamboo(class_2680 var0) {
-      return var0 != null && (var0.method_27852(class_2246.field_10211) || var0.method_27852(class_2246.field_10108));
+   private static boolean isBamboo(BlockState var0) {
+      return var0 != null && (var0.is(Blocks.BAMBOO) || var0.is(Blocks.BAMBOO_SAPLING));
    }
 
-   private static boolean isNaturalWildBamboo(class_3218 var0, BoryaEntity var1, class_2338 var2) {
-      if (var0.method_8477(var2) && isBamboo(var0.method_8320(var2))) {
+   private static boolean isNaturalWildBamboo(ServerLevel var0, BoryaEntity var1, BlockPos var2) {
+      if (var0.isLoaded(var2) && isBamboo(var0.getBlockState(var2))) {
          if (TargetedMineLogic.isProtectedHouseBlock(var0, var1, var2, true)) {
             return false;
          }
 
-         class_2338 var3 = var2;
+         BlockPos var3 = var2;
 
          for (int var4 = 0; var4 < 16; var4++) {
-            class_2338 var5 = var3.method_10074();
-            if (!var0.method_8477(var5)) {
+            BlockPos var5 = var3.below();
+            if (!var0.isLoaded(var5)) {
                return false;
             }
 
-            class_2680 var6 = var0.method_8320(var5);
+            BlockState var6 = var0.getBlockState(var5);
             if (!isBamboo(var6)) {
-               return var6.method_26164(class_3481.field_29822)
-                  || var6.method_27852(class_2246.field_10219)
-                  || var6.method_27852(class_2246.field_10520)
-                  || var6.method_27852(class_2246.field_10253)
-                  || var6.method_27852(class_2246.field_10402)
-                  || var6.method_27852(class_2246.field_37576)
-                  || var6.method_27852(class_2246.field_10255)
-                  || var6.method_27852(class_2246.field_10102)
-                  || var6.method_27852(class_2246.field_10534);
+               return var6.is(BlockTags.DIRT)
+                  || var6.is(Blocks.GRASS_BLOCK)
+                  || var6.is(Blocks.PODZOL)
+                  || var6.is(Blocks.COARSE_DIRT)
+                  || var6.is(Blocks.MYCELIUM)
+                  || var6.is(Blocks.MUD)
+                  || var6.is(Blocks.GRAVEL)
+                  || var6.is(Blocks.SAND)
+                  || var6.is(Blocks.RED_SAND);
             }
 
             var3 = var5;
@@ -1993,23 +1993,23 @@ public final class BoryaCaveEscapeHelper {
       }
    }
 
-   private static boolean tickBambooNavigation(BoryaEntity var0, class_3218 var1, UUID var2, long var3) {
+   private static boolean tickBambooNavigation(BoryaEntity var0, ServerLevel var1, UUID var2, long var3) {
       if (!BoryaFollowHelper.isStayMode(var0)
-         && var0.method_5968() == null
-         && !var0.method_6113()
-         && !var0.method_5765()
+         && var0.getTarget() == null
+         && !var0.isSleeping()
+         && !var0.isPassenger()
          && !ElytraFlightHelper.isFlying(var0)
-         && !var0.method_5771()) {
-         class_2338 var5 = var0.method_24515();
-         if (!var1.method_8477(var5)) {
+         && !var0.isInLava()) {
+         BlockPos var5 = var0.blockPosition();
+         if (!var1.isLoaded(var5)) {
             return false;
          }
 
-         boolean var6 = isBamboo(var1.method_8320(var5)) || isBamboo(var1.method_8320(var5.method_10084()));
+         boolean var6 = isBamboo(var1.getBlockState(var5)) || isBamboo(var1.getBlockState(var5.above()));
          if (!var6) {
-            for (class_2350 var8 : class_2353.field_11062) {
-               class_2338 var9 = var5.method_10093(var8);
-               if (var1.method_8477(var9) && (isBamboo(var1.method_8320(var9)) || isBamboo(var1.method_8320(var9.method_10084())))) {
+            for (Direction var8 : Plane.HORIZONTAL) {
+               BlockPos var9 = var5.relative(var8);
+               if (var1.isLoaded(var9) && (isBamboo(var1.getBlockState(var9)) || isBamboo(var1.getBlockState(var9.above())))) {
                   var6 = true;
                   break;
                }
@@ -2021,10 +2021,10 @@ public final class BoryaCaveEscapeHelper {
             return false;
          }
 
-         class_3222 var11 = resolveOwnerOrNearestInLevel(var0, var1, 36.0);
+         ServerPlayer var11 = resolveOwnerOrNearestInLevel(var0, var1, 36.0);
          double var34;
          double var35;
-         if (var11 == null || !BoryaFollowHelper.isFollowingPlayer(var0) && !(var0.method_5858(var11) >= 9.0)) {
+         if (var11 == null || !BoryaFollowHelper.isFollowingPlayer(var0) && !(var0.distanceToSqr(var11) >= 9.0)) {
             if (!var0.вПутиДомой() || var0.дом() == null || var0.дом().дом() == null) {
                BAMBOO_STUCK_STATE.remove(var2);
                return false;
@@ -2034,45 +2034,45 @@ public final class BoryaCaveEscapeHelper {
             var34 = var12.x();
             var35 = var12.z();
          } else {
-            var34 = var11.method_23317();
-            var35 = var11.method_23321();
+            var34 = var11.getX();
+            var35 = var11.getZ();
          }
 
-         double var36 = var34 - var0.method_23317();
-         double var14 = var35 - var0.method_23321();
+         double var36 = var34 - var0.getX();
+         double var14 = var35 - var0.getZ();
          double var16 = Math.hypot(var36, var14);
          if (!(var16 < 2.2) && !(var16 > 40.0)) {
             double[] var18 = BAMBOO_STUCK_STATE.get(var2);
-            if (var18 != null && !(Math.hypot(var0.method_23317() - var18[0], var0.method_23321() - var18[1]) > 1.1) && var3 - (long)var18[2] <= 120L) {
+            if (var18 != null && !(Math.hypot(var0.getX() - var18[0], var0.getZ() - var18[1]) > 1.1) && var3 - (long)var18[2] <= 120L) {
                long var19 = var3 - (long)var18[2];
-               if (var19 < 10L && !var0.field_5976) {
+               if (var19 < 10L && !var0.horizontalCollision) {
                   return false;
                }
 
-               class_2338 var21 = null;
+               BlockPos var21 = null;
                double var22 = var16 + 0.8;
 
                for (int var24 = -2; var24 <= 2; var24++) {
                   for (int var25 = -2; var25 <= 2; var25++) {
                      if (var24 != 0 || var25 != 0) {
                         for (int var26 = 1; var26 >= -1; var26--) {
-                           class_2338 var27 = var5.method_10069(var24, var26, var25);
-                           if (var1.method_8477(var27)) {
-                              class_2680 var28 = var1.method_8320(var27);
-                              class_2680 var29 = var1.method_8320(var27.method_10084());
-                              class_2680 var30 = var1.method_8320(var27.method_10074());
+                           BlockPos var27 = var5.offset(var24, var26, var25);
+                           if (var1.isLoaded(var27)) {
+                              BlockState var28 = var1.getBlockState(var27);
+                              BlockState var29 = var1.getBlockState(var27.above());
+                              BlockState var30 = var1.getBlockState(var27.below());
                               if (!isBamboo(var28)
                                  && !isBamboo(var29)
                                  && !isBamboo(var30)
-                                 && var28.method_26220(var1, var27).method_1110()
-                                 && var29.method_26220(var1, var27.method_10084()).method_1110()
-                                 && !var30.method_26220(var1, var27.method_10074()).method_1110()
-                                 && var1.method_8316(var27).method_15769()
-                                 && var1.method_8316(var27.method_10074()).method_15769()) {
-                                 double var31 = Math.hypot(var27.method_10263() + 0.5 - var34, var27.method_10260() + 0.5 - var35);
+                                 && var28.getCollisionShape(var1, var27).isEmpty()
+                                 && var29.getCollisionShape(var1, var27.above()).isEmpty()
+                                 && !var30.getCollisionShape(var1, var27.below()).isEmpty()
+                                 && var1.getFluidState(var27).isEmpty()
+                                 && var1.getFluidState(var27.below()).isEmpty()) {
+                                 double var31 = Math.hypot(var27.getX() + 0.5 - var34, var27.getZ() + 0.5 - var35);
                                  if (var31 < var22) {
                                     var22 = var31;
-                                    var21 = var27.method_10062();
+                                    var21 = var27.immutable();
                                  }
                                  break;
                               }
@@ -2083,52 +2083,52 @@ public final class BoryaCaveEscapeHelper {
                }
 
                if (var21 != null && var19 < 18L) {
-                  double var38 = var21.method_10263() + 0.5 - var0.method_23317();
-                  double var41 = var21.method_10260() + 0.5 - var0.method_23321();
+                  double var38 = var21.getX() + 0.5 - var0.getX();
+                  double var41 = var21.getZ() + 0.5 - var0.getZ();
                   double var44 = Math.max(0.2, Math.hypot(var38, var41));
-                  double var47 = var21.method_10264() > var5.method_10264() && var0.method_24828() ? 0.42 : 0.04;
-                  var0.method_6100(false);
-                  var0.method_5784(class_1313.field_6308, new class_243(var38 / var44 * 0.32, var47 > 0.2 ? 0.16 : 0.02, var41 / var44 * 0.32));
-                  var0.method_18800(var38 / var44 * 0.26, var47, var41 / var44 * 0.26);
-                  var0.field_6037 = true;
-                  var0.method_5942().method_6337(var21.method_10263() + 0.5, var21.method_10264(), var21.method_10260() + 0.5, 1.22);
+                  double var47 = var21.getY() > var5.getY() && var0.onGround() ? 0.42 : 0.04;
+                  var0.setJumping(false);
+                  var0.move(MoverType.SELF, new Vec3(var38 / var44 * 0.32, var47 > 0.2 ? 0.16 : 0.02, var41 / var44 * 0.32));
+                  var0.setDeltaMovement(var38 / var44 * 0.26, var47, var41 / var44 * 0.26);
+                  var0.hurtMarked = true;
+                  var0.getNavigation().moveTo(var21.getX() + 0.5, var21.getY(), var21.getZ() + 0.5, 1.22);
                   PIT_ACTION_COOLDOWN.put(var2, var3 + 8L);
                   return true;
                }
 
-               class_2350 var37 = class_2350.method_10142(var36, 0.0, var14);
-               if (var37.method_10166().method_10178()) {
-                  var37 = class_2350.field_11043;
+               Direction var37 = Direction.getApproximateNearest(var36, 0.0, var14);
+               if (var37.getAxis().isVertical()) {
+                  var37 = Direction.NORTH;
                }
 
-               class_2338[] var39 = new class_2338[]{
+               BlockPos[] var39 = new BlockPos[]{
                   var5,
-                  var5.method_10084(),
-                  var5.method_10093(var37),
-                  var5.method_10093(var37).method_10084(),
-                  var5.method_10093(var37.method_10170()),
-                  var5.method_10093(var37.method_10160())
+                  var5.above(),
+                  var5.relative(var37),
+                  var5.relative(var37).above(),
+                  var5.relative(var37.getClockWise()),
+                  var5.relative(var37.getCounterClockWise())
                };
 
-               for (class_2338 var45 : var39) {
+               for (BlockPos var45 : var39) {
                   if (isNaturalWildBamboo(var1, var0, var45)) {
-                     var0.method_6104(class_1268.field_5808);
-                     var1.method_8651(var45, true, var0);
-                     var0.method_6100(false);
+                     var0.swing(InteractionHand.MAIN_HAND);
+                     var1.destroyBlock(var45, true, var0);
+                     var0.setJumping(false);
                      double var46 = var36 / var16;
                      double var32 = var14 / var16;
-                     var0.method_5784(class_1313.field_6308, new class_243(var46 * 0.28, 0.02, var32 * 0.28));
-                     var0.method_18800(var46 * 0.26, Math.max(0.02, var0.method_18798().field_1351), var32 * 0.26);
-                     var0.field_6037 = true;
+                     var0.move(MoverType.SELF, new Vec3(var46 * 0.28, 0.02, var32 * 0.28));
+                     var0.setDeltaMovement(var46 * 0.26, Math.max(0.02, var0.getDeltaMovement().y), var32 * 0.26);
+                     var0.hurtMarked = true;
                      PIT_ACTION_COOLDOWN.put(var2, var3 + 10L);
-                     BAMBOO_STUCK_STATE.put(var2, new double[]{var0.method_23317(), var0.method_23321(), var3});
+                     BAMBOO_STUCK_STATE.put(var2, new double[]{var0.getX(), var0.getZ(), var3});
                      return true;
                   }
                }
 
                return false;
             } else {
-               BAMBOO_STUCK_STATE.put(var2, new double[]{var0.method_23317(), var0.method_23321(), var3});
+               BAMBOO_STUCK_STATE.put(var2, new double[]{var0.getX(), var0.getZ(), var3});
                return false;
             }
          } else {
@@ -2141,61 +2141,61 @@ public final class BoryaCaveEscapeHelper {
       }
    }
 
-   private static boolean isFenceOrWall(class_2680 var0) {
-      return var0 != null && !var0.method_26215() && (var0.method_26164(class_3481.field_16584) || var0.method_26164(class_3481.field_15504));
+   private static boolean isFenceOrWall(BlockState var0) {
+      return var0 != null && !var0.isAir() && (var0.is(BlockTags.FENCES) || var0.is(BlockTags.WALLS));
    }
 
-   private static boolean isCarpetToppedFence(class_3218 var0, class_2338 var1) {
-      if (var0.method_8477(var1) && isFenceOrWall(var0.method_8320(var1))) {
-         class_2680 var2 = var0.method_8320(var1.method_10084());
-         class_2680 var3 = var0.method_8320(var1.method_10086(2));
-         return var2.method_26164(class_3481.field_15479)
-            && var3.method_26220(var0, var1.method_10086(2)).method_1110()
-            && var0.method_8316(var1.method_10086(2)).method_15769();
+   private static boolean isCarpetToppedFence(ServerLevel var0, BlockPos var1) {
+      if (var0.isLoaded(var1) && isFenceOrWall(var0.getBlockState(var1))) {
+         BlockState var2 = var0.getBlockState(var1.above());
+         BlockState var3 = var0.getBlockState(var1.above(2));
+         return var2.is(BlockTags.WOOL_CARPETS)
+            && var3.getCollisionShape(var0, var1.above(2)).isEmpty()
+            && var0.getFluidState(var1.above(2)).isEmpty();
       } else {
          return false;
       }
    }
 
-   private static boolean isSafeFenceLanding(class_3218 var0, class_2338 var1) {
-      if (var1 != null && var0.method_8477(var1)) {
-         class_2680 var2 = var0.method_8320(var1);
-         class_2680 var3 = var0.method_8320(var1.method_10084());
-         class_2680 var4 = var0.method_8320(var1.method_10074());
+   private static boolean isSafeFenceLanding(ServerLevel var0, BlockPos var1) {
+      if (var1 != null && var0.isLoaded(var1)) {
+         BlockState var2 = var0.getBlockState(var1);
+         BlockState var3 = var0.getBlockState(var1.above());
+         BlockState var4 = var0.getBlockState(var1.below());
          return !isFenceOrWall(var2) && !isFenceOrWall(var3)
-            ? var2.method_26220(var0, var1).method_1110()
-               && var3.method_26220(var0, var1.method_10084()).method_1110()
-               && var0.method_8316(var1).method_15769()
-               && var0.method_8316(var1.method_10074()).method_15769()
-               && !var4.method_26215()
-               && !var4.method_26220(var0, var1.method_10074()).method_1110()
-               && !var4.method_27852(class_2246.field_10092)
-               && !var4.method_27852(class_2246.field_17350)
-               && !var4.method_27852(class_2246.field_23860)
-               && !var4.method_27852(class_2246.field_10029)
+            ? var2.getCollisionShape(var0, var1).isEmpty()
+               && var3.getCollisionShape(var0, var1.above()).isEmpty()
+               && var0.getFluidState(var1).isEmpty()
+               && var0.getFluidState(var1.below()).isEmpty()
+               && !var4.isAir()
+               && !var4.getCollisionShape(var0, var1.below()).isEmpty()
+               && !var4.is(Blocks.MAGMA_BLOCK)
+               && !var4.is(Blocks.CAMPFIRE)
+               && !var4.is(Blocks.SOUL_CAMPFIRE)
+               && !var4.is(Blocks.CACTUS)
             : false;
       } else {
          return false;
       }
    }
 
-   private static class_2338 findFenceOutsideLanding(class_3218 var0, class_2338 var1, class_2338 var2, double var3, double var5) {
-      class_2338 var7 = null;
+   private static BlockPos findFenceOutsideLanding(ServerLevel var0, BlockPos var1, BlockPos var2, double var3, double var5) {
+      BlockPos var7 = null;
       double var8 = Double.MAX_VALUE;
 
-      for (class_2350 var11 : class_2353.field_11062) {
-         class_2338 var12 = var1.method_10093(var11);
+      for (Direction var11 : Plane.HORIZONTAL) {
+         BlockPos var12 = var1.relative(var11);
          if (!var12.equals(var2)) {
             for (int var13 = 0; var13 >= -1; var13--) {
-               class_2338 var14 = var12.method_10086(var13);
+               BlockPos var14 = var12.above(var13);
                if (isSafeFenceLanding(var0, var14)) {
-                  double var15 = (var14.method_10263() + 0.5 - var3) * (var14.method_10263() + 0.5 - var3)
-                     + (var14.method_10260() + 0.5 - var5) * (var14.method_10260() + 0.5 - var5);
-                  double var17 = (var2.method_10263() + 0.5 - var3) * (var2.method_10263() + 0.5 - var3)
-                     + (var2.method_10260() + 0.5 - var5) * (var2.method_10260() + 0.5 - var5);
+                  double var15 = (var14.getX() + 0.5 - var3) * (var14.getX() + 0.5 - var3)
+                     + (var14.getZ() + 0.5 - var5) * (var14.getZ() + 0.5 - var5);
+                  double var17 = (var2.getX() + 0.5 - var3) * (var2.getX() + 0.5 - var3)
+                     + (var2.getZ() + 0.5 - var5) * (var2.getZ() + 0.5 - var5);
                   if (var15 < var17 + 1.5 && var15 < var8) {
                      var8 = var15;
-                     var7 = var14.method_10062();
+                     var7 = var14.immutable();
                   }
                   break;
                }
@@ -2206,39 +2206,39 @@ public final class BoryaCaveEscapeHelper {
       return var7;
    }
 
-   private static class_2680 consumeOneCarpetFromBag(BoryaEntity var0) {
-      class_1263 var1 = var0.bag();
+   private static BlockState consumeOneCarpetFromBag(BoryaEntity var0) {
+      Container var1 = var0.bag();
       if (var1 == null) {
          return null;
       }
 
-      for (int var2 = 0; var2 < var1.method_5439(); var2++) {
-         class_1799 var3 = var1.method_5438(var2);
-         if (!var3.method_7960() && var3.method_31573(class_3489.field_15542) && var3.method_7909() instanceof class_1747 var4) {
-            var3.method_7934(1);
-            if (var3.method_7960()) {
-               var1.method_5447(var2, class_1799.field_8037);
+      for (int var2 = 0; var2 < var1.getContainerSize(); var2++) {
+         ItemStack var3 = var1.getItem(var2);
+         if (!var3.isEmpty() && var3.is(ItemTags.WOOL_CARPETS) && var3.getItem() instanceof BlockItem var4) {
+            var3.shrink(1);
+            if (var3.isEmpty()) {
+               var1.setItem(var2, ItemStack.EMPTY);
             }
 
-            var1.method_5431();
-            return var4.method_7711().method_9564();
+            var1.setChanged();
+            return var4.getBlock().defaultBlockState();
          }
       }
 
       return null;
    }
 
-   private static void tickFenceCleanup(BoryaEntity var0, class_3218 var1, UUID var2, long var3) {
+   private static void tickFenceCleanup(BoryaEntity var0, ServerLevel var1, UUID var2, long var3) {
       BoryaCaveEscapeHelper.TempFenceStep var5 = TEMP_FENCE_STEP.get(var2);
       if (var5 != null) {
-         double var6 = Math.hypot(var0.method_23317() - (var5.pos.method_10263() + 0.5), var0.method_23321() - (var5.pos.method_10260() + 0.5));
+         double var6 = Math.hypot(var0.getX() - (var5.pos.getX() + 0.5), var0.getZ() - (var5.pos.getZ() + 0.5));
          if (var6 >= 1.35 || var3 - var5.placedTick >= 36L) {
             TEMP_FENCE_STEP.remove(var2);
-            if (var1.method_8477(var5.pos) && var1.method_8320(var5.pos).method_27852(var5.state.method_26204())) {
-               var1.method_8652(var5.pos, class_2246.field_10124.method_9564(), 3);
-               var1.method_8396(null, var5.pos, var5.state.method_26231().method_10595(), class_3419.field_15245, 0.55F, 1.0F);
-               if (var5.refundStack != null && !var5.refundStack.method_7960()) {
-                  AddonBoryaState.stowOrDrop(var0, var5.refundStack.method_7972());
+            if (var1.isLoaded(var5.pos) && var1.getBlockState(var5.pos).is(var5.state.getBlock())) {
+               var1.setBlock(var5.pos, Blocks.AIR.defaultBlockState(), 3);
+               var1.playSound(null, var5.pos, var5.state.getSoundType().getBreakSound(), SoundSource.BLOCKS, 0.55F, 1.0F);
+               if (var5.refundStack != null && !var5.refundStack.isEmpty()) {
+                  AddonBoryaState.stowOrDrop(var0, var5.refundStack.copy());
                }
             }
          }
@@ -2246,29 +2246,29 @@ public final class BoryaCaveEscapeHelper {
 
       BoryaCaveEscapeHelper.PendingFenceRestore var9 = PENDING_FENCE_RESTORE.get(var2);
       if (var9 != null) {
-         double var7 = Math.hypot(var0.method_23317() - (var9.pos.method_10263() + 0.5), var0.method_23321() - (var9.pos.method_10260() + 0.5));
+         double var7 = Math.hypot(var0.getX() - (var9.pos.getX() + 0.5), var0.getZ() - (var9.pos.getZ() + 0.5));
          if (var7 >= 1.25 && var3 - var9.brokenTick >= 6L || var3 - var9.brokenTick >= 36L) {
             PENDING_FENCE_RESTORE.remove(var2);
-            if (var1.method_8477(var9.pos) && var1.method_8320(var9.pos).method_26215()) {
-               var1.method_8652(var9.pos, var9.state, 3);
-               var1.method_8396(null, var9.pos, var9.state.method_26231().method_10598(), class_3419.field_15245, 0.65F, 1.0F);
+            if (var1.isLoaded(var9.pos) && var1.getBlockState(var9.pos).isAir()) {
+               var1.setBlock(var9.pos, var9.state, 3);
+               var1.playSound(null, var9.pos, var9.state.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 0.65F, 1.0F);
             }
          }
       }
    }
 
-   private static boolean tickFencePenEscape(BoryaEntity var0, class_3218 var1, UUID var2, long var3) {
+   private static boolean tickFencePenEscape(BoryaEntity var0, ServerLevel var1, UUID var2, long var3) {
       tickFenceCleanup(var0, var1, var2, var3);
       if (!BoryaFollowHelper.isStayMode(var0)
-         && var0.method_5968() == null
-         && !var0.method_6113()
-         && !var0.method_5765()
+         && var0.getTarget() == null
+         && !var0.isSleeping()
+         && !var0.isPassenger()
          && !ElytraFlightHelper.isFlying(var0)
-         && !var0.method_5771()) {
-         class_3222 var9 = resolveOwnerOrNearestInLevel(var0, var1, 28.0);
+         && !var0.isInLava()) {
+         ServerPlayer var9 = resolveOwnerOrNearestInLevel(var0, var1, 28.0);
          double var5;
          double var7;
-         if (var9 == null || !BoryaFollowHelper.isFollowingPlayer(var0) && !(var0.method_5858(var9) >= 9.0)) {
+         if (var9 == null || !BoryaFollowHelper.isFollowingPlayer(var0) && !(var0.distanceToSqr(var9) >= 9.0)) {
             if (!var0.вПутиДомой() || var0.дом() == null || var0.дом().дом() == null) {
                FENCE_STUCK_STATE.remove(var2);
                return false;
@@ -2278,29 +2278,29 @@ public final class BoryaCaveEscapeHelper {
             var5 = var10.x();
             var7 = var10.z();
          } else {
-            var5 = var9.method_23317();
-            var7 = var9.method_23321();
+            var5 = var9.getX();
+            var7 = var9.getZ();
          }
 
-         double var34 = Math.hypot(var5 - var0.method_23317(), var7 - var0.method_23321());
+         double var34 = Math.hypot(var5 - var0.getX(), var7 - var0.getZ());
          if (!(var34 < 2.6) && !(var34 > 28.0)) {
-            class_2338 var12 = var0.method_24515();
-            class_2350 var13 = class_2350.method_10142(var5 - var0.method_23317(), 0.0, var7 - var0.method_23321());
-            if (var13.method_10166().method_10178()) {
-               var13 = class_2350.field_11043;
+            BlockPos var12 = var0.blockPosition();
+            Direction var13 = Direction.getApproximateNearest(var5 - var0.getX(), 0.0, var7 - var0.getZ());
+            if (var13.getAxis().isVertical()) {
+               var13 = Direction.NORTH;
             }
 
-            class_2338 var14 = null;
-            class_2338 var15 = null;
-            class_2350[] var16 = new class_2350[]{var13, var13.method_10170(), var13.method_10160(), var13.method_10153()};
+            BlockPos var14 = null;
+            BlockPos var15 = null;
+            Direction[] var16 = new Direction[]{var13, var13.getClockWise(), var13.getCounterClockWise(), var13.getOpposite()};
 
-            for (class_2350 var20 : var16) {
+            for (Direction var20 : var16) {
                for (int var21 = 1; var21 <= 2; var21++) {
-                  class_2338 var22 = var12.method_10079(var20, var21);
-                  if (var1.method_8477(var22) && isFenceOrWall(var1.method_8320(var22))) {
-                     class_2338 var23 = findFenceOutsideLanding(var1, var22, var12, var5, var7);
+                  BlockPos var22 = var12.relative(var20, var21);
+                  if (var1.isLoaded(var22) && isFenceOrWall(var1.getBlockState(var22))) {
+                     BlockPos var23 = findFenceOutsideLanding(var1, var22, var12, var5, var7);
                      if (var23 != null) {
-                        var14 = var22.method_10062();
+                        var14 = var22.immutable();
                         var15 = var23;
                         break;
                      }
@@ -2312,20 +2312,20 @@ public final class BoryaCaveEscapeHelper {
                }
             }
 
-            class_2338 var35 = null;
-            class_2338 var36 = null;
+            BlockPos var35 = null;
+            BlockPos var36 = null;
             double var37 = Double.MAX_VALUE;
 
             for (int var38 = -6; var38 <= 6; var38++) {
                for (int var40 = -6; var40 <= 6; var40++) {
-                  class_2338 var42 = var12.method_10069(var38, 0, var40);
+                  BlockPos var42 = var12.offset(var38, 0, var40);
                   if (isCarpetToppedFence(var1, var42)) {
-                     class_2338 var24 = findFenceOutsideLanding(var1, var42, var12, var5, var7);
+                     BlockPos var24 = findFenceOutsideLanding(var1, var42, var12, var5, var7);
                      if (var24 != null) {
-                        double var25 = var42.method_10262(var12);
+                        double var25 = var42.distSqr(var12);
                         if (var25 < var37) {
                            var37 = var25;
-                           var35 = var42.method_10062();
+                           var35 = var42.immutable();
                            var36 = var24;
                         }
                      }
@@ -2339,40 +2339,40 @@ public final class BoryaCaveEscapeHelper {
             }
 
             double[] var39 = FENCE_STUCK_STATE.get(var2);
-            if (var39 != null && !(Math.hypot(var0.method_23317() - var39[0], var0.method_23321() - var39[1]) > 1.05) && var3 - (long)var39[2] <= 140L) {
+            if (var39 != null && !(Math.hypot(var0.getX() - var39[0], var0.getZ() - var39[1]) > 1.05) && var3 - (long)var39[2] <= 140L) {
                long var41 = var3 - (long)var39[2];
                if (var35 != null && var41 >= 12L) {
-                  double var43 = Math.hypot(var0.method_23317() - (var35.method_10263() + 0.5), var0.method_23321() - (var35.method_10260() + 0.5));
+                  double var43 = Math.hypot(var0.getX() - (var35.getX() + 0.5), var0.getZ() - (var35.getZ() + 0.5));
                   if (var43 <= 2.1) {
-                     var0.method_5859(var36.method_10263() + 0.5, var36.method_10264() + 0.15, var36.method_10260() + 0.5);
-                     double var51 = var36.method_10263() + 0.5 - (var35.method_10263() + 0.5);
-                     double var54 = var36.method_10260() + 0.5 - (var35.method_10260() + 0.5);
-                     var0.method_18800(var51 * 0.22, 0.36, var54 * 0.22);
-                     var0.field_6037 = true;
-                     var0.field_6017 = 0.0F;
-                     var1.method_8396(null, var35, class_3417.field_15181, class_3419.field_15245, 0.7F, 1.1F);
+                     var0.teleportTo(var36.getX() + 0.5, var36.getY() + 0.15, var36.getZ() + 0.5);
+                     double var51 = var36.getX() + 0.5 - (var35.getX() + 0.5);
+                     double var54 = var36.getZ() + 0.5 - (var35.getZ() + 0.5);
+                     var0.setDeltaMovement(var51 * 0.22, 0.36, var54 * 0.22);
+                     var0.hurtMarked = true;
+                     var0.fallDistance = 0.0F;
+                     var1.playSound(null, var35, SoundEvents.WOOL_STEP, SoundSource.BLOCKS, 0.7F, 1.1F);
                      PIT_ACTION_COOLDOWN.put(var2, var3 + 18L);
                      FENCE_STUCK_STATE.remove(var2);
                      return true;
                   }
 
-                  var0.method_5942().method_6337(var35.method_10263() + 0.5, var35.method_10264(), var35.method_10260() + 0.5, 1.22);
+                  var0.getNavigation().moveTo(var35.getX() + 0.5, var35.getY(), var35.getZ() + 0.5, 1.22);
                }
 
                if (var41 >= 22L && var14 != null && var15 != null) {
                   for (int var44 = -6; var44 <= 6; var44++) {
                      for (int var47 = -6; var47 <= 6; var47++) {
-                        class_2338 var26 = var12.method_10069(var44, 0, var47);
-                        if (var1.method_8477(var26)) {
-                           class_2680 var27 = var1.method_8320(var26);
-                           if (var27.method_26204() instanceof class_2349) {
-                              if (var26.method_10262(var12) <= 6.0 && !(Boolean)var27.method_11654(class_2349.field_11026)) {
-                                 var1.method_8652(var26, (class_2680)var27.method_11657(class_2349.field_11026, true), 10);
-                                 var1.method_8396(null, var26, class_3417.field_14766, class_3419.field_15245, 0.7F, 1.0F);
-                                 var0.method_6104(class_1268.field_5808);
+                        BlockPos var26 = var12.offset(var44, 0, var47);
+                        if (var1.isLoaded(var26)) {
+                           BlockState var27 = var1.getBlockState(var26);
+                           if (var27.getBlock() instanceof FenceGateBlock) {
+                              if (var26.distSqr(var12) <= 6.0 && !(Boolean)var27.getValue(FenceGateBlock.OPEN)) {
+                                 var1.setBlock(var26, (BlockState)var27.setValue(FenceGateBlock.OPEN, true), 10);
+                                 var1.playSound(null, var26, SoundEvents.FENCE_GATE_OPEN, SoundSource.BLOCKS, 0.7F, 1.0F);
+                                 var0.swing(InteractionHand.MAIN_HAND);
                               }
 
-                              var0.method_5942().method_6337(var26.method_10263() + 0.5, var26.method_10264(), var26.method_10260() + 0.5, 1.22);
+                              var0.getNavigation().moveTo(var26.getX() + 0.5, var26.getY(), var26.getZ() + 0.5, 1.22);
                               PIT_ACTION_COOLDOWN.put(var2, var3 + 14L);
                               return true;
                            }
@@ -2380,49 +2380,49 @@ public final class BoryaCaveEscapeHelper {
                      }
                   }
 
-                  if (var1.method_8320(var14.method_10084()).method_26215()
-                     && var1.method_8320(var14.method_10086(2)).method_26220(var1, var14.method_10086(2)).method_1110()) {
-                     class_2680 var45 = consumeOneCarpetFromBag(var0);
+                  if (var1.getBlockState(var14.above()).isAir()
+                     && var1.getBlockState(var14.above(2)).getCollisionShape(var1, var14.above(2)).isEmpty()) {
+                     BlockState var45 = consumeOneCarpetFromBag(var0);
                      if (var45 != null) {
-                        var1.method_8652(var14.method_10084(), var45, 3);
-                        var0.method_6104(class_1268.field_5808);
-                        var1.method_8396(null, var14.method_10084(), class_3417.field_15226, class_3419.field_15245, 0.75F, 1.0F);
-                        var0.method_5859(var15.method_10263() + 0.5, var15.method_10264() + 0.12, var15.method_10260() + 0.5);
-                        var0.method_18800(0.0, 0.34, 0.0);
-                        var0.field_6037 = true;
-                        var0.field_6017 = 0.0F;
+                        var1.setBlock(var14.above(), var45, 3);
+                        var0.swing(InteractionHand.MAIN_HAND);
+                        var1.playSound(null, var14.above(), SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 0.75F, 1.0F);
+                        var0.teleportTo(var15.getX() + 0.5, var15.getY() + 0.12, var15.getZ() + 0.5);
+                        var0.setDeltaMovement(0.0, 0.34, 0.0);
+                        var0.hurtMarked = true;
+                        var0.fallDistance = 0.0F;
                         PIT_ACTION_COOLDOWN.put(var2, var3 + 18L);
                         FENCE_STUCK_STATE.remove(var2);
                         return true;
                      }
                   }
 
-                  class_2680 var46 = var1.method_8320(var12);
-                  boolean var48 = (var46.method_26215() || BoryaFoliageHelper.canReplaceForPillarOrWood(var46))
-                     && var1.method_8320(var12.method_10084()).method_26220(var1, var12.method_10084()).method_1110()
-                     && var1.method_8320(var12.method_10086(2)).method_26220(var1, var12.method_10086(2)).method_1110()
-                     && var1.method_8320(var14.method_10084()).method_26220(var1, var14.method_10084()).method_1110()
-                     && var1.method_8320(var14.method_10086(2)).method_26220(var1, var14.method_10086(2)).method_1110();
+                  BlockState var46 = var1.getBlockState(var12);
+                  boolean var48 = (var46.isAir() || BoryaFoliageHelper.canReplaceForPillarOrWood(var46))
+                     && var1.getBlockState(var12.above()).getCollisionShape(var1, var12.above()).isEmpty()
+                     && var1.getBlockState(var12.above(2)).getCollisionShape(var1, var12.above(2)).isEmpty()
+                     && var1.getBlockState(var14.above()).getCollisionShape(var1, var14.above()).isEmpty()
+                     && var1.getBlockState(var14.above(2)).getCollisionShape(var1, var14.above(2)).isEmpty();
                   if (var48) {
-                     class_2680 var49 = consumeOnePitPillarBlock(var0);
+                     BlockState var49 = consumeOnePitPillarBlock(var0);
                      if (var49 != null) {
-                        if (!var46.method_26215()) {
-                           var1.method_8651(var12, true, var0);
+                        if (!var46.isAir()) {
+                           var1.destroyBlock(var12, true, var0);
                         }
 
-                        var1.method_8652(var12, var49, 3);
-                        var0.method_6104(class_1268.field_5808);
-                        var1.method_8396(null, var12, var49.method_26231().method_10598(), class_3419.field_15245, 0.75F, 1.0F);
-                        var0.method_5859(var15.method_10263() + 0.5, var15.method_10264() + 0.18, var15.method_10260() + 0.5);
-                        double var53 = var15.method_10263() + 0.5 - (var12.method_10263() + 0.5);
-                        double var29 = var15.method_10260() + 0.5 - (var12.method_10260() + 0.5);
+                        var1.setBlock(var12, var49, 3);
+                        var0.swing(InteractionHand.MAIN_HAND);
+                        var1.playSound(null, var12, var49.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 0.75F, 1.0F);
+                        var0.teleportTo(var15.getX() + 0.5, var15.getY() + 0.18, var15.getZ() + 0.5);
+                        double var53 = var15.getX() + 0.5 - (var12.getX() + 0.5);
+                        double var29 = var15.getZ() + 0.5 - (var12.getZ() + 0.5);
                         double var31 = Math.max(0.1, Math.hypot(var53, var29));
-                        var0.method_18800(var53 / var31 * 0.22, 0.34, var29 / var31 * 0.22);
-                        var0.field_6037 = true;
-                        var0.field_6017 = 0.0F;
+                        var0.setDeltaMovement(var53 / var31 * 0.22, 0.34, var29 / var31 * 0.22);
+                        var0.hurtMarked = true;
+                        var0.fallDistance = 0.0F;
                         TEMP_FENCE_STEP.put(
                            var2,
-                           new BoryaCaveEscapeHelper.TempFenceStep(var12.method_10062(), var49, new class_1799(var49.method_26204().method_8389(), 1), var3)
+                           new BoryaCaveEscapeHelper.TempFenceStep(var12.immutable(), var49, new ItemStack(var49.getBlock().asItem(), 1), var3)
                         );
                         PIT_ACTION_COOLDOWN.put(var2, var3 + 18L);
                         FENCE_STUCK_STATE.remove(var2);
@@ -2431,19 +2431,19 @@ public final class BoryaCaveEscapeHelper {
                   }
 
                   if (var41 >= 36L && !CoreBugFixHooks.isNearProtectedVillager(var1, var14)) {
-                     class_2680 var50 = var1.method_8320(var14);
-                     float var52 = var50.method_26214(var1, var14);
+                     BlockState var50 = var1.getBlockState(var14);
+                     float var52 = var50.getDestroySpeed(var1, var14);
                      if (var52 >= 0.0F && var52 <= 5.0F) {
-                        var0.method_6104(class_1268.field_5808);
-                        var1.method_8652(var14, class_2246.field_10124.method_9564(), 3);
-                        var1.method_8396(null, var14, var50.method_26231().method_10595(), class_3419.field_15245, 0.75F, 1.0F);
-                        var0.method_5859(var15.method_10263() + 0.5, var15.method_10264() + 0.08, var15.method_10260() + 0.5);
-                        double var28 = var15.method_10263() + 0.5 - (var14.method_10263() + 0.5);
-                        double var30 = var15.method_10260() + 0.5 - (var14.method_10260() + 0.5);
+                        var0.swing(InteractionHand.MAIN_HAND);
+                        var1.setBlock(var14, Blocks.AIR.defaultBlockState(), 3);
+                        var1.playSound(null, var14, var50.getSoundType().getBreakSound(), SoundSource.BLOCKS, 0.75F, 1.0F);
+                        var0.teleportTo(var15.getX() + 0.5, var15.getY() + 0.08, var15.getZ() + 0.5);
+                        double var28 = var15.getX() + 0.5 - (var14.getX() + 0.5);
+                        double var30 = var15.getZ() + 0.5 - (var14.getZ() + 0.5);
                         double var32 = Math.max(0.1, Math.hypot(var28, var30));
-                        var0.method_18800(var28 / var32 * 0.25, 0.16, var30 / var32 * 0.25);
-                        var0.field_6037 = true;
-                        var0.field_6017 = 0.0F;
+                        var0.setDeltaMovement(var28 / var32 * 0.25, 0.16, var30 / var32 * 0.25);
+                        var0.hurtMarked = true;
+                        var0.fallDistance = 0.0F;
                         PENDING_FENCE_RESTORE.put(var2, new BoryaCaveEscapeHelper.PendingFenceRestore(var14, var50, var3));
                         PIT_ACTION_COOLDOWN.put(var2, var3 + 18L);
                         FENCE_STUCK_STATE.remove(var2);
@@ -2456,7 +2456,7 @@ public final class BoryaCaveEscapeHelper {
                   return false;
                }
             } else {
-               FENCE_STUCK_STATE.put(var2, new double[]{var0.method_23317(), var0.method_23321(), var3});
+               FENCE_STUCK_STATE.put(var2, new double[]{var0.getX(), var0.getZ(), var3});
                return false;
             }
          } else {
@@ -2469,51 +2469,51 @@ public final class BoryaCaveEscapeHelper {
       }
    }
 
-   private static void tickPitEscape(BoryaEntity var0, class_3218 var1, long var2) {
+   private static void tickPitEscape(BoryaEntity var0, ServerLevel var1, long var2) {
       if (var2 % 6L == 0L) {
-         UUID var4 = var0.method_5667();
+         UUID var4 = var0.getUUID();
          tickFenceCleanup(var0, var1, var4, var2);
          if (var2 < PIT_ACTION_COOLDOWN.getOrDefault(var4, 0L) || !tickFencePenEscape(var0, var1, var4, var2)) {
             if (var2 < PIT_ACTION_COOLDOWN.getOrDefault(var4, 0L) || !tickBambooNavigation(var0, var1, var4, var2)) {
                if (!BoryaFollowHelper.isStayMode(var0)
-                  && var0.method_5968() == null
-                  && !var0.method_6113()
-                  && !var0.method_5765()
+                  && var0.getTarget() == null
+                  && !var0.isSleeping()
+                  && !var0.isPassenger()
                   && !ElytraFlightHelper.isFlying(var0)
                   && !CoreBugFixHooks.isPhase8ExclusiveActive(var0)) {
                   if (var2 >= PIT_ACTION_COOLDOWN.getOrDefault(var4, 0L)) {
-                     class_2338 var5 = var0.method_24515();
-                     if (var1.method_8477(var5) && !var0.method_5771()) {
-                        class_2680 var6 = var1.method_8320(var5);
-                        class_2680 var7 = var1.method_8320(var5.method_10084());
-                        boolean var8 = !var6.method_26215() && !var6.method_26220(var1, var5).method_1110() && !isAnyClimbable(var6) && !isBamboo(var6);
-                        boolean var9 = !var7.method_26215()
-                           && !var7.method_26220(var1, var5.method_10084()).method_1110()
+                     BlockPos var5 = var0.blockPosition();
+                     if (var1.isLoaded(var5) && !var0.isInLava()) {
+                        BlockState var6 = var1.getBlockState(var5);
+                        BlockState var7 = var1.getBlockState(var5.above());
+                        boolean var8 = !var6.isAir() && !var6.getCollisionShape(var1, var5).isEmpty() && !isAnyClimbable(var6) && !isBamboo(var6);
+                        boolean var9 = !var7.isAir()
+                           && !var7.getCollisionShape(var1, var5.above()).isEmpty()
                            && !isAnyClimbable(var7)
                            && !isBamboo(var7);
-                        if (var0.method_5757() || var8 || var9) {
-                           if (var9 && canHonestlyDigPitBlock(var0, var1, var5.method_10084(), var7)) {
-                              var0.method_6104(class_1268.field_5808);
-                              var1.method_8651(var5.method_10084(), true, var0);
+                        if (var0.isInWall() || var8 || var9) {
+                           if (var9 && canHonestlyDigPitBlock(var0, var1, var5.above(), var7)) {
+                              var0.swing(InteractionHand.MAIN_HAND);
+                              var1.destroyBlock(var5.above(), true, var0);
                               PIT_ACTION_COOLDOWN.put(var4, var2 + 10L);
                               return;
                            }
 
                            if (var8 && canHonestlyDigPitBlock(var0, var1, var5, var6)) {
-                              var0.method_6104(class_1268.field_5808);
-                              var1.method_8651(var5, true, var0);
+                              var0.swing(InteractionHand.MAIN_HAND);
+                              var1.destroyBlock(var5, true, var0);
                               PIT_ACTION_COOLDOWN.put(var4, var2 + 10L);
                               return;
                            }
 
-                           class_2338 var10 = findDryShoreNear(var1, var5, 2);
+                           BlockPos var10 = findDryShoreNear(var1, var5, 2);
                            if (var10 != null && !var10.equals(var5)) {
-                              var0.method_5784(
-                                 class_1313.field_6308,
-                                 new class_243(
-                                    (var10.method_10263() + 0.5 - var0.method_23317()) * 0.55,
-                                    Math.max(0.0, (var10.method_10264() - var0.method_23318()) * 0.55),
-                                    (var10.method_10260() + 0.5 - var0.method_23321()) * 0.55
+                              var0.move(
+                                 MoverType.SELF,
+                                 new Vec3(
+                                    (var10.getX() + 0.5 - var0.getX()) * 0.55,
+                                    Math.max(0.0, (var10.getY() - var0.getY()) * 0.55),
+                                    (var10.getZ() + 0.5 - var0.getZ()) * 0.55
                                  )
                               );
                               PIT_ACTION_COOLDOWN.put(var4, var2 + 12L);
@@ -2522,11 +2522,11 @@ public final class BoryaCaveEscapeHelper {
                         }
                      }
 
-                     class_3222 var12 = resolveOwnerOrNearestInLevel(var0, var1, 28.0);
+                     ServerPlayer var12 = resolveOwnerOrNearestInLevel(var0, var1, 28.0);
                      double var47;
                      double var48;
                      double var49;
-                     if (var12 == null || !BoryaFollowHelper.isFollowingPlayer(var0) && !(var12.method_23318() - var0.method_23318() >= 1.25)) {
+                     if (var12 == null || !BoryaFollowHelper.isFollowingPlayer(var0) && !(var12.getY() - var0.getY() >= 1.25)) {
                         if (!var0.вПутиДомой() || var0.дом() == null || var0.дом().дом() == null) {
                            PIT_STUCK_STATE.remove(var4);
                            return;
@@ -2537,38 +2537,38 @@ public final class BoryaCaveEscapeHelper {
                         var48 = var13.низ() + 1.0;
                         var49 = var13.z();
                      } else {
-                        var47 = var12.method_23317();
-                        var48 = var12.method_23318();
-                        var49 = var12.method_23321();
+                        var47 = var12.getX();
+                        var48 = var12.getY();
+                        var49 = var12.getZ();
                      }
 
-                     double var50 = var48 - var0.method_23318();
-                     double var15 = Math.hypot(var47 - var0.method_23317(), var49 - var0.method_23321());
+                     double var50 = var48 - var0.getY();
+                     double var15 = Math.hypot(var47 - var0.getX(), var49 - var0.getZ());
                      if (!(var50 > 18.0) && !(var15 > 28.0) && (!(var50 < 1.15) || !(var15 < 3.0))) {
-                        class_2338 var17 = var0.method_24515();
-                        if (var1.method_8477(var17) && !isAnyClimbable(var1.method_8320(var17)) && !isAnyClimbable(var1.method_8320(var17.method_10084()))) {
-                           class_2350 var18 = class_2350.method_10142(var47 - var0.method_23317(), 0.0, var49 - var0.method_23321());
-                           if (var18.method_10166().method_10178()) {
-                              var18 = class_2350.field_11043;
+                        BlockPos var17 = var0.blockPosition();
+                        if (var1.isLoaded(var17) && !isAnyClimbable(var1.getBlockState(var17)) && !isAnyClimbable(var1.getBlockState(var17.above()))) {
+                           Direction var18 = Direction.getApproximateNearest(var47 - var0.getX(), 0.0, var49 - var0.getZ());
+                           if (var18.getAxis().isVertical()) {
+                              var18 = Direction.NORTH;
                            }
 
-                           class_2338 var19 = var17.method_10093(var18);
-                           boolean var20 = !isBamboo(var1.method_8320(var19)) && !var1.method_8320(var19).method_26220(var1, var19).method_1110();
-                           boolean var21 = !isBamboo(var1.method_8320(var19.method_10084()))
-                              && !var1.method_8320(var19.method_10084()).method_26220(var1, var19.method_10084()).method_1110();
-                           boolean var22 = !isBamboo(var1.method_8320(var19.method_10086(2)))
-                              && !var1.method_8320(var19.method_10086(2)).method_26220(var1, var19.method_10086(2)).method_1110();
+                           BlockPos var19 = var17.relative(var18);
+                           boolean var20 = !isBamboo(var1.getBlockState(var19)) && !var1.getBlockState(var19).getCollisionShape(var1, var19).isEmpty();
+                           boolean var21 = !isBamboo(var1.getBlockState(var19.above()))
+                              && !var1.getBlockState(var19.above()).getCollisionShape(var1, var19.above()).isEmpty();
+                           boolean var22 = !isBamboo(var1.getBlockState(var19.above(2)))
+                              && !var1.getBlockState(var19.above(2)).getCollisionShape(var1, var19.above(2)).isEmpty();
                            boolean var23 = var20 && (var21 || var22);
                            boolean var24 = !var20 && var21 && var15 >= 3.0;
                            int var25 = 0;
 
-                           for (class_2350 var27 : class_2353.field_11062) {
-                              class_2338 var28 = var17.method_10093(var27);
-                              boolean var29 = !isBamboo(var1.method_8320(var28)) && !var1.method_8320(var28).method_26220(var1, var28).method_1110();
-                              boolean var30 = !isBamboo(var1.method_8320(var28.method_10084()))
-                                 && !var1.method_8320(var28.method_10084()).method_26220(var1, var28.method_10084()).method_1110();
-                              boolean var31 = !isBamboo(var1.method_8320(var28.method_10086(2)))
-                                 && !var1.method_8320(var28.method_10086(2)).method_26220(var1, var28.method_10086(2)).method_1110();
+                           for (Direction var27 : Plane.HORIZONTAL) {
+                              BlockPos var28 = var17.relative(var27);
+                              boolean var29 = !isBamboo(var1.getBlockState(var28)) && !var1.getBlockState(var28).getCollisionShape(var1, var28).isEmpty();
+                              boolean var30 = !isBamboo(var1.getBlockState(var28.above()))
+                                 && !var1.getBlockState(var28.above()).getCollisionShape(var1, var28.above()).isEmpty();
+                              boolean var31 = !isBamboo(var1.getBlockState(var28.above(2)))
+                                 && !var1.getBlockState(var28.above(2)).getCollisionShape(var1, var28.above(2)).isEmpty();
                               if (var29 && var30 || var29 && var31) {
                                  var25++;
                               }
@@ -2581,71 +2581,71 @@ public final class BoryaCaveEscapeHelper {
                            } else {
                               double[] var53 = PIT_STUCK_STATE.get(var4);
                               if (var53 == null
-                                 || Math.abs(var0.method_23318() - var53[0]) > 0.65
-                                 || var53.length >= 4 && Math.hypot(var0.method_23317() - var53[2], var0.method_23321() - var53[3]) > 0.95
+                                 || Math.abs(var0.getY() - var53[0]) > 0.65
+                                 || var53.length >= 4 && Math.hypot(var0.getX() - var53[2], var0.getZ() - var53[3]) > 0.95
                                  || var2 - (long)var53[1] > 140L) {
-                                 PIT_STUCK_STATE.put(var4, new double[]{var0.method_23318(), var2, var0.method_23317(), var0.method_23321()});
+                                 PIT_STUCK_STATE.put(var4, new double[]{var0.getY(), var2, var0.getX(), var0.getZ()});
                               } else if (var2 - (long)var53[1] >= 24L) {
-                                 class_2338 var54 = var17;
-                                 class_2338 var55 = var17.method_10086(2);
-                                 class_2338 var56 = var17.method_10086(3);
-                                 boolean var32 = var1.method_8320(var17.method_10084()).method_26220(var1, var17.method_10084()).method_1110()
-                                    && var1.method_8320(var55).method_26220(var1, var55).method_1110()
-                                    && (var50 <= 2.3 || var1.method_8320(var56).method_26220(var1, var56).method_1110());
-                                 class_2680 var33 = var1.method_8320(var54);
-                                 boolean var34 = var33.method_26215() || BoryaFoliageHelper.canReplaceForPillarOrWood(var33);
+                                 BlockPos var54 = var17;
+                                 BlockPos var55 = var17.above(2);
+                                 BlockPos var56 = var17.above(3);
+                                 boolean var32 = var1.getBlockState(var17.above()).getCollisionShape(var1, var17.above()).isEmpty()
+                                    && var1.getBlockState(var55).getCollisionShape(var1, var55).isEmpty()
+                                    && (var50 <= 2.3 || var1.getBlockState(var56).getCollisionShape(var1, var56).isEmpty());
+                                 BlockState var33 = var1.getBlockState(var54);
+                                 boolean var34 = var33.isAir() || BoryaFoliageHelper.canReplaceForPillarOrWood(var33);
                                  if (var50 >= 1.15 && var32 && var34 && !TargetedMineLogic.isProtectedHouseBlock(var1, var0, var54, true)) {
-                                    class_2680 var35 = consumeOnePitPillarBlock(var0);
+                                    BlockState var35 = consumeOnePitPillarBlock(var0);
                                     if (var35 != null) {
-                                       if (!var33.method_26215()) {
-                                          var1.method_8651(var54, true, var0);
+                                       if (!var33.isAir()) {
+                                          var1.destroyBlock(var54, true, var0);
                                        }
 
-                                       var0.method_5859(var54.method_10263() + 0.5, var54.method_10264() + 1.05, var54.method_10260() + 0.5);
-                                       var0.method_18800(0.0, 0.22, 0.0);
-                                       var0.field_6037 = true;
-                                       var0.field_6017 = 0.0F;
-                                       var1.method_8652(var54, var35, 3);
-                                       var0.method_6104(class_1268.field_5808);
-                                       class_2498 var58 = var35.method_26231();
-                                       var1.method_8396(null, var54, var58.method_10598(), class_3419.field_15245, 0.75F, 0.95F);
+                                       var0.teleportTo(var54.getX() + 0.5, var54.getY() + 1.05, var54.getZ() + 0.5);
+                                       var0.setDeltaMovement(0.0, 0.22, 0.0);
+                                       var0.hurtMarked = true;
+                                       var0.fallDistance = 0.0F;
+                                       var1.setBlock(var54, var35, 3);
+                                       var0.swing(InteractionHand.MAIN_HAND);
+                                       SoundType var58 = var35.getSoundType();
+                                       var1.playSound(null, var54, var58.getPlaceSound(), SoundSource.BLOCKS, 0.75F, 0.95F);
                                        PIT_ACTION_COOLDOWN.put(var4, var2 + 12L);
-                                       PIT_STUCK_STATE.put(var4, new double[]{var0.method_23318(), var2 - 16.0, var0.method_23317(), var0.method_23321()});
+                                       PIT_STUCK_STATE.put(var4, new double[]{var0.getY(), var2 - 16.0, var0.getX(), var0.getZ()});
                                        return;
                                     }
                                  }
 
-                                 class_2350[] var57 = new class_2350[]{var18, var18.method_10170(), var18.method_10160(), var18.method_10153()};
+                                 Direction[] var57 = new Direction[]{var18, var18.getClockWise(), var18.getCounterClockWise(), var18.getOpposite()};
 
-                                 for (class_2350 var39 : var57) {
-                                    if (!var39.method_10166().method_10178()) {
-                                       class_2338 var40 = var17.method_10093(var39);
-                                       class_2338[] var41 = var50 >= 0.85
-                                          ? new class_2338[]{var40.method_10084(), var40.method_10086(2)}
-                                          : new class_2338[]{var40.method_10084(), var40};
+                                 for (Direction var39 : var57) {
+                                    if (!var39.getAxis().isVertical()) {
+                                       BlockPos var40 = var17.relative(var39);
+                                       BlockPos[] var41 = var50 >= 0.85
+                                          ? new BlockPos[]{var40.above(), var40.above(2)}
+                                          : new BlockPos[]{var40.above(), var40};
 
-                                       for (class_2338 var45 : var41) {
-                                          class_2680 var46 = var1.method_8320(var45);
-                                          if (!var46.method_26215()
-                                             && !var46.method_26220(var1, var45).method_1110()
+                                       for (BlockPos var45 : var41) {
+                                          BlockState var46 = var1.getBlockState(var45);
+                                          if (!var46.isAir()
+                                             && !var46.getCollisionShape(var1, var45).isEmpty()
                                              && canHonestlyDigPitBlock(var0, var1, var45, var46)) {
-                                             var0.method_5988()
-                                                .method_6230(var45.method_10263() + 0.5, var45.method_10264() + 0.5, var45.method_10260() + 0.5, 40.0F, 40.0F);
-                                             var0.method_6104(class_1268.field_5808);
-                                             var1.method_8651(var45, true, var0);
+                                             var0.getLookControl()
+                                                .setLookAt(var45.getX() + 0.5, var45.getY() + 0.5, var45.getZ() + 0.5, 40.0F, 40.0F);
+                                             var0.swing(InteractionHand.MAIN_HAND);
+                                             var1.destroyBlock(var45, true, var0);
                                              PIT_ACTION_COOLDOWN.put(var4, var2 + 12L);
                                              return;
                                           }
                                        }
 
-                                       if (!var1.method_8320(var40).method_26220(var1, var40).method_1110()
-                                          && var1.method_8320(var40.method_10084()).method_26220(var1, var40.method_10084()).method_1110()
-                                          && var1.method_8320(var40.method_10086(2)).method_26220(var1, var40.method_10086(2)).method_1110()
-                                          && var1.method_8316(var40.method_10084()).method_15769()) {
-                                          double var59 = var40.method_10263() + 0.5 - var0.method_23317();
-                                          double var60 = var40.method_10260() + 0.5 - var0.method_23321();
-                                          var0.method_18800(var59 * 0.34, 0.44, var60 * 0.34);
-                                          var0.field_6037 = true;
+                                       if (!var1.getBlockState(var40).getCollisionShape(var1, var40).isEmpty()
+                                          && var1.getBlockState(var40.above()).getCollisionShape(var1, var40.above()).isEmpty()
+                                          && var1.getBlockState(var40.above(2)).getCollisionShape(var1, var40.above(2)).isEmpty()
+                                          && var1.getFluidState(var40.above()).isEmpty()) {
+                                          double var59 = var40.getX() + 0.5 - var0.getX();
+                                          double var60 = var40.getZ() + 0.5 - var0.getZ();
+                                          var0.setDeltaMovement(var59 * 0.34, 0.44, var60 * 0.34);
+                                          var0.hurtMarked = true;
                                           PIT_ACTION_COOLDOWN.put(var4, var2 + 10L);
                                           return;
                                        }
@@ -2668,47 +2668,47 @@ public final class BoryaCaveEscapeHelper {
       }
    }
 
-   private static class_2680 consumeOnePitPillarBlock(BoryaEntity var0) {
-      class_1263 var1 = var0.bag();
+   private static BlockState consumeOnePitPillarBlock(BoryaEntity var0) {
+      Container var1 = var0.bag();
       if (var1 == null) {
          return null;
       }
 
-      class_1792[] var2 = new class_1792[]{
-         class_1802.field_8831,
-         class_1802.field_20412,
-         class_1802.field_29025,
-         class_1802.field_8328,
-         class_1802.field_22000,
-         class_1802.field_23843,
-         class_1802.field_21999,
-         class_1802.field_20399,
-         class_1802.field_20407,
-         class_1802.field_20401,
-         class_1802.field_20394,
-         class_1802.field_27021,
-         class_1802.field_20391,
-         class_1802.field_20384,
-         class_1802.field_8118,
-         class_1802.field_8113,
-         class_1802.field_8191,
-         class_1802.field_42687,
-         class_1802.field_8404,
-         class_1802.field_8651,
-         class_1802.field_8842
+      Item[] var2 = new Item[]{
+         Items.DIRT,
+         Items.COBBLESTONE,
+         Items.COBBLED_DEEPSLATE,
+         Items.NETHERRACK,
+         Items.BASALT,
+         Items.BLACKSTONE,
+         Items.SOUL_SOIL,
+         Items.END_STONE,
+         Items.ANDESITE,
+         Items.DIORITE,
+         Items.GRANITE,
+         Items.TUFF,
+         Items.STONE,
+         Items.SANDSTONE,
+         Items.OAK_PLANKS,
+         Items.SPRUCE_PLANKS,
+         Items.BIRCH_PLANKS,
+         Items.CHERRY_PLANKS,
+         Items.DARK_OAK_PLANKS,
+         Items.ACACIA_PLANKS,
+         Items.JUNGLE_PLANKS
       };
 
-      for (class_1792 var6 : var2) {
-         for (int var7 = 0; var7 < var1.method_5439(); var7++) {
-            class_1799 var8 = var1.method_5438(var7);
-            if (!var8.method_7960() && var8.method_31574(var6) && var8.method_7909() instanceof class_1747 var9) {
-               var8.method_7934(1);
-               if (var8.method_7960()) {
-                  var1.method_5447(var7, class_1799.field_8037);
+      for (Item var6 : var2) {
+         for (int var7 = 0; var7 < var1.getContainerSize(); var7++) {
+            ItemStack var8 = var1.getItem(var7);
+            if (!var8.isEmpty() && var8.is(var6) && var8.getItem() instanceof BlockItem var9) {
+               var8.shrink(1);
+               if (var8.isEmpty()) {
+                  var1.setItem(var7, ItemStack.EMPTY);
                }
 
-               var1.method_5431();
-               return var9.method_7711().method_9564();
+               var1.setChanged();
+               return var9.getBlock().defaultBlockState();
             }
          }
       }
@@ -2716,53 +2716,53 @@ public final class BoryaCaveEscapeHelper {
       return null;
    }
 
-   private static boolean canHonestlyDigPitBlock(BoryaEntity var0, class_3218 var1, class_2338 var2, class_2680 var3) {
-      if (var3 == null || var3.method_26215() || var3.method_26214(var1, var2) < 0.0F || var3.method_26214(var1, var2) > 5.0F) {
+   private static boolean canHonestlyDigPitBlock(BoryaEntity var0, ServerLevel var1, BlockPos var2, BlockState var3) {
+      if (var3 == null || var3.isAir() || var3.getDestroySpeed(var1, var2) < 0.0F || var3.getDestroySpeed(var1, var2) > 5.0F) {
          return false;
       }
 
       if (!TargetedMineLogic.isProtectedHouseBlock(var1, var0, var2, true) && !BoryaModCompatHelper.isProtectedModdedBlock(var3)) {
-         boolean var4 = var3.method_26164(class_3481.field_29822)
-            || var3.method_26164(class_3481.field_15466)
-            || var3.method_26164(class_3481.field_29823)
-            || var3.method_27852(class_2246.field_10255)
-            || var3.method_27852(class_2246.field_10460)
-            || var3.method_26164(class_3481.field_15503)
-            || var3.method_26164(class_3481.field_25806)
-            || var3.method_26164(class_3481.field_25807)
-            || var3.method_27852(class_2246.field_10114)
-            || var3.method_27852(class_2246.field_22090)
-            || var3.method_27852(class_2246.field_22120)
-            || var3.method_27852(class_2246.field_22113)
-            || var3.method_27852(class_2246.field_10541)
-            || var3.method_27852(class_2246.field_22115)
-            || var3.method_27852(class_2246.field_29032)
-            || var3.method_27852(class_2246.field_10092)
-            || var3.method_27852(class_2246.field_10445)
-            || var3.method_27852(class_2246.field_29031)
-            || var3.method_27852(class_2246.field_9979)
-            || var3.method_27852(class_2246.field_10344)
-            || var3.method_26164(class_3481.field_36265)
-            || var3.method_27852(class_2246.field_10491)
-            || var3.method_27852(class_2246.field_37576)
-            || var3.method_27852(class_2246.field_10295)
-            || var3.method_27852(class_2246.field_10225);
+         boolean var4 = var3.is(BlockTags.DIRT)
+            || var3.is(BlockTags.SAND)
+            || var3.is(BlockTags.SNOW)
+            || var3.is(Blocks.GRAVEL)
+            || var3.is(Blocks.CLAY)
+            || var3.is(BlockTags.LEAVES)
+            || var3.is(BlockTags.BASE_STONE_OVERWORLD)
+            || var3.is(BlockTags.BASE_STONE_NETHER)
+            || var3.is(Blocks.SOUL_SAND)
+            || var3.is(Blocks.SOUL_SOIL)
+            || var3.is(Blocks.CRIMSON_NYLIUM)
+            || var3.is(Blocks.WARPED_NYLIUM)
+            || var3.is(Blocks.NETHER_WART_BLOCK)
+            || var3.is(Blocks.WARPED_WART_BLOCK)
+            || var3.is(Blocks.SMOOTH_BASALT)
+            || var3.is(Blocks.MAGMA_BLOCK)
+            || var3.is(Blocks.COBBLESTONE)
+            || var3.is(Blocks.COBBLED_DEEPSLATE)
+            || var3.is(Blocks.SANDSTONE)
+            || var3.is(Blocks.RED_SANDSTONE)
+            || var3.is(BlockTags.TERRACOTTA)
+            || var3.is(Blocks.SNOW_BLOCK)
+            || var3.is(Blocks.MUD)
+            || var3.is(Blocks.ICE)
+            || var3.is(Blocks.PACKED_ICE);
          if (!var4) {
             return false;
          }
 
-         if (!var3.method_29291()) {
+         if (!var3.requiresCorrectToolForDrops()) {
             return true;
          }
 
-         if (var0.method_6047().method_7951(var3)) {
+         if (var0.getMainHandItem().isCorrectToolForDrops(var3)) {
             return true;
          }
 
-         class_1263 var5 = var0.bag();
+         Container var5 = var0.bag();
          if (var5 != null) {
-            for (int var6 = 0; var6 < var5.method_5439(); var6++) {
-               if (var5.method_5438(var6).method_7951(var3)) {
+            for (int var6 = 0; var6 < var5.getContainerSize(); var6++) {
+               if (var5.getItem(var6).isCorrectToolForDrops(var3)) {
                   return true;
                }
             }
@@ -2774,24 +2774,24 @@ public final class BoryaCaveEscapeHelper {
       }
    }
 
-   private static class_2338 findBestTopLedge(class_3218 var0, class_2338 var1, double var2, double var4) {
-      class_2338 var6 = null;
+   private static BlockPos findBestTopLedge(ServerLevel var0, BlockPos var1, double var2, double var4) {
+      BlockPos var6 = null;
       double var7 = Double.MAX_VALUE;
 
-      for (class_2350 var10 : class_2353.field_11062) {
+      for (Direction var10 : Plane.HORIZONTAL) {
          for (int var11 = 1; var11 >= 0; var11--) {
-            class_2338 var12 = var1.method_10093(var10).method_10086(var11);
-            if (var0.method_8477(var12)
-               && var0.method_8316(var12).method_15769()
-               && var0.method_8320(var12).method_26220(var0, var12).method_1110()
-               && var0.method_8320(var12.method_10084()).method_26220(var0, var12.method_10084()).method_1110()
-               && var0.method_8320(var12.method_10074()).method_26206(var0, var12.method_10074(), class_2350.field_11036)) {
-               double var13 = var12.method_10263() + 0.5 - var2;
-               double var15 = var12.method_10260() + 0.5 - var4;
+            BlockPos var12 = var1.relative(var10).above(var11);
+            if (var0.isLoaded(var12)
+               && var0.getFluidState(var12).isEmpty()
+               && var0.getBlockState(var12).getCollisionShape(var0, var12).isEmpty()
+               && var0.getBlockState(var12.above()).getCollisionShape(var0, var12.above()).isEmpty()
+               && var0.getBlockState(var12.below()).isFaceSturdy(var0, var12.below(), Direction.UP)) {
+               double var13 = var12.getX() + 0.5 - var2;
+               double var15 = var12.getZ() + 0.5 - var4;
                double var17 = var13 * var13 + var15 * var15;
                if (var17 < var7) {
                   var7 = var17;
-                  var6 = var12.method_10062();
+                  var6 = var12.immutable();
                }
                break;
             }
@@ -2806,18 +2806,18 @@ public final class BoryaCaveEscapeHelper {
 
       for (int[] var26 : var22) {
          for (int var14 = 1; var14 >= 0; var14--) {
-            class_2338 var27 = var1.method_10069(var26[0], var14, var26[1]);
-            if (var0.method_8477(var27)
-               && var0.method_8316(var27).method_15769()
-               && var0.method_8320(var27).method_26220(var0, var27).method_1110()
-               && var0.method_8320(var27.method_10084()).method_26220(var0, var27.method_10084()).method_1110()
-               && var0.method_8320(var27.method_10074()).method_26206(var0, var27.method_10074(), class_2350.field_11036)) {
-               double var16 = var27.method_10263() + 0.5 - var2;
-               double var18 = var27.method_10260() + 0.5 - var4;
+            BlockPos var27 = var1.offset(var26[0], var14, var26[1]);
+            if (var0.isLoaded(var27)
+               && var0.getFluidState(var27).isEmpty()
+               && var0.getBlockState(var27).getCollisionShape(var0, var27).isEmpty()
+               && var0.getBlockState(var27.above()).getCollisionShape(var0, var27.above()).isEmpty()
+               && var0.getBlockState(var27.below()).isFaceSturdy(var0, var27.below(), Direction.UP)) {
+               double var16 = var27.getX() + 0.5 - var2;
+               double var18 = var27.getZ() + 0.5 - var4;
                double var20 = var16 * var16 + var18 * var18;
                if (var20 < var7) {
                   var7 = var20;
-                  var6 = var27.method_10062();
+                  var6 = var27.immutable();
                }
                break;
             }
@@ -2827,17 +2827,17 @@ public final class BoryaCaveEscapeHelper {
       return var6;
    }
 
-   private static class_2338 findPreferredClimbBase(class_3218 var0, class_2338 var1, class_2338 var2, boolean var3) {
+   private static BlockPos findPreferredClimbBase(ServerLevel var0, BlockPos var1, BlockPos var2, boolean var3) {
       if (var1 != null && var2 != null) {
-         int var4 = var1.method_10263();
-         int var5 = var1.method_10260();
-         class_2338 var6 = null;
+         int var4 = var1.getX();
+         int var5 = var1.getZ();
+         BlockPos var6 = null;
          int var7 = Integer.MAX_VALUE;
 
          for (int var8 = -2; var8 <= 3; var8++) {
-            int var9 = var2.method_10264() + var8;
-            class_2338 var10 = new class_2338(var4, var9, var5);
-            if (var0.method_8477(var10) && isClimbable(var0.method_8320(var10), var3)) {
+            int var9 = var2.getY() + var8;
+            BlockPos var10 = new BlockPos(var4, var9, var5);
+            if (var0.isLoaded(var10) && isClimbable(var0.getBlockState(var10), var3)) {
                int var11 = Math.abs(var8);
                if (var11 < var7) {
                   var7 = var11;
@@ -2850,47 +2850,47 @@ public final class BoryaCaveEscapeHelper {
             return var6;
          }
 
-         class_2338 var12 = var1.method_10062();
+         BlockPos var12 = var1.immutable();
 
          for (int var13 = 0; var13 < 24; var13++) {
-            class_2338 var14 = var12.method_10074();
-            if (!var0.method_8477(var14) || !isClimbable(var0.method_8320(var14), var3)) {
+            BlockPos var14 = var12.below();
+            if (!var0.isLoaded(var14) || !isClimbable(var0.getBlockState(var14), var3)) {
                break;
             }
 
             var12 = var14;
          }
 
-         return isClimbable(var0.method_8320(var12), var3) ? var12 : null;
+         return isClimbable(var0.getBlockState(var12), var3) ? var12 : null;
       } else {
          return null;
       }
    }
 
-   private static class_2338 findDownwardLadderTop(class_3218 var0, class_2338 var1, int var2, double var3, double var5, boolean var7) {
-      class_2338 var8 = null;
+   private static BlockPos findDownwardLadderTop(ServerLevel var0, BlockPos var1, int var2, double var3, double var5, boolean var7) {
+      BlockPos var8 = null;
       double var9 = Double.MAX_VALUE;
-      class_2339 var11 = new class_2339();
-      int var12 = var1.method_10263();
-      int var13 = var1.method_10264();
-      int var14 = var1.method_10260();
+      MutableBlockPos var11 = new MutableBlockPos();
+      int var12 = var1.getX();
+      int var13 = var1.getY();
+      int var14 = var1.getZ();
 
       for (int var15 = -var2; var15 <= var2; var15++) {
          for (int var16 = -var2; var16 <= var2; var16++) {
             for (int var17 = -2; var17 <= 1; var17++) {
                int var18 = var13 + var17;
-               var11.method_10103(var12 + var15, var18, var14 + var16);
-               if (var0.method_8477(var11) && isClimbable(var0.method_8320(var11), var7)) {
-                  var11.method_33098(var18 - 1);
-                  if (isClimbable(var0.method_8320(var11), var7)) {
-                     var11.method_33098(var18);
-                     double var19 = var11.method_10262(var1);
-                     double var21 = (var11.method_10263() + 0.5 - var3) * (var11.method_10263() + 0.5 - var3)
-                        + (var11.method_10260() + 0.5 - var5) * (var11.method_10260() + 0.5 - var5);
+               var11.set(var12 + var15, var18, var14 + var16);
+               if (var0.isLoaded(var11) && isClimbable(var0.getBlockState(var11), var7)) {
+                  var11.setY(var18 - 1);
+                  if (isClimbable(var0.getBlockState(var11), var7)) {
+                     var11.setY(var18);
+                     double var19 = var11.distSqr(var1);
+                     double var21 = (var11.getX() + 0.5 - var3) * (var11.getX() + 0.5 - var3)
+                        + (var11.getZ() + 0.5 - var5) * (var11.getZ() + 0.5 - var5);
                      double var23 = var19 + var21 * 0.2;
                      if (var23 < var9) {
                         var9 = var23;
-                        var8 = var11.method_10062();
+                        var8 = var11.immutable();
                      }
                   }
                }
@@ -2918,47 +2918,47 @@ public final class BoryaCaveEscapeHelper {
       }
    }
 
-   private static boolean isLadderOrScaffold(class_2680 var0) {
-      return var0 != null && !var0.method_26215() ? var0.method_27852(class_2246.field_9983) || var0.method_27852(class_2246.field_16492) : false;
+   private static boolean isLadderOrScaffold(BlockState var0) {
+      return var0 != null && !var0.isAir() ? var0.is(Blocks.LADDER) || var0.is(Blocks.SCAFFOLDING) : false;
    }
 
-   private static boolean isWildVine(class_2680 var0) {
-      return var0 != null && !var0.method_26215()
-         ? var0.method_27852(class_2246.field_10597)
-            || var0.method_27852(class_2246.field_22123)
-            || var0.method_27852(class_2246.field_22124)
-            || var0.method_27852(class_2246.field_23078)
-            || var0.method_27852(class_2246.field_23079)
-            || var0.method_27852(class_2246.field_28675)
-            || var0.method_27852(class_2246.field_28676)
+   private static boolean isWildVine(BlockState var0) {
+      return var0 != null && !var0.isAir()
+         ? var0.is(Blocks.VINE)
+            || var0.is(Blocks.WEEPING_VINES)
+            || var0.is(Blocks.WEEPING_VINES_PLANT)
+            || var0.is(Blocks.TWISTING_VINES)
+            || var0.is(Blocks.TWISTING_VINES_PLANT)
+            || var0.is(Blocks.CAVE_VINES)
+            || var0.is(Blocks.CAVE_VINES_PLANT)
          : false;
    }
 
-   private static class_2338 findBestNonVineFloorToward(class_3218 var0, class_2338 var1, double var2, double var4) {
-      class_2338 var6 = null;
+   private static BlockPos findBestNonVineFloorToward(ServerLevel var0, BlockPos var1, double var2, double var4) {
+      BlockPos var6 = null;
       double var7 = Double.MAX_VALUE;
 
       for (int var9 = -2; var9 <= 2; var9++) {
          for (int var10 = -2; var10 <= 2; var10++) {
             if (var9 != 0 || var10 != 0) {
                for (int var11 = 1; var11 >= -1; var11--) {
-                  class_2338 var12 = var1.method_10069(var9, var11, var10);
-                  if (var0.method_8477(var12)) {
-                     class_2680 var13 = var0.method_8320(var12);
-                     class_2680 var14 = var0.method_8320(var12.method_10084());
+                  BlockPos var12 = var1.offset(var9, var11, var10);
+                  if (var0.isLoaded(var12)) {
+                     BlockState var13 = var0.getBlockState(var12);
+                     BlockState var14 = var0.getBlockState(var12.above());
                      if (!isWildVine(var13)
                         && !isWildVine(var14)
                         && !isLadderOrScaffold(var13)
-                        && var13.method_26220(var0, var12).method_1110()
-                        && var14.method_26220(var0, var12.method_10084()).method_1110()
-                        && var0.method_8316(var12).method_15769()
-                        && var0.method_8320(var12.method_10074()).method_26206(var0, var12.method_10074(), class_2350.field_11036)) {
-                        double var15 = var12.method_10263() + 0.5 - var2;
-                        double var17 = var12.method_10260() + 0.5 - var4;
+                        && var13.getCollisionShape(var0, var12).isEmpty()
+                        && var14.getCollisionShape(var0, var12.above()).isEmpty()
+                        && var0.getFluidState(var12).isEmpty()
+                        && var0.getBlockState(var12.below()).isFaceSturdy(var0, var12.below(), Direction.UP)) {
+                        double var15 = var12.getX() + 0.5 - var2;
+                        double var17 = var12.getZ() + 0.5 - var4;
                         double var19 = var15 * var15 + var17 * var17 + (var9 * var9 + var10 * var10) * 0.6;
                         if (var19 < var7) {
                            var7 = var19;
-                           var6 = var12.method_10062();
+                           var6 = var12.immutable();
                         }
                         break;
                      }
@@ -2971,20 +2971,20 @@ public final class BoryaCaveEscapeHelper {
       return var6 != null ? var6 : findNearestNonVineFloor(var0, var1);
    }
 
-   private static class_2338 findNearestNonVineFloor(class_3218 var0, class_2338 var1) {
-      for (class_2350 var3 : class_2353.field_11062) {
+   private static BlockPos findNearestNonVineFloor(ServerLevel var0, BlockPos var1) {
+      for (Direction var3 : Plane.HORIZONTAL) {
          for (int var4 = 0; var4 >= -1; var4--) {
-            class_2338 var5 = var1.method_10093(var3).method_10086(var4);
-            if (var0.method_8477(var5)) {
-               class_2680 var6 = var0.method_8320(var5);
-               class_2680 var7 = var0.method_8320(var5.method_10084());
+            BlockPos var5 = var1.relative(var3).above(var4);
+            if (var0.isLoaded(var5)) {
+               BlockState var6 = var0.getBlockState(var5);
+               BlockState var7 = var0.getBlockState(var5.above());
                if (!isWildVine(var6)
                   && !isLadderOrScaffold(var6)
-                  && var6.method_26220(var0, var5).method_1110()
-                  && var7.method_26220(var0, var5.method_10084()).method_1110()
-                  && var0.method_8316(var5).method_15769()
-                  && var0.method_8320(var5.method_10074()).method_26206(var0, var5.method_10074(), class_2350.field_11036)) {
-                  return var5.method_10062();
+                  && var6.getCollisionShape(var0, var5).isEmpty()
+                  && var7.getCollisionShape(var0, var5.above()).isEmpty()
+                  && var0.getFluidState(var5).isEmpty()
+                  && var0.getBlockState(var5.below()).isFaceSturdy(var0, var5.below(), Direction.UP)) {
+                  return var5.immutable();
                }
             }
          }
@@ -2993,42 +2993,42 @@ public final class BoryaCaveEscapeHelper {
       return null;
    }
 
-   private static boolean isClimbable(class_2680 var0) {
+   private static boolean isClimbable(BlockState var0) {
       return isLadderOrScaffold(var0);
    }
 
-   private static boolean isClimbable(class_2680 var0, boolean var1) {
+   private static boolean isClimbable(BlockState var0, boolean var1) {
       return var1 ? isAnyClimbable(var0) : isLadderOrScaffold(var0);
    }
 
-   private static class_2338 findUpwardLadderBase(class_3218 var0, class_2338 var1, int var2, double var3, double var5, boolean var7, boolean var8) {
-      class_2338 var9 = null;
+   private static BlockPos findUpwardLadderBase(ServerLevel var0, BlockPos var1, int var2, double var3, double var5, boolean var7, boolean var8) {
+      BlockPos var9 = null;
       double var10 = Double.MAX_VALUE;
-      class_2339 var12 = new class_2339();
-      int var13 = var1.method_10263();
-      int var14 = var1.method_10264();
-      int var15 = var1.method_10260();
+      MutableBlockPos var12 = new MutableBlockPos();
+      int var13 = var1.getX();
+      int var14 = var1.getY();
+      int var15 = var1.getZ();
 
       for (int var16 = -var2; var16 <= var2; var16++) {
          for (int var17 = -var2; var17 <= var2; var17++) {
             for (int var18 = -2; var18 <= 3; var18++) {
                int var19 = var14 + var18;
-               var12.method_10103(var13 + var16, var19, var15 + var17);
-               if (var0.method_8477(var12)) {
-                  class_2680 var20 = var0.method_8320(var12);
+               var12.set(var13 + var16, var19, var15 + var17);
+               if (var0.isLoaded(var12)) {
+                  BlockState var20 = var0.getBlockState(var12);
                   if (isClimbable(var20, var7)) {
-                     var12.method_33098(var19 + 1);
-                     boolean var21 = isClimbable(var0.method_8320(var12), var7);
-                     var12.method_33098(var19);
+                     var12.setY(var19 + 1);
+                     boolean var21 = isClimbable(var0.getBlockState(var12), var7);
+                     var12.setY(var19);
                      if (var21 || var8 && findBestTopLedge(var0, var12, var3, var5) != null) {
-                        double var22 = var12.method_10262(var1);
-                        double var24 = (var12.method_10263() + 0.5 - var3) * (var12.method_10263() + 0.5 - var3)
-                           + (var12.method_10260() + 0.5 - var5) * (var12.method_10260() + 0.5 - var5);
+                        double var22 = var12.distSqr(var1);
+                        double var24 = (var12.getX() + 0.5 - var3) * (var12.getX() + 0.5 - var3)
+                           + (var12.getZ() + 0.5 - var5) * (var12.getZ() + 0.5 - var5);
                         double var26 = isWildVine(var20) ? 1.25 : 0.0;
                         double var28 = var22 + var24 * 0.2 + var26;
                         if (var28 < var10) {
                            var10 = var28;
-                           var9 = var12.method_10062();
+                           var9 = var12.immutable();
                         }
                      }
                   }
@@ -3040,17 +3040,17 @@ public final class BoryaCaveEscapeHelper {
       return var9;
    }
 
-   private static void tickFairCaveRescue(BoryaEntity var0, class_3218 var1, long var2) {
-      if (!ElytraFlightHelper.isFlying(var0) && var0.method_5968() == null && !CoreBugFixHooks.isPhase8ExclusiveActive(var0)) {
+   private static void tickFairCaveRescue(BoryaEntity var0, ServerLevel var1, long var2) {
+      if (!ElytraFlightHelper.isFlying(var0) && var0.getTarget() == null && !CoreBugFixHooks.isPhase8ExclusiveActive(var0)) {
          if (!BoryaFollowHelper.isStayMode(var0) && !var0.вПутиДомой()) {
-            BoryaCaveEscapeHelper.CallRescue var4 = PENDING_CALL_RESCUE.get(var0.method_5667());
+            BoryaCaveEscapeHelper.CallRescue var4 = PENDING_CALL_RESCUE.get(var0.getUUID());
             if (var4 != null) {
-               class_3222 var5 = var1.method_8503() != null ? var1.method_8503().method_3760().method_14602(var4.playerUuid) : null;
-               if (var5 == null || !var5.method_5805() || var5.method_37908() != var1) {
-                  PENDING_CALL_RESCUE.remove(var0.method_5667());
+               ServerPlayer var5 = var1.getServer() != null ? var1.getServer().method_3760().getPlayer(var4.playerUuid) : null;
+               if (var5 == null || !var5.isAlive() || var5.level() != var1) {
+                  PENDING_CALL_RESCUE.remove(var0.getUUID());
                } else if (var2 >= var4.triggerAtTick) {
-                  PENDING_CALL_RESCUE.remove(var0.method_5667());
-                  double var6 = var0.method_5858(var5);
+                  PENDING_CALL_RESCUE.remove(var0.getUUID());
+                  double var6 = var0.distanceToSqr(var5);
                   boolean var8 = Math.sqrt(var4.startDistSq) - Math.sqrt(var6) >= 5.0;
                   if (!var8 && var6 > 144.0 && isPlayerSafeForRescue(var1, var5)) {
                      performFairCaveRescue(var0, var1, var5, var2, 1200L);
@@ -3060,14 +3060,14 @@ public final class BoryaCaveEscapeHelper {
             }
 
             if (BoryaFollowHelper.isFollowingPlayer(var0) && !AddonBoryaState.hasAnyOrder(var0)) {
-               if (var2 >= RESCUE_COOLDOWN.getOrDefault(var0.method_5667(), 0L)) {
-                  class_3222 var12 = resolveOwnerOrNearestInLevel(var0, var1, 220.0);
+               if (var2 >= RESCUE_COOLDOWN.getOrDefault(var0.getUUID(), 0L)) {
+                  ServerPlayer var12 = resolveOwnerOrNearestInLevel(var0, var1, 220.0);
                   if (var12 != null && isPlayerSafeForRescue(var1, var12)) {
-                     double var13 = var0.method_5858(var12);
-                     double var14 = var12.method_23318() - var0.method_23318();
-                     boolean var10 = !var1.method_8311(var0.method_24515().method_10084()) || var14 >= 9.0;
+                     double var13 = var0.distanceToSqr(var12);
+                     double var14 = var12.getY() - var0.getY();
+                     boolean var10 = !var1.canSeeSky(var0.blockPosition().above()) || var14 >= 9.0;
                      if (var10 && (!(var13 < 196.0) || !(var14 < 9.0))) {
-                        BoryaCaveEscapeHelper.StuckTrack var11 = STUCK_TRACK.computeIfAbsent(var0.method_5667(), var4x -> {
+                        BoryaCaveEscapeHelper.StuckTrack var11 = STUCK_TRACK.computeIfAbsent(var0.getUUID(), var4x -> {
                            BoryaCaveEscapeHelper.StuckTrack var5x = new BoryaCaveEscapeHelper.StuckTrack();
                            var5x.bestDistSq = var13;
                            var5x.lastProgressTick = var2;
@@ -3082,38 +3082,38 @@ public final class BoryaCaveEscapeHelper {
                            }
 
                            if (var2 - var11.lastProgressTick >= 240L) {
-                              STUCK_TRACK.remove(var0.method_5667());
+                              STUCK_TRACK.remove(var0.getUUID());
                               performFairCaveRescue(var0, var1, var12, var2, 900L);
                            }
                         }
                      } else {
-                        STUCK_TRACK.remove(var0.method_5667());
+                        STUCK_TRACK.remove(var0.getUUID());
                      }
                   }
                }
             } else {
-               STUCK_TRACK.remove(var0.method_5667());
+               STUCK_TRACK.remove(var0.getUUID());
             }
          } else {
-            STUCK_TRACK.remove(var0.method_5667());
-            PENDING_CALL_RESCUE.remove(var0.method_5667());
+            STUCK_TRACK.remove(var0.getUUID());
+            PENDING_CALL_RESCUE.remove(var0.getUUID());
          }
       }
    }
 
-   private static boolean isPlayerSafeForRescue(class_3218 var0, class_3222 var1) {
-      if (var1 == null || !var1.method_5805() || var1.method_7325()) {
+   private static boolean isPlayerSafeForRescue(ServerLevel var0, ServerPlayer var1) {
+      if (var1 == null || !var1.isAlive() || var1.isSpectator()) {
          return false;
       }
 
-      if (var1.method_24828() && !var1.method_6128() && !var1.method_5771() && !var1.method_5809() && var1.field_6235 <= 0) {
-         int var2 = var1.field_6012 - var1.method_6117();
-         if (var1.method_6117() > 0 && var2 >= 0 && var2 < 120) {
+      if (var1.onGround() && !var1.isFallFlying() && !var1.isInLava() && !var1.isOnFire() && var1.hurtTime <= 0) {
+         int var2 = var1.tickCount - var1.getLastHurtByMobTimestamp();
+         if (var1.getLastHurtByMobTimestamp() > 0 && var2 >= 0 && var2 < 120) {
             return false;
          }
 
-         List var3 = var0.method_8390(
-            class_1588.class, var1.method_5829().method_1014(7.0), var1x -> var1x != null && var1x.method_5805() && var1x.method_5968() == var1
+         List var3 = var0.getEntitiesOfClass(
+            Monster.class, var1.getBoundingBox().inflate(7.0), var1x -> var1x != null && var1x.isAlive() && var1x.getTarget() == var1
          );
          return var3.isEmpty();
       } else {
@@ -3121,47 +3121,47 @@ public final class BoryaCaveEscapeHelper {
       }
    }
 
-   private static void performFairCaveRescue(BoryaEntity var0, class_3218 var1, class_3222 var2, long var3, long var5) {
+   private static void performFairCaveRescue(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, long var3, long var5) {
       if (!CoreBugFixHooks.isAutoTeleportDisabled(var0, var2)) {
-         class_2338 var7 = findSafeStandNear(var1, var2.method_24515());
+         BlockPos var7 = findSafeStandNear(var1, var2.blockPosition());
          if (var7 != null) {
-            RESCUE_COOLDOWN.put(var0.method_5667(), var3 + var5);
+            RESCUE_COOLDOWN.put(var0.getUUID(), var3 + var5);
 
             try {
                var0.stop();
             } catch (Throwable var9) {
             }
 
-            var0.method_5942().method_6340();
-            var0.method_5859(var7.method_10263() + 0.5, var7.method_10264() + 0.05, var7.method_10260() + 0.5);
-            var0.field_6017 = 0.0F;
+            var0.getNavigation().stop();
+            var0.teleportTo(var7.getX() + 0.5, var7.getY() + 0.05, var7.getZ() + 0.5);
+            var0.fallDistance = 0.0F;
             CoreBugFixHooks.onBoryaTeleportedCleanup(var0, var1);
-            var1.method_14199(class_2398.field_11204, var7.method_10263() + 0.5, var7.method_10264() + 0.6, var7.method_10260() + 0.5, 10, 0.3, 0.3, 0.3, 0.03);
-            var1.method_8396(null, var7, class_3417.field_14589, class_3419.field_15254, 0.75F, 1.1F);
-            AddonSpeech.speakExact(var0, "Фух, еле выбрался из этой шахты по обходному ходу! Больше не отстаю!", "радость", 9, null, var2.method_33571());
+            var1.sendParticles(ParticleTypes.CLOUD, var7.getX() + 0.5, var7.getY() + 0.6, var7.getZ() + 0.5, 10, 0.3, 0.3, 0.3, 0.03);
+            var1.playSound(null, var7, SoundEvents.CAT_PURREOW, SoundSource.NEUTRAL, 0.75F, 1.1F);
+            AddonSpeech.speakExact(var0, "Фух, еле выбрался из этой шахты по обходному ходу! Больше не отстаю!", "радость", 9, null, var2.getEyePosition());
          }
       }
    }
 
-   private static class_2338 findSafeStandNear(class_3218 var0, class_2338 var1) {
+   private static BlockPos findSafeStandNear(ServerLevel var0, BlockPos var1) {
       for (int var2 = 2; var2 <= 4; var2++) {
          for (int var3 = -var2; var3 <= var2; var3++) {
             for (int var4 = -var2; var4 <= var2; var4++) {
                if (Math.abs(var3) == var2 || Math.abs(var4) == var2) {
                   for (int var5 = -2; var5 <= 2; var5++) {
-                     class_2338 var6 = var1.method_10069(var3, var5, var4);
-                     if (var0.method_8477(var6)
-                        && (!class_1937.field_25180.equals(var0.method_27983()) || var6.method_10264() < 123)
-                        && var0.method_8316(var6).method_15769()
-                        && var0.method_8316(var6.method_10074()).method_15769()
-                        && var0.method_8320(var6).method_26220(var0, var6).method_1110()
-                        && var0.method_8320(var6.method_10084()).method_26220(var0, var6.method_10084()).method_1110()) {
-                        class_2680 var7 = var0.method_8320(var6.method_10074());
-                        if ((!class_1937.field_25180.equals(var0.method_27983()) || var6.method_10264() < 120 || !var7.method_27852(class_2246.field_9987))
-                           && var7.method_26206(var0, var6.method_10074(), class_2350.field_11036)
-                           && !var7.method_27852(class_2246.field_10092)
-                           && !var7.method_27852(class_2246.field_10029)) {
-                           return var6.method_10062();
+                     BlockPos var6 = var1.offset(var3, var5, var4);
+                     if (var0.isLoaded(var6)
+                        && (!Level.NETHER.equals(var0.dimension()) || var6.getY() < 123)
+                        && var0.getFluidState(var6).isEmpty()
+                        && var0.getFluidState(var6.below()).isEmpty()
+                        && var0.getBlockState(var6).getCollisionShape(var0, var6).isEmpty()
+                        && var0.getBlockState(var6.above()).getCollisionShape(var0, var6.above()).isEmpty()) {
+                        BlockState var7 = var0.getBlockState(var6.below());
+                        if ((!Level.NETHER.equals(var0.dimension()) || var6.getY() < 120 || !var7.is(Blocks.BEDROCK))
+                           && var7.isFaceSturdy(var0, var6.below(), Direction.UP)
+                           && !var7.is(Blocks.MAGMA_BLOCK)
+                           && !var7.is(Blocks.CACTUS)) {
+                           return var6.immutable();
                         }
                      }
                   }
@@ -3173,22 +3173,22 @@ public final class BoryaCaveEscapeHelper {
       return null;
    }
 
-   private static class_3222 resolveOwnerOrNearestInLevel(BoryaEntity var0, class_3218 var1, double var2) {
+   private static ServerPlayer resolveOwnerOrNearestInLevel(BoryaEntity var0, ServerLevel var1, double var2) {
       UUID var4 = BoryaMultiplayerHelper.getOwnerUuid(var0);
-      MinecraftServer var5 = var1.method_8503();
+      MinecraftServer var5 = var1.getServer();
       if (var4 != null && var5 != null) {
-         class_3222 var13 = var5.method_3760().method_14602(var4);
-         return var13 != null && var13.method_5805() && !var13.method_7325() && var13.method_37908() == var1 && var13.method_5858(var0) <= var2 * var2
+         ServerPlayer var13 = var5.method_3760().getPlayer(var4);
+         return var13 != null && var13.isAlive() && !var13.isSpectator() && var13.level() == var1 && var13.distanceToSqr(var0) <= var2 * var2
             ? var13
             : null;
       }
 
-      class_3222 var6 = null;
+      ServerPlayer var6 = null;
       double var7 = var2 * var2;
 
-      for (class_3222 var10 : var1.method_18456()) {
-         if (var10 != null && var10.method_5805() && !var10.method_7325()) {
-            double var11 = var10.method_5858(var0);
+      for (ServerPlayer var10 : var1.players()) {
+         if (var10 != null && var10.isAlive() && !var10.isSpectator()) {
+            double var11 = var10.distanceToSqr(var0);
             if (var11 < var7) {
                var7 = var11;
                var6 = var10;
@@ -3216,14 +3216,14 @@ public final class BoryaCaveEscapeHelper {
       final double y;
       final double z;
       final boolean explicitVineAllowed;
-      final class_2338 preferredColumn;
+      final BlockPos preferredColumn;
       long expiresTick;
 
       ClimbGoal(double var1, double var3, double var5, long var7) {
          this(var1, var3, var5, var7, false, null);
       }
 
-      ClimbGoal(double var1, double var3, double var5, long var7, boolean var9, class_2338 var10) {
+      ClimbGoal(double var1, double var3, double var5, long var7, boolean var9, BlockPos var10) {
          this.x = var1;
          this.y = var3;
          this.z = var5;
@@ -3241,11 +3241,11 @@ public final class BoryaCaveEscapeHelper {
    }
 
    private static final class PendingFenceRestore {
-      final class_2338 pos;
-      final class_2680 state;
+      final BlockPos pos;
+      final BlockState state;
       final long brokenTick;
 
-      PendingFenceRestore(class_2338 var1, class_2680 var2, long var3) {
+      PendingFenceRestore(BlockPos var1, BlockState var2, long var3) {
          this.pos = var1;
          this.state = var2;
          this.brokenTick = var3;
@@ -3258,12 +3258,12 @@ public final class BoryaCaveEscapeHelper {
    }
 
    private static final class TempFenceStep {
-      final class_2338 pos;
-      final class_2680 state;
-      final class_1799 refundStack;
+      final BlockPos pos;
+      final BlockState state;
+      final ItemStack refundStack;
       final long placedTick;
 
-      TempFenceStep(class_2338 var1, class_2680 var2, class_1799 var3, long var4) {
+      TempFenceStep(BlockPos var1, BlockState var2, ItemStack var3, long var4) {
          this.pos = var1;
          this.state = var2;
          this.refundStack = var3;

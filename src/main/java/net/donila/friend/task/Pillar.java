@@ -4,14 +4,14 @@ import java.util.ArrayList;
 import java.util.List;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_1308;
-import net.minecraft.class_2338;
-import net.minecraft.class_243;
-import net.minecraft.class_265;
-import net.minecraft.class_2680;
-import net.minecraft.class_3218;
-import net.minecraft.class_3532;
-import net.minecraft.class_2350.class_2351;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.core.Direction.Axis;
 
 final class Pillar {
    static final int НАД_ЗОМБИ = 3;
@@ -20,41 +20,41 @@ final class Pillar {
    static final int ПАУЗА = 4;
    static final int НЕ_НА_ЗЕМЛЕ = 20;
    static final double НА_СТОЛБЕ = 0.8;
-   final class_2338 низ;
+   final BlockPos низ;
    final int высота;
-   final List<class_2338> блоки = new ArrayList<>();
+   final List<BlockPos> блоки = new ArrayList<>();
    boolean сказал;
-   private class_2338 прыгнулС;
+   private BlockPos прыгнулС;
    private long прыгнулВ;
    private long паузаДо;
    private int неНаЗемле;
 
-   private Pillar(class_2338 низ, int высота) {
-      this.низ = низ.method_10062();
+   private Pillar(BlockPos низ, int высота) {
+      this.низ = низ.immutable();
       this.высота = высота;
    }
 
-   static Pillar под(BoryaEntity who, class_3218 мир, class_1308 от) {
-      if (!who.method_5799() && !who.method_5771()) {
-         class_2338 низ = who.method_24515();
+   static Pillar под(BoryaEntity who, ServerLevel мир, Mob от) {
+      if (!who.isInWater() && !who.isInLava()) {
+         BlockPos низ = who.blockPosition();
 
-         for (int i = 0; i < 3 && мир.method_8320(низ.method_10074()).method_26220(мир, низ.method_10074()).method_1110(); i++) {
-            низ = низ.method_10074();
+         for (int i = 0; i < 3 && мир.getBlockState(низ.below()).getCollisionShape(мир, низ.below()).isEmpty(); i++) {
+            низ = низ.below();
          }
 
-         double злой = Math.max(от.method_23318(), ступенька(мир, низ, от));
-         int высота = Math.max(3, class_3532.method_15384(злой + 3.0 - низ.method_10264() - 0.01));
+         double злой = Math.max(от.getY(), ступенька(мир, низ, от));
+         int высота = Math.max(3, Mth.ceil(злой + 3.0 - низ.getY() - 0.01));
          if (высота <= 5 && Burrow.блоков(who) >= высота) {
-            class_2680 вНогах = мир.method_8320(низ);
-            if (!вНогах.method_26215() && !вНогах.method_45474()) {
+            BlockState вНогах = мир.getBlockState(низ);
+            if (!вНогах.isAir() && !вНогах.canBeReplaced()) {
                return null;
             }
 
-            int рост = class_3532.method_15386(who.method_17682());
+            int рост = Mth.ceil(who.getBbHeight());
 
             for (int i = 1; i <= высота + рост; i++) {
-               class_2338 над = низ.method_10086(i);
-               if (!мир.method_8320(над).method_26220(мир, над).method_1110()) {
+               BlockPos над = низ.above(i);
+               if (!мир.getBlockState(над).getCollisionShape(мир, над).isEmpty()) {
                   return null;
                }
             }
@@ -68,19 +68,19 @@ final class Pillar {
       }
    }
 
-   static Pillar вверх(BoryaEntity who, class_3218 мир, int высота) {
-      if (!who.method_5799() && !who.method_5771() && высота > 0 && Burrow.блоков(who) >= высота) {
-         class_2338 низ = who.method_24515();
-         class_2680 вНогах = мир.method_8320(низ);
-         if (!вНогах.method_26215() && !вНогах.method_45474()) {
+   static Pillar вверх(BoryaEntity who, ServerLevel мир, int высота) {
+      if (!who.isInWater() && !who.isInLava() && высота > 0 && Burrow.блоков(who) >= высота) {
+         BlockPos низ = who.blockPosition();
+         BlockState вНогах = мир.getBlockState(низ);
+         if (!вНогах.isAir() && !вНогах.canBeReplaced()) {
             return null;
          }
 
-         int рост = class_3532.method_15386(who.method_17682());
+         int рост = Mth.ceil(who.getBbHeight());
 
          for (int i = 1; i <= высота + рост; i++) {
-            class_2338 над = низ.method_10086(i);
-            if (!мир.method_8320(над).method_26220(мир, над).method_1110()) {
+            BlockPos над = низ.above(i);
+            if (!мир.getBlockState(над).getCollisionShape(мир, над).isEmpty()) {
                return null;
             }
          }
@@ -91,25 +91,25 @@ final class Pillar {
       }
    }
 
-   static double ступенька(class_3218 мир, class_2338 низ, class_1308 от) {
-      int рост = Math.max(1, class_3532.method_15386(от.method_17682()));
+   static double ступенька(ServerLevel мир, BlockPos низ, Mob от) {
+      int рост = Math.max(1, Mth.ceil(от.getBbHeight()));
       double верх = Double.NEGATIVE_INFINITY;
 
       for (int dx = -1; dx <= 1; dx++) {
          for (int dz = -1; dz <= 1; dz++) {
             if (dx != 0 || dz != 0) {
-               class_2338 блок = низ.method_10069(dx, 0, dz);
-               class_265 форма = мир.method_8320(блок).method_26220(мир, блок);
-               if (!форма.method_1110() && !(форма.method_1105(class_2351.field_11052) > 1.0)) {
+               BlockPos блок = низ.offset(dx, 0, dz);
+               VoxelShape форма = мир.getBlockState(блок).getCollisionShape(мир, блок);
+               if (!форма.isEmpty() && !(форма.max(Axis.Y) > 1.0)) {
                   boolean встанет = true;
 
                   for (int i = 1; i <= рост && встанет; i++) {
-                     class_2338 над = блок.method_10086(i);
-                     встанет = мир.method_8320(над).method_26220(мир, над).method_1110();
+                     BlockPos над = блок.above(i);
+                     встанет = мир.getBlockState(над).getCollisionShape(мир, над).isEmpty();
                   }
 
                   if (встанет) {
-                     верх = Math.max(верх, блок.method_10264() + форма.method_1105(class_2351.field_11052));
+                     верх = Math.max(верх, блок.getY() + форма.max(Axis.Y));
                   }
                }
             }
@@ -124,34 +124,34 @@ final class Pillar {
    }
 
    boolean наСтолбе(BoryaEntity who) {
-      double dx = who.method_23317() - (this.низ.method_10263() + 0.5);
-      double dz = who.method_23321() - (this.низ.method_10260() + 0.5);
-      double над = who.method_23318() - this.низ.method_10264();
+      double dx = who.getX() - (this.низ.getX() + 0.5);
+      double dz = who.getZ() - (this.низ.getZ() + 0.5);
+      double над = who.getY() - this.низ.getY();
       return dx * dx + dz * dz <= 0.6400000000000001 && над >= -0.1 && над <= this.блоки.size() + 1.5;
    }
 
    void держать(BoryaEntity who) {
-      class_243 v = who.method_18798();
-      who.method_18800(0.0, v.field_1351, 0.0);
-      who.method_5808(this.низ.method_10263() + 0.5, who.method_23318(), this.низ.method_10260() + 0.5, who.method_36454(), who.method_36455());
+      Vec3 v = who.getDeltaMovement();
+      who.setDeltaMovement(0.0, v.y, 0.0);
+      who.snapTo(this.низ.getX() + 0.5, who.getY(), this.низ.getZ() + 0.5, who.getYRot(), who.getXRot());
    }
 
-   boolean строить(BoryaEntity who, class_3218 мир) {
-      long сейчас = мир.method_8510();
+   boolean строить(BoryaEntity who, ServerLevel мир) {
+      long сейчас = мир.getGameTime();
       if (this.прыгнулС != null) {
          return this.прыжок(who, мир, сейчас);
       }
 
       this.держать(who);
-      if (сейчас >= this.паузаДо && (who.method_24828() || this.неНаЗемле++ >= 20)) {
+      if (сейчас >= this.паузаДо && (who.onGround() || this.неНаЗемле++ >= 20)) {
          this.неНаЗемле = 0;
-         class_2338 ноги = who.method_24515();
-         int рост = class_3532.method_15386(who.method_17682());
+         BlockPos ноги = who.blockPosition();
+         int рост = Mth.ceil(who.getBbHeight());
 
          for (int i = 1; i <= рост; i++) {
-            class_2338 над = ноги.method_10086(i);
-            if (!мир.method_8320(над).method_26220(мир, над).method_1110()) {
-               McFriend.LOGGER.info("Боря: столб от зомби — над головой {}", мир.method_8320(над).method_26204());
+            BlockPos над = ноги.above(i);
+            if (!мир.getBlockState(над).getCollisionShape(мир, над).isEmpty()) {
+               McFriend.LOGGER.info("Боря: столб от зомби — над головой {}", мир.getBlockState(над).getBlock());
                return false;
             }
          }
@@ -161,8 +161,8 @@ final class Pillar {
             return false;
          } else {
             who.stop();
-            who.method_5993().method_6233();
-            this.прыгнулС = ноги.method_10062();
+            who.getJumpControl().jump();
+            this.прыгнулС = ноги.immutable();
             this.прыгнулВ = сейчас;
             return true;
          }
@@ -171,52 +171,52 @@ final class Pillar {
       }
    }
 
-   private boolean прыжок(BoryaEntity who, class_3218 мир, long сейчас) {
-      class_2338 клетка = this.прыгнулС;
-      class_243 v = who.method_18798();
-      who.method_18800(0.0, v.field_1351, 0.0);
-      who.method_5808(клетка.method_10263() + 0.5, who.method_23318(), клетка.method_10260() + 0.5, who.method_36454(), who.method_36455());
-      boolean выше = who.method_23318() >= клетка.method_10264() + 1.0;
+   private boolean прыжок(BoryaEntity who, ServerLevel мир, long сейчас) {
+      BlockPos клетка = this.прыгнулС;
+      Vec3 v = who.getDeltaMovement();
+      who.setDeltaMovement(0.0, v.y, 0.0);
+      who.snapTo(клетка.getX() + 0.5, who.getY(), клетка.getZ() + 0.5, who.getYRot(), who.getXRot());
+      boolean выше = who.getY() >= клетка.getY() + 1.0;
       if (!выше && сейчас - this.прыгнулВ <= 12L) {
          return true;
       }
 
       this.прыгнулС = null;
-      class_2680 вНогах = мир.method_8320(клетка);
-      if (!вНогах.method_26215() && вНогах.method_45474()) {
-         мир.method_8651(клетка, false, who);
+      BlockState вНогах = мир.getBlockState(клетка);
+      if (!вНогах.isAir() && вНогах.canBeReplaced()) {
+         мир.destroyBlock(клетка, false, who);
       }
 
-      if (мир.method_8320(клетка).method_26215() && Burrow.поставить(who, мир, клетка)) {
-         this.блоки.add(клетка.method_10062());
+      if (мир.getBlockState(клетка).isAir() && Burrow.поставить(who, мир, клетка)) {
+         this.блоки.add(клетка.immutable());
          McFriend.LOGGER
             .info(
                "Боря: столб от зомби — блок {} из {} в {} ({})",
-               new Object[]{this.блоки.size(), this.высота, клетка.method_23854(), выше ? "в прыжке" : "подставил"}
+               new Object[]{this.блоки.size(), this.высота, клетка.toShortString(), выше ? "в прыжке" : "подставил"}
             );
          if (!выше) {
-            who.method_5808(клетка.method_10263() + 0.5, клетка.method_10264() + 1.0, клетка.method_10260() + 0.5, who.method_36454(), who.method_36455());
+            who.snapTo(клетка.getX() + 0.5, клетка.getY() + 1.0, клетка.getZ() + 0.5, who.getYRot(), who.getXRot());
          }
 
          this.паузаДо = сейчас + 4L;
          return true;
       } else {
-         McFriend.LOGGER.info("Боря: столб от зомби — не поставил в {} ({})", клетка.method_23854(), мир.method_8320(клетка).method_26204());
+         McFriend.LOGGER.info("Боря: столб от зомби — не поставил в {} ({})", клетка.toShortString(), мир.getBlockState(клетка).getBlock());
          return false;
       }
    }
 
-   boolean разобрать(BoryaEntity who, class_3218 мир) {
-      this.блоки.removeIf(б -> мир.method_8320(б).method_26215());
+   boolean разобрать(BoryaEntity who, ServerLevel мир) {
+      this.блоки.removeIf(б -> мир.getBlockState(б).isAir());
       if (this.блоки.isEmpty()) {
          return true;
       }
 
-      if (!who.method_24828()) {
+      if (!who.onGround()) {
          return false;
       }
 
-      class_2338 под = who.method_24515().method_10074();
+      BlockPos под = who.blockPosition().below();
       int i = this.блоки.indexOf(под);
       if (i < 0) {
          McFriend.LOGGER.info("Боря: столб от зомби — стою не на нём, {} блоков осталось", this.блоки.size());
@@ -229,10 +229,10 @@ final class Pillar {
          this.блоки.remove(i);
       }
 
-      double поворот = Math.toRadians(who.method_5791());
+      double поворот = Math.toRadians(who.getYHeadRot());
       who.eyes()
          .ноги(
-            new class_243(под.method_10263() + 0.5 - Math.sin(поворот) * 0.35, под.method_10264() + 1.0, под.method_10260() + 0.5 + Math.cos(поворот) * 0.35),
+            new Vec3(под.getX() + 0.5 - Math.sin(поворот) * 0.35, под.getY() + 1.0, под.getZ() + 0.5 + Math.cos(поворот) * 0.35),
             true
          );
       return this.блоки.isEmpty();

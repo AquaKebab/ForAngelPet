@@ -8,47 +8,47 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.Map.Entry;
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_18;
-import net.minecraft.class_2338;
-import net.minecraft.class_2487;
-import net.minecraft.class_2499;
-import net.minecraft.class_2561;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3230;
-import net.minecraft.class_18.class_8645;
-import net.minecraft.class_7225.class_7874;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.level.saveddata.SavedData.Factory;
+import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.server.MinecraftServer;
 
-public final class BoryaTrail extends class_18 {
+public final class BoryaTrail extends SavedData {
    static final String DATA_ID = "borya_rescue_trail";
-   static final class_8645<BoryaTrail> TYPE = new class_8645(BoryaTrail::new, BoryaTrail::read, null);
-   static final class_3230<UUID> TICKET = class_3230.method_20628("borya_rescue", Comparator.naturalOrder(), 100);
+   static final Factory<BoryaTrail> TYPE = new Factory(BoryaTrail::new, BoryaTrail::read, null);
+   static final TicketType<UUID> TICKET = TicketType.create("borya_rescue", Comparator.naturalOrder(), 100);
    final Map<UUID, BoryaTrail.Point> points = new HashMap<>();
    private final Map<UUID, BoryaTrail.Confirmation> confirmations = new HashMap<>();
 
    static BoryaTrail get(MinecraftServer server) {
-      return (BoryaTrail)server.method_30002().method_17983().method_17924(TYPE, "borya_rescue_trail");
+      return (BoryaTrail)server.method_30002().getDataStorage().computeIfAbsent(TYPE, "borya_rescue_trail");
    }
 
-   static BoryaTrail read(class_2487 tag, class_7874 lookup) {
+   static BoryaTrail read(CompoundTag tag, Provider lookup) {
       BoryaTrail result = new BoryaTrail();
-      class_2499 rows = tag.method_10554("trails", 10);
+      ListTag rows = tag.getList("trails", 10);
 
       for (int i = 0; i < rows.size(); i++) {
-         class_2487 row = rows.method_10602(i);
-         if (row.method_25928("owner")
-            && row.method_25928("entity")
-            && row.method_10573("x", 3)
-            && row.method_10573("y", 3)
-            && row.method_10573("z", 3)
-            && row.method_10573("tick", 4)) {
-            String dim = row.method_10558("dimension");
-            int x = row.method_10550("x");
-            int y = row.method_10550("y");
-            int z = row.method_10550("z");
+         CompoundTag row = rows.getCompound(i);
+         if (row.hasUUID("owner")
+            && row.hasUUID("entity")
+            && row.contains("x", 3)
+            && row.contains("y", 3)
+            && row.contains("z", 3)
+            && row.contains("tick", 4)) {
+            String dim = row.getString("dimension");
+            int x = row.getInt("x");
+            int y = row.getInt("y");
+            int z = row.getInt("z");
             if (!dim.isBlank() && dim.length() <= 512 && bounded(x, z) && y >= -2048 && y < 2048) {
-               result.points.put(row.method_25926("owner"), new BoryaTrail.Point(row.method_25926("entity"), dim, x, y, z, row.method_10537("tick")));
+               result.points.put(row.getUUID("owner"), new BoryaTrail.Point(row.getUUID("entity"), dim, x, y, z, row.getLong("tick")));
             }
          }
       }
@@ -60,32 +60,32 @@ public final class BoryaTrail extends class_18 {
       return x >= -30000000 && x < 30000000 && z >= -30000000 && z < 30000000;
    }
 
-   public class_2487 method_75(class_2487 tag, class_7874 lookup) {
-      class_2499 rows = new class_2499();
+   public CompoundTag save(CompoundTag tag, Provider lookup) {
+      ListTag rows = new ListTag();
 
       for (Entry<UUID, BoryaTrail.Point> entry : this.points.entrySet()) {
          BoryaTrail.Point p = entry.getValue();
-         class_2487 row = new class_2487();
-         row.method_25927("owner", entry.getKey());
-         row.method_25927("entity", p.entity());
-         row.method_10582("dimension", p.dimension());
-         row.method_10569("x", p.x());
-         row.method_10569("y", p.y());
-         row.method_10569("z", p.z());
-         row.method_10544("tick", p.tick());
+         CompoundTag row = new CompoundTag();
+         row.putUUID("owner", entry.getKey());
+         row.putUUID("entity", p.entity());
+         row.putString("dimension", p.dimension());
+         row.putInt("x", p.x());
+         row.putInt("y", p.y());
+         row.putInt("z", p.z());
+         row.putLong("tick", p.tick());
          rows.add(row);
       }
 
-      tag.method_10566("trails", rows);
+      tag.put("trails", rows);
       return tag;
    }
 
-   static String key(class_3218 world) {
-      return world.method_27983().method_29177().toString();
+   static String key(ServerLevel world) {
+      return world.dimension().identifier().toString();
    }
 
-   static class_3218 world(MinecraftServer server, BoryaTrail.Point point) {
-      for (class_3218 w : server.method_3738()) {
+   static ServerLevel world(MinecraftServer server, BoryaTrail.Point point) {
+      for (ServerLevel w : server.method_3738()) {
          if (key(w).equals(point.dimension())) {
             return w;
          }
@@ -96,7 +96,7 @@ public final class BoryaTrail extends class_18 {
 
    static boolean soloHost(MinecraftServer server, UUID owner) {
       GameProfile host = server.method_43824();
-      return !server.method_3816() && host != null && owner.equals(host.getId()) && server.method_3760().method_14574() == 1;
+      return !server.method_3816() && host != null && owner.equals(host.getId()) && server.method_3760().getPlayerCount() == 1;
    }
 
    static UUID boundId(MinecraftServer server, UUID owner) {
@@ -113,23 +113,23 @@ public final class BoryaTrail extends class_18 {
       }
    }
 
-   static boolean belongs(class_3222 player, BoryaEntity b) {
+   static boolean belongs(ServerPlayer player, BoryaEntity b) {
       if (!BoryaHotfix.registered(b)) {
          return false;
       } else {
-         MinecraftServer server = player.method_51469().method_8503();
-         if (b != null && !b.method_31481() && b.method_5805() && b.method_37908().method_8503() == server) {
-            UUID owner = player.method_5667();
-            return matchesBinding(owner, b.method_5667(), BoryaMultiplayerHelper.getOwnerUuid(b), boundId(server, owner), soloHost(server, owner));
+         MinecraftServer server = player.level().getServer();
+         if (b != null && !b.isRemoved() && b.isAlive() && b.level().getServer() == server) {
+            UUID owner = player.getUUID();
+            return matchesBinding(owner, b.getUUID(), BoryaMultiplayerHelper.getOwnerUuid(b), boundId(server, owner), soloHost(server, owner));
          } else {
             return false;
          }
       }
    }
 
-   static BoryaTrail.Point last(class_3222 player) {
-      MinecraftServer server = player.method_51469().method_8503();
-      UUID owner = player.method_5667();
+   static BoryaTrail.Point last(ServerPlayer player) {
+      MinecraftServer server = player.level().getServer();
+      UUID owner = player.getUUID();
       BoryaTrail.Point point = get(server).points.get(owner);
       if (point == null) {
          return null;
@@ -140,16 +140,16 @@ public final class BoryaTrail extends class_18 {
       return !matchesBinding(owner, point.entity(), mapped, boundId(server, owner), soloHost(server, owner)) ? null : point;
    }
 
-   static BoryaTrail.Point current(BoryaEntity b, class_3218 w) {
-      class_2338 pos = b.method_24515();
+   static BoryaTrail.Point current(BoryaEntity b, ServerLevel w) {
+      BlockPos pos = b.blockPosition();
       return new BoryaTrail.Point(
-         b.method_5667(), key(w), pos.method_10263(), pos.method_10264(), pos.method_10260(), w.method_8503().method_30002().method_8510()
+         b.getUUID(), key(w), pos.getX(), pos.getY(), pos.getZ(), w.getServer().method_30002().getGameTime()
       );
    }
 
-   static void observe(BoryaEntity b, class_3218 world) {
-      if (b != null && world != null && world == b.method_37908() && !b.method_31481() && b.method_5805()) {
-         MinecraftServer server = world.method_8503();
+   static void observe(BoryaEntity b, ServerLevel world) {
+      if (b != null && world != null && world == b.level() && !b.isRemoved() && b.isAlive()) {
+         MinecraftServer server = world.getServer();
          if (server != null && server.method_30002() != null) {
             UUID owner = BoryaMultiplayerHelper.getOwnerUuid(b);
             if (owner == null) {
@@ -162,7 +162,7 @@ public final class BoryaTrail extends class_18 {
             }
 
             UUID bound = boundId(server, owner);
-            if (bound == null || bound.equals(b.method_5667())) {
+            if (bound == null || bound.equals(b.getUUID())) {
                BoryaTrail state = get(server);
                state.remember(owner, current(b, world));
             }
@@ -183,7 +183,7 @@ public final class BoryaTrail extends class_18 {
             || now.tick() < prev.tick()
             || now.tick() - prev.tick() >= 1200L) {
             this.points.put(owner, now);
-            this.method_80();
+            this.setDirty();
          }
       }
    }
@@ -200,14 +200,14 @@ public final class BoryaTrail extends class_18 {
       this.confirmations.put(owner, new BoryaTrail.Confirmation(previous, now + 600L));
    }
 
-   static void offerReplacement(class_3222 player) {
-      MinecraftServer server = player.method_51469().method_8503();
-      get(server).arm(player.method_5667(), boundId(server, player.method_5667()), server.method_30002().method_8510());
+   static void offerReplacement(ServerPlayer player) {
+      MinecraftServer server = player.level().getServer();
+      get(server).arm(player.getUUID(), boundId(server, player.getUUID()), server.method_30002().getGameTime());
       tell(player, "§eНапарник пока не найден. §7Чтобы создать нового Борю, повтори §f/boryareturn §7в течение 30 с. Вещи из старой сумки не перенесутся.");
    }
 
-   static void tell(class_3222 player, String text) {
-      player.method_43496(class_2561.method_43470("§6✦ §eБоря §8» §r" + text));
+   static void tell(ServerPlayer player, String text) {
+      player.sendSystemMessage(Component.literal("§6✦ §eБоря §8» §r" + text));
    }
 
    static boolean beacon(String text) {
@@ -265,15 +265,15 @@ public final class BoryaTrail extends class_18 {
       return start + coords + " §8· §7" + route;
    }
 
-   static void show(class_3222 player, BoryaEntity b) {
-      class_3218 w = player.method_51469();
-      boolean live = b != null && belongs(player, b) && b.method_37908() instanceof class_3218;
-      BoryaTrail.Point p = live ? current(b, (class_3218)b.method_37908()) : last(player);
+   static void show(ServerPlayer player, BoryaEntity b) {
+      ServerLevel w = player.level();
+      boolean live = b != null && belongs(player, b) && b.level() instanceof ServerLevel;
+      BoryaTrail.Point p = live ? current(b, (ServerLevel)b.level()) : last(player);
       if (p == null) {
          tell(player, "§7Следов пока нет. Маяк запомнит Борю, когда вы встретитесь.");
       } else {
-         class_2338 pos = player.method_24515();
-         tell(player, describe(p, live, key(w), pos.method_10263(), pos.method_10264(), pos.method_10260(), w.method_8503().method_30002().method_8510()));
+         BlockPos pos = player.blockPosition();
+         tell(player, describe(p, live, key(w), pos.getX(), pos.getY(), pos.getZ(), w.getServer().method_30002().getGameTime()));
       }
    }
 

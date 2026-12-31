@@ -5,23 +5,23 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import net.minecraft.class_1747;
-import net.minecraft.class_1799;
-import net.minecraft.class_1922;
-import net.minecraft.class_2246;
-import net.minecraft.class_2248;
-import net.minecraft.class_2338;
-import net.minecraft.class_2346;
-import net.minecraft.class_2350;
-import net.minecraft.class_243;
-import net.minecraft.class_2680;
-import net.minecraft.class_2682;
-import net.minecraft.class_3481;
-import net.minecraft.class_3486;
-import net.minecraft.class_3612;
-import net.minecraft.class_3922;
-import net.minecraft.class_2338.class_2339;
-import net.minecraft.class_2350.class_2353;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.core.BlockPos.MutableBlockPos;
+import net.minecraft.core.Direction.Plane;
 
 public final class Moves {
    public static final double NO_WAY = 1000000.0;
@@ -86,17 +86,17 @@ public final class Moves {
    private Moves() {
    }
 
-   public static void from(class_1922 level, class_2338 at, Moves.Body body, List<Move> out) {
+   public static void from(BlockGetter level, BlockPos at, Moves.Body body, List<Move> out) {
       int was = out.size();
 
-      for (class_2350 side : class_2353.field_11062) {
+      for (Direction side : Plane.HORIZONTAL) {
          straight(level, at, side, body, out);
       }
 
       diagonals(level, at, body, out);
       parkour(level, at, body, out);
 
-      for (class_2350 side : class_2353.field_11062) {
+      for (Direction side : Plane.HORIZONTAL) {
          climb(level, at, side, body, out);
       }
 
@@ -113,13 +113,13 @@ public final class Moves {
       }
    }
 
-   private static void подСтруёйБезРаботы(class_1922 level, class_2338 at, Moves.Body body, List<Move> out, int was) {
+   private static void подСтруёйБезРаботы(BlockGetter level, BlockPos at, Moves.Body body, List<Move> out, int was) {
       if (ВОДА_ЧИНИТЬ
          && out.size() != was
          && Terrain.wet(level, at)
-         && Terrain.wet(level, at.method_10084())
-         && Terrain.подСтруёй(level, at, level.method_8320(at))) {
-         List<class_2338> ломает = new ArrayList<>();
+         && Terrain.wet(level, at.above())
+         && Terrain.подСтруёй(level, at, level.getBlockState(at))) {
+         List<BlockPos> ломает = new ArrayList<>();
 
          for (int i = out.size() - 1; i >= was; i--) {
             Move move = out.get(i);
@@ -138,26 +138,26 @@ public final class Moves {
       }
    }
 
-   private static void dryShaft(class_1922 level, class_2338 at, Moves.Body body, List<Move> out) {
+   private static void dryShaft(BlockGetter level, BlockPos at, Moves.Body body, List<Move> out) {
       Moves.Digging digs = body.digging();
       if (digs.allowed() && digs.shaft() && wet(level, at)) {
-         class_2338 below = at.method_10074();
-         if (level.method_8320(below).method_26206(level, below, class_2350.field_11036)) {
-            Set<class_2338> walls = Set.copyOf(shaftWalls(level, at));
-            class_2680 dirt = class_2246.field_10566.method_9564();
-            Set<class_2338> осушено = Set.of(at.method_10062(), at.method_10084().method_10062());
-            List<class_2338> вскопано = new ArrayList<>(4);
+         BlockPos below = at.below();
+         if (level.getBlockState(below).isFaceSturdy(level, below, Direction.UP)) {
+            Set<BlockPos> walls = Set.copyOf(shaftWalls(level, at));
+            BlockState dirt = Blocks.DIRT.defaultBlockState();
+            Set<BlockPos> осушено = Set.of(at.immutable(), at.above().immutable());
+            List<BlockPos> вскопано = new ArrayList<>(4);
             double cost = walls.size() * 20.0 + 40.0;
 
             for (int depth = 1; depth <= 4; depth++) {
-               class_2338 cell = at.method_10087(depth).method_10062();
+               BlockPos cell = at.below(depth).immutable();
                double dig = price(new Carved(level, Set.copyOf(вскопано), walls, dirt, осушено), cell, digs);
                if (dig >= 1000000.0) {
                   return;
                }
 
                вскопано.add(cell);
-               class_1922 dug = new Carved(level, Set.copyOf(вскопано), walls, dirt, осушено);
+               BlockGetter dug = new Carved(level, Set.copyOf(вскопано), walls, dirt, осушено);
                if (!Terrain.standable(dug, cell, body.height()) || wet(dug, cell) || lavaBelow(level, cell)) {
                   return;
                }
@@ -172,11 +172,11 @@ public final class Moves {
       }
    }
 
-   private static boolean lavaBelow(class_1922 level, class_2338 cell) {
+   private static boolean lavaBelow(BlockGetter level, BlockPos cell) {
       for (int down = 1; down <= 2; down++) {
          for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
-               if (level.method_8316(cell.method_10069(dx, -down, dz)).method_15767(class_3486.field_15518)) {
+               if (level.getFluidState(cell.offset(dx, -down, dz)).is(FluidTags.LAVA)) {
                   return true;
                }
             }
@@ -186,13 +186,13 @@ public final class Moves {
       return false;
    }
 
-   private static boolean onward(class_1922 level, class_2338 at, Moves.Body body) {
+   private static boolean onward(BlockGetter level, BlockPos at, Moves.Body body) {
       List<Move> next = new ArrayList<>();
       from(level, at, body, next);
 
       for (Move move : next) {
-         if (move.to().method_10264() <= at.method_10264()) {
-            List<class_2338> cells;
+         if (move.to().getY() <= at.getY()) {
+            List<BlockPos> cells;
             if (move.kind() != Move.Kind.JUMP && move.kind() != Move.Kind.DROP && move.kind() != Move.Kind.DRY_SHAFT) {
                cells = new ArrayList<>(3);
                broken(level, move.from(), move.to(), body.height(), body.width(), move.kind(), cells);
@@ -209,27 +209,27 @@ public final class Moves {
       return false;
    }
 
-   public static List<class_2338> shaftWalls(class_1922 level, class_2338 at) {
-      List<class_2338> walls = new ArrayList<>(13);
+   public static List<BlockPos> shaftWalls(BlockGetter level, BlockPos at) {
+      List<BlockPos> walls = new ArrayList<>(13);
 
       for (int up = -1; up <= 1; up++) {
-         for (class_2350 side : class_2353.field_11062) {
-            class_2338 cell = at.method_10086(up).method_10093(side);
-            if (!level.method_8316(cell).method_15769()) {
-               walls.add(cell.method_10062());
+         for (Direction side : Plane.HORIZONTAL) {
+            BlockPos cell = at.above(up).relative(side);
+            if (!level.getFluidState(cell).isEmpty()) {
+               walls.add(cell.immutable());
             }
          }
       }
 
-      class_2338 roof = at.method_10086(2);
-      if (!level.method_8316(roof).method_15769()) {
-         walls.add(roof.method_10062());
+      BlockPos roof = at.above(2);
+      if (!level.getFluidState(roof).isEmpty()) {
+         walls.add(roof.immutable());
       }
 
       return walls;
    }
 
-   private static void dry(class_1922 level, class_2338 at, List<Move> out, int was) {
+   private static void dry(BlockGetter level, BlockPos at, List<Move> out, int was) {
       if (!wet(level, at)) {
          for (int i = out.size() - 1; i >= was; i--) {
             Move move = out.get(i);
@@ -244,20 +244,20 @@ public final class Moves {
       }
    }
 
-   private static boolean wet(class_1922 level, class_2338 feet) {
-      return level.method_8316(feet).method_15772().method_15780(class_3612.field_15910)
-         || level.method_8316(feet.method_10084()).method_15772().method_15780(class_3612.field_15910);
+   private static boolean wet(BlockGetter level, BlockPos feet) {
+      return level.getFluidState(feet).getType().isSame(Fluids.WATER)
+         || level.getFluidState(feet.above()).getType().isSame(Fluids.WATER);
    }
 
-   private static void laying(class_1922 level, class_2338 at, Moves.Body body, List<Move> out) {
+   private static void laying(BlockGetter level, BlockPos at, Moves.Body body, List<Move> out) {
       Moves.Laying laying = body.laying();
       if (laying.allowed() && laying.state() != null) {
-         if (!canReplace(level, at.method_10074())) {
-            for (class_2350 side : class_2353.field_11062) {
-               class_2338 ahead = at.method_10093(side);
-               class_2338 under = ahead.method_10074();
+         if (!canReplace(level, at.below())) {
+            for (Direction side : Plane.HORIZONTAL) {
+               BlockPos ahead = at.relative(side);
+               BlockPos under = ahead.below();
                if (canReplace(level, under) && canReplace(level, ahead)) {
-                  class_1922 after = new Carved(level, Set.of(), Set.of(under.method_10062()), laying.state());
+                  BlockGetter after = new Carved(level, Set.of(), Set.of(under.immutable()), laying.state());
                   if (Terrain.standable(after, ahead, body.height()) && headroom(after, at, ahead, body)) {
                      double wet = intoWater(level, at, ahead, body);
                      if (!(wet >= 1000000.0)) {
@@ -268,10 +268,10 @@ public final class Moves {
             }
 
             if (body.canJump() && !Terrain.wet(level, at)) {
-               class_2338 up = at.method_10084();
-               class_2338 over = up.method_10084();
+               BlockPos up = at.above();
+               BlockPos over = up.above();
                if (canReplace(level, at) && canReplace(level, up) && canReplace(level, over)) {
-                  class_1922 after = new Carved(level, Set.of(), Set.of(at.method_10062()), laying.state());
+                  BlockGetter after = new Carved(level, Set.of(), Set.of(at.immutable()), laying.state());
                   double wet = intoWater(level, at, up, body);
                   if (Terrain.standable(after, up, body.height()) && wet < 1000000.0) {
                      offer(out, new Move(at, up, body.jumpCost() + 20.0 + wet, Move.Kind.PILLAR));
@@ -282,21 +282,21 @@ public final class Moves {
       }
    }
 
-   private static double intoWater(class_1922 level, class_2338 from, class_2338 to, Moves.Body body) {
+   private static double intoWater(BlockGetter level, BlockPos from, BlockPos to, Moves.Body body) {
       double wet = wetExtra(level, from, to, body);
       return wet >= 1000000.0 ? 1000000.0 : wet + entryToll(level, from, to, body);
    }
 
-   private static void stepOut(class_1922 level, class_2338 at, Moves.Body body, List<Move> out) {
+   private static void stepOut(BlockGetter level, BlockPos at, Moves.Body body, List<Move> out) {
       Moves.Laying laying = body.laying();
       if (laying.allowed() && laying.state() != null) {
-         if (Terrain.wet(level, at) && !Terrain.wet(level, at.method_10084())) {
-            for (class_2350 side : class_2353.field_11062) {
-               class_2338 cell = at.method_10093(side);
-               class_2338 up = cell.method_10084();
+         if (Terrain.wet(level, at) && !Terrain.wet(level, at.above())) {
+            for (Direction side : Plane.HORIZONTAL) {
+               BlockPos cell = at.relative(side);
+               BlockPos up = cell.above();
                if (Terrain.wet(level, cell) && canReplace(level, cell) && !Terrain.wet(level, up) && leanOn(level, cell, at) != null) {
-                  class_1922 after = new Carved(level, Set.of(), Set.of(cell.method_10062()), laying.state());
-                  if (Terrain.standable(after, up, body.height()) && Terrain.fits(after, at.method_10084(), body.height()) && headroom(after, at, up, body)) {
+                  BlockGetter after = new Carved(level, Set.of(), Set.of(cell.immutable()), laying.state());
+                  if (Terrain.standable(after, up, body.height()) && Terrain.fits(after, at.above(), body.height()) && headroom(after, at, up, body)) {
                      Move exit = classify(after, at, up, side, body, body.walkCost(), Move.Kind.WALK);
                      if (exit != null) {
                         out.add(new Move(at, up, exit.cost() + 3.0, Move.Kind.STEP_OUT));
@@ -308,14 +308,14 @@ public final class Moves {
       }
    }
 
-   public static class_2338 leanOn(class_1922 level, class_2338 cell, class_2338 from) {
-      class_2338 below = cell.method_10074();
+   public static BlockPos leanOn(BlockGetter level, BlockPos cell, BlockPos from) {
+      BlockPos below = cell.below();
       if (leanable(level, below)) {
          return below;
       }
 
-      for (class_2350 side : class_2353.field_11062) {
-         class_2338 wall = cell.method_10093(side);
+      for (Direction side : Plane.HORIZONTAL) {
+         BlockPos wall = cell.relative(side);
          if (!wall.equals(from) && leanable(level, wall)) {
             return wall;
          }
@@ -324,27 +324,27 @@ public final class Moves {
       return null;
    }
 
-   private static boolean leanable(class_1922 level, class_2338 cell) {
-      class_2680 state = level.method_8320(cell);
-      return !state.method_45474() && !Terrain.unknown(state);
+   private static boolean leanable(BlockGetter level, BlockPos cell) {
+      BlockState state = level.getBlockState(cell);
+      return !state.canBeReplaced() && !Terrain.unknown(state);
    }
 
-   private static boolean canReplace(class_1922 level, class_2338 cell) {
-      return level.method_8320(cell).method_45474();
+   private static boolean canReplace(BlockGetter level, BlockPos cell) {
+      return level.getBlockState(cell).canBeReplaced();
    }
 
-   public static boolean canLayWith(class_1799 stack) {
-      if (!stack.method_7960() && stack.method_7909() instanceof class_1747 item) {
-         class_2248 block = item.method_7711();
-         return block instanceof class_2346 ? false : class_2248.method_9614(block.method_9564().method_26220(class_2682.field_12294, class_2338.field_10980));
+   public static boolean canLayWith(ItemStack stack) {
+      if (!stack.isEmpty() && stack.getItem() instanceof BlockItem item) {
+         Block block = item.getBlock();
+         return block instanceof FallingBlock ? false : Block.isShapeFullBlock(block.defaultBlockState().getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO));
       } else {
          return false;
       }
    }
 
-   public static class_2338 placed(Move move) {
+   public static BlockPos placed(Move move) {
       return switch (move.kind()) {
-         case BRIDGE, STEP_OUT -> move.to().method_10074();
+         case BRIDGE, STEP_OUT -> move.to().below();
          case PILLAR -> move.from();
          default -> null;
       };
@@ -354,20 +354,20 @@ public final class Moves {
       return ДОЛЯ_ТЕЧЕНИЯ >= 1.0 ? множитель : 1.0 + (множитель - 1.0) * ДОЛЯ_ТЕЧЕНИЯ;
    }
 
-   private static void swept(class_1922 level, class_2338 at, List<Move> out, int was) {
+   private static void swept(BlockGetter level, BlockPos at, List<Move> out, int was) {
       if (!ТЕЧЕНИЕ_ВДОЛЬ_ХОДА) {
-         class_243 flow = Terrain.sweep(level, at);
-         if (!(flow.method_1027() < 1.0E-6)) {
-            double length = flow.method_1033();
+         Vec3 flow = Terrain.sweep(level, at);
+         if (!(flow.lengthSqr() < 1.0E-6)) {
+            double length = flow.length();
 
             for (int i = out.size() - 1; i >= was; i--) {
                Move move = out.get(i);
                if (move.kind() != Move.Kind.SWIM) {
-                  double dx = move.to().method_10263() - move.from().method_10263();
-                  double dz = move.to().method_10260() - move.from().method_10260();
+                  double dx = move.to().getX() - move.from().getX();
+                  double dz = move.to().getZ() - move.from().getZ();
                   double way = Math.sqrt(dx * dx + dz * dz);
                   if (!(way < 1.0E-6)) {
-                     double across = Math.abs(dx * flow.field_1350 - dz * flow.field_1352) / (way * length);
+                     double across = Math.abs(dx * flow.z - dz * flow.x) / (way * length);
                      double ticks = swimCost(level, at, move.to()) * way;
                      double aside = 0.07 * Math.min(1.0, ДОЛЯ_ТЕЧЕНИЯ) * ticks * across;
                      if (aside > 0.5) {
@@ -380,34 +380,34 @@ public final class Moves {
       }
    }
 
-   private static void swim(class_1922 level, class_2338 at, Moves.Body body, List<Move> out) {
+   private static void swim(BlockGetter level, BlockPos at, Moves.Body body, List<Move> out) {
       if (!Terrain.wet(level, at)) {
-         for (class_2350 side : class_2353.field_11062) {
-            class_2338 ahead = at.method_10093(side);
+         for (Direction side : Plane.HORIZONTAL) {
+            BlockPos ahead = at.relative(side);
             if (Terrain.wet(level, ahead) && !Terrain.surface(level, ahead) && Terrain.fits(level, ahead, body.height()) && headroom(level, at, ahead, body)) {
                out.add(new Move(at, ahead, swimCost(level, at, ahead) + (fearOnEntry ? entryToll(level, at, ahead, body) : fear), Move.Kind.SWIM));
             }
          }
       } else {
-         class_2338 up = at.method_10084();
+         BlockPos up = at.above();
          double scared = fearOnEntry ? 0.0 : fear;
          if (Terrain.wet(level, up) && Terrain.fits(level, up, body.height()) && !высоко(level, at, 1, 32)) {
             out.add(new Move(at, up, 8.43 + scared, Move.Kind.SWIM));
          }
 
-         class_2338 down = at.method_10074();
+         BlockPos down = at.below();
          if (Terrain.wet(level, down) && Terrain.fits(level, down, body.height()) && !высоко(level, at, -1, 48)) {
             out.add(new Move(at, down, 5.5 + scared, Move.Kind.SWIM));
          }
       }
    }
 
-   private static boolean высоко(class_1922 level, class_2338 at, int шаг, int предел) {
-      if (ВОДА_ЧИНИТЬ && !level.method_8316(at).method_15771()) {
-         class_2339 к = at.method_25503();
+   private static boolean высоко(BlockGetter level, BlockPos at, int шаг, int предел) {
+      if (ВОДА_ЧИНИТЬ && !level.getFluidState(at).isSource()) {
+         MutableBlockPos к = at.mutable();
 
          for (int i = 0; i <= предел; i++) {
-            к.method_10100(0, шаг, 0);
+            к.move(0, шаг, 0);
             if (!Terrain.wet(level, к)) {
                return false;
             }
@@ -419,21 +419,21 @@ public final class Moves {
       }
    }
 
-   private static void ladder(class_1922 level, class_2338 at, Moves.Body body, List<Move> out) {
+   private static void ladder(BlockGetter level, BlockPos at, Moves.Body body, List<Move> out) {
       if (!Terrain.climbSafe(level, at)) {
-         class_2338 below = at.method_10074();
+         BlockPos below = at.below();
          if (Terrain.climbSafe(level, below) && Terrain.fits(level, below, body.height())) {
             out.add(new Move(at, below, 6.6667, Move.Kind.LADDER));
          }
 
-         for (class_2350 side : class_2353.field_11062) {
-            class_2338 rung = at.method_10093(side).method_10074();
-            if (Terrain.climbTop(level, rung) && Terrain.fits(level, rung, body.height()) && Terrain.fits(level, at.method_10093(side), body.height())) {
+         for (Direction side : Plane.HORIZONTAL) {
+            BlockPos rung = at.relative(side).below();
+            if (Terrain.climbTop(level, rung) && Terrain.fits(level, rung, body.height()) && Terrain.fits(level, at.relative(side), body.height())) {
                out.add(new Move(at, rung, 12.666699999999999, Move.Kind.LADDER));
             }
          }
       } else {
-         class_2338 up = at.method_10084();
+         BlockPos up = at.above();
          if (Terrain.climbSafe(level, up) && Terrain.fits(level, up, body.height())) {
             out.add(new Move(at, up, 8.5034, Move.Kind.LADDER));
          } else if (Terrain.climbSafe(level, up) && body.digging().allowed()) {
@@ -447,25 +447,25 @@ public final class Moves {
             clearedExits(level, at, body, out);
          }
 
-         class_2338 down = at.method_10074();
+         BlockPos down = at.below();
          if ((Terrain.climbSafe(level, down) || Terrain.standable(level, down, body.height())) && Terrain.fits(level, down, body.height())) {
             out.add(new Move(at, down, 6.6667, Move.Kind.LADDER));
          } else if (!Terrain.climbable(level, down)) {
-            class_2338 floor = letGo(level, at, body);
+            BlockPos floor = letGo(level, at, body);
             if (floor != null) {
                double wet = Terrain.wet(level, floor) ? intoWater(level, at, floor, body) : 0.0;
                if (wet < 1000000.0) {
-                  out.add(new Move(at, floor, 6.6667 * (at.method_10264() - floor.method_10264()) + wet, Move.Kind.LADDER));
+                  out.add(new Move(at, floor, 6.6667 * (at.getY() - floor.getY()) + wet, Move.Kind.LADDER));
                }
             }
          }
 
          if (Terrain.climbTop(level, at)) {
-            for (class_2350 side : class_2353.field_11062) {
-               class_2338 onto = up.method_10093(side);
+            for (Direction side : Plane.HORIZONTAL) {
+               BlockPos onto = up.relative(side);
                if (Terrain.standable(level, onto, body.height())
                   && !Terrain.climbable(level, onto)
-                  && !(Terrain.footHeight(level, onto) > up.method_10264() + 0.01)
+                  && !(Terrain.footHeight(level, onto) > up.getY() + 0.01)
                   && Terrain.fits(level, up, body.height())) {
                   out.add(new Move(at, onto, 14.5034, Move.Kind.LADDER));
                }
@@ -474,18 +474,18 @@ public final class Moves {
       }
    }
 
-   private static void clearedExits(class_1922 level, class_2338 at, Moves.Body body, List<Move> out) {
-      class_2338 up = at.method_10084();
+   private static void clearedExits(BlockGetter level, BlockPos at, Moves.Body body, List<Move> out) {
+      BlockPos up = at.above();
 
-      for (class_2350 side : class_2353.field_11062) {
-         class_2338 onto = up.method_10093(side);
+      for (Direction side : Plane.HORIZONTAL) {
+         BlockPos onto = up.relative(side);
          if (!Terrain.climbable(level, onto)) {
-            List<class_2338> blocked = new ArrayList<>(4);
+            List<BlockPos> blocked = new ArrayList<>(4);
             rungBlocked(level, at, up, onto, body.height(), blocked);
             if (!blocked.isEmpty()) {
                double price = 0.0;
 
-               for (class_2338 cell : blocked) {
+               for (BlockPos cell : blocked) {
                   price += price(level, cell, body.digging());
                   if (price >= 1000000.0) {
                      break;
@@ -494,9 +494,9 @@ public final class Moves {
 
                price += fallen(level, blocked, body.digging());
                if (!(price >= 1000000.0)) {
-                  class_1922 after = new Carved(level, Set.copyOf(blocked), Set.of(), null);
+                  BlockGetter after = new Carved(level, Set.copyOf(blocked), Set.of(), null);
                   if (Terrain.standable(after, onto, body.height())
-                     && !(Terrain.footHeight(after, onto) > up.method_10264() + 0.01)
+                     && !(Terrain.footHeight(after, onto) > up.getY() + 0.01)
                      && Terrain.fits(after, up, body.height())) {
                      out.add(new Move(at, onto, 14.5034 + price, Move.Kind.LADDER));
                   }
@@ -506,12 +506,12 @@ public final class Moves {
       }
    }
 
-   private static double rungClearing(class_1922 level, class_2338 at, class_2338 to, Moves.Body body) {
-      List<class_2338> blocked = new ArrayList<>(3);
+   private static double rungClearing(BlockGetter level, BlockPos at, BlockPos to, Moves.Body body) {
+      List<BlockPos> blocked = new ArrayList<>(3);
       rungBlocked(level, at, to, to, body.height(), blocked);
       double price = 0.0;
 
-      for (class_2338 cell : blocked) {
+      for (BlockPos cell : blocked) {
          price += price(level, cell, body.digging());
          if (price >= 1000000.0) {
             return 1000000.0;
@@ -521,19 +521,19 @@ public final class Moves {
       return price + fallen(level, blocked, body.digging());
    }
 
-   static void rungBlocked(class_1922 level, class_2338 from, class_2338 through, class_2338 to, double height, List<class_2338> out) {
-      if (to.method_10264() >= from.method_10264()) {
-         List<class_2338> found = new ArrayList<>(4);
-         double top = to.method_10264() + height;
-         column(level, to, to.method_10264(), top, found);
-         if (to.method_10264() > from.method_10264()) {
-            column(level, from, from.method_10264(), top, found);
+   static void rungBlocked(BlockGetter level, BlockPos from, BlockPos through, BlockPos to, double height, List<BlockPos> out) {
+      if (to.getY() >= from.getY()) {
+         List<BlockPos> found = new ArrayList<>(4);
+         double top = to.getY() + height;
+         column(level, to, to.getY(), top, found);
+         if (to.getY() > from.getY()) {
+            column(level, from, from.getY(), top, found);
             if (!through.equals(to) && !through.equals(from)) {
-               column(level, through, through.method_10264(), top, found);
+               column(level, through, through.getY(), top, found);
             }
          }
 
-         for (class_2338 cell : found) {
+         for (BlockPos cell : found) {
             if (!Terrain.climbable(level, cell) && !out.contains(cell)) {
                out.add(cell);
             }
@@ -541,13 +541,13 @@ public final class Moves {
       }
    }
 
-   public static double rungFloor(class_1922 level, class_2338 to) {
-      return !Terrain.climbable(level, to) && !Terrain.wet(level, to) ? Math.max(to.method_10264(), Terrain.footHeight(level, to)) : to.method_10264();
+   public static double rungFloor(BlockGetter level, BlockPos to) {
+      return !Terrain.climbable(level, to) && !Terrain.wet(level, to) ? Math.max(to.getY(), Terrain.footHeight(level, to)) : to.getY();
    }
 
-   private static class_2338 letGo(class_1922 level, class_2338 at, Moves.Body body) {
+   private static BlockPos letGo(BlockGetter level, BlockPos at, Moves.Body body) {
       for (int depth = 1; depth <= 3; depth++) {
-         class_2338 feet = at.method_10087(depth);
+         BlockPos feet = at.below(depth);
          if (!Terrain.fits(level, feet, body.height())) {
             return null;
          }
@@ -591,7 +591,7 @@ public final class Moves {
       return 20.0;
    }
 
-   private static void parkour(class_1922 level, class_2338 at, Moves.Body body, List<Move> out) {
+   private static void parkour(BlockGetter level, BlockPos at, Moves.Body body, List<Move> out) {
       if (body.canJump()) {
          boolean открыто = openAllAround(level, at, body);
          if (!открыто || body.hops()) {
@@ -599,12 +599,12 @@ public final class Moves {
                if (!Terrain.wet(level, at)) {
                   if (!Terrain.slippery(level, at)) {
                      double takeoff = Terrain.footHeight(level, at);
-                     List<class_2338> blocked = new ArrayList<>(4);
+                     List<BlockPos> blocked = new ArrayList<>(4);
 
                      for (int dx = -4; dx <= 4; dx++) {
                         for (int dz = -4; dz <= 4; dz++) {
                            if (Math.max(Math.abs(dx), Math.abs(dz)) >= 2 && !(Math.sqrt(dx * dx + dz * dz) > 4.8)) {
-                              class_2338 column = at.method_10069(dx, 0, dz);
+                              BlockPos column = at.offset(dx, 0, dz);
                               int было = out.size();
                               land(level, at, column, takeoff, body, blocked, out);
                               if (открыто) {
@@ -625,9 +625,9 @@ public final class Moves {
       }
    }
 
-   private static boolean openAllAround(class_1922 level, class_2338 at, Moves.Body body) {
-      for (class_2350 side : class_2353.field_11062) {
-         if (!Terrain.standable(level, at.method_10093(side), body.height())) {
+   private static boolean openAllAround(BlockGetter level, BlockPos at, Moves.Body body) {
+      for (Direction side : Plane.HORIZONTAL) {
+         if (!Terrain.standable(level, at.relative(side), body.height())) {
             return false;
          }
       }
@@ -635,28 +635,28 @@ public final class Moves {
       return true;
    }
 
-   private static boolean reachable(class_2338 at, class_2338 cell, Moves.Body body) {
-      double dx = cell.method_10263() - at.method_10263();
-      double dz = cell.method_10260() - at.method_10260();
-      double dy = cell.method_10264() + 0.5 - (at.method_10264() + body.height() * 0.9);
+   private static boolean reachable(BlockPos at, BlockPos cell, Moves.Body body) {
+      double dx = cell.getX() - at.getX();
+      double dz = cell.getZ() - at.getZ();
+      double dy = cell.getY() + 0.5 - (at.getY() + body.height() * 0.9);
       return dx * dx + dy * dy + dz * dz <= 10.240000000000002;
    }
 
-   public static void corridor(class_1922 level, class_2338 at, class_2338 landing, double height, double width, List<class_2338> out) {
+   public static void corridor(BlockGetter level, BlockPos at, BlockPos landing, double height, double width, List<BlockPos> out) {
       sweep(level, at, landing, height, width, true, out);
    }
 
-   public static void slide(class_1922 level, class_2338 at, class_2338 landing, double height, double width, List<class_2338> out) {
+   public static void slide(BlockGetter level, BlockPos at, BlockPos landing, double height, double width, List<BlockPos> out) {
       sweep(level, at, landing, height, width, false, out);
    }
 
-   private static void sweep(class_1922 level, class_2338 at, class_2338 landing, double height, double width, boolean rising, List<class_2338> out) {
+   private static void sweep(BlockGetter level, BlockPos at, BlockPos landing, double height, double width, boolean rising, List<BlockPos> out) {
       double low = Terrain.footHeight(level, at);
       double halfWidth = width / 2.0;
-      double fromX = at.method_10263() + 0.5;
-      double fromZ = at.method_10260() + 0.5;
-      double dx = landing.method_10263() + 0.5 - fromX;
-      double dz = landing.method_10260() + 0.5 - fromZ;
+      double fromX = at.getX() + 0.5;
+      double fromZ = at.getZ() + 0.5;
+      double dx = landing.getX() + 0.5 - fromX;
+      double dz = landing.getZ() + 0.5 - fromZ;
       double length = Math.sqrt(dx * dx + dz * dz);
       int steps = Math.max(1, (int)Math.ceil(length / 0.25));
       double landFloor = Terrain.footHeight(level, landing);
@@ -671,7 +671,7 @@ public final class Moves {
       boolean hazards = rising && landFloor < low - 0.01;
       double jumpTotal = hazards ? Math.ceil(jumpTicks(landFloor - low)) : 0.0;
       double jumpUp = hazards ? riseTicks(1.2521) : 0.0;
-      class_2339 probe = new class_2339();
+      MutableBlockPos probe = new MutableBlockPos();
 
       for (int i = 0; i <= steps; i++) {
          double part = (double)i / steps;
@@ -696,7 +696,7 @@ public final class Moves {
                   }
                }
 
-               boolean overLanding = x == landing.method_10263() && z == landing.method_10260();
+               boolean overLanding = x == landing.getX() && z == landing.getZ();
                double bottom = overLanding ? landFloor : hereFloor;
                double ceiling = overLanding && !rising ? low + height : top;
                double arc = bottom;
@@ -731,9 +731,9 @@ public final class Moves {
             int z = (int)(seen[k] & 4294967295L);
 
             for (int y = (int)Math.floor(arcs[k]); y < (int)Math.floor(lows[k]); y++) {
-               probe.method_10103(x, y, z);
+               probe.set(x, y, z);
                if (Terrain.ранит(level, probe) && (Terrain.top(level, probe) <= 0.0 || y + Terrain.top(level, probe) > arcs[k] + 0.01)) {
-                  out.add(probe.method_10062());
+                  out.add(probe.immutable());
                }
             }
          }
@@ -741,13 +741,13 @@ public final class Moves {
 
       if (rising) {
          for (int var71 = out.size() - 1; var71 >= 0; var71--) {
-            class_2338 var72 = out.get(var71);
+            BlockPos var72 = out.get(var71);
             if (!var72.equals(at)
                && !var72.equals(landing)
-               && var72.method_10264() <= at.method_10264()
-               && level.method_8320(var72).method_26204() instanceof class_3922) {
-               class_2338 var73 = var72.method_10084();
-               if (level.method_8320(var73).method_26220(level, var73).method_1110()) {
+               && var72.getY() <= at.getY()
+               && level.getBlockState(var72).getBlock() instanceof CampfireBlock) {
+               BlockPos var73 = var72.above();
+               if (level.getBlockState(var73).getCollisionShape(level, var73).isEmpty()) {
                   out.remove(var71);
                }
             }
@@ -756,27 +756,27 @@ public final class Moves {
    }
 
    private static void intruders(
-      class_1922 level, int x, int z, double bottom, double first, double ceiling, double low, class_2339 probe, List<class_2338> out
+      BlockGetter level, int x, int z, double bottom, double first, double ceiling, double low, MutableBlockPos probe, List<BlockPos> out
    ) {
       for (int y = (int)Math.floor(bottom); y <= (int)Math.floor(ceiling); y++) {
-         probe.method_10103(x, y, z);
+         probe.set(x, y, z);
          if (Terrain.intrudes(level, probe, first, ceiling)) {
-            out.add(probe.method_10062());
+            out.add(probe.immutable());
          } else if (bottom < first && Terrain.intrudes(level, probe, bottom, ceiling) && y + Terrain.top(level, probe) < low - 0.01) {
-            out.add(probe.method_10062());
+            out.add(probe.immutable());
          }
       }
    }
 
-   public static double clearing(class_1922 level, class_2338 at, class_2338 landing, Moves.Body body) {
+   public static double clearing(BlockGetter level, BlockPos at, BlockPos landing, Moves.Body body) {
       return clearing(level, at, landing, body, true);
    }
 
-   public static double clearing(class_1922 level, class_2338 at, class_2338 landing, Moves.Body body, boolean rising) {
+   public static double clearing(BlockGetter level, BlockPos at, BlockPos landing, Moves.Body body, boolean rising) {
       return clearing(level, at, landing, body, rising, new ArrayList<>(4));
    }
 
-   public static double clearing(class_1922 level, class_2338 at, class_2338 landing, Moves.Body body, boolean rising, List<class_2338> blocked) {
+   public static double clearing(BlockGetter level, BlockPos at, BlockPos landing, Moves.Body body, boolean rising, List<BlockPos> blocked) {
       blocked.clear();
       if (rising) {
          corridor(level, at, landing, body.height(), body.width(), blocked);
@@ -795,7 +795,7 @@ public final class Moves {
 
       double price = 0.0;
 
-      for (class_2338 cell : blocked) {
+      for (BlockPos cell : blocked) {
          if (!reachable(at, cell, body)) {
             return 1000000.0;
          }
@@ -811,14 +811,14 @@ public final class Moves {
       return price + fallen(level, blocked, digs);
    }
 
-   private static void land(class_1922 level, class_2338 at, class_2338 column, double takeoff, Moves.Body body, List<class_2338> blocked, List<Move> out) {
+   private static void land(BlockGetter level, BlockPos at, BlockPos column, double takeoff, Moves.Body body, List<BlockPos> blocked, List<Move> out) {
       Move leap = null;
       boolean needLeap = true;
       boolean needSlip = true;
       int known = 0;
 
       for (int dy = 1; dy >= -3 && (needLeap || needSlip); dy--) {
-         class_2338 cell = new class_2338(column.method_10263(), column.method_10264() + dy, column.method_10260());
+         BlockPos cell = new BlockPos(column.getX(), column.getY() + dy, column.getZ());
          if (Terrain.standable(level, cell, body.height())) {
             known |= 1 << 1 - dy;
             if (!Terrain.door(level, cell) && !Terrain.shutGate(level, cell) && !Terrain.climbable(level, cell)) {
@@ -851,25 +851,25 @@ public final class Moves {
    }
 
    private static void carved(
-      class_1922 level, class_2338 at, class_2338 column, double takeoff, Moves.Body body, boolean needLeap, boolean needSlip, int known, List<Move> out
+      BlockGetter level, BlockPos at, BlockPos column, double takeoff, Moves.Body body, boolean needLeap, boolean needSlip, int known, List<Move> out
    ) {
       for (int dy = 1; dy >= -3; dy--) {
-         class_2338 cell = new class_2338(column.method_10263(), column.method_10264() + dy, column.method_10260());
+         BlockPos cell = new BlockPos(column.getX(), column.getY() + dy, column.getZ());
          if ((known & 1 << 1 - dy) != 0) {
             return;
          }
 
          if (Terrain.supported(level, cell)) {
             if (!Terrain.door(level, cell) && !Terrain.shutGate(level, cell) && !Terrain.climbable(level, cell)) {
-               List<class_2338> lift = new ArrayList<>(3);
-               column(level, cell, cell.method_10264(), cell.method_10264() + body.height(), lift);
+               List<BlockPos> lift = new ArrayList<>(3);
+               column(level, cell, cell.getY(), cell.getY() + body.height(), lift);
                if (lift.isEmpty()) {
                   return;
                }
 
                double toll = 0.0;
 
-               for (class_2338 each : lift) {
+               for (BlockPos each : lift) {
                   if (!reachable(at, each, body)) {
                      return;
                   }
@@ -887,7 +887,7 @@ public final class Moves {
                   return;
                }
 
-               class_1922 after = new Carved(level, Set.copyOf(lift));
+               BlockGetter after = new Carved(level, Set.copyOf(lift));
                if (!Terrain.standable(after, cell, body.height())) {
                   return;
                }
@@ -909,23 +909,23 @@ public final class Moves {
       }
    }
 
-   private static void dug(List<Move> out, Move move, double toll, List<class_2338> lift) {
+   private static void dug(List<Move> out, Move move, double toll, List<BlockPos> lift) {
       if (move != null) {
-         List<class_2338> all = new ArrayList<>(move.breaks());
+         List<BlockPos> all = new ArrayList<>(move.breaks());
          all.addAll(lift);
          out.add(new Move(move.from(), move.to(), move.cost() + toll, move.kind()).breaking(all));
       }
    }
 
    private static Move flight(
-      class_1922 level, class_2338 at, class_2338 cell, double takeoff, double rise, Moves.Body body, boolean rising, List<class_2338> blocked
+      BlockGetter level, BlockPos at, BlockPos cell, double takeoff, double rise, Moves.Body body, boolean rising, List<BlockPos> blocked
    ) {
       if (rising && Terrain.slippery(level, cell)) {
          return null;
       }
 
-      double aside = cell.method_10263() - at.method_10263();
-      double ahead = cell.method_10260() - at.method_10260();
+      double aside = cell.getX() - at.getX();
+      double ahead = cell.getZ() - at.getZ();
       double travel = Math.sqrt(aside * aside + ahead * ahead);
       double air = rising ? jumpTicks(rise) : fallTicks(-rise);
       double speed = rising ? airSpeed(body) : 1.0 / body.walkCost();
@@ -958,8 +958,8 @@ public final class Moves {
          .breaking(blocked);
    }
 
-   private static double shaky(class_1922 level, class_2338 landing) {
-      class_2338 under = Terrain.support(level, landing);
+   private static double shaky(BlockGetter level, BlockPos landing) {
+      BlockPos under = Terrain.support(level, landing);
       if (!Terrain.uneven(level, under) && !Terrain.uneven(level, landing)) {
          return !Terrain.narrow(level, under) && !Terrain.narrow(level, landing) ? 0.0 : 20.0;
       } else {
@@ -967,20 +967,20 @@ public final class Moves {
       }
    }
 
-   private static double perch(class_1922 level, class_2338 to) {
-      class_2338 under = Terrain.support(level, to);
+   private static double perch(BlockGetter level, BlockPos to) {
+      BlockPos under = Terrain.support(level, to);
       return !Terrain.narrow(level, under) && !Terrain.narrow(level, to) ? 0.0 : 8.0;
    }
 
-   private static double risky(class_1922 level, class_2338 at, class_2338 landing, double travel, double takeoff) {
+   private static double risky(BlockGetter level, BlockPos at, BlockPos landing, double travel, double takeoff) {
       if (travel < 3.0) {
          return 0.0;
       }
 
-      double fromX = at.method_10263() + 0.5;
-      double fromZ = at.method_10260() + 0.5;
-      double dx = landing.method_10263() + 0.5 - fromX;
-      double dz = landing.method_10260() + 0.5 - fromZ;
+      double fromX = at.getX() + 0.5;
+      double fromZ = at.getZ() + 0.5;
+      double dx = landing.getX() + 0.5 - fromX;
+      double dz = landing.getZ() + 0.5 - fromZ;
       double worst = 0.0;
       int steps = Math.max(2, (int)Math.ceil(travel * 2.0));
       int wasX = Integer.MIN_VALUE;
@@ -988,12 +988,12 @@ public final class Moves {
 
       for (int i = 1; i < steps; i++) {
          double part = (double)i / steps;
-         class_2338 column = new class_2338((int)Math.floor(fromX + dx * part), at.method_10264(), (int)Math.floor(fromZ + dz * part));
-         if (column.method_10263() != wasX || column.method_10260() != wasZ) {
-            wasX = column.method_10263();
-            wasZ = column.method_10260();
-            if ((column.method_10263() != at.method_10263() || column.method_10260() != at.method_10260())
-               && (column.method_10263() != landing.method_10263() || column.method_10260() != landing.method_10260())) {
+         BlockPos column = new BlockPos((int)Math.floor(fromX + dx * part), at.getY(), (int)Math.floor(fromZ + dz * part));
+         if (column.getX() != wasX || column.getZ() != wasZ) {
+            wasX = column.getX();
+            wasZ = column.getZ();
+            if ((column.getX() != at.getX() || column.getZ() != at.getZ())
+               && (column.getX() != landing.getX() || column.getZ() != landing.getZ())) {
                worst = Math.max(worst, depth(level, column, takeoff));
             }
          }
@@ -1006,11 +1006,11 @@ public final class Moves {
       }
    }
 
-   private static double depth(class_1922 level, class_2338 column, double from) {
+   private static double depth(BlockGetter level, BlockPos column, double from) {
       for (int drop = 0; drop <= 16; drop++) {
-         class_2338 cell = new class_2338(column.method_10263(), (int)Math.floor(from) - drop, column.method_10260());
+         BlockPos cell = new BlockPos(column.getX(), (int)Math.floor(from) - drop, column.getZ());
          if (!Terrain.passable(level, cell)) {
-            return Math.max(0.0, from - (cell.method_10264() + 1.0));
+            return Math.max(0.0, from - (cell.getY() + 1.0));
          }
       }
 
@@ -1025,21 +1025,21 @@ public final class Moves {
       return body.airKeep() / body.walkCost();
    }
 
-   private static double honestReach(class_1922 level, class_2338 at, class_2338 cell, double rise, double travel, Moves.Body body) {
+   private static double honestReach(BlockGetter level, BlockPos at, BlockPos cell, double rise, double travel, Moves.Body body) {
       if (rise > 1.25) {
          return 0.0;
       }
 
       double half = body.width() / 2.0;
-      double ux = (cell.method_10263() - at.method_10263()) / travel;
-      double uz = (cell.method_10260() - at.method_10260()) / travel;
+      double ux = (cell.getX() - at.getX()) / travel;
+      double uz = (cell.getZ() - at.getZ()) / travel;
       double takeoff = Terrain.footingReach(level, at, ux, uz);
       double landing = Terrain.footingReach(level, cell, -ux, -uz);
       return airSpeed(body) * airSteps(jumpTicks(rise), rise) + Math.max(0.0, takeoff + half - 0.1) + Math.max(0.0, landing + half - 0.1) - 0.25;
    }
 
-   private static void straight(class_1922 level, class_2338 at, class_2350 side, Moves.Body body, List<Move> out) {
-      class_2338 ahead = at.method_10093(side);
+   private static void straight(BlockGetter level, BlockPos at, Direction side, Moves.Body body, List<Move> out) {
+      BlockPos ahead = at.relative(side);
       if (Terrain.climbSafe(level, at) || Terrain.climbSafe(level, ahead)) {
          rungStep(level, at, ahead, side, body, out);
       } else if (!Terrain.door(level, ahead) && !Terrain.door(level, at) && !Terrain.shutGate(level, ahead) && !Terrain.shutGate(level, at)) {
@@ -1047,8 +1047,8 @@ public final class Moves {
             offer(out, classify(level, at, ahead, side, body, body.walkCost(), Move.Kind.WALK));
             stair(level, at, ahead, side, body, out);
          } else {
-            class_2338 up = ahead.method_10084();
-            if (Terrain.standable(level, up, body.height()) && Terrain.fits(level, at.method_10084(), body.height())) {
+            BlockPos up = ahead.above();
+            if (Terrain.standable(level, up, body.height()) && Terrain.fits(level, at.above(), body.height())) {
                if (Terrain.door(level, up) || Terrain.shutGate(level, up)) {
                   door(level, at, up, side, body, out);
                   return;
@@ -1076,25 +1076,25 @@ public final class Moves {
       }
    }
 
-   private static boolean door(class_1922 level, class_2338 at, class_2338 ahead, class_2350 side, Moves.Body body, List<Move> out) {
+   private static boolean door(BlockGetter level, BlockPos at, BlockPos ahead, Direction side, Moves.Body body, List<Move> out) {
       boolean mechAhead = Terrain.mechNear(level, ahead);
       boolean mechAt = Terrain.mechNear(level, at);
-      double toll = doorToll(level, at, at.method_10093(side.method_10153()), side, false, body.width()) + doorToll(level, ahead, at, side, true, body.width());
+      double toll = doorToll(level, at, at.relative(side.getOpposite()), side, false, body.width()) + doorToll(level, ahead, at, side, true, body.width());
       if (toll >= 1000000.0) {
          return false;
       }
 
-      class_1922 room = level;
+      BlockGetter room = level;
       if (mechAhead || mechAt) {
-         Set<class_2338> off = new HashSet<>(4);
+         Set<BlockPos> off = new HashSet<>(4);
          if (mechAhead) {
             off.add(ahead);
-            off.add(ahead.method_10084());
+            off.add(ahead.above());
          }
 
          if (mechAt) {
             off.add(at);
-            off.add(at.method_10084());
+            off.add(at.above());
          }
 
          room = new Carved(level, off);
@@ -1117,7 +1117,7 @@ public final class Moves {
       }
    }
 
-   private static double doorToll(class_1922 level, class_2338 cell, class_2338 from, class_2350 side, boolean entering, double width) {
+   private static double doorToll(BlockGetter level, BlockPos cell, BlockPos from, Direction side, boolean entering, double width) {
       if (Terrain.shutGate(level, cell)) {
          return entering ? 6.0 : 0.0;
       }
@@ -1130,12 +1130,12 @@ public final class Moves {
          return 0.0;
       }
 
-      class_2338 mech = Terrain.mechPos(level, cell, from);
+      BlockPos mech = Terrain.mechPos(level, cell, from);
       if (mech != null) {
-         return Terrain.plate(level.method_8320(mech)) ? 0.0 : 6.0;
+         return Terrain.plate(level.getBlockState(mech)) ? 0.0 : 6.0;
       }
 
-      class_2680 state = level.method_8320(cell);
+      BlockState state = level.getBlockState(cell);
       return Terrain.openableDoor(state) && Terrain.shut(state) ? 6.0 : 1000000.0;
    }
 
@@ -1157,44 +1157,44 @@ public final class Moves {
       detour = 30.0;
    }
 
-   private static double entryToll(class_1922 level, class_2338 from, class_2338 to, Moves.Body body) {
+   private static double entryToll(BlockGetter level, BlockPos from, BlockPos to, Moves.Body body) {
       return fearOnEntry && !Terrain.wet(level, from) && Terrain.wet(level, to) ? detour * body.walkCost() : 0.0;
    }
 
-   private static double swimCost(class_1922 level, class_2338 from, class_2338 to) {
+   private static double swimCost(BlockGetter level, BlockPos from, BlockPos to) {
       if (ТЕЧЕНИЕ_ВДОЛЬ_ХОДА) {
-         boolean глубоко = Terrain.wet(level, to.method_10074());
+         boolean глубоко = Terrain.wet(level, to.below());
          double своя = глубоко ? 5.0 : 8.77;
-         class_243 ток = Terrain.sweep(level, from).method_1019(Terrain.sweep(level, to));
-         double ddx = to.method_10263() - from.method_10263();
-         double ddz = to.method_10260() - from.method_10260();
+         Vec3 ток = Terrain.sweep(level, from).add(Terrain.sweep(level, to));
+         double ddx = to.getX() - from.getX();
+         double ddz = to.getZ() - from.getZ();
          double путь = Math.sqrt(ddx * ddx + ddz * ddz);
-         if (!(ток.method_1027() < 1.0E-6) && !(путь < 1.0E-6)) {
-            double вдоль = (ddx * ток.field_1352 + ddz * ток.field_1350) / (путь * ток.method_1033());
+         if (!(ток.lengthSqr() < 1.0E-6) && !(путь < 1.0E-6)) {
+            double вдоль = (ddx * ток.x + ddz * ток.z) / (путь * ток.length());
             double k = ДОЛЯ_ТЕЧЕНИЯ * 0.014 / (глубоко ? 0.02 : 0.0114);
             return своя / Math.max(0.2, 1.0 + k * вдоль);
          } else {
             return своя;
          }
       } else {
-         class_243 flow = Terrain.sweep(level, to);
-         if (flow.method_1027() < 1.0E-6) {
-            return Terrain.wet(level, to.method_10074()) ? 5.0 : 8.77;
+         Vec3 flow = Terrain.sweep(level, to);
+         if (flow.lengthSqr() < 1.0E-6) {
+            return Terrain.wet(level, to.below()) ? 5.0 : 8.77;
          }
 
-         double dx = to.method_10263() - from.method_10263();
-         double dz = to.method_10260() - from.method_10260();
+         double dx = to.getX() - from.getX();
+         double dz = to.getZ() - from.getZ();
          double way = Math.sqrt(dx * dx + dz * dz);
          if (way < 1.0E-6) {
             return 5.0 * слабее(2.23);
          }
 
-         double cos = (dx * flow.field_1352 + dz * flow.field_1350) / (way * flow.method_1033());
+         double cos = (dx * flow.x + dz * flow.z) / (way * flow.length());
          return 5.0 * слабее(Math.abs(cos) >= 0.5 ? 2.23 : 2.94);
       }
    }
 
-   private static double wetExtra(class_1922 level, class_2338 from, class_2338 to, Moves.Body body) {
+   private static double wetExtra(BlockGetter level, BlockPos from, BlockPos to, Moves.Body body) {
       boolean here = Terrain.wet(level, from);
       boolean there = Terrain.wet(level, to);
       if (!here && !there) {
@@ -1212,11 +1212,11 @@ public final class Moves {
       }
    }
 
-   private static double подСтрую(class_1922 level, class_2338 to) {
-      return ВОДА_ЧИНИТЬ && Terrain.wet(level, to) && Terrain.wet(level, to.method_10084()) && !Terrain.wet(level, to.method_10074()) ? 10.0 : 0.0;
+   private static double подСтрую(BlockGetter level, BlockPos to) {
+      return ВОДА_ЧИНИТЬ && Terrain.wet(level, to) && Terrain.wet(level, to.above()) && !Terrain.wet(level, to.below()) ? 10.0 : 0.0;
    }
 
-   private static double bankToll(class_1922 level, class_2338 from, class_2338 to) {
+   private static double bankToll(BlockGetter level, BlockPos from, BlockPos to) {
       if (Terrain.wet(level, from) && !Terrain.wet(level, to)) {
          double rise = Terrain.footHeight(level, to) - Terrain.footHeight(level, from);
          if (rise <= 0.2) {
@@ -1229,11 +1229,11 @@ public final class Moves {
       }
    }
 
-   private static boolean trapped(class_1922 level, class_2338 from, class_2338 to) {
+   private static boolean trapped(BlockGetter level, BlockPos from, BlockPos to) {
       return bankToll(level, from, to) >= 1000000.0;
    }
 
-   private static void rungStep(class_1922 level, class_2338 at, class_2338 ahead, class_2350 side, Moves.Body body, List<Move> out) {
+   private static void rungStep(BlockGetter level, BlockPos at, BlockPos ahead, Direction side, Moves.Body body, List<Move> out) {
       if (!Terrain.climbSafe(level, at) || Terrain.climbTop(level, at) || Terrain.climbFoot(level, at)) {
          if (Terrain.standable(level, ahead, body.height()) && headroom(level, at, ahead, body)) {
             if (!(Math.abs(rise(level, at, ahead)) > body.stepHeight())) {
@@ -1243,10 +1243,10 @@ public final class Moves {
       }
    }
 
-   private static void descend(class_1922 level, class_2338 at, class_2338 ahead, class_2350 side, Moves.Body body, List<Move> out) {
+   private static void descend(BlockGetter level, BlockPos at, BlockPos ahead, Direction side, Moves.Body body, List<Move> out) {
       for (int depth = 1; depth <= 16; depth++) {
-         class_2338 below = ahead.method_10087(depth);
-         class_2680 state = level.method_8320(below);
+         BlockPos below = ahead.below(depth);
+         BlockState state = level.getBlockState(below);
          if (Terrain.standable(level, below, body.height(), state)) {
             if (depth > 3.0 && !Terrain.wet(state)) {
                return;
@@ -1265,9 +1265,9 @@ public final class Moves {
       }
    }
 
-   private static void column(class_1922 level, class_2338 at, double low, double high, List<class_2338> out) {
+   private static void column(BlockGetter level, BlockPos at, double low, double high, List<BlockPos> out) {
       for (int y = (int)Math.floor(low); y <= (int)Math.floor(high); y++) {
-         class_2338 cell = new class_2338(at.method_10263(), y, at.method_10260());
+         BlockPos cell = new BlockPos(at.getX(), y, at.getZ());
          if (Terrain.intrudes(level, cell, low, high)) {
             out.add(cell);
          }
@@ -1276,22 +1276,22 @@ public final class Moves {
       twins(level, out);
    }
 
-   private static void twins(class_1922 level, List<class_2338> out) {
+   private static void twins(BlockGetter level, List<BlockPos> out) {
       for (int i = out.size() - 1; i >= 0; i--) {
-         class_2338 twin = Terrain.doorTwin(level, out.get(i));
+         BlockPos twin = Terrain.doorTwin(level, out.get(i));
          if (twin != null && !out.contains(twin)) {
             out.add(twin);
          }
       }
    }
 
-   private static double clearing(class_1922 level, class_2338 at, double low, double high, Moves.Digging digs) {
-      List<class_2338> blocked = new ArrayList<>(3);
+   private static double clearing(BlockGetter level, BlockPos at, double low, double high, Moves.Digging digs) {
+      List<BlockPos> blocked = new ArrayList<>(3);
       column(level, at, low, high, blocked);
       double price = 0.0;
 
-      for (class_2338 cell : blocked) {
-         class_2338 twin = Terrain.doorTwin(level, cell);
+      for (BlockPos cell : blocked) {
+         BlockPos twin = Terrain.doorTwin(level, cell);
          if (twin == null || blocked.indexOf(twin) >= blocked.indexOf(cell)) {
             double ticks = price(level, cell, digs);
             if (ticks >= 1000000.0) {
@@ -1305,8 +1305,8 @@ public final class Moves {
       return price + fallen(level, blocked, digs);
    }
 
-   private static double price(class_1922 level, class_2338 cell, Moves.Digging digs) {
-      class_2680 state = level.method_8320(cell);
+   private static double price(BlockGetter level, BlockPos cell, Moves.Digging digs) {
+      BlockState state = level.getBlockState(cell);
       if (Terrain.leaky(level, cell, state)) {
          return 1000000.0;
       }
@@ -1319,15 +1319,15 @@ public final class Moves {
       return ticks >= 1000000.0 ? ticks : ticks + tax(state);
    }
 
-   private static double fallen(class_1922 level, List<class_2338> cells, Moves.Digging digs) {
+   private static double fallen(BlockGetter level, List<BlockPos> cells, Moves.Digging digs) {
       double price = 0.0;
 
-      for (class_2338 cell : cells) {
-         class_2338 up = cell.method_10084();
+      for (BlockPos cell : cells) {
+         BlockPos up = cell.above();
          if (!cells.contains(up)) {
             for (int i = 0; i < 32; i++) {
-               class_2680 state = level.method_8320(up);
-               if (!(state.method_26204() instanceof class_2346)) {
+               BlockState state = level.getBlockState(up);
+               if (!(state.getBlock() instanceof FallingBlock)) {
                   break;
                }
 
@@ -1341,7 +1341,7 @@ public final class Moves {
                }
 
                price += ticks + tax(state);
-               up = up.method_10084();
+               up = up.above();
             }
          }
       }
@@ -1349,48 +1349,48 @@ public final class Moves {
       return price;
    }
 
-   private static double tax(class_2680 state) {
-      if (state.method_26164(class_3481.field_25806)
-         || state.method_26164(class_3481.field_25807)
-         || state.method_26164(class_3481.field_28992)
-         || state.method_26164(class_3481.field_28993)
-         || state.method_26164(class_3481.field_29822)
-         || state.method_26164(class_3481.field_15466)
-         || state.method_26164(class_3481.field_29823)
-         || state.method_26164(class_3481.field_36265)
-         || state.method_26164(class_3481.field_15503)
-         || state.method_27852(class_2246.field_10255)) {
+   private static double tax(BlockState state) {
+      if (state.is(BlockTags.BASE_STONE_OVERWORLD)
+         || state.is(BlockTags.BASE_STONE_NETHER)
+         || state.is(BlockTags.STONE_ORE_REPLACEABLES)
+         || state.is(BlockTags.DEEPSLATE_ORE_REPLACEABLES)
+         || state.is(BlockTags.DIRT)
+         || state.is(BlockTags.SAND)
+         || state.is(BlockTags.SNOW)
+         || state.is(BlockTags.TERRACOTTA)
+         || state.is(BlockTags.LEAVES)
+         || state.is(Blocks.GRAVEL)) {
          return 2.0;
       } else {
-         return !state.method_26164(class_3481.field_29193)
-               && !state.method_26164(class_3481.field_28988)
-               && !state.method_26164(class_3481.field_29195)
-               && !state.method_26164(class_3481.field_23062)
-               && !state.method_26164(class_3481.field_28990)
-               && !state.method_26164(class_3481.field_28991)
-               && !state.method_26164(class_3481.field_28989)
-               && !state.method_26164(class_3481.field_29194)
+         return !state.is(BlockTags.COAL_ORES)
+               && !state.is(BlockTags.IRON_ORES)
+               && !state.is(BlockTags.COPPER_ORES)
+               && !state.is(BlockTags.GOLD_ORES)
+               && !state.is(BlockTags.REDSTONE_ORES)
+               && !state.is(BlockTags.LAPIS_ORES)
+               && !state.is(BlockTags.DIAMOND_ORES)
+               && !state.is(BlockTags.EMERALD_ORES)
             ? 30.0
             : 2.0;
       }
    }
 
-   public static void broken(class_1922 level, class_2338 from, class_2338 to, double height, List<class_2338> out) {
+   public static void broken(BlockGetter level, BlockPos from, BlockPos to, double height, List<BlockPos> out) {
       broken(level, from, to, height, 0.6, Move.Kind.WALK, out);
    }
 
-   public static void broken(class_1922 level, class_2338 from, class_2338 to, double height, double width, Move.Kind kind, List<class_2338> out) {
+   public static void broken(BlockGetter level, BlockPos from, BlockPos to, double height, double width, Move.Kind kind, List<BlockPos> out) {
       if (kind != Move.Kind.DRY_SHAFT) {
          if (kind != Move.Kind.DOOR) {
             if (kind == Move.Kind.LADDER) {
                rungBlocked(level, from, from, to, height, out);
             } else if (kind != Move.Kind.JUMP && kind != Move.Kind.DROP) {
-               if (to.method_10264() < from.method_10264()) {
+               if (to.getY() < from.getY()) {
                   column(level, to, Terrain.footHeight(level, to), Terrain.footHeight(level, from) + height, out);
                } else {
                   double floor = Terrain.footHeight(level, to);
                   column(level, to, floor, floor + height, out);
-                  if (to.method_10264() > from.method_10264()) {
+                  if (to.getY() > from.getY()) {
                      column(level, from, floor, floor + height, out);
                   }
                }
@@ -1405,9 +1405,9 @@ public final class Moves {
             }
          }
       } else {
-         if (level.method_8320(from).method_26215() && level.method_8320(from.method_10084()).method_26215()) {
-            for (class_2338 cell = from.method_10074(); cell.method_10264() >= to.method_10264(); cell = cell.method_10074()) {
-               if (!level.method_8320(cell).method_26220(level, cell).method_1110()) {
+         if (level.getBlockState(from).isAir() && level.getBlockState(from.above()).isAir()) {
+            for (BlockPos cell = from.below(); cell.getY() >= to.getY(); cell = cell.below()) {
+               if (!level.getBlockState(cell).getCollisionShape(level, cell).isEmpty()) {
                   out.add(cell);
                   break;
                }
@@ -1416,14 +1416,14 @@ public final class Moves {
       }
    }
 
-   private static void landing(class_1922 level, class_2338 to, double height, List<class_2338> out) {
+   private static void landing(BlockGetter level, BlockPos to, double height, List<BlockPos> out) {
       if (!Terrain.door(level, to) && !Terrain.shutGate(level, to) && !Terrain.climbable(level, to)) {
-         class_1922 after = out.isEmpty() ? level : new Carved(level, Set.copyOf(out));
+         BlockGetter after = out.isEmpty() ? level : new Carved(level, Set.copyOf(out));
          if (!Terrain.standable(after, to, height)) {
-            List<class_2338> lift = new ArrayList<>(3);
-            column(after, to, to.method_10264(), to.method_10264() + height, lift);
+            List<BlockPos> lift = new ArrayList<>(3);
+            column(after, to, to.getY(), to.getY() + height, lift);
 
-            for (class_2338 each : lift) {
+            for (BlockPos each : lift) {
                if (!out.contains(each)) {
                   out.add(each);
                }
@@ -1432,12 +1432,12 @@ public final class Moves {
       }
    }
 
-   private static void climb(class_1922 level, class_2338 at, class_2350 side, Moves.Body body, List<Move> out) {
+   private static void climb(BlockGetter level, BlockPos at, Direction side, Moves.Body body, List<Move> out) {
       Moves.Digging digs = body.digging();
       if (digs.allowed()) {
          if (!Terrain.climbable(level, at)) {
-            class_2338 ahead = at.method_10093(side);
-            class_2338 up = ahead.method_10084();
+            BlockPos ahead = at.relative(side);
+            BlockPos up = ahead.above();
             if (Terrain.supported(level, up)) {
                double floor = Terrain.footHeight(level, up);
                double head = floor + body.height();
@@ -1460,7 +1460,7 @@ public final class Moves {
       }
    }
 
-   private static void dig(class_1922 level, class_2338 at, class_2338 ahead, class_2350 side, Moves.Body body, List<Move> out) {
+   private static void dig(BlockGetter level, BlockPos at, BlockPos ahead, Direction side, Moves.Body body, List<Move> out) {
       Moves.Digging digs = body.digging();
       if (digs.allowed()) {
          if (Terrain.supported(level, ahead)) {
@@ -1478,7 +1478,7 @@ public final class Moves {
             }
          } else {
             for (int depth = 1; depth <= 3; depth++) {
-               class_2338 below = ahead.method_10087(depth);
+               BlockPos below = ahead.below(depth);
                if (!Terrain.passable(level, below)) {
                   return;
                }
@@ -1497,18 +1497,18 @@ public final class Moves {
       }
    }
 
-   private static void stair(class_1922 level, class_2338 at, class_2338 ahead, class_2350 side, Moves.Body body, List<Move> out) {
+   private static void stair(BlockGetter level, BlockPos at, BlockPos ahead, Direction side, Moves.Body body, List<Move> out) {
       Moves.Digging digs = body.digging();
       if (digs.allowed()) {
-         class_2338 step = ahead.method_10074();
+         BlockPos step = ahead.below();
          if (!Terrain.passable(level, step)) {
             if (Terrain.supported(level, step)) {
-               List<class_2338> lift = new ArrayList<>(3);
-               column(level, step, step.method_10264(), Terrain.footHeight(level, at) + body.height(), lift);
+               List<BlockPos> lift = new ArrayList<>(3);
+               column(level, step, step.getY(), Terrain.footHeight(level, at) + body.height(), lift);
                if (!lift.isEmpty()) {
                   double price = 0.0;
 
-                  for (class_2338 cell : lift) {
+                  for (BlockPos cell : lift) {
                      if (!reachable(at, cell, body)) {
                         return;
                      }
@@ -1523,7 +1523,7 @@ public final class Moves {
 
                   price += fallen(level, lift, digs);
                   if (!(price >= 1000000.0)) {
-                     class_1922 after = new Carved(level, Set.copyOf(lift));
+                     BlockGetter after = new Carved(level, Set.copyOf(lift));
                      if (Terrain.standable(after, step, body.height())) {
                         Move made = classify(after, at, step, side, body, body.walkCost() + price, Move.Kind.WALK);
                         if (made != null) {
@@ -1537,10 +1537,10 @@ public final class Moves {
       }
    }
 
-   private static void underfoot(class_1922 level, class_2338 at, Moves.Body body, List<Move> out) {
+   private static void underfoot(BlockGetter level, BlockPos at, Moves.Body body, List<Move> out) {
       Moves.Digging digs = body.digging();
       if (digs.underfoot()) {
-         class_2338 floor = at.method_10074();
+         BlockPos floor = at.below();
          if (!Terrain.passable(level, floor)) {
             double ticks = price(level, floor, digs);
             if (!(ticks >= 1000000.0)) {
@@ -1556,10 +1556,10 @@ public final class Moves {
       }
    }
 
-   private static boolean простор(class_1922 level, class_2338 cell) {
-      for (class_2350 side : class_2353.field_11062) {
-         class_2338 рядом = cell.method_10093(side);
-         if (Terrain.passable(level, рядом) || level.method_8320(рядом).method_26164(class_3481.field_15503)) {
+   private static boolean простор(BlockGetter level, BlockPos cell) {
+      for (Direction side : Plane.HORIZONTAL) {
+         BlockPos рядом = cell.relative(side);
+         if (Terrain.passable(level, рядом) || level.getBlockState(рядом).is(BlockTags.LEAVES)) {
             return true;
          }
       }
@@ -1571,23 +1571,23 @@ public final class Moves {
       return move == null ? null : new Move(move.from(), move.to(), move.cost(), Move.Kind.DIG);
    }
 
-   private static void diagonals(class_1922 level, class_2338 at, Moves.Body body, List<Move> out) {
-      for (class_2350 first : class_2353.field_11062) {
-         class_2350 second = first.method_10170();
-         class_2338 corner = at.method_10093(first).method_10093(second);
+   private static void diagonals(BlockGetter level, BlockPos at, Moves.Body body, List<Move> out) {
+      for (Direction first : Plane.HORIZONTAL) {
+         Direction second = first.getClockWise();
+         BlockPos corner = at.relative(first).relative(second);
          if (!Terrain.door(level, corner)
             && !Terrain.door(level, at)
-            && !Terrain.door(level, at.method_10093(first))
-            && !Terrain.door(level, at.method_10093(second))
+            && !Terrain.door(level, at.relative(first))
+            && !Terrain.door(level, at.relative(second))
             && !Terrain.shutGate(level, corner)
-            && !Terrain.shutGate(level, at.method_10093(first))
-            && !Terrain.shutGate(level, at.method_10093(second))
+            && !Terrain.shutGate(level, at.relative(first))
+            && !Terrain.shutGate(level, at.relative(second))
             && !Terrain.climbable(level, corner)
             && !Terrain.climbable(level, at)
             && !trapped(level, at, corner)
             && Terrain.standable(level, corner, body.height())
-            && Terrain.fits(level, at.method_10093(first), body.height())
-            && Terrain.fits(level, at.method_10093(second), body.height())
+            && Terrain.fits(level, at.relative(first), body.height())
+            && Terrain.fits(level, at.relative(second), body.height())
             && !(Math.abs(rise(level, at, corner)) > body.stepHeight())
             && headroom(level, at, corner, body)) {
             out.add(
@@ -1603,16 +1603,16 @@ public final class Moves {
       }
    }
 
-   private static double rise(class_1922 level, class_2338 from, class_2338 to) {
+   private static double rise(BlockGetter level, BlockPos from, BlockPos to) {
       return Terrain.footHeight(level, to) - Terrain.footHeight(level, from);
    }
 
-   private static boolean headroom(class_1922 level, class_2338 from, class_2338 to, Moves.Body body) {
+   private static boolean headroom(BlockGetter level, BlockPos from, BlockPos to, Moves.Body body) {
       return Terrain.enters(level, to, Terrain.footHeight(level, from) + body.height())
          && Terrain.enters(level, from, Terrain.footHeight(level, to) + body.height());
    }
 
-   private static Move classify(class_1922 level, class_2338 from, class_2338 to, class_2350 side, Moves.Body body, double base, Move.Kind flat) {
+   private static Move classify(BlockGetter level, BlockPos from, BlockPos to, Direction side, Moves.Body body, double base, Move.Kind flat) {
       if (trapped(level, from, to)) {
          return null;
       }
@@ -1625,8 +1625,8 @@ public final class Moves {
       }
 
       if (rise > body.stepHeight()) {
-         class_2338 support = Terrain.support(level, to);
-         double lip = support.method_10264() + Terrain.edgeHeight(level, support, side.method_10153());
+         BlockPos support = Terrain.support(level, to);
+         double lip = support.getY() + Terrain.edgeHeight(level, support, side.getOpposite());
          double climb = lip - Terrain.footHeight(level, from);
          if (climb <= body.stepHeight()) {
             return new Move(from, to, base + narrow, flat);
@@ -1878,42 +1878,42 @@ public final class Moves {
 
    public record Digging(
       boolean allowed,
-      class_1799 tool,
+      ItemStack tool,
       double mining,
       double haste,
       Tools kit,
       Moves.Only only,
       boolean underfoot,
       boolean shaft,
-      Set<class_2338> own,
-      Set<class_2338> чужое
+      Set<BlockPos> own,
+      Set<BlockPos> чужое
    ) {
-      public static final Moves.Digging NO = new Moves.Digging(false, class_1799.field_8037, 0.0, 1.0);
+      public static final Moves.Digging NO = new Moves.Digging(false, ItemStack.EMPTY, 0.0, 1.0);
 
       public Digging(
-         boolean allowed, class_1799 tool, double mining, double haste, Tools kit, Moves.Only only, boolean underfoot, boolean shaft, Set<class_2338> own
+         boolean allowed, ItemStack tool, double mining, double haste, Tools kit, Moves.Only only, boolean underfoot, boolean shaft, Set<BlockPos> own
       ) {
          this(allowed, tool, mining, haste, kit, only, underfoot, shaft, own, Set.of());
       }
 
-      public Digging(boolean allowed, class_1799 tool, double mining, double haste, Tools kit, Moves.Only only, boolean underfoot, boolean shaft) {
+      public Digging(boolean allowed, ItemStack tool, double mining, double haste, Tools kit, Moves.Only only, boolean underfoot, boolean shaft) {
          this(allowed, tool, mining, haste, kit, only, underfoot, shaft, Set.of());
       }
 
-      public Digging(boolean allowed, class_1799 tool, double mining, double haste, Tools kit, Moves.Only only, boolean underfoot) {
+      public Digging(boolean allowed, ItemStack tool, double mining, double haste, Tools kit, Moves.Only only, boolean underfoot) {
          this(allowed, tool, mining, haste, kit, only, underfoot, false);
       }
 
-      public Digging(boolean allowed, class_1799 tool, double mining, double haste, Tools kit, Moves.Only only) {
+      public Digging(boolean allowed, ItemStack tool, double mining, double haste, Tools kit, Moves.Only only) {
          this(allowed, tool, mining, haste, kit, only, false);
       }
 
-      public Digging(boolean allowed, class_1799 tool, double mining, double haste, Tools kit) {
+      public Digging(boolean allowed, ItemStack tool, double mining, double haste, Tools kit) {
          this(allowed, tool, mining, haste, kit, Moves.Only.ANY);
       }
 
-      public Digging(boolean allowed, class_1799 tool, double mining, double haste) {
-         this(allowed, tool, mining, haste, tool.method_7960() ? Tools.BARE : Tools.of(List.of(tool), mining));
+      public Digging(boolean allowed, ItemStack tool, double mining, double haste) {
+         this(allowed, tool, mining, haste, tool.isEmpty() ? Tools.BARE : Tools.of(List.of(tool), mining));
       }
 
       public Moves.Digging withShaft() {
@@ -1932,31 +1932,31 @@ public final class Moves {
          return new Moves.Digging(this.allowed, this.tool, this.mining, this.haste, this.kit, what, this.underfoot, this.shaft, this.own, this.чужое);
       }
 
-      public Moves.Digging own(Collection<class_2338> cells) {
+      public Moves.Digging own(Collection<BlockPos> cells) {
          return new Moves.Digging(
             this.allowed, this.tool, this.mining, this.haste, this.kit, this.only, this.underfoot, this.shaft, Set.copyOf(cells), this.чужое
          );
       }
 
-      public Moves.Digging чужое(Collection<class_2338> cells) {
+      public Moves.Digging чужое(Collection<BlockPos> cells) {
          return new Moves.Digging(
             this.allowed, this.tool, this.mining, this.haste, this.kit, this.only, this.underfoot, this.shaft, this.own, Set.copyOf(cells)
          );
       }
 
-      public boolean lets(class_2338 cell, class_2680 state) {
+      public boolean lets(BlockPos cell, BlockState state) {
          return !this.чужое.contains(cell) && (this.only.lets(state) || this.own.contains(cell));
       }
    }
 
-   public record Laying(boolean allowed, class_1799 brick, class_2680 state, int stock, boolean careful) {
-      public static final Moves.Laying NO = new Moves.Laying(false, class_1799.field_8037, null, 0);
+   public record Laying(boolean allowed, ItemStack brick, BlockState state, int stock, boolean careful) {
+      public static final Moves.Laying NO = new Moves.Laying(false, ItemStack.EMPTY, null, 0);
 
-      public Laying(boolean allowed, class_1799 brick, class_2680 state, int stock) {
+      public Laying(boolean allowed, ItemStack brick, BlockState state, int stock) {
          this(allowed, brick, state, stock, false);
       }
 
-      public Laying(boolean allowed, class_1799 brick, class_2680 state) {
+      public Laying(boolean allowed, ItemStack brick, BlockState state) {
          this(allowed, brick, state, Integer.MAX_VALUE);
       }
 
@@ -1970,15 +1970,15 @@ public final class Moves {
       NATURE,
       МЯГКОЕ;
 
-      public boolean lets(class_2680 state) {
+      public boolean lets(BlockState state) {
          return switch (this) {
             case ANY -> true;
             case NATURE -> Terrain.natural(state);
-            case МЯГКОЕ -> state.method_26164(class_3481.field_29822)
-               || state.method_26164(class_3481.field_15466)
-               || state.method_27852(class_2246.field_10255)
-               || state.method_27852(class_2246.field_43227)
-               || state.method_27852(class_2246.field_10460);
+            case МЯГКОЕ -> state.is(BlockTags.DIRT)
+               || state.is(BlockTags.SAND)
+               || state.is(Blocks.GRAVEL)
+               || state.is(Blocks.SUSPICIOUS_GRAVEL)
+               || state.is(Blocks.CLAY);
          };
       }
    }

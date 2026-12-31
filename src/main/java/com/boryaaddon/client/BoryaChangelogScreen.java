@@ -2,15 +2,15 @@ package com.boryaaddon.client;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.class_1109;
-import net.minecraft.class_156;
-import net.minecraft.class_2561;
-import net.minecraft.class_332;
-import net.minecraft.class_3417;
-import net.minecraft.class_3532;
-import net.minecraft.class_437;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.util.Util;
+import net.minecraft.network.chat.Component;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.client.gui.screens.Screen;
 
-public final class BoryaChangelogScreen extends class_437 {
+public final class BoryaChangelogScreen extends Screen {
    private static final int TAB_NEW = 0;
    private static final int TAB_FIXES = 1;
    private static final int TAB_ARCHIVE = 2;
@@ -108,7 +108,7 @@ public final class BoryaChangelogScreen extends class_437 {
          "Изоляция личных Борь по владельцам в мультиплеере, ремонт разрушенного крипером дома, безопасные сундуки-ловушки и защита дома от раскопок."
       )
    );
-   private final class_437 parent;
+   private final Screen parent;
    private int activeTab = 0;
    private double scrollOffset = 0.0;
    private double maxScroll = 0.0;
@@ -126,23 +126,23 @@ public final class BoryaChangelogScreen extends class_437 {
    private int[] settingsBtn;
    private int[] doneBtn;
 
-   public BoryaChangelogScreen(class_437 var1) {
-      super(class_2561.method_43470("Обновление Бори 2.9.0"));
+   public BoryaChangelogScreen(Screen var1) {
+      super(Component.literal("Обновление Бори 2.9.0"));
       this.parent = var1;
       BoryaUiThemeConfig.markChangelogRead();
    }
 
-   public void method_25419() {
-      if (this.field_22787 != null) {
-         this.field_22787.method_1507(this.parent);
+   public void onClose() {
+      if (this.minecraft != null) {
+         this.minecraft.setScreen(this.parent);
       }
    }
 
    private void recomputeLayout() {
-      this.panelW = class_3532.method_15340(this.field_22789 - 36, 300, 460);
-      this.panelH = class_3532.method_15340(this.field_22790 - 28, 210, 310);
-      this.panelX = (this.field_22789 - this.panelW) / 2;
-      this.panelY = (this.field_22790 - this.panelH) / 2;
+      this.panelW = Mth.clamp(this.width - 36, 300, 460);
+      this.panelH = Mth.clamp(this.height - 28, 210, 310);
+      this.panelX = (this.width - this.panelW) / 2;
+      this.panelY = (this.height - this.panelH) / 2;
       this.closeBtn = new int[]{this.panelX + this.panelW - 22, this.panelY + 6, 16, 15};
       byte var1 = 6;
       int var2 = this.panelY + 29;
@@ -180,14 +180,14 @@ public final class BoryaChangelogScreen extends class_437 {
    }
 
    private void playClick(float var1) {
-      if (this.field_22787 != null && this.field_22787.method_1483() != null) {
-         this.field_22787.method_1483().method_4873(class_1109.method_47978(class_3417.field_15015, var1));
+      if (this.minecraft != null && this.minecraft.getSoundManager() != null) {
+         this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, var1));
       }
    }
 
-   public boolean method_25402(double var1, double var3, int var5) {
+   public boolean mouseClicked(double var1, double var3, int var5) {
       if (var5 != 0) {
-         return super.method_25402(var1, var3, var5);
+         return super.mouseClicked(var1, var3, var5);
       }
 
       this.recomputeLayout();
@@ -212,54 +212,54 @@ public final class BoryaChangelogScreen extends class_437 {
 
          if (hit(this.settingsBtn, var1, var3)) {
             this.playClick(1.12F);
-            if (this.field_22787 != null) {
-               this.field_22787.method_1507(new BoryaSettingsScreen(this));
+            if (this.minecraft != null) {
+               this.minecraft.setScreen(new BoryaSettingsScreen(this));
             }
 
             return true;
          } else {
-            return super.method_25402(var1, var3, var5);
+            return super.mouseClicked(var1, var3, var5);
          }
       } else {
          this.playClick(1.05F);
-         this.method_25419();
+         this.onClose();
          return true;
       }
    }
 
-   public boolean method_25401(double var1, double var3, double var5, double var7) {
+   public boolean mouseScrolled(double var1, double var3, double var5, double var7) {
       if (this.maxScroll > 0.0) {
-         this.scrollOffset = class_3532.method_15350(this.scrollOffset - var7 * 22.0, 0.0, this.maxScroll);
+         this.scrollOffset = Mth.clamp(this.scrollOffset - var7 * 22.0, 0.0, this.maxScroll);
          return true;
       } else {
-         return super.method_25401(var1, var3, var5, var7);
+         return super.mouseScrolled(var1, var3, var5, var7);
       }
    }
 
-   public void method_25420(class_332 var1, int var2, int var3, float var4) {
+   public void renderBackground(GuiGraphics var1, int var2, int var3, float var4) {
       this.recomputeLayout();
       BoryaUiThemeConfig.UiTheme var5 = BoryaUiThemeConfig.getTheme();
-      long var6 = class_156.method_658();
-      var1.method_25294(0, 0, this.field_22789, this.field_22790, -1543043568);
+      long var6 = Util.getMillis();
+      var1.fill(0, 0, this.width, this.height, -1543043568);
       int var8 = this.panelX;
       int var9 = this.panelY;
       int var10 = var8 + this.panelW;
       int var11 = var9 + this.panelH;
-      var1.method_25294(var8 + 4, var9 + 5, var10 + 4, var11 + 5, Integer.MIN_VALUE);
-      var1.method_25294(var8, var9, var10, var11, -200142821);
-      var1.method_25296(var8, var9, var10, var9 + 26, 905969664 | var5.accentA, 100663296 | var5.accentB);
-      var1.method_25294(var8, var9, var10, var9 + 2, 0xFF000000 | var5.accentA);
-      var1.method_25294(var8, var9 + 2, var8 + 1, var11, -12962993);
-      var1.method_25294(var10 - 1, var9 + 2, var10, var11, -12962993);
-      var1.method_25294(var8, var11 - 1, var10, var11, -12962993);
-      var1.method_25294(var8 + 10, var9 + 25, var10 - 10, var9 + 26, 872415231);
+      var1.fill(var8 + 4, var9 + 5, var10 + 4, var11 + 5, Integer.MIN_VALUE);
+      var1.fill(var8, var9, var10, var11, -200142821);
+      var1.fillGradient(var8, var9, var10, var9 + 26, 905969664 | var5.accentA, 100663296 | var5.accentB);
+      var1.fill(var8, var9, var10, var9 + 2, 0xFF000000 | var5.accentA);
+      var1.fill(var8, var9 + 2, var8 + 1, var11, -12962993);
+      var1.fill(var10 - 1, var9 + 2, var10, var11, -12962993);
+      var1.fill(var8, var11 - 1, var10, var11, -12962993);
+      var1.fill(var8 + 10, var9 + 25, var10 - 10, var9 + 26, 872415231);
       if (var5 == BoryaUiThemeConfig.UiTheme.WINTER) {
          BoryaButtonHoverClient.drawSnowCapStrip(var1, var8 + 2, var9 - 1, this.panelW - 4, 1.0F);
          drawMiniGarland(var1, var8 + 12, var9 + 2, var10 - 30, var6);
       }
 
       String var12 = var5.symbol + " Боря 2.9.0 — Что нового";
-      var1.method_51433(this.field_22793, var12, var8 + 12, var9 + 9, 0xFF000000 | var5.highlight, true);
+      var1.drawString(this.font, var12, var8 + 12, var9 + 9, 0xFF000000 | var5.highlight, true);
       this.drawPill(var1, this.closeBtn, "✕", 10372182, 16761548, hit(this.closeBtn, var2, var3));
 
       for (int var13 = 0; var13 < 3; var13++) {
@@ -270,10 +270,10 @@ public final class BoryaChangelogScreen extends class_437 {
          int var18 = var15 ? 0xFF000000 | var5.accentA : (var16 ? -8687458 : -13423291);
          drawBox(var1, var14[0], var14[1], var14[2], var14[3], var17, var18);
          if (var15) {
-            var1.method_25294(var14[0] + 2, var14[1] + var14[3] - 2, var14[0] + var14[2] - 2, var14[1] + var14[3], 0xFF000000 | var5.accentB);
+            var1.fill(var14[0] + 2, var14[1] + var14[3] - 2, var14[0] + var14[2] - 2, var14[1] + var14[3], 0xFF000000 | var5.accentB);
          }
 
-         var1.method_25300(this.field_22793, TAB_NAMES[var13], var14[0] + var14[2] / 2, var14[1] + 5, var15 ? -2602 : (var16 ? -1383429 : -5199674));
+         var1.drawCenteredString(this.font, TAB_NAMES[var13], var14[0] + var14[2] / 2, var14[1] + 5, var15 ? -2602 : (var16 ? -1383429 : -5199674));
       }
 
       drawBox(var1, this.listX, this.listY, this.listW, this.listH, -1442051564, -13949637);
@@ -289,8 +289,8 @@ public final class BoryaChangelogScreen extends class_437 {
       }
 
       this.maxScroll = Math.max(0.0, var30 - this.listH);
-      this.scrollOffset = class_3532.method_15350(this.scrollOffset, 0.0, this.maxScroll);
-      var1.method_44379(this.listX + 1, this.listY + 1, this.listX + this.listW - 1, this.listY + this.listH - 1);
+      this.scrollOffset = Mth.clamp(this.scrollOffset, 0.0, this.maxScroll);
+      var1.enableScissor(this.listX + 1, this.listY + 1, this.listX + this.listW - 1, this.listY + this.listH - 1);
       int var32 = this.listY + 6 - (int)Math.round(this.scrollOffset);
 
       for (int var34 = 0; var34 < var27.size(); var34++) {
@@ -300,15 +300,15 @@ public final class BoryaChangelogScreen extends class_437 {
          if (var32 + var21 >= this.listY && var32 <= this.listY + this.listH) {
             int var22 = this.listX + 6;
             drawBox(var1, var22, var32, var28, var21, -585690332, 1426063360 | var37.tagRgb);
-            var1.method_25294(var22, var32 + 1, var22 + 3, var32 + var21 - 1, 0xFF000000 | var37.tagRgb);
-            int var23 = this.field_22793.method_1727(var37.tag) + 8;
-            var1.method_25294(var22 + 7, var32 + 4, var22 + 7 + var23, var32 + 14, 855638016 | var37.tagRgb);
-            var1.method_51433(this.field_22793, var37.tag, var22 + 11, var32 + 5, 0xFF000000 | var37.tagRgb, false);
-            var1.method_51433(this.field_22793, var37.title, var22 + 12 + var23, var32 + 5, -527617, true);
+            var1.fill(var22, var32 + 1, var22 + 3, var32 + var21 - 1, 0xFF000000 | var37.tagRgb);
+            int var23 = this.font.width(var37.tag) + 8;
+            var1.fill(var22 + 7, var32 + 4, var22 + 7 + var23, var32 + 14, 855638016 | var37.tagRgb);
+            var1.drawString(this.font, var37.tag, var22 + 11, var32 + 5, 0xFF000000 | var37.tagRgb, false);
+            var1.drawString(this.font, var37.title, var22 + 12 + var23, var32 + 5, -527617, true);
             int var24 = var32 + 17;
 
             for (String var26 : var20) {
-               var1.method_51433(this.field_22793, var26, var22 + 8, var24, -4673332, false);
+               var1.drawString(this.font, var26, var22 + 8, var24, -4673332, false);
                var24 += 10;
             }
          }
@@ -316,15 +316,15 @@ public final class BoryaChangelogScreen extends class_437 {
          var32 += var21 + 6;
       }
 
-      var1.method_44380();
+      var1.disableScissor();
       if (this.maxScroll > 0.0) {
          int var35 = this.listX + this.listW - 5;
          int var38 = this.listY + 4;
          int var39 = this.listH - 8;
-         var1.method_25294(var35, var38, var35 + 3, var38 + var39, 1157627903);
+         var1.fill(var35, var38, var35 + 3, var38 + var39, 1157627903);
          int var40 = Math.max(18, Math.round(var39 * ((float)this.listH / var30)));
          int var41 = var38 + (int)Math.round((var39 - var40) * (this.scrollOffset / this.maxScroll));
-         var1.method_25294(var35, var41, var35 + 3, var41 + var40, -872415232 | var5.accentA);
+         var1.fill(var35, var41, var35 + 3, var41 + var40, -872415232 | var5.accentA);
       }
 
       String var36 = var5.symbol + " Тема: " + var5.ruName;
@@ -341,7 +341,7 @@ public final class BoryaChangelogScreen extends class_437 {
 
          for (String var9 : var4) {
             String var10 = var5.isEmpty() ? var9 : var5 + " " + var9;
-            if (this.field_22793.method_1727(var10) <= var2) {
+            if (this.font.width(var10) <= var2) {
                var5.setLength(0);
                var5.append(var10);
             } else {
@@ -364,22 +364,22 @@ public final class BoryaChangelogScreen extends class_437 {
       }
    }
 
-   private static void drawBox(class_332 var0, int var1, int var2, int var3, int var4, int var5, int var6) {
-      var0.method_25294(var1, var2, var1 + var3, var2 + var4, var5);
-      var0.method_25294(var1, var2, var1 + var3, var2 + 1, var6);
-      var0.method_25294(var1, var2 + var4 - 1, var1 + var3, var2 + var4, var6);
-      var0.method_25294(var1, var2, var1 + 1, var2 + var4, var6);
-      var0.method_25294(var1 + var3 - 1, var2, var1 + var3, var2 + var4, var6);
+   private static void drawBox(GuiGraphics var0, int var1, int var2, int var3, int var4, int var5, int var6) {
+      var0.fill(var1, var2, var1 + var3, var2 + var4, var5);
+      var0.fill(var1, var2, var1 + var3, var2 + 1, var6);
+      var0.fill(var1, var2 + var4 - 1, var1 + var3, var2 + var4, var6);
+      var0.fill(var1, var2, var1 + 1, var2 + var4, var6);
+      var0.fill(var1 + var3 - 1, var2, var1 + var3, var2 + var4, var6);
    }
 
-   private void drawPill(class_332 var1, int[] var2, String var3, int var4, int var5, boolean var6) {
+   private void drawPill(GuiGraphics var1, int[] var2, String var3, int var4, int var5, boolean var6) {
       int var7 = var6 ? -584703688 : -870837212;
       int var8 = var6 ? 0xFF000000 | var4 : -2013265920 | var4;
       drawBox(var1, var2[0], var2[1], var2[2], var2[3], var7, var8);
-      var1.method_25300(this.field_22793, var3, var2[0] + var2[2] / 2, var2[1] + (var2[3] - 8) / 2, var6 ? -1 : 0xFF000000 | var5);
+      var1.drawCenteredString(this.font, var3, var2[0] + var2[2] / 2, var2[1] + (var2[3] - 8) / 2, var6 ? -1 : 0xFF000000 | var5);
    }
 
-   private static void drawMiniGarland(class_332 var0, int var1, int var2, int var3, long var4) {
+   private static void drawMiniGarland(GuiGraphics var0, int var1, int var2, int var3, long var4) {
       int[] var6 = new int[]{-43674, -10166, -11341155, -10036993};
       byte var7 = 22;
       int var8 = 0;
@@ -389,8 +389,8 @@ public final class BoryaChangelogScreen extends class_437 {
          int var11 = var6[var8 % var6.length] & 16777215;
          int var12 = Math.round(90.0F * var10) << 24;
          int var13 = Math.round(235.0F * var10) << 24;
-         var0.method_25294(var9 - 1, var2 + 1, var9 + 3, var2 + 4, var12 | var11);
-         var0.method_25294(var9, var2 + 1, var9 + 2, var2 + 3, var13 | var11);
+         var0.fill(var9 - 1, var2 + 1, var9 + 3, var2 + 4, var12 | var11);
+         var0.fill(var9, var2 + 1, var9 + 2, var2 + 3, var13 | var11);
          var9 += var7;
       }
    }

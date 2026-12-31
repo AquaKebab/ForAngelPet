@@ -37,7 +37,7 @@ public final class WoodenToolsFixMixin {
 
          byte var6 = var3;
          if (ToolCheckHelper.hasWorkingItem(
-            var0, var2x -> var2x != null && !var2x.method_7960() && var1.этоОна(var2x) && ToolCheckHelper.toolTierRank(var2x) >= var6
+            var0, var2x -> var2x != null && !var2x.isEmpty() && var1.этоОна(var2x) && ToolCheckHelper.toolTierRank(var2x) >= var6
          )) {
             var2.setReturnValue((ДеревянныеВещи.Ступень)null);
          }

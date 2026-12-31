@@ -76,16 +76,16 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.Disconnect;
-import net.minecraft.class_1269;
-import net.minecraft.class_2244;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_238;
-import net.minecraft.class_2680;
-import net.minecraft.class_2742;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -124,17 +124,17 @@ public class McFriend implements ModInitializer {
          (ask, context) -> context.server()
             .execute(
                () -> {
-                  class_3222 игрок = context.player();
+                  ServerPlayer игрок = context.player();
                   int радиус = Math.max(8, Math.min(64, ask.radius()));
-                  long[] клетки = Placed.of(игрок.method_51469()).рядом(игрок.method_24515(), радиус);
+                  long[] клетки = Placed.of(игрок.level()).рядом(игрок.blockPosition(), радиус);
                   ServerPlayNetworking.send(игрок, new PlacedMarks(клетки));
-                  BoryaEntity боря = игрок.method_51469()
-                     .method_18467(BoryaEntity.class, игрок.method_5829().method_1014(64.0))
+                  BoryaEntity боря = игрок.level()
+                     .getEntitiesOfClass(BoryaEntity.class, игрок.getBoundingBox().inflate(64.0))
                      .stream()
-                     .min(Comparator.comparingDouble(игрок::method_5858))
+                     .min(Comparator.comparingDouble(игрок::distanceToSqr))
                      .orElse(null);
                   ServerPlayNetworking.send(
-                     игрок, HomeZones.из(HomeGuess.оценить(игрок.method_51469(), игрок.method_24515(), радиус, игрок), боря == null ? null : боря.дом().дом())
+                     игрок, HomeZones.из(HomeGuess.оценить(игрок.level(), игрок.blockPosition(), радиус, игрок), боря == null ? null : боря.дом().дом())
                   );
                }
             )
@@ -148,30 +148,30 @@ public class McFriend implements ModInitializer {
       ОкноБориСервер.register();
       PayloadTypeRegistry.playS2C().register(BoryaBeds.TYPE, BoryaBeds.CODEC);
       ServerTickEvents.END_SERVER_TICK.register(BoryaBedSync::тик);
-      ServerPlayConnectionEvents.DISCONNECT.register((Disconnect)(обработчик, сервер) -> BoryaBedSync.забыть(обработчик.method_32311()));
+      ServerPlayConnectionEvents.DISCONNECT.register((Disconnect)(обработчик, сервер) -> BoryaBedSync.забыть(обработчик.getPlayer()));
       UseBlockCallback.EVENT
          .register(
             (UseBlockCallback)(игрок, мир, рука, куда) -> {
-               if (!мир.field_9236 && мир instanceof class_3218 сервер) {
-                  class_2338 где = куда.method_17777();
-                  class_2680 s = сервер.method_8320(где);
-                  if (!(s.method_26204() instanceof class_2244)) {
-                     return class_1269.field_5811;
+               if (!мир.isClientSide && мир instanceof ServerLevel сервер) {
+                  BlockPos где = куда.getBlockPos();
+                  BlockState s = сервер.getBlockState(где);
+                  if (!(s.getBlock() instanceof BedBlock)) {
+                     return InteractionResult.PASS;
                   }
 
-                  class_2338 голова = s.method_11654(class_2244.field_9967) == class_2742.field_12560
+                  BlockPos голова = s.getValue(BedBlock.PART) == BedPart.HEAD
                      ? где
-                     : где.method_10093((class_2350)s.method_11654(class_2244.field_11177));
+                     : где.relative((Direction)s.getValue(BedBlock.FACING));
 
-                  for (BoryaEntity боря : сервер.method_18467(BoryaEntity.class, new class_238(голова).method_1014(2.0))) {
+                  for (BoryaEntity боря : сервер.getEntitiesOfClass(BoryaEntity.class, new AABB(голова).inflate(2.0))) {
                      if (Sleep.уступить(боря, голова, игрок)) {
-                        return class_1269.field_5812;
+                        return InteractionResult.SUCCESS;
                      }
                   }
 
-                  return class_1269.field_5811;
+                  return InteractionResult.PASS;
                } else {
-                  return class_1269.field_5811;
+                  return InteractionResult.PASS;
                }
             }
          );
@@ -195,7 +195,7 @@ public class McFriend implements ModInitializer {
       });
       AttackBlockCallback.EVENT.register((AttackBlockCallback)(player, level, hand, pos, side) -> {
          ChiselTest.began(player, level, pos);
-         return class_1269.field_5811;
+         return InteractionResult.PASS;
       });
       PlayerBlockBreakEvents.AFTER.register((After)(level, player, pos, state, entity) -> {
          ChiselTest.broke(player, level, pos, state);
@@ -214,7 +214,7 @@ public class McFriend implements ModInitializer {
       Panel.start(Settings.get().panelOpen);
    }
 
-   public static class_2960 id(String path) {
-      return class_2960.method_60655("mcfriend", path);
+   public static Identifier id(String path) {
+      return Identifier.fromNamespaceAndPath("mcfriend", path);
    }
 }

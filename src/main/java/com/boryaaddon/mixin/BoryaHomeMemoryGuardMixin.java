@@ -4,8 +4,8 @@ import com.boryaaddon.ai.BoryaBaseFixesHelper;
 import java.util.List;
 import net.donila.friend.home.HomeGuess;
 import net.donila.friend.home.HomeMemory;
-import net.minecraft.class_2338;
-import net.minecraft.class_3222;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,12 +19,12 @@ public abstract class BoryaHomeMemoryGuardMixin {
    private HomeMemory.Дом дом;
 
    @Inject(
-      target = @Desc(value = "предложить", args = {class_3222.class, List.class, long.class}, ret = HomeMemory.Дом.class),
+      target = @Desc(value = "предложить", args = {ServerPlayer.class, List.class, long.class}, ret = HomeMemory.Дом.class),
       at = @At("RETURN"),
       cancellable = true,
       remap = false
    )
-   private void boryaaddon$protectHomeFromTemporaryCamp(class_3222 var1, List<HomeGuess.Оценка> var2, long var3, CallbackInfoReturnable<HomeMemory.Дом> var5) {
+   private void boryaaddon$protectHomeFromTemporaryCamp(ServerPlayer var1, List<HomeGuess.Оценка> var2, long var3, CallbackInfoReturnable<HomeMemory.Дом> var5) {
       HomeMemory.Дом var6 = (HomeMemory.Дом)var5.getReturnValue();
       if (var6 != null && var1 != null) {
          HomeMemory.Дом var7 = this.дом;
@@ -42,8 +42,8 @@ public abstract class BoryaHomeMemoryGuardMixin {
                var5.setReturnValue(var7);
             }
          } else {
-            class_2338 var8 = class_2338.method_49637(var6.x(), var6.низ(), var6.z());
-            if (BoryaBaseFixesHelper.isTemporaryCampLocation(var1.method_51469(), var8)) {
+            BlockPos var8 = BlockPos.containing(var6.x(), var6.низ(), var6.z());
+            if (BoryaBaseFixesHelper.isTemporaryCampLocation(var1.level(), var8)) {
                var5.setReturnValue(null);
             }
          }

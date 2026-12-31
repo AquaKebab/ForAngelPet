@@ -12,13 +12,13 @@ import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.wheel.Wheel;
-import net.minecraft.class_1657;
-import net.minecraft.class_2246;
-import net.minecraft.class_2338;
-import net.minecraft.class_2487;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_2902.class_2903;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.levelgen.Heightmap.Types;
 
 public final class СвояШахта {
    public static final int ДНО = -58;
@@ -35,23 +35,23 @@ public final class СвояШахта {
    private static final int[][] СТОРОНЫ = new int[][]{{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
    private final СвояШахта.Этаж[] этажи = new СвояШахта.Этаж[]{new СвояШахта.Этаж(), new СвояШахта.Этаж(), new СвояШахта.Этаж()};
    private final Map<Long, Integer> ходы = new HashMap<>();
-   private class_2338 вход;
-   private final List<class_2338> ступени = new ArrayList<>();
+   private BlockPos вход;
+   private final List<BlockPos> ступени = new ArrayList<>();
    private final Set<Long> полы = new HashSet<>();
    private final Set<Long> свои = new HashSet<>();
    private final Set<Long> места = new HashSet<>();
-   private final List<class_2338> крошки = new ArrayList<>();
+   private final List<BlockPos> крошки = new ArrayList<>();
    private static final int КРОШЕК = 600;
-   private final List<class_2338> опасные = new ArrayList<>();
+   private final List<BlockPos> опасные = new ArrayList<>();
    private static final int ОПАСНЫХ = 24;
    static final int ОПАСНО_ВПЛОТНУЮ = 6;
    static final int ОПАСНО_ОБХОД = 14;
    static final int ОПАСНО_ЦЕНА = 150;
-   private final List<class_2338> стены = new ArrayList<>();
+   private final List<BlockPos> стены = new ArrayList<>();
    private СвояШахта.Согнали согнали;
    private boolean наверхСам;
-   private final Set<class_2338> неКопать = new HashSet<>();
-   private class_2338 окно;
+   private final Set<BlockPos> неКопать = new HashSet<>();
+   private BlockPos окно;
    private long спокойноС = -1L;
    private long коробкаС = -1L;
    private long коробкаВидел = -1L;
@@ -75,10 +75,10 @@ public final class СвояШахта {
    }
 
    public int этажГде(BoryaEntity who) {
-      class_2338 я = who.method_24515();
+      BlockPos я = who.blockPosition();
 
-      for (class_2338 к : new class_2338[]{я, я.method_10095(), я.method_10072(), я.method_10078(), я.method_10067()}) {
-         Integer этаж = this.ходы.get(к.method_10063());
+      for (BlockPos к : new BlockPos[]{я, я.north(), я.south(), я.east(), я.west()}) {
+         Integer этаж = this.ходы.get(к.asLong());
          if (этаж != null) {
             return этаж;
          }
@@ -87,12 +87,12 @@ public final class СвояШахта {
       return -1;
    }
 
-   public int этажКлетки(class_2338 ноги) {
-      Integer этаж = this.ходы.get(ноги.method_10063());
+   public int этажКлетки(BlockPos ноги) {
+      Integer этаж = this.ходы.get(ноги.asLong());
       return этаж == null ? -1 : этаж;
    }
 
-   public void начатьЭтаж(int пояс, class_2338 площадка, int вдоль) {
+   public void начатьЭтаж(int пояс, BlockPos площадка, int вдоль) {
       this.этажи[пояс].начать(площадка, вдоль);
    }
 
@@ -101,26 +101,26 @@ public final class СвояШахта {
       this.учестьХод(пояс, з.к());
    }
 
-   private void учестьХод(int пояс, class_2338 ноги) {
-      this.места.add(ноги.method_10063());
-      this.ходы.put(ноги.method_10063(), пояс);
-      this.полы.add(ноги.method_10074().method_10063());
-      this.свои.add(ноги.method_10063());
-      this.свои.add(ноги.method_10084().method_10063());
+   private void учестьХод(int пояс, BlockPos ноги) {
+      this.места.add(ноги.asLong());
+      this.ходы.put(ноги.asLong(), пояс);
+      this.полы.add(ноги.below().asLong());
+      this.свои.add(ноги.asLong());
+      this.свои.add(ноги.above().asLong());
    }
 
-   public void крошка(class_2338 где) {
+   public void крошка(BlockPos где) {
       if (!this.былТут(где, 1.0)) {
-         this.крошки.add(где.method_10062());
+         this.крошки.add(где.immutable());
          if (this.крошки.size() > 600) {
             this.крошки.remove(0);
          }
       }
    }
 
-   public boolean былТут(class_2338 где, double ближе) {
-      for (class_2338 крошка : this.крошки) {
-         if (крошка.method_10262(где) < ближе * ближе) {
+   public boolean былТут(BlockPos где, double ближе) {
+      for (BlockPos крошка : this.крошки) {
+         if (крошка.distSqr(где) < ближе * ближе) {
             return true;
          }
       }
@@ -128,22 +128,22 @@ public final class СвояШахта {
       return false;
    }
 
-   public void опасно(class_2338 где) {
+   public void опасно(BlockPos где) {
       if (!this.опасноБлиже(где, 3.0)) {
-         this.опасные.add(где.method_10062());
+         this.опасные.add(где.immutable());
          if (this.опасные.size() > 24) {
             this.опасные.remove(0);
          }
       }
    }
 
-   public List<class_2338> опасные() {
+   public List<BlockPos> опасные() {
       return this.опасные;
    }
 
-   public boolean опасноБлиже(class_2338 где, double ближе) {
-      for (class_2338 о : this.опасные) {
-         if (о.method_10262(где) < ближе * ближе) {
+   public boolean опасноБлиже(BlockPos где, double ближе) {
+      for (BlockPos о : this.опасные) {
+         if (о.distSqr(где) < ближе * ближе) {
             return true;
          }
       }
@@ -151,15 +151,15 @@ public final class СвояШахта {
       return false;
    }
 
-   int ценаОпасности(int x, int y, int z, class_2338 старт) {
+   int ценаОпасности(int x, int y, int z, BlockPos старт) {
       int цена = 0;
 
-      for (class_2338 о : this.опасные) {
-         double dx = x - о.method_10263();
-         double dy = y - о.method_10264();
-         double dz = z - о.method_10260();
+      for (BlockPos о : this.опасные) {
+         double dx = x - о.getX();
+         double dy = y - о.getY();
+         double dz = z - о.getZ();
          double даль = dx * dx + dy * dy + dz * dz;
-         if (даль < 36.0 && даль <= о.method_10262(старт)) {
+         if (даль < 36.0 && даль <= о.distSqr(старт)) {
             return -1;
          }
 
@@ -171,19 +171,19 @@ public final class СвояШахта {
       return цена;
    }
 
-   public void стена(class_2338 где) {
-      this.стены.add(где.method_10062());
+   public void стена(BlockPos где) {
+      this.стены.add(где.immutable());
       if (this.стены.size() > 64) {
          this.стены.remove(0);
       }
    }
 
-   public List<class_2338> стены() {
+   public List<BlockPos> стены() {
       return this.стены;
    }
 
-   public void согнал(class_2338 злой, List<class_2338> стена, long когда) {
-      this.согнали = new СвояШахта.Согнали(злой.method_10062(), стена == null ? List.of() : List.copyOf(стена), когда);
+   public void согнал(BlockPos злой, List<BlockPos> стена, long когда) {
+      this.согнали = new СвояШахта.Согнали(злой.immutable(), стена == null ? List.of() : List.copyOf(стена), когда);
    }
 
    public СвояШахта.Согнали взятьСогнали() {
@@ -200,21 +200,21 @@ public final class СвояШахта {
       return this.наверхСам;
    }
 
-   public Set<class_2338> неКопать() {
+   public Set<BlockPos> неКопать() {
       return this.неКопать;
    }
 
-   public void запретить(Set<class_2338> стенки) {
+   public void запретить(Set<BlockPos> стенки) {
       this.неКопать.clear();
       this.неКопать.addAll(стенки);
    }
 
-   public class_2338 окно() {
+   public BlockPos окно() {
       return this.окно;
    }
 
-   public void окно(class_2338 окно) {
-      this.окно = окно == null ? null : окно.method_10062();
+   public void окно(BlockPos окно) {
+      this.окно = окно == null ? null : окно.immutable();
    }
 
    public long спокойноС() {
@@ -247,14 +247,14 @@ public final class СвояШахта {
          Set<Long> брошены = new HashSet<>();
 
          for (int i = до + 1; i < было; i++) {
-            брошены.add(this.ступени.get(i).method_10063());
+            брошены.add(this.ступени.get(i).asLong());
          }
 
          this.ступени.subList(до + 1, было).clear();
 
          for (СвояШахта.Этаж э : this.этажи) {
-            if (э.начат() && брошены.contains(э.площадка().method_10063())) {
-               э.load(new class_2487());
+            if (э.начат() && брошены.contains(э.площадка().asLong())) {
+               э.load(new CompoundTag());
             }
          }
 
@@ -263,12 +263,12 @@ public final class СвояШахта {
          this.места.clear();
          this.ходы.clear();
 
-         for (class_2338 с : this.ступени) {
+         for (BlockPos с : this.ступени) {
             this.учесть(с);
          }
 
          for (int i = 0; i < this.этажи.length; i++) {
-            for (class_2338 клетка : this.этажи[i].клетки()) {
+            for (BlockPos клетка : this.этажи[i].клетки()) {
                this.учестьХод(i, клетка);
             }
          }
@@ -283,15 +283,15 @@ public final class СвояШахта {
       return this.вход != null && !this.ступени.isEmpty();
    }
 
-   public class_2338 вход() {
+   public BlockPos вход() {
       return this.вход;
    }
 
-   public List<class_2338> ступени() {
+   public List<BlockPos> ступени() {
       return this.ступени;
    }
 
-   public class_2338 низ() {
+   public BlockPos низ() {
       return this.ступени.isEmpty() ? null : this.ступени.get(this.ступени.size() - 1);
    }
 
@@ -303,20 +303,20 @@ public final class СвояШахта {
       return this.поход != null && this.поход.идёт();
    }
 
-   public boolean пол(class_2338 где) {
-      return this.полы.contains(где.method_10063());
+   public boolean пол(BlockPos где) {
+      return this.полы.contains(где.asLong());
    }
 
-   public boolean своя(class_2338 где) {
-      return this.свои.contains(где.method_10063());
+   public boolean своя(BlockPos где) {
+      return this.свои.contains(где.asLong());
    }
 
-   public boolean место(class_2338 ноги) {
-      return this.места.contains(ноги.method_10063());
+   public boolean место(BlockPos ноги) {
+      return this.места.contains(ноги.asLong());
    }
 
-   public void основать(class_2338 вход) {
-      this.вход = вход.method_10062();
+   public void основать(BlockPos вход) {
+      this.вход = вход.immutable();
       this.ступени.clear();
       this.полы.clear();
       this.свои.clear();
@@ -332,46 +332,46 @@ public final class СвояШахта {
       this.стены.clear();
 
       for (СвояШахта.Этаж э : this.этажи) {
-         э.load(new class_2487());
+         э.load(new CompoundTag());
       }
    }
 
-   public void добавить(class_2338 ноги) {
-      class_2338 ступень = ноги.method_10062();
+   public void добавить(BlockPos ноги) {
+      BlockPos ступень = ноги.immutable();
       this.ступени.add(ступень);
       this.учесть(ступень);
    }
 
-   private void учесть(class_2338 ступень) {
-      this.места.add(ступень.method_10063());
-      this.полы.add(ступень.method_10074().method_10063());
-      this.свои.add(ступень.method_10063());
-      this.свои.add(ступень.method_10084().method_10063());
-      this.свои.add(ступень.method_10086(2).method_10063());
+   private void учесть(BlockPos ступень) {
+      this.места.add(ступень.asLong());
+      this.полы.add(ступень.below().asLong());
+      this.свои.add(ступень.asLong());
+      this.свои.add(ступень.above().asLong());
+      this.свои.add(ступень.above(2).asLong());
    }
 
-   public void засыпатьИЗабыть(class_3218 мир) {
-      List<class_2338> клетки = new ArrayList<>(this.ступени);
+   public void засыпатьИЗабыть(ServerLevel мир) {
+      List<BlockPos> клетки = new ArrayList<>(this.ступени);
 
       for (СвояШахта.Этаж э : this.этажи) {
          клетки.addAll(э.клетки());
       }
 
-      for (class_2338 ступень : клетки) {
-         мир.method_8497(ступень.method_10263() >> 4, ступень.method_10260() >> 4);
-         int земля = мир.method_14178()
-            .method_12129()
-            .method_16397(ступень.method_10263(), ступень.method_10260(), class_2903.field_13195, мир, мир.method_14178().method_41248());
+      for (BlockPos ступень : клетки) {
+         мир.getChunk(ступень.getX() >> 4, ступень.getZ() >> 4);
+         int земля = мир.getChunkSource()
+            .getGenerator()
+            .getBaseHeight(ступень.getX(), ступень.getZ(), Types.OCEAN_FLOOR_WG, мир, мир.getChunkSource().randomState());
 
          for (int i = 0; i < 3; i++) {
-            class_2338 к = ступень.method_10086(i);
-            if (к.method_10264() < земля && мир.method_8320(к).method_26220(мир, к).method_1110() && мир.method_8316(к).method_15769()) {
-               мир.method_8652(
+            BlockPos к = ступень.above(i);
+            if (к.getY() < земля && мир.getBlockState(к).getCollisionShape(мир, к).isEmpty() && мир.getFluidState(к).isEmpty()) {
+               мир.setBlock(
                   к,
-                  (к.method_10264() == земля - 1
-                        ? class_2246.field_10219
-                        : (к.method_10264() >= земля - 4 ? class_2246.field_10566 : (к.method_10264() >= 0 ? class_2246.field_10340 : class_2246.field_28888)))
-                     .method_9564(),
+                  (к.getY() == земля - 1
+                        ? Blocks.GRASS_BLOCK
+                        : (к.getY() >= земля - 4 ? Blocks.DIRT : (к.getY() >= 0 ? Blocks.STONE : Blocks.DEEPSLATE)))
+                     .defaultBlockState(),
                   3
                );
             }
@@ -389,14 +389,14 @@ public final class СвояШахта {
    }
 
    public int гдеЯ(BoryaEntity who) {
-      class_2338 я = who.method_24515();
+      BlockPos я = who.blockPosition();
       int лучшая = -1;
       double ближе = 2.5600000000000005;
 
       for (int i = 0; i < this.ступени.size(); i++) {
-         class_2338 с = this.ступени.get(i);
-         if (Math.abs(с.method_10264() - я.method_10264()) <= 1) {
-            double даль = who.method_5649(с.method_10263() + 0.5, с.method_10264(), с.method_10260() + 0.5);
+         BlockPos с = this.ступени.get(i);
+         if (Math.abs(с.getY() - я.getY()) <= 1) {
+            double даль = who.distanceToSqr(с.getX() + 0.5, с.getY(), с.getZ() + 0.5);
             if (даль < ближе) {
                ближе = даль;
                лучшая = i;
@@ -412,8 +412,8 @@ public final class СвояШахта {
       double ближе = Double.MAX_VALUE;
 
       for (int i = 0; i < this.ступени.size(); i++) {
-         class_2338 с = this.ступени.get(i);
-         double даль = who.method_5649(с.method_10263() + 0.5, с.method_10264(), с.method_10260() + 0.5);
+         BlockPos с = this.ступени.get(i);
+         double даль = who.distanceToSqr(с.getX() + 0.5, с.getY(), с.getZ() + 0.5);
          if (даль < ближе) {
             ближе = даль;
             лучшая = i;
@@ -484,11 +484,11 @@ public final class СвояШахта {
    }
 
    public void tick(BoryaEntity who) {
-      if (who.field_6012 % 20 == 0 && who.method_37908() instanceof class_3218 мир) {
+      if (who.tickCount % 20 == 0 && who.level() instanceof ServerLevel мир) {
          this.послеДождяПроверить(who, мир);
          if (this.вернутьКнопку) {
-            class_1657 ты = мир.method_18460(who, 16.0);
-            if (РудаВСундук.нести(who).isEmpty() || ты != null && ты.method_5805() && !ты.method_7325()) {
+            Player ты = мир.getNearestPlayer(who, 16.0);
+            if (РудаВСундук.нести(who).isEmpty() || ты != null && ты.isAlive() && !ты.isSpectator()) {
                this.вернутьКнопку = false;
                if (!who.шахта().нельзяЗаТобой()) {
                   who.flip("ходить за мной", true);
@@ -498,89 +498,89 @@ public final class СвояШахта {
       }
    }
 
-   private void послеДождяПроверить(BoryaEntity who, class_3218 мир) {
+   private void послеДождяПроверить(BoryaEntity who, ServerLevel мир) {
       if (this.послеДождяЧей != null) {
-         long сейчас = мир.method_8510();
+         long сейчас = мир.getGameTime();
          if (this.поход != null || сейчас - this.послеДождяС > 24000L) {
             this.послеДождяЧей = null;
          } else if (!Wood.дождь(мир, who) && Wheel.вШахтуНельзя(who).isEmpty()) {
             UUID чей = this.послеДождяЧей;
             McFriend.LOGGER.info("Боря: своя шахта — дождь кончился: иду в шахту, как обещал");
             Wheel.вШахтуПойти(who, чей, сейчас);
-            if (мир.method_18470(чей) instanceof class_3222 игрок && игрок.method_5805() && игрок.method_5739(who) <= 24.0) {
+            if (мир.getPlayerByUUID(чей) instanceof ServerPlayer игрок && игрок.isAlive() && игрок.distanceTo(who) <= 24.0) {
                who.ответить(Lines.САМ_В_ШАХТУ_ИДУ, игрок);
             }
          }
       }
    }
 
-   public void save(class_2487 tag) {
-      class_2487 т = new class_2487();
+   public void save(CompoundTag tag) {
+      CompoundTag т = new CompoundTag();
       if (this.вход != null) {
-         т.method_10544("entry", this.вход.method_10063());
+         т.putLong("entry", this.вход.asLong());
          long[] ступени = new long[this.ступени.size()];
 
          for (int i = 0; i < ступени.length; i++) {
-            ступени[i] = this.ступени.get(i).method_10063();
+            ступени[i] = this.ступени.get(i).asLong();
          }
 
-         т.method_10564("steps", ступени);
+         т.putLongArray("steps", ступени);
 
          for (int i = 0; i < this.этажи.length; i++) {
-            т.method_10566("floor" + i, this.этажи[i].save());
+            т.put("floor" + i, this.этажи[i].save());
          }
 
          long[] крошки = new long[this.крошки.size()];
 
          for (int i = 0; i < крошки.length; i++) {
-            крошки[i] = this.крошки.get(i).method_10063();
+            крошки[i] = this.крошки.get(i).asLong();
          }
 
-         т.method_10564("crumbs", крошки);
+         т.putLongArray("crumbs", крошки);
          long[] опасные = new long[this.опасные.size()];
 
          for (int i = 0; i < опасные.length; i++) {
-            опасные[i] = this.опасные.get(i).method_10063();
+            опасные[i] = this.опасные.get(i).asLong();
          }
 
-         т.method_10564("danger", опасные);
+         т.putLongArray("danger", опасные);
          long[] стены = new long[this.стены.size()];
 
          for (int i = 0; i < стены.length; i++) {
-            стены[i] = this.стены.get(i).method_10063();
+            стены[i] = this.стены.get(i).asLong();
          }
 
-         т.method_10564("walls", стены);
+         т.putLongArray("walls", стены);
       }
 
-      т.method_10556("button", this.вернутьКнопку);
+      т.putBoolean("button", this.вернутьКнопку);
       if (this.послеДождяЧей != null) {
-         т.method_25927("rainOwner", this.послеДождяЧей);
-         т.method_10544("rainSince", this.послеДождяС);
+         т.putUUID("rainOwner", this.послеДождяЧей);
+         т.putLong("rainSince", this.послеДождяС);
       }
 
       if (this.поход != null) {
-         class_2487 п = new class_2487();
-         п.method_25927("owner", this.поход.чей);
-         п.method_10544("start", this.поход.начат);
-         п.method_10569("quota", this.поход.норма);
-         п.method_10539("share", this.поход.доля);
-         п.method_10539("got", this.поход.добыто);
-         п.method_10539("kinds", this.поход.виды);
-         п.method_10582("step", this.поход.шаг.name());
-         п.method_10556("follow", this.поход.заМной);
-         п.method_10582("quit", this.поход.бросил);
-         п.method_10544("notBefore", this.поход.неРаньше);
-         п.method_10556("guest", this.поход.гость);
-         п.method_10569("scared", this.поход.согнали);
-         п.method_10556("upself", this.наверхСам);
-         т.method_10566("trip", п);
+         CompoundTag п = new CompoundTag();
+         п.putUUID("owner", this.поход.чей);
+         п.putLong("start", this.поход.начат);
+         п.putInt("quota", this.поход.норма);
+         п.putIntArray("share", this.поход.доля);
+         п.putIntArray("got", this.поход.добыто);
+         п.putIntArray("kinds", this.поход.виды);
+         п.putString("step", this.поход.шаг.name());
+         п.putBoolean("follow", this.поход.заМной);
+         п.putString("quit", this.поход.бросил);
+         п.putLong("notBefore", this.поход.неРаньше);
+         п.putBoolean("guest", this.поход.гость);
+         п.putInt("scared", this.поход.согнали);
+         п.putBoolean("upself", this.наверхСам);
+         т.put("trip", п);
       }
 
-      tag.method_10566("СвояШахта", т);
+      tag.put("СвояШахта", т);
    }
 
-   public void load(class_2487 tag, long сейчас) {
+   public void load(CompoundTag tag, long сейчас) {
       this.вход = null;
       this.ступени.clear();
       this.полы.clear();
@@ -596,18 +596,18 @@ public final class СвояШахта {
       this.наверхСам = false;
       this.окно = null;
       this.неКопать.clear();
-      if (tag.method_10545("СвояШахта")) {
-         class_2487 т = tag.method_10562("СвояШахта");
-         if (т.method_25928("rainOwner")) {
-            this.послеДождяЧей = т.method_25926("rainOwner");
-            this.послеДождяС = Math.min(т.method_10537("rainSince"), сейчас);
+      if (tag.contains("СвояШахта")) {
+         CompoundTag т = tag.getCompound("СвояШахта");
+         if (т.hasUUID("rainOwner")) {
+            this.послеДождяЧей = т.getUUID("rainOwner");
+            this.послеДождяС = Math.min(т.getLong("rainSince"), сейчас);
          }
 
-         if (т.method_10545("entry")) {
-            this.вход = class_2338.method_10092(т.method_10537("entry"));
+         if (т.contains("entry")) {
+            this.вход = BlockPos.of(т.getLong("entry"));
 
-            for (long ступень : т.method_10565("steps")) {
-               class_2338 с = class_2338.method_10092(ступень);
+            for (long ступень : т.getLongArray("steps")) {
+               BlockPos с = BlockPos.of(ступень);
                this.ступени.add(с);
                this.учесть(с);
             }
@@ -617,59 +617,59 @@ public final class СвояШахта {
             }
 
             for (int i = 0; i < this.этажи.length; i++) {
-               this.этажи[i].load(т.method_10562("floor" + i));
+               this.этажи[i].load(т.getCompound("floor" + i));
 
-               for (class_2338 клетка : this.этажи[i].клетки()) {
+               for (BlockPos клетка : this.этажи[i].клетки()) {
                   this.учестьХод(i, клетка);
                }
             }
 
-            for (long крошка : т.method_10565("crumbs")) {
-               this.крошки.add(class_2338.method_10092(крошка));
+            for (long крошка : т.getLongArray("crumbs")) {
+               this.крошки.add(BlockPos.of(крошка));
             }
 
-            for (long о : т.method_10565("danger")) {
-               this.опасные.add(class_2338.method_10092(о));
+            for (long о : т.getLongArray("danger")) {
+               this.опасные.add(BlockPos.of(о));
             }
 
-            for (long с : т.method_10565("walls")) {
-               this.стены.add(class_2338.method_10092(с));
+            for (long с : т.getLongArray("walls")) {
+               this.стены.add(BlockPos.of(с));
             }
          }
 
-         this.вернутьКнопку = т.method_10577("button");
-         if (т.method_10545("trip")) {
-            class_2487 п = т.method_10562("trip");
+         this.вернутьКнопку = т.getBoolean("button");
+         if (т.contains("trip")) {
+            CompoundTag п = т.getCompound("trip");
             СвояШахта.Поход поход = new СвояШахта.Поход();
-            поход.чей = п.method_25928("owner") ? п.method_25926("owner") : null;
-            поход.начат = Math.min(п.method_10537("start"), сейчас);
-            поход.норма = Math.max(1, п.method_10550("quota"));
-            int[] доля = п.method_10561("share");
-            int[] добыто = п.method_10561("got");
+            поход.чей = п.hasUUID("owner") ? п.getUUID("owner") : null;
+            поход.начат = Math.min(п.getLong("start"), сейчас);
+            поход.норма = Math.max(1, п.getInt("quota"));
+            int[] доля = п.getIntArray("share");
+            int[] добыто = п.getIntArray("got");
 
             for (int i = 0; i < 3; i++) {
                поход.доля[i] = i < доля.length ? доля[i] : 0;
                поход.добыто[i] = i < добыто.length ? добыто[i] : 0;
             }
 
-            int[] виды = п.method_10561("kinds");
+            int[] виды = п.getIntArray("kinds");
 
             for (int i = 0; i < поход.виды.length && i < виды.length; i++) {
                поход.виды[i] = виды[i];
             }
 
             try {
-               поход.шаг = СвояШахта.Шаг.valueOf(п.method_10558("step"));
+               поход.шаг = СвояШахта.Шаг.valueOf(п.getString("step"));
             } catch (IllegalArgumentException неизвестный) {
                поход.шаг = СвояШахта.Шаг.НАВЕРХ;
             }
 
-            поход.заМной = п.method_10577("follow");
-            поход.бросил = п.method_10558("quit");
-            поход.неРаньше = п.method_10545("notBefore") ? Math.min(п.method_10537("notBefore"), сейчас + 1200L) : -1L;
-            поход.гость = п.method_10577("guest");
-            поход.согнали = п.method_10550("scared");
-            this.наверхСам = п.method_10577("upself");
+            поход.заМной = п.getBoolean("follow");
+            поход.бросил = п.getString("quit");
+            поход.неРаньше = п.contains("notBefore") ? Math.min(п.getLong("notBefore"), сейчас + 1200L) : -1L;
+            поход.гость = п.getBoolean("guest");
+            поход.согнали = п.getInt("scared");
+            this.наверхСам = п.getBoolean("upself");
             if (!this.есть() && поход.шаг == СвояШахта.Шаг.ВНИЗ) {
                поход.шаг = СвояШахта.Шаг.МЕСТО;
             }
@@ -679,7 +679,7 @@ public final class СвояШахта {
       }
    }
 
-   public record Забой(class_2338 от, class_2338 к, int коридор, int ветка) {
+   public record Забой(BlockPos от, BlockPos к, int коридор, int ветка) {
    }
 
    public static final class Поход {
@@ -763,7 +763,7 @@ public final class СвояШахта {
       }
    }
 
-   public record Согнали(class_2338 злой, List<class_2338> стена, long когда) {
+   public record Согнали(BlockPos злой, List<BlockPos> стена, long когда) {
    }
 
    public enum Шаг {
@@ -775,7 +775,7 @@ public final class СвояШахта {
    }
 
    public static final class Этаж {
-      private class_2338 площадка;
+      private BlockPos площадка;
       private int вдоль;
       private final int[] длина = new int[2];
       private final boolean[] закрыт = new boolean[2];
@@ -787,12 +787,12 @@ public final class СвояШахта {
          return this.площадка != null;
       }
 
-      public class_2338 площадка() {
+      public BlockPos площадка() {
          return this.площадка;
       }
 
-      void начать(class_2338 площадка, int вдоль) {
-         this.площадка = площадка.method_10062();
+      void начать(BlockPos площадка, int вдоль) {
+         this.площадка = площадка.immutable();
          this.вдоль = Math.floorMod(вдоль, 4);
          Arrays.fill(this.длина, 0);
          Arrays.fill(this.закрыт, false);
@@ -809,14 +809,14 @@ public final class СвояШахта {
          return (this.вдоль + (коридор == 0 ? 1 : 3)) % 4;
       }
 
-      private class_2338 вКоридоре(int коридор, int i) {
+      private BlockPos вКоридоре(int коридор, int i) {
          int d = this.вбок(коридор);
-         return this.площадка.method_10069(СвояШахта.СТОРОНЫ[d][0] * i, 0, СвояШахта.СТОРОНЫ[d][1] * i);
+         return this.площадка.offset(СвояШахта.СТОРОНЫ[d][0] * i, 0, СвояШахта.СТОРОНЫ[d][1] * i);
       }
 
-      private class_2338 вВетке(int коридор, int у, int бок, int j) {
+      private BlockPos вВетке(int коридор, int у, int бок, int j) {
          int d = бок == 0 ? this.вдоль : (this.вдоль + 2) % 4;
-         return this.вКоридоре(коридор, у).method_10069(СвояШахта.СТОРОНЫ[d][0] * j, 0, СвояШахта.СТОРОНЫ[d][1] * j);
+         return this.вКоридоре(коридор, у).offset(СвояШахта.СТОРОНЫ[d][0] * j, 0, СвояШахта.СТОРОНЫ[d][1] * j);
       }
 
       public СвояШахта.Забой следующий() {
@@ -876,15 +876,15 @@ public final class СвояШахта {
          this.веткаЗакрыта[коридор * 2 + 1] = true;
       }
 
-      int коридорГде(class_2338 ноги) {
+      int коридорГде(BlockPos ноги) {
          if (this.площадка == null) {
             return -1;
          }
 
          for (int к = 0; к < 2; к++) {
             int d = this.вбок(к);
-            if ((ноги.method_10263() - this.площадка.method_10263()) * СвояШахта.СТОРОНЫ[d][0]
-                  + (ноги.method_10260() - this.площадка.method_10260()) * СвояШахта.СТОРОНЫ[d][1]
+            if ((ноги.getX() - this.площадка.getX()) * СвояШахта.СТОРОНЫ[d][0]
+                  + (ноги.getZ() - this.площадка.getZ()) * СвояШахта.СТОРОНЫ[d][1]
                > 0) {
                return к;
             }
@@ -893,8 +893,8 @@ public final class СвояШахта {
          return -1;
       }
 
-      List<class_2338> клетки() {
-         List<class_2338> клетки = new ArrayList<>();
+      List<BlockPos> клетки() {
+         List<BlockPos> клетки = new ArrayList<>();
          if (this.площадка == null) {
             return клетки;
          }
@@ -917,42 +917,42 @@ public final class СвояШахта {
          return клетки;
       }
 
-      class_2487 save() {
-         class_2487 т = new class_2487();
+      CompoundTag save() {
+         CompoundTag т = new CompoundTag();
          if (this.площадка != null) {
-            т.method_10544("landing", this.площадка.method_10063());
-            т.method_10569("along", this.вдоль);
-            т.method_10539("length", this.длина);
-            т.method_10539("branchesUpTo", this.веткиДо);
-            т.method_10539("branch", this.ветка);
-            т.method_10570("closed", new byte[]{(byte)(this.закрыт[0] ? 1 : 0), (byte)(this.закрыт[1] ? 1 : 0)});
+            т.putLong("landing", this.площадка.asLong());
+            т.putInt("along", this.вдоль);
+            т.putIntArray("length", this.длина);
+            т.putIntArray("branchesUpTo", this.веткиДо);
+            т.putIntArray("branch", this.ветка);
+            т.putByteArray("closed", new byte[]{(byte)(this.закрыт[0] ? 1 : 0), (byte)(this.закрыт[1] ? 1 : 0)});
             byte[] ветки = new byte[4];
 
             for (int i = 0; i < 4; i++) {
                ветки[i] = (byte)(this.веткаЗакрыта[i] ? 1 : 0);
             }
 
-            т.method_10570("branchClosed", ветки);
+            т.putByteArray("branchClosed", ветки);
          }
 
          return т;
       }
 
-      void load(class_2487 т) {
+      void load(CompoundTag т) {
          this.площадка = null;
          Arrays.fill(this.длина, 0);
          Arrays.fill(this.закрыт, false);
          Arrays.fill(this.веткиДо, 0);
          Arrays.fill(this.ветка, 0);
          Arrays.fill(this.веткаЗакрыта, false);
-         if (т.method_10545("landing")) {
-            this.площадка = class_2338.method_10092(т.method_10537("landing"));
-            this.вдоль = Math.floorMod(т.method_10550("along"), 4);
-            int[] длина = т.method_10561("length");
-            int[] веткиДо = т.method_10561("branchesUpTo");
-            int[] ветка = т.method_10561("branch");
-            byte[] закрыт = т.method_10547("closed");
-            byte[] ветки = т.method_10547("branchClosed");
+         if (т.contains("landing")) {
+            this.площадка = BlockPos.of(т.getLong("landing"));
+            this.вдоль = Math.floorMod(т.getInt("along"), 4);
+            int[] длина = т.getIntArray("length");
+            int[] веткиДо = т.getIntArray("branchesUpTo");
+            int[] ветка = т.getIntArray("branch");
+            byte[] закрыт = т.getByteArray("closed");
+            byte[] ветки = т.getByteArray("branchClosed");
 
             for (int i = 0; i < 2; i++) {
                this.длина[i] = i < длина.length ? Math.max(0, Math.min(64, длина[i])) : 0;

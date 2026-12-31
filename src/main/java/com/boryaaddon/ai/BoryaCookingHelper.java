@@ -16,37 +16,37 @@ import java.util.function.Predicate;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.food.Food;
 import net.donila.friend.meter.Meter;
-import net.minecraft.class_1263;
-import net.minecraft.class_1309;
-import net.minecraft.class_1542;
-import net.minecraft.class_1657;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_2246;
-import net.minecraft.class_2248;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_238;
-import net.minecraft.class_2382;
-import net.minecraft.class_2398;
-import net.minecraft.class_243;
-import net.minecraft.class_2586;
-import net.minecraft.class_2609;
-import net.minecraft.class_2680;
-import net.minecraft.class_2818;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3417;
-import net.minecraft.class_3419;
-import net.minecraft.class_3716;
-import net.minecraft.class_3865;
-import net.minecraft.class_3920;
-import net.minecraft.class_3922;
-import net.minecraft.class_3924;
-import net.minecraft.class_7923;
-import net.minecraft.class_8786;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.core.Vec3i;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.block.SmokerBlock;
+import net.minecraft.world.level.block.FurnaceBlock;
+import net.minecraft.world.item.crafting.CampfireCookingRecipe;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.entity.CampfireBlockEntity;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.crafting.RecipeHolder;
 
 public final class BoryaCookingHelper {
    private static final int SCAN_RADIUS = 20;
@@ -60,39 +60,39 @@ public final class BoryaCookingHelper {
    private static final int STATION_CAMPFIRE = 3;
    private static final Random RNG = new Random();
    private static final Map<UUID, BoryaCookingHelper.CookJob> ACTIVE_JOBS = new ConcurrentHashMap<>();
-   private static final Map<UUID, Set<class_2338>> TRACKED_STATIONS = new ConcurrentHashMap<>();
+   private static final Map<UUID, Set<BlockPos>> TRACKED_STATIONS = new ConcurrentHashMap<>();
    private static final Map<UUID, Long> LAST_IDLE_CHECK = new ConcurrentHashMap<>();
    private static final Map<UUID, Long> LAST_NO_STATION_WARN = new ConcurrentHashMap<>();
    private static final Map<UUID, Long> LAST_HUNGRY_COOK_TRY = new ConcurrentHashMap<>();
    private static final Map<UUID, Long> LAST_COOK_SPEAK_TICK = new ConcurrentHashMap<>();
    private static final Map<UUID, Long> AUTO_RETRY_BACKOFF_UNTIL = new ConcurrentHashMap<>();
    private static final Map<UUID, long[]> CAN_COOK_CACHE = new ConcurrentHashMap<>();
-   private static final Set<class_1792> COOKABLE_RAW_FOODS = Set.of(
-      class_1802.field_8046,
-      class_1802.field_8389,
-      class_1802.field_8748,
-      class_1802.field_8726,
-      class_1802.field_8504,
-      class_1802.field_8429,
-      class_1802.field_8209,
-      class_1802.field_8567,
-      class_1802.field_17532
+   private static final Set<Item> COOKABLE_RAW_FOODS = Set.of(
+      Items.BEEF,
+      Items.PORKCHOP,
+      Items.MUTTON,
+      Items.CHICKEN,
+      Items.RABBIT,
+      Items.COD,
+      Items.SALMON,
+      Items.POTATO,
+      Items.KELP
    );
-   private static final Set<class_1792> COOKED_FOOD_OUTPUTS = Set.of(
-      class_1802.field_8176,
-      class_1802.field_8261,
-      class_1802.field_8347,
-      class_1802.field_8544,
-      class_1802.field_8752,
-      class_1802.field_8373,
-      class_1802.field_8509,
-      class_1802.field_8512,
-      class_1802.field_8551
+   private static final Set<Item> COOKED_FOOD_OUTPUTS = Set.of(
+      Items.COOKED_BEEF,
+      Items.COOKED_PORKCHOP,
+      Items.COOKED_MUTTON,
+      Items.COOKED_CHICKEN,
+      Items.COOKED_RABBIT,
+      Items.COOKED_COD,
+      Items.COOKED_SALMON,
+      Items.BAKED_POTATO,
+      Items.DRIED_KELP
    );
-   private static final Set<class_1792> DANGEROUS_OR_BAD_FOODS = Set.of(
-      class_1802.field_8511, class_1802.field_8680, class_1802.field_8635, class_1802.field_8323, class_1802.field_8233, class_1802.field_8766
+   private static final Set<Item> DANGEROUS_OR_BAD_FOODS = Set.of(
+      Items.ROTTEN_FLESH, Items.SPIDER_EYE, Items.POISONOUS_POTATO, Items.PUFFERFISH, Items.CHORUS_FRUIT, Items.SUSPICIOUS_STEW
    );
-   private static final Set<class_1792> PROTECTED_SPECIAL_FOODS = Set.of(class_1802.field_8463, class_1802.field_8367);
+   private static final Set<Item> PROTECTED_SPECIAL_FOODS = Set.of(Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE);
    private static final String[] HUNGRY_COOK_FURNACE_LINES = new String[]{
       "Сырое есть не буду, сейчас быстренько пожарю в печке!",
       "Фу, сырое не вкусно! Сейчас закину в печку и нормально поем!",
@@ -133,34 +133,34 @@ public final class BoryaCookingHelper {
       CAN_COOK_CACHE.clear();
    }
 
-   public static boolean isCookableRawFood(class_1799 var0) {
-      return var0 != null && !var0.method_7960() && COOKABLE_RAW_FOODS.contains(var0.method_7909());
+   public static boolean isCookableRawFood(ItemStack var0) {
+      return var0 != null && !var0.isEmpty() && COOKABLE_RAW_FOODS.contains(var0.getItem());
    }
 
-   public static boolean isCookedOutput(class_1799 var0) {
-      return var0 != null && !var0.method_7960() && COOKED_FOOD_OUTPUTS.contains(var0.method_7909());
+   public static boolean isCookedOutput(ItemStack var0) {
+      return var0 != null && !var0.isEmpty() && COOKED_FOOD_OUTPUTS.contains(var0.getItem());
    }
 
-   public static boolean isDangerousRawOrBadFood(class_1799 var0) {
-      return var0 != null && !var0.method_7960() ? DANGEROUS_OR_BAD_FOODS.contains(var0.method_7909()) : false;
+   public static boolean isDangerousRawOrBadFood(ItemStack var0) {
+      return var0 != null && !var0.isEmpty() ? DANGEROUS_OR_BAD_FOODS.contains(var0.getItem()) : false;
    }
 
-   public static boolean isReadyToEatFood(class_1799 var0) {
-      if (var0 == null || var0.method_7960()) {
+   public static boolean isReadyToEatFood(ItemStack var0) {
+      if (var0 == null || var0.isEmpty()) {
          return false;
       } else if (!Food.edible(var0)) {
          return false;
       } else {
-         return !isCookableRawFood(var0) && !isDangerousRawOrBadFood(var0) ? !PROTECTED_SPECIAL_FOODS.contains(var0.method_7909()) : false;
+         return !isCookableRawFood(var0) && !isDangerousRawOrBadFood(var0) ? !PROTECTED_SPECIAL_FOODS.contains(var0.getItem()) : false;
       }
    }
 
    public static boolean hasReadyFoodInBag(BoryaEntity var0) {
       if (var0 != null && var0.bag() != null) {
-         class_1263 var1 = var0.bag();
+         Container var1 = var0.bag();
 
-         for (int var2 = 0; var2 < var1.method_5439(); var2++) {
-            if (isReadyToEatFood(var1.method_5438(var2))) {
+         for (int var2 = 0; var2 < var1.getContainerSize(); var2++) {
+            if (isReadyToEatFood(var1.getItem(var2))) {
                return true;
             }
          }
@@ -173,10 +173,10 @@ public final class BoryaCookingHelper {
 
    public static boolean hasRawFoodInBag(BoryaEntity var0) {
       if (var0 != null && var0.bag() != null) {
-         class_1263 var1 = var0.bag();
+         Container var1 = var0.bag();
 
-         for (int var2 = 0; var2 < var1.method_5439(); var2++) {
-            if (isCookableRawFood(var1.method_5438(var2))) {
+         for (int var2 = 0; var2 < var1.getContainerSize(); var2++) {
+            if (isCookableRawFood(var1.getItem(var2))) {
                return true;
             }
          }
@@ -187,34 +187,34 @@ public final class BoryaCookingHelper {
       }
    }
 
-   public static int countReadyFoodInBag(class_1263 var0) {
+   public static int countReadyFoodInBag(Container var0) {
       if (var0 == null) {
          return 0;
       }
 
       int var1 = 0;
 
-      for (int var2 = 0; var2 < var0.method_5439(); var2++) {
-         class_1799 var3 = var0.method_5438(var2);
+      for (int var2 = 0; var2 < var0.getContainerSize(); var2++) {
+         ItemStack var3 = var0.getItem(var2);
          if (isReadyToEatFood(var3)) {
-            var1 += var3.method_7947();
+            var1 += var3.getCount();
          }
       }
 
       return var1;
    }
 
-   public static int countRawFoodInBag(class_1263 var0) {
+   public static int countRawFoodInBag(Container var0) {
       if (var0 == null) {
          return 0;
       }
 
       int var1 = 0;
 
-      for (int var2 = 0; var2 < var0.method_5439(); var2++) {
-         class_1799 var3 = var0.method_5438(var2);
+      for (int var2 = 0; var2 < var0.getContainerSize(); var2++) {
+         ItemStack var3 = var0.getItem(var2);
          if (isCookableRawFood(var3)) {
-            var1 += var3.method_7947();
+            var1 += var3.getCount();
          }
       }
 
@@ -224,12 +224,12 @@ public final class BoryaCookingHelper {
    public static double computeFoodReserve(BoryaEntity var0) {
       if (var0 != null && var0.bag() != null) {
          double var1 = 0.0;
-         class_1263 var3 = var0.bag();
+         Container var3 = var0.bag();
 
-         for (int var4 = 0; var4 < var3.method_5439(); var4++) {
-            class_1799 var5 = var3.method_5438(var4);
+         for (int var4 = 0; var4 < var3.getContainerSize(); var4++) {
+            ItemStack var5 = var3.getItem(var4);
             if (isReadyToEatFood(var5)) {
-               var1 += Food.restores(var5) * var5.method_7947();
+               var1 += Food.restores(var5) * var5.getCount();
             }
          }
 
@@ -239,19 +239,19 @@ public final class BoryaCookingHelper {
       }
    }
 
-   public static class_1799 pickBestFoodToEat(BoryaEntity var0, double var1) {
+   public static ItemStack pickBestFoodToEat(BoryaEntity var0, double var1) {
       if (var0 != null && var0.bag() != null) {
-         class_1263 var3 = var0.bag();
+         Container var3 = var0.bag();
          Meter var4 = var0.meters() != null ? var0.meters().get("сытость") : null;
          double var5 = var4 != null ? var4.max() : 10.0;
          double var7 = Math.max(0.5, var5 - var1);
-         class_1799 var9 = class_1799.field_8037;
+         ItemStack var9 = ItemStack.EMPTY;
          double var10 = -1.0;
-         class_1799 var12 = class_1799.field_8037;
+         ItemStack var12 = ItemStack.EMPTY;
          double var13 = Double.MAX_VALUE;
 
-         for (int var15 = 0; var15 < var3.method_5439(); var15++) {
-            class_1799 var16 = var3.method_5438(var15);
+         for (int var15 = 0; var15 < var3.getContainerSize(); var15++) {
+            ItemStack var16 = var3.getItem(var15);
             if (isReadyToEatFood(var16)) {
                double var17 = Food.restores(var16);
                if (!(var17 <= 0.0)) {
@@ -269,23 +269,23 @@ public final class BoryaCookingHelper {
             }
          }
 
-         if (!var9.method_7960()) {
+         if (!var9.isEmpty()) {
             return var9;
          }
 
-         if (!var12.method_7960()) {
+         if (!var12.isEmpty()) {
             return var12;
          }
 
-         class_1799 var23 = class_1799.field_8037;
+         ItemStack var23 = ItemStack.EMPTY;
          double var24 = -1.0;
-         class_1799 var18 = class_1799.field_8037;
+         ItemStack var18 = ItemStack.EMPTY;
 
-         for (int var25 = 0; var25 < var3.method_5439(); var25++) {
-            class_1799 var20 = var3.method_5438(var25);
+         for (int var25 = 0; var25 < var3.getContainerSize(); var25++) {
+            ItemStack var20 = var3.getItem(var25);
             if (isCookableRawFood(var20) && Food.edible(var20) && !(Food.restores(var20) <= 0.0)) {
-               if (var20.method_31574(class_1802.field_8726)) {
-                  if (var18.method_7960()) {
+               if (var20.is(Items.CHICKEN)) {
+                  if (var18.isEmpty()) {
                      var18 = var20;
                   }
                } else {
@@ -298,37 +298,37 @@ public final class BoryaCookingHelper {
             }
          }
 
-         boolean var26 = !var23.method_7960() || !var18.method_7960();
+         boolean var26 = !var23.isEmpty() || !var18.isEmpty();
          if (!var26) {
-            return class_1799.field_8037;
-         } else if (var0.method_37908() instanceof class_3218 var27 && (isCookingActive(var0) || tryStartHungryCook(var0, var27))) {
-            return class_1799.field_8037;
-         } else if (!var23.method_7960()) {
+            return ItemStack.EMPTY;
+         } else if (var0.level() instanceof ServerLevel var27 && (isCookingActive(var0) || tryStartHungryCook(var0, var27))) {
+            return ItemStack.EMPTY;
+         } else if (!var23.isEmpty()) {
             return var23;
          } else {
-            return !(var1 < 1.5) && !(var0.method_6032() <= 6.0F) ? class_1799.field_8037 : var18;
+            return !(var1 < 1.5) && !(var0.getHealth() <= 6.0F) ? ItemStack.EMPTY : var18;
          }
       } else {
-         return class_1799.field_8037;
+         return ItemStack.EMPTY;
       }
    }
 
    public static boolean canSpeakRawChickenWarning(BoryaEntity var0) {
-      if (var0 != null && var0.method_37908() != null) {
-         long var1 = var0.method_37908().method_8510();
-         Long var3 = RAW_CHICKEN_WARN_COOLDOWN.get(var0.method_5667());
+      if (var0 != null && var0.level() != null) {
+         long var1 = var0.level().getGameTime();
+         Long var3 = RAW_CHICKEN_WARN_COOLDOWN.get(var0.getUUID());
          if (var3 != null && var1 < var3) {
             return false;
          }
 
-         RAW_CHICKEN_WARN_COOLDOWN.put(var0.method_5667(), var1 + 600L);
+         RAW_CHICKEN_WARN_COOLDOWN.put(var0.getUUID(), var1 + 600L);
          return true;
       } else {
          return false;
       }
    }
 
-   public static boolean shouldBlockFoodHunting(BoryaEntity var0, class_3218 var1) {
+   public static boolean shouldBlockFoodHunting(BoryaEntity var0, ServerLevel var1) {
       if (var0 != null && var0.bag() != null) {
          if (isCookingActive(var0)) {
             return true;
@@ -338,14 +338,14 @@ public final class BoryaCookingHelper {
             return true;
          }
 
-         class_1263 var2 = var0.bag();
+         Container var2 = var0.bag();
          int var3 = 0;
          int var4 = AddonBoryaState.mainBagLimit(var2);
 
          for (int var5 = 0; var5 < var4; var5++) {
-            class_1799 var6 = var2.method_5438(var5);
-            if (!var6.method_7960() && isCookableRawFood(var6) && Food.edible(var6)) {
-               var3 += var6.method_7947();
+            ItemStack var6 = var2.getItem(var5);
+            if (!var6.isEmpty() && isCookableRawFood(var6) && Food.edible(var6)) {
+               var3 += var6.getCount();
                if (var3 >= 2) {
                   return true;
                }
@@ -371,28 +371,28 @@ public final class BoryaCookingHelper {
    }
 
    public static boolean isCookingActive(BoryaEntity var0) {
-      return var0 == null ? false : ACTIVE_JOBS.containsKey(var0.method_5667());
+      return var0 == null ? false : ACTIVE_JOBS.containsKey(var0.getUUID());
    }
 
    public static void cancelCooking(BoryaEntity var0) {
       if (var0 != null) {
-         BoryaCookingHelper.CookJob var1 = ACTIVE_JOBS.remove(var0.method_5667());
+         BoryaCookingHelper.CookJob var1 = ACTIVE_JOBS.remove(var0.getUUID());
          if (var1 != null) {
             try {
-               var0.method_5942().method_6340();
+               var0.getNavigation().stop();
             } catch (Throwable var3) {
             }
          }
       }
    }
 
-   public static void onBoryaHurt(BoryaEntity var0, class_1309 var1) {
+   public static void onBoryaHurt(BoryaEntity var0, LivingEntity var1) {
       if (var0 != null && var1 != null) {
-         if (!(var1 instanceof class_1657)) {
-            if (ACTIVE_JOBS.containsKey(var0.method_5667())) {
+         if (!(var1 instanceof Player)) {
+            if (ACTIVE_JOBS.containsKey(var0.getUUID())) {
                cancelCooking(var0);
-               if (var0.method_37908() instanceof class_3218 var2) {
-                  LAST_HUNGRY_COOK_TRY.put(var0.method_5667(), var2.method_8510() + 60L);
+               if (var0.level() instanceof ServerLevel var2) {
+                  LAST_HUNGRY_COOK_TRY.put(var0.getUUID(), var2.getGameTime() + 60L);
                }
             }
          }
@@ -442,14 +442,14 @@ public final class BoryaCookingHelper {
             }
 
             if (cachedLastChatTickField != null && cachedLastChatTickField.get(null) instanceof Map var4) {
-               var4.put(var0.method_5667(), var1);
+               var4.put(var0.getUUID(), var1);
             }
          } catch (Throwable var5) {
          }
       }
    }
 
-   public static BoryaEntity findNearestBorya(class_3218 var0, class_3222 var1, double var2) {
+   public static BoryaEntity findNearestBorya(ServerLevel var0, ServerPlayer var1, double var2) {
       if (var0 != null && var1 != null) {
          BoryaEntity var4 = BoryaMultiplayerHelper.findOwnedBorya(var0, var1, var2);
          return var4 != null && !BoryaCombatHelper.isUnavailable(var4) ? var4 : null;
@@ -458,7 +458,7 @@ public final class BoryaCookingHelper {
       }
    }
 
-   public static boolean tryHandleChat(class_3218 var0, class_3222 var1, String var2) {
+   public static boolean tryHandleChat(ServerLevel var0, ServerPlayer var1, String var2) {
       if (var0 == null || var1 == null || var2 == null) {
          return false;
       } else if (!isCookingChatCommand(var2)) {
@@ -472,7 +472,7 @@ public final class BoryaCookingHelper {
             return true;
          } else if (isCookingActive(var3)) {
             cancelCooking(var3);
-            speak(var3, "Хорошо, останавливаю готовку! Что делаем дальше?", "спокойно", 3, var1.method_33571());
+            speak(var3, "Хорошо, останавливаю готовку! Что делаем дальше?", "спокойно", 3, var1.getEyePosition());
             return true;
          } else {
             return false;
@@ -480,13 +480,13 @@ public final class BoryaCookingHelper {
       }
    }
 
-   public static void requestPlayerCookOrder(BoryaEntity var0, class_3218 var1, class_3222 var2) {
+   public static void requestPlayerCookOrder(BoryaEntity var0, ServerLevel var1, ServerPlayer var2) {
       if (!FieldOrders.blockCookOrder(var0, var2)) {
          if (var0 != null && var1 != null && !BoryaCombatHelper.isUnavailable(var0)) {
-            class_243 var3 = var2 != null ? var2.method_33571() : null;
-            long var4 = var1.method_8510();
-            List var6 = scanCookingStations(var1, var0.method_24515());
-            List var7 = scanStorageChests(var1, var0.method_24515());
+            Vec3 var3 = var2 != null ? var2.getEyePosition() : null;
+            long var4 = var1.getGameTime();
+            List var6 = scanCookingStations(var1, var0.blockPosition());
+            List var7 = scanStorageChests(var1, var0.blockPosition());
             boolean var8 = hasRawFoodInBag(var0);
             boolean var9 = findChestWithRawFood(var1, var7) != null;
             boolean var10 = hasTrackedOrNearbyFoodActivity(var0, var1, var6);
@@ -505,21 +505,21 @@ public final class BoryaCookingHelper {
                   speak(var0, "Сырая еда есть, а топлива нигде нет! Подкинь угля, досок, палок или зажги костёр!", "грусть", 14, var3);
                } else {
                   cancelCompetingOrdersForCook(var0, true);
-                  if (var0.method_5765()) {
-                     var0.method_5848();
+                  if (var0.isPassenger()) {
+                     var0.stopRiding();
                   }
 
                   BoryaCookingHelper.CookJob var15 = new BoryaCookingHelper.CookJob();
                   var15.mode = BoryaCookingHelper.CookMode.PLAYER_ORDER;
                   var15.phase = BoryaCookingHelper.Phase.FIND_WORK;
-                  var15.playerUuid = var2 != null ? var2.method_5667() : null;
+                  var15.playerUuid = var2 != null ? var2.getUUID() : null;
                   var15.startedTick = var4;
                   var15.untilTick = var4 + 4800L;
                   var15.pullChestsAllowed = true;
                   var15.cachedStations = var6;
                   var15.cachedChests = var7;
                   var15.cachedScanTick = var4;
-                  ACTIVE_JOBS.put(var0.method_5667(), var15);
+                  ACTIVE_JOBS.put(var0.getUUID(), var15);
                   String var16 = ORDER_START_LINES[RNG.nextInt(ORDER_START_LINES.length)];
                   speak(var0, var16, "радость", 9, var3);
                }
@@ -528,37 +528,37 @@ public final class BoryaCookingHelper {
       }
    }
 
-   public static boolean canCookNearbyOrField(BoryaEntity var0, class_3218 var1) {
+   public static boolean canCookNearbyOrField(BoryaEntity var0, ServerLevel var1) {
       if (!FieldOrders.canCookFood()) {
          return false;
       }
 
       if (var0 != null && var1 != null && hasRawFoodInBag(var0)) {
-         long var2 = var1.method_8510();
-         long[] var4 = CAN_COOK_CACHE.get(var0.method_5667());
+         long var2 = var1.getGameTime();
+         long[] var4 = CAN_COOK_CACHE.get(var0.getUUID());
          if (var4 != null && var2 < var4[0]) {
             return var4[1] != 0L;
          }
 
-         List var5 = scanCookingStations(var1, var0.method_24515());
+         List var5 = scanCookingStations(var1, var0.blockPosition());
          boolean var6;
          if (findBestCampfireToLoad(var1, var5) != null) {
             var6 = true;
          } else {
             boolean var7 = hasValidFuelInBag(var0.bag());
-            boolean var8 = var7 || findChestWithValidFuel(var1, scanStorageChests(var1, var0.method_24515())) != null;
-            class_2338 var9 = findBestFurnaceOrSmokerToLoad(var1, var5, var0.bag(), var8);
+            boolean var8 = var7 || findChestWithValidFuel(var1, scanStorageChests(var1, var0.blockPosition())) != null;
+            BlockPos var9 = findBestFurnaceOrSmokerToLoad(var1, var5, var0.bag(), var8);
             var6 = var9 != null;
          }
 
-         CAN_COOK_CACHE.put(var0.method_5667(), new long[]{var2 + 60L, var6 ? 1L : 0L});
+         CAN_COOK_CACHE.put(var0.getUUID(), new long[]{var2 + 60L, var6 ? 1L : 0L});
          return var6;
       } else {
          return false;
       }
    }
 
-   public static boolean tryStartHungryCook(BoryaEntity var0, class_3218 var1) {
+   public static boolean tryStartHungryCook(BoryaEntity var0, ServerLevel var1) {
       if (!FieldOrders.canCookFood()) {
          return false;
       }
@@ -572,7 +572,7 @@ public final class BoryaCookingHelper {
       }
 
       if (!BoryaPetHelper.isAnyPetSessionActive(var0) && !CreeperRepairHelper.isRepairing(var0)) {
-         if (var0.method_5968() != null && var0.method_5968().method_5805() && var0.method_5858(var0.method_5968()) <= 36.0) {
+         if (var0.getTarget() != null && var0.getTarget().isAlive() && var0.distanceToSqr(var0.getTarget()) <= 36.0) {
             return false;
          }
 
@@ -580,30 +580,30 @@ public final class BoryaCookingHelper {
             return false;
          }
 
-         long var2 = var1.method_8510();
-         Long var4 = AUTO_RETRY_BACKOFF_UNTIL.get(var0.method_5667());
+         long var2 = var1.getGameTime();
+         Long var4 = AUTO_RETRY_BACKOFF_UNTIL.get(var0.getUUID());
          if (var4 != null && var2 < var4) {
             return false;
          }
 
-         Long var5 = LAST_HUNGRY_COOK_TRY.get(var0.method_5667());
+         Long var5 = LAST_HUNGRY_COOK_TRY.get(var0.getUUID());
          if (var5 != null && var2 - var5 < 200L) {
             return false;
          }
 
-         LAST_HUNGRY_COOK_TRY.put(var0.method_5667(), var2);
-         List var6 = scanCookingStations(var1, var0.method_24515());
+         LAST_HUNGRY_COOK_TRY.put(var0.getUUID(), var2);
+         List var6 = scanCookingStations(var1, var0.blockPosition());
          boolean var7 = findBestCampfireToLoad(var1, var6) != null;
          boolean var8 = hasValidFuelInBag(var0.bag());
-         List var9 = var8 ? new ArrayList() : scanStorageChests(var1, var0.method_24515());
+         List var9 = var8 ? new ArrayList() : scanStorageChests(var1, var0.blockPosition());
          boolean var10 = var8 || findChestWithValidFuel(var1, var9) != null;
          boolean var11 = findBestFurnaceOrSmokerToLoad(var1, var6, var0.bag(), var10) != null;
          boolean var12 = hasStationKind(var1, var6, 1) || hasStationKind(var1, var6, 2);
          boolean var13 = false;
          if (!var7 && !var11 && !var13) {
-            Long var16 = LAST_NO_STATION_WARN.get(var0.method_5667());
+            Long var16 = LAST_NO_STATION_WARN.get(var0.getUUID());
             if (var16 == null || var2 - var16 >= 2400L) {
-               LAST_NO_STATION_WARN.put(var0.method_5667(), var2);
+               LAST_NO_STATION_WARN.put(var0.getUUID(), var2);
                if (var12 && !var10) {
                   speak(var0, "Хочу пожарить еду, но топлива для печки нет! Сырую кушать не хочется!", "грусть", 14, null);
                }
@@ -612,8 +612,8 @@ public final class BoryaCookingHelper {
             return false;
          } else {
             cancelCompetingOrdersForCook(var0, false);
-            if (var0.method_5765()) {
-               var0.method_5848();
+            if (var0.isPassenger()) {
+               var0.stopRiding();
             }
 
             BoryaCookingHelper.CookJob var14 = new BoryaCookingHelper.CookJob();
@@ -625,7 +625,7 @@ public final class BoryaCookingHelper {
             var14.cachedStations = var6;
             var14.cachedChests = var9;
             var14.cachedScanTick = var2;
-            ACTIVE_JOBS.put(var0.method_5667(), var14);
+            ACTIVE_JOBS.put(var0.getUUID(), var14);
             String var15;
             if (var13) {
                var15 = HUNGRY_CRAFT_FURNACE_LINES[RNG.nextInt(HUNGRY_CRAFT_FURNACE_LINES.length)];
@@ -643,19 +643,19 @@ public final class BoryaCookingHelper {
       }
    }
 
-   public static void tick(BoryaEntity var0, class_3218 var1) {
+   public static void tick(BoryaEntity var0, ServerLevel var1) {
       if (var0 != null && var1 != null) {
-         if (BoryaCombatHelper.isUnavailable(var0) || !var0.method_5805() || var0.method_6113()) {
+         if (BoryaCombatHelper.isUnavailable(var0) || !var0.isAlive() || var0.isSleeping()) {
             cancelCooking(var0);
          } else if (!BoryaPetHelper.isAnyPetSessionActive(var0) && !CreeperRepairHelper.isRepairing(var0) && !BoryaSmartChestHelper.isActive(var0)) {
-            long var2 = var1.method_8510();
-            BoryaCookingHelper.CookJob var4 = ACTIVE_JOBS.get(var0.method_5667());
+            long var2 = var1.getGameTime();
+            BoryaCookingHelper.CookJob var4 = ACTIVE_JOBS.get(var0.getUUID());
             if (var4 != null) {
                tickActiveJob(var0, var1, var2, var4);
             } else {
-               Long var5 = LAST_IDLE_CHECK.get(var0.method_5667());
+               Long var5 = LAST_IDLE_CHECK.get(var0.getUUID());
                if (var5 == null || var2 - var5 >= 160L) {
-                  LAST_IDLE_CHECK.put(var0.method_5667(), var2);
+                  LAST_IDLE_CHECK.put(var0.getUUID(), var2);
                   tryAutoIdleCookOrCollect(var0, var1, var2);
                }
             }
@@ -663,31 +663,31 @@ public final class BoryaCookingHelper {
       }
    }
 
-   private static void tryAutoIdleCookOrCollect(BoryaEntity var0, class_3218 var1, long var2) {
-      if (!var0.method_5765()
+   private static void tryAutoIdleCookOrCollect(BoryaEntity var0, ServerLevel var1, long var2) {
+      if (!var0.isPassenger()
          && !BoryaSmartBrain.isExplicitStayMode(var0)
          && !BoryaSmeltHelper.isSmeltingActive(var0)
          && !BoryaSmeltHelper.isDeliveringFood(var0)
          && !BoryaOrderController.hasActivePlayerOrder(var0)
          && !GhastAndCommandFixes.isFollowingPlayer(var0)) {
-         if (var0.method_5968() == null || !var0.method_5968().method_5805() || !(var0.method_5858(var0.method_5968()) <= 64.0)) {
-            Set var4 = TRACKED_STATIONS.get(var0.method_5667());
+         if (var0.getTarget() == null || !var0.getTarget().isAlive() || !(var0.distanceToSqr(var0.getTarget()) <= 64.0)) {
+            Set var4 = TRACKED_STATIONS.get(var0.getUUID());
             if (var4 != null && !var4.isEmpty()) {
-               class_2338 var5 = null;
+               BlockPos var5 = null;
                Iterator var6 = var4.iterator();
 
                while (var6.hasNext()) {
-                  class_2338 var7 = (class_2338)var6.next();
-                  if (var1.method_8477(var7) && !(var7.method_10262(var0.method_24515()) > 400.0)) {
+                  BlockPos var7 = (BlockPos)var6.next();
+                  if (var1.isLoaded(var7) && !(var7.distSqr(var0.blockPosition()) > 400.0)) {
                      int var8 = getStationKind(var1, var7);
                      if (var8 == 0) {
                         var6.remove();
                      } else if (var8 != 3) {
-                        class_2609 var18 = getFurnaceEntity(var1, var7);
+                        AbstractFurnaceBlockEntity var18 = getFurnaceEntity(var1, var7);
                         if (var18 != null) {
-                           boolean var10 = !var18.method_5438(2).method_7960();
-                           boolean var11 = var18.method_5438(1).method_31574(class_1802.field_8550);
-                           boolean var12 = var18.method_5438(0).method_7960();
+                           boolean var10 = !var18.getItem(2).isEmpty();
+                           boolean var11 = var18.getItem(1).is(Items.BUCKET);
+                           boolean var12 = var18.getItem(0).isEmpty();
                            if (var10 || var11) {
                               var5 = var7;
                               break;
@@ -705,7 +705,7 @@ public final class BoryaCookingHelper {
                            break;
                         }
 
-                        class_3924 var9 = getCampfireEntity(var1, var7);
+                        CampfireBlockEntity var9 = getCampfireEntity(var1, var7);
                         if (var9 != null && countCampfireItems(var9) == 0) {
                            var6.remove();
                         }
@@ -721,19 +721,19 @@ public final class BoryaCookingHelper {
                   var16.startedTick = var2;
                   var16.untilTick = var2 + 900L;
                   var16.pullChestsAllowed = false;
-                  ACTIVE_JOBS.put(var0.method_5667(), var16);
+                  ACTIVE_JOBS.put(var0.getUUID(), var16);
                   return;
                }
             }
 
-            Long var13 = AUTO_RETRY_BACKOFF_UNTIL.get(var0.method_5667());
+            Long var13 = AUTO_RETRY_BACKOFF_UNTIL.get(var0.getUUID());
             if (var13 == null || var2 >= var13) {
                if (hasRawFoodInBag(var0)) {
-                  List var14 = scanCookingStations(var1, var0.method_24515());
+                  List var14 = scanCookingStations(var1, var0.blockPosition());
                   if (!var14.isEmpty()) {
                      boolean var15 = findBestCampfireToLoad(var1, var14) != null;
                      boolean var17 = hasValidFuelInBag(var0.bag());
-                     List var19 = var17 ? new ArrayList() : scanStorageChests(var1, var0.method_24515());
+                     List var19 = var17 ? new ArrayList() : scanStorageChests(var1, var0.blockPosition());
                      boolean var20 = var17 || findChestWithValidFuel(var1, var19) != null;
                      boolean var21 = findBestFurnaceOrSmokerToLoad(var1, var14, var0.bag(), var20) != null;
                      if (var15 || var21) {
@@ -746,14 +746,14 @@ public final class BoryaCookingHelper {
                         var22.cachedStations = var14;
                         var22.cachedChests = var19;
                         var22.cachedScanTick = var2;
-                        ACTIVE_JOBS.put(var0.method_5667(), var22);
+                        ACTIVE_JOBS.put(var0.getUUID(), var22);
                         speakThrottled(
                            var0,
                            var1,
                            "У меня в мешке сырая еда, сейчас пожарю её, чтобы была вкусной!",
                            "радость",
                            9,
-                           class_243.method_24953((class_2382)var14.get(0)),
+                           Vec3.atCenterOf((Vec3i)var14.get(0)),
                            600L
                         );
                      }
@@ -764,16 +764,16 @@ public final class BoryaCookingHelper {
       }
    }
 
-   private static void tickActiveJob(BoryaEntity var0, class_3218 var1, long var2, BoryaCookingHelper.CookJob var4) {
+   private static void tickActiveJob(BoryaEntity var0, ServerLevel var1, long var2, BoryaCookingHelper.CookJob var4) {
       if (var2 >= var4.untilTick) {
          finishJob(var0, var1, var4, var4.mode == BoryaCookingHelper.CookMode.PLAYER_ORDER ? "Закончил готовку!" : null);
       } else {
-         if (var0.method_5765()) {
-            var0.method_5848();
+         if (var0.isPassenger()) {
+            var0.stopRiding();
          }
 
-         class_1309 var5 = var0.method_5968();
-         if (var5 == null || !var5.method_5805() || !(var0.method_5858(var5) <= 25.0)) {
+         LivingEntity var5 = var0.getTarget();
+         if (var5 == null || !var5.isAlive() || !(var0.distanceToSqr(var5) <= 25.0)) {
             if (var2 >= var4.nextInterruptTick) {
                var4.nextInterruptTick = var2 + 20L;
 
@@ -785,12 +785,12 @@ public final class BoryaCookingHelper {
 
             if (var2 >= var4.nextScoopTick) {
                var4.nextScoopTick = var2 + 10L;
-               scoopNearbyCookedDrops(var0, var1, var0.method_24515(), 3.6, var4);
+               scoopNearbyCookedDrops(var0, var1, var0.blockPosition(), 3.6, var4);
             }
 
             if (var4.cachedStations.isEmpty() || var2 - var4.cachedScanTick >= 80L) {
-               var4.cachedStations = scanCookingStations(var1, var0.method_24515());
-               var4.cachedChests = scanStorageChests(var1, var0.method_24515());
+               var4.cachedStations = scanCookingStations(var1, var0.blockPosition());
+               var4.cachedChests = scanStorageChests(var1, var0.blockPosition());
                var4.cachedScanTick = var2;
             }
 
@@ -799,7 +799,7 @@ public final class BoryaCookingHelper {
             if (!var4.unreachable.isEmpty()) {
                ArrayList var8 = new ArrayList(var6.size());
 
-               for (class_2338 var10 : var6) {
+               for (BlockPos var10 : var6) {
                   if (!var4.unreachable.contains(var10)) {
                      var8.add(var10);
                   }
@@ -808,7 +808,7 @@ public final class BoryaCookingHelper {
                var6 = var8;
                ArrayList var13 = new ArrayList(var7.size());
 
-               for (class_2338 var11 : var7) {
+               for (BlockPos var11 : var7) {
                   if (!var4.unreachable.contains(var11)) {
                      var13.add(var11);
                   }
@@ -840,11 +840,11 @@ public final class BoryaCookingHelper {
       }
    }
 
-   private static void stepFindWork(BoryaEntity var0, class_3218 var1, long var2, BoryaCookingHelper.CookJob var4, List<class_2338> var5, List<class_2338> var6) {
+   private static void stepFindWork(BoryaEntity var0, ServerLevel var1, long var2, BoryaCookingHelper.CookJob var4, List<BlockPos> var5, List<BlockPos> var6) {
       if (var2 - var4.lastActionTick >= 4L) {
          var4.lastActionTick = var2;
          if (var4.mode == BoryaCookingHelper.CookMode.HUNGRY_SELF && hasReadyFoodInBag(var0)) {
-            class_2338 var7 = findStationWithReadyOutput(var0, var1, var5);
+            BlockPos var7 = findStationWithReadyOutput(var0, var1, var5);
             if (var7 != null && canBagCollectFromStation(var0.bag(), var1, var7)) {
                var4.targetStation = var7;
                var4.phase = BoryaCookingHelper.Phase.TEND_STATION;
@@ -861,13 +861,13 @@ public final class BoryaCookingHelper {
 
          boolean var13 = hasValidFuelInBag(var0.bag()) || findChestWithValidFuel(var1, var6) != null;
          if (hasRawFoodInBag(var0)) {
-            class_2338 var14 = findBestFurnaceOrSmokerToLoad(var1, var5, var0.bag(), var13);
-            class_2338 var9 = findBestCampfireToLoad(var1, var5);
-            class_2338 var20 = var14 != null ? var14 : var9;
+            BlockPos var14 = findBestFurnaceOrSmokerToLoad(var1, var5, var0.bag(), var13);
+            BlockPos var9 = findBestCampfireToLoad(var1, var5);
+            BlockPos var20 = var14 != null ? var14 : var9;
             if (var20 != null) {
                int var11 = getStationKind(var1, var20);
                if (var11 != 3 && !furnaceHasFuelOrBurning(var1, var20) && !hasValidFuelInBag(var0.bag())) {
-                  class_2338 var12 = findChestWithValidFuel(var1, var6);
+                  BlockPos var12 = findChestWithValidFuel(var1, var6);
                   if (var12 != null && hasFreeBagSpace(var0.bag())) {
                      var4.targetChest = var12;
                      var4.targetStation = var20;
@@ -895,7 +895,7 @@ public final class BoryaCookingHelper {
             && canPlaceOrCraftFieldFurnace(var0)
             && var13
             && (hasRawFoodInBag(var0) || var4.pullChestsAllowed && findChestWithRawFood(var1, var6) != null)) {
-            class_2338 var15 = findSafePlaceSpot(var1, var0.method_24515());
+            BlockPos var15 = findSafePlaceSpot(var1, var0.blockPosition());
             if (var15 != null) {
                var4.placeSpot = var15;
                var4.phase = BoryaCookingHelper.Phase.PLACE_FURNACE;
@@ -904,13 +904,13 @@ public final class BoryaCookingHelper {
          }
 
          if (var4.pullChestsAllowed && hasFreeBagSpace(var0.bag())) {
-            class_2338 var16 = findBestFurnaceOrSmokerToLoad(var1, var5, null, var13);
+            BlockPos var16 = findBestFurnaceOrSmokerToLoad(var1, var5, null, var13);
             if (var16 == null) {
                var16 = findBestCampfireToLoad(var1, var5);
             }
 
             if (var16 != null) {
-               class_2338 var18 = findChestWithRawFood(var1, var6);
+               BlockPos var18 = findChestWithRawFood(var1, var6);
                if (var18 != null) {
                   var4.targetChest = var18;
                   var4.targetStation = var16;
@@ -920,20 +920,20 @@ public final class BoryaCookingHelper {
             }
          }
 
-         class_2338 var17 = findStationWithReadyOutput(var0, var1, var5);
+         BlockPos var17 = findStationWithReadyOutput(var0, var1, var5);
          if (var17 != null && canBagCollectFromStation(var0.bag(), var1, var17)) {
             var4.targetStation = var17;
             var4.phase = BoryaCookingHelper.Phase.TEND_STATION;
          } else {
-            class_2338 var19 = findActivelyCookingStation(var0, var1, var5);
+            BlockPos var19 = findActivelyCookingStation(var0, var1, var5);
             if (var19 != null) {
                var4.targetStation = var19;
                var4.waitSinceTick = var2;
                var4.phase = BoryaCookingHelper.Phase.WAIT_COOKING;
             } else {
-               class_1799 var21 = findFirstCookedOutputInBag(var0.bag());
-               if (!var4.depositFailed && var4.mode != BoryaCookingHelper.CookMode.HUNGRY_SELF && !var21.method_7960() && countReadyFoodInBag(var0.bag()) > 32) {
-                  class_2338 var22 = findBestFoodDepositChest(var1, var21, var6);
+               ItemStack var21 = findFirstCookedOutputInBag(var0.bag());
+               if (!var4.depositFailed && var4.mode != BoryaCookingHelper.CookMode.HUNGRY_SELF && !var21.isEmpty() && countReadyFoodInBag(var0.bag()) > 32) {
+                  BlockPos var22 = findBestFoodDepositChest(var1, var21, var6);
                   if (var22 != null) {
                      var4.targetChest = var22;
                      var4.phase = BoryaCookingHelper.Phase.DEPOSIT_CHEST;
@@ -958,13 +958,13 @@ public final class BoryaCookingHelper {
       }
    }
 
-   private static void stepPullChest(BoryaEntity var0, class_3218 var1, long var2, BoryaCookingHelper.CookJob var4) {
+   private static void stepPullChest(BoryaEntity var0, ServerLevel var1, long var2, BoryaCookingHelper.CookJob var4) {
       if (var4.targetChest == null) {
          var4.phase = BoryaCookingHelper.Phase.FIND_WORK;
       } else if (moveCloser(var0, var4.targetChest, var2, var4)) {
          if (var2 - var4.lastActionTick >= 5L) {
             var4.lastActionTick = var2;
-            class_1263 var5 = resolveStorage(var1, var4.targetChest);
+            Container var5 = resolveStorage(var1, var4.targetChest);
             if (var5 == null) {
                var4.targetChest = null;
                var4.phase = BoryaCookingHelper.Phase.FIND_WORK;
@@ -972,27 +972,27 @@ public final class BoryaCookingHelper {
                stopAndLookAt(var0, var1, var4.targetChest);
                if (!hasValidFuelInBag(var0.bag()) && hasFreeBagSpace(var0.bag())) {
                   int var6 = Math.max(8, countRawFoodInBag(var0.bag()));
-                  class_1799 var7 = extractBestFuel(var5, var6);
-                  if (!var7.method_7960()) {
-                     class_1799 var8 = insertInto(var0.bag(), var7);
-                     if (!var8.method_7960()) {
+                  ItemStack var7 = extractBestFuel(var5, var6);
+                  if (!var7.isEmpty()) {
+                     ItemStack var8 = insertInto(var0.bag(), var7);
+                     if (!var8.isEmpty()) {
                         insertInto(var5, var8);
                      }
                   }
                }
 
                if (var4.pullChestsAllowed && !hasRawFoodInBag(var0) && hasFreeBagSpace(var0.bag())) {
-                  class_1799 var9 = extractOneKind(var5, BoryaCookingHelper::isCookableRawFood, 64);
-                  if (!var9.method_7960()) {
-                     class_1799 var10 = insertInto(var0.bag(), var9);
-                     if (!var10.method_7960()) {
+                  ItemStack var9 = extractOneKind(var5, BoryaCookingHelper::isCookableRawFood, 64);
+                  if (!var9.isEmpty()) {
+                     ItemStack var10 = insertInto(var0.bag(), var9);
+                     if (!var10.isEmpty()) {
                         insertInto(var5, var10);
                      }
                   }
                }
 
-               var5.method_5431();
-               var0.bag().method_5431();
+               var5.setChanged();
+               var0.bag().setChanged();
                var4.targetChest = null;
                if (var4.targetStation != null && getStationKind(var1, var4.targetStation) != 0) {
                   var4.phase = BoryaCookingHelper.Phase.TEND_STATION;
@@ -1004,29 +1004,29 @@ public final class BoryaCookingHelper {
       }
    }
 
-   private static void stepPlaceFurnace(BoryaEntity var0, class_3218 var1, long var2, BoryaCookingHelper.CookJob var4) {
+   private static void stepPlaceFurnace(BoryaEntity var0, ServerLevel var1, long var2, BoryaCookingHelper.CookJob var4) {
       if (var4.placeSpot == null) {
          var4.phase = BoryaCookingHelper.Phase.FIND_WORK;
       } else if (moveCloser(var0, var4.placeSpot, var2, var4)) {
          if (var2 - var4.lastActionTick >= 6L) {
             var4.lastActionTick = var2;
             if (!isSafeToPlaceAt(var1, var4.placeSpot)) {
-               var4.placeSpot = findSafePlaceSpot(var1, var0.method_24515());
+               var4.placeSpot = findSafePlaceSpot(var1, var0.blockPosition());
                if (var4.placeSpot == null) {
                   var4.phase = BoryaCookingHelper.Phase.FIND_WORK;
                }
             } else {
-               class_1263 var5 = var0.bag();
-               class_2248 var6 = null;
-               if (consumeExactItem(var5, class_1802.field_16309, 1)) {
-                  var6 = class_2246.field_16334;
-               } else if (consumeExactItem(var5, class_1802.field_8732, 1)) {
-                  var6 = class_2246.field_10181;
+               Container var5 = var0.bag();
+               Block var6 = null;
+               if (consumeExactItem(var5, Items.SMOKER, 1)) {
+                  var6 = Blocks.SMOKER;
+               } else if (consumeExactItem(var5, Items.FURNACE, 1)) {
+                  var6 = Blocks.FURNACE;
                } else if (consumeFurnaceStone(var5, 8)) {
-                  var6 = class_2246.field_10181;
+                  var6 = Blocks.FURNACE;
                   if (!var4.spokeCraft) {
                      var4.spokeCraft = true;
-                     speak(var0, "Скрафтил печку из 8 булыжника, сейчас пожарю еду!", "радость", 9, class_243.method_24953(var4.placeSpot));
+                     speak(var0, "Скрафтил печку из 8 булыжника, сейчас пожарю еду!", "радость", 9, Vec3.atCenterOf(var4.placeSpot));
                   }
                }
 
@@ -1035,18 +1035,18 @@ public final class BoryaCookingHelper {
                   var4.phase = BoryaCookingHelper.Phase.FIND_WORK;
                } else {
                   stopAndLookAt(var0, var1, var4.placeSpot);
-                  class_2350 var7 = var0.method_5735().method_10153();
-                  class_2680 var8 = var6.method_9564();
-                  if (var6 == class_2246.field_16334 && var8.method_28498(class_3716.field_11104)) {
-                     var8 = (class_2680)var8.method_11657(class_3716.field_11104, var7);
-                  } else if (var6 == class_2246.field_10181 && var8.method_28498(class_3865.field_11104)) {
-                     var8 = (class_2680)var8.method_11657(class_3865.field_11104, var7);
+                  Direction var7 = var0.getDirection().getOpposite();
+                  BlockState var8 = var6.defaultBlockState();
+                  if (var6 == Blocks.SMOKER && var8.hasProperty(SmokerBlock.FACING)) {
+                     var8 = (BlockState)var8.setValue(SmokerBlock.FACING, var7);
+                  } else if (var6 == Blocks.FURNACE && var8.hasProperty(FurnaceBlock.FACING)) {
+                     var8 = (BlockState)var8.setValue(FurnaceBlock.FACING, var7);
                   }
 
-                  var1.method_8652(var4.placeSpot, var8, 3);
-                  var1.method_8396(null, var4.placeSpot, class_3417.field_14574, class_3419.field_15245, 1.0F, 1.0F);
-                  var5.method_5431();
-                  var4.targetStation = var4.placeSpot.method_10062();
+                  var1.setBlock(var4.placeSpot, var8, 3);
+                  var1.playSound(null, var4.placeSpot, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
+                  var5.setChanged();
+                  var4.targetStation = var4.placeSpot.immutable();
                   var4.placeSpot = null;
                   var4.phase = BoryaCookingHelper.Phase.TEND_STATION;
                }
@@ -1056,7 +1056,7 @@ public final class BoryaCookingHelper {
    }
 
    private static void stepTendStation(
-      BoryaEntity var0, class_3218 var1, long var2, BoryaCookingHelper.CookJob var4, List<class_2338> var5, List<class_2338> var6
+      BoryaEntity var0, ServerLevel var1, long var2, BoryaCookingHelper.CookJob var4, List<BlockPos> var5, List<BlockPos> var6
    ) {
       if (var4.targetStation == null) {
          var4.phase = BoryaCookingHelper.Phase.FIND_WORK;
@@ -1072,7 +1072,7 @@ public final class BoryaCookingHelper {
                if (var7 == 3) {
                   tendCampfire(var0, var1, var4);
                } else {
-                  class_2609 var8 = getFurnaceEntity(var1, var4.targetStation);
+                  AbstractFurnaceBlockEntity var8 = getFurnaceEntity(var1, var4.targetStation);
                   if (var8 == null) {
                      var4.targetStation = null;
                      var4.phase = BoryaCookingHelper.Phase.FIND_WORK;
@@ -1085,37 +1085,37 @@ public final class BoryaCookingHelper {
                         trackStation(var0, var4.targetStation);
                      }
 
-                     class_1799 var11 = var8.method_5438(0);
-                     if (!var11.method_7960() && isCookableRawFood(var11)) {
+                     ItemStack var11 = var8.getItem(0);
+                     if (!var11.isEmpty() && isCookableRawFood(var11)) {
                         trackStation(var0, var4.targetStation);
                         if (!furnaceHasFuelOrBurning(var1, var4.targetStation)) {
-                           int var12 = loadFuelIntoFurnace(var0.bag(), var8, var11.method_7947());
+                           int var12 = loadFuelIntoFurnace(var0.bag(), var8, var11.getCount());
                            if (var12 <= 0) {
-                              class_2338 var13 = findChestWithValidFuel(var1, var6);
+                              BlockPos var13 = findChestWithValidFuel(var1, var6);
                               if (var13 != null && hasFreeBagSpace(var0.bag())) {
                                  var4.targetChest = var13;
                                  var4.phase = BoryaCookingHelper.Phase.PULL_CHEST;
                                  return;
                               }
 
-                              class_1799 var14 = var8.method_5438(0).method_7972();
-                              var8.method_5447(0, class_1799.field_8037);
-                              var8.method_5431();
-                              class_1799 var15 = insertInto(var0.bag(), var14);
-                              if (!var15.method_7960()) {
-                                 var1.method_8649(new class_1542(var1, var0.method_23317(), var0.method_23318() + 0.4, var0.method_23321(), var15));
+                              ItemStack var14 = var8.getItem(0).copy();
+                              var8.setItem(0, ItemStack.EMPTY);
+                              var8.setChanged();
+                              ItemStack var15 = insertInto(var0.bag(), var14);
+                              if (!var15.isEmpty()) {
+                                 var1.addFreshEntity(new ItemEntity(var1, var0.getX(), var0.getY() + 0.4, var0.getZ(), var15));
                               }
 
-                              var0.bag().method_5431();
+                              var0.bag().setChanged();
                               finishJob(var0, var1, var4, "Топливо закончилось! Подкинь угля или досок, и я дожарю!");
                               return;
                            }
 
-                           var1.method_8396(null, var4.targetStation, class_3417.field_15006, class_3419.field_15245, 0.85F, 1.0F);
+                           var1.playSound(null, var4.targetStation, SoundEvents.FURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 0.85F, 1.0F);
                         }
                      }
 
-                     if (var8.method_5438(0).method_7960() && var8.method_5438(2).method_7960() && !var8.method_5438(1).method_31574(class_1802.field_8550)) {
+                     if (var8.getItem(0).isEmpty() && var8.getItem(2).isEmpty() && !var8.getItem(1).is(Items.BUCKET)) {
                         untrackStation(var0, var4.targetStation);
                      }
 
@@ -1127,14 +1127,14 @@ public final class BoryaCookingHelper {
       }
    }
 
-   private static void tendCampfire(BoryaEntity var0, class_3218 var1, BoryaCookingHelper.CookJob var2) {
-      class_3924 var3 = getCampfireEntity(var1, var2.targetStation);
+   private static void tendCampfire(BoryaEntity var0, ServerLevel var1, BoryaCookingHelper.CookJob var2) {
+      CampfireBlockEntity var3 = getCampfireEntity(var1, var2.targetStation);
       if (var3 == null) {
          var2.targetStation = null;
          var2.phase = BoryaCookingHelper.Phase.FIND_WORK;
       } else {
          scoopNearbyCookedDrops(var0, var1, var2.targetStation, 4.5, var2);
-         class_1263 var4 = var0.bag();
+         Container var4 = var0.bag();
          int var5 = 0;
 
          for (int var6 = 0; var6 < 4 && countCampfireItems(var3) < 4; var6++) {
@@ -1143,47 +1143,47 @@ public final class BoryaCookingHelper {
                break;
             }
 
-            class_1799 var8 = var4.method_5438(var7);
-            Optional var9 = var3.method_17502(var8);
+            ItemStack var8 = var4.getItem(var7);
+            Optional var9 = var3.getCookableRecipe(var8);
             if (var9.isEmpty()) {
                break;
             }
 
-            class_1799 var10 = var8.method_46651(1);
-            int var11 = ((class_3920)((class_8786)var9.get()).comp_1933()).method_8167();
-            if (!var3.method_17503(var0, var10, var11)) {
+            ItemStack var10 = var8.copyWithCount(1);
+            int var11 = ((CampfireCookingRecipe)((RecipeHolder)var9.get()).comp_1933()).cookingTime();
+            if (!var3.placeFood(var0, var10, var11)) {
                break;
             }
 
-            var8.method_7934(1);
-            if (var8.method_7960()) {
-               var4.method_5447(var7, class_1799.field_8037);
+            var8.shrink(1);
+            if (var8.isEmpty()) {
+               var4.setItem(var7, ItemStack.EMPTY);
             }
 
             var5++;
          }
 
          if (var5 > 0) {
-            var4.method_5431();
+            var4.setChanged();
             var2.totalLoaded += var5;
             trackStation(var0, var2.targetStation);
-            var1.method_8396(null, var2.targetStation, class_3417.field_17483, class_3419.field_15245, 0.9F, 1.05F);
+            var1.playSound(null, var2.targetStation, SoundEvents.CAMPFIRE_CRACKLE, SoundSource.BLOCKS, 0.9F, 1.05F);
          }
 
          var2.phase = BoryaCookingHelper.Phase.FIND_WORK;
       }
    }
 
-   private static void stepWaitCooking(BoryaEntity var0, class_3218 var1, long var2, BoryaCookingHelper.CookJob var4, List<class_2338> var5) {
+   private static void stepWaitCooking(BoryaEntity var0, ServerLevel var1, long var2, BoryaCookingHelper.CookJob var4, List<BlockPos> var5) {
       if (var4.targetStation != null && getStationKind(var1, var4.targetStation) != 0) {
-         double var6 = Math.abs(var0.method_23318() - var4.targetStation.method_10264());
-         if (!(var0.method_24515().method_10262(var4.targetStation) > 12.25) && !(var6 > 1.85)) {
-            var0.method_5942().method_6340();
-            class_243 var8 = class_243.method_24953(var4.targetStation);
-            double var9 = (var8.field_1352 - var0.method_23317()) * (var8.field_1352 - var0.method_23317())
-               + (var8.field_1350 - var0.method_23321()) * (var8.field_1350 - var0.method_23321());
+         double var6 = Math.abs(var0.getY() - var4.targetStation.getY());
+         if (!(var0.blockPosition().distSqr(var4.targetStation) > 12.25) && !(var6 > 1.85)) {
+            var0.getNavigation().stop();
+            Vec3 var8 = Vec3.atCenterOf(var4.targetStation);
+            double var9 = (var8.x - var0.getX()) * (var8.x - var0.getX())
+               + (var8.z - var0.getZ()) * (var8.z - var0.getZ());
             if (var9 >= 0.25) {
-               var0.method_5988().method_6230(var8.field_1352, var8.field_1351, var8.field_1350, 12.0F, 12.0F);
+               var0.getLookControl().setLookAt(var8.x, var8.y, var8.z, 12.0F, 12.0F);
                if (var2 % 10L == 0L && var0.eyes() != null) {
                   var0.eyes().смотреть(var8, false);
                }
@@ -1198,9 +1198,9 @@ public final class BoryaCookingHelper {
          } else if (var2 - var4.lastActionTick >= 15L) {
             var4.lastActionTick = var2;
             if (hasRawFoodInBag(var0)) {
-               List var15 = scanStorageChests(var1, var0.method_24515());
+               List var15 = scanStorageChests(var1, var0.blockPosition());
                boolean var10 = hasValidFuelInBag(var0.bag()) || findChestWithValidFuel(var1, var15) != null;
-               class_2338 var11 = findBestFurnaceOrSmokerToLoad(var1, var5, var0.bag(), var10);
+               BlockPos var11 = findBestFurnaceOrSmokerToLoad(var1, var5, var0.bag(), var10);
                if (var11 == null) {
                   var11 = findBestCampfireToLoad(var1, var5);
                }
@@ -1214,23 +1214,23 @@ public final class BoryaCookingHelper {
 
             int var16 = getStationKind(var1, var4.targetStation);
             if (var16 == 3) {
-               class_3924 var18 = getCampfireEntity(var1, var4.targetStation);
+               CampfireBlockEntity var18 = getCampfireEntity(var1, var4.targetStation);
                if (var18 == null || countCampfireItems(var18) == 0) {
                   scoopNearbyCookedDrops(var0, var1, var4.targetStation, 5.0, var4);
                   untrackStation(var0, var4.targetStation);
                   var4.phase = BoryaCookingHelper.Phase.FIND_WORK;
                }
             } else {
-               class_2609 var17 = getFurnaceEntity(var1, var4.targetStation);
+               AbstractFurnaceBlockEntity var17 = getFurnaceEntity(var1, var4.targetStation);
                if (var17 == null) {
                   var4.phase = BoryaCookingHelper.Phase.FIND_WORK;
                } else {
-                  class_1799 var19 = var17.method_5438(2);
-                  boolean var12 = !var19.method_7960() && (isCookedOutput(var19) || isTracked(var0, var4.targetStation));
-                  boolean var13 = var17.method_5438(0).method_7960();
+                  ItemStack var19 = var17.getItem(2);
+                  boolean var12 = !var19.isEmpty() && (isCookedOutput(var19) || isTracked(var0, var4.targetStation));
+                  boolean var13 = var17.getItem(0).isEmpty();
                   if (!var12
                      || !canBagAcceptAny(var0.bag(), var19)
-                     || !var13 && (var4.mode != BoryaCookingHelper.CookMode.HUNGRY_SELF || var19.method_7947() < 2) && var19.method_7947() < 8) {
+                     || !var13 && (var4.mode != BoryaCookingHelper.CookMode.HUNGRY_SELF || var19.getCount() < 2) && var19.getCount() < 8) {
                      if (var12 && var13 && !canBagAcceptAny(var0.bag(), var19)) {
                         var4.phase = BoryaCookingHelper.Phase.FIND_WORK;
                      } else if (!var13 && !furnaceHasFuelOrBurning(var1, var4.targetStation)) {
@@ -1255,35 +1255,35 @@ public final class BoryaCookingHelper {
       }
    }
 
-   private static void stepDepositChest(BoryaEntity var0, class_3218 var1, long var2, BoryaCookingHelper.CookJob var4) {
+   private static void stepDepositChest(BoryaEntity var0, ServerLevel var1, long var2, BoryaCookingHelper.CookJob var4) {
       if (var4.targetChest == null) {
          var4.phase = BoryaCookingHelper.Phase.FIND_WORK;
       } else if (moveCloser(var0, var4.targetChest, var2, var4)) {
          if (var2 - var4.lastActionTick >= 5L) {
             var4.lastActionTick = var2;
-            class_1263 var5 = resolveStorage(var1, var4.targetChest);
+            Container var5 = resolveStorage(var1, var4.targetChest);
             if (var5 == null) {
                var4.targetChest = null;
                var4.phase = BoryaCookingHelper.Phase.FIND_WORK;
             } else {
                stopAndLookAt(var0, var1, var4.targetChest);
-               class_1263 var6 = var0.bag();
+               Container var6 = var0.bag();
                int var7 = countReadyFoodInBag(var6);
                int var8 = Math.max(0, var7 - 32);
                int var9 = 0;
                int var10 = AddonBoryaState.mainBagLimit(var6);
 
                for (int var11 = 0; var11 < var10 && var8 > 0; var11++) {
-                  class_1799 var12 = var6.method_5438(var11);
+                  ItemStack var12 = var6.getItem(var11);
                   if (isCookedOutput(var12)) {
-                     int var13 = Math.min(var12.method_7947(), var8);
-                     class_1799 var14 = var12.method_46651(var13);
-                     class_1799 var15 = insertInto(var5, var14);
-                     int var16 = var13 - var15.method_7947();
+                     int var13 = Math.min(var12.getCount(), var8);
+                     ItemStack var14 = var12.copyWithCount(var13);
+                     ItemStack var15 = insertInto(var5, var14);
+                     int var16 = var13 - var15.getCount();
                      if (var16 > 0) {
-                        var12.method_7934(var16);
-                        if (var12.method_7960()) {
-                           var6.method_5447(var11, class_1799.field_8037);
+                        var12.shrink(var16);
+                        if (var12.isEmpty()) {
+                           var6.setItem(var11, ItemStack.EMPTY);
                         }
 
                         var8 -= var16;
@@ -1296,8 +1296,8 @@ public final class BoryaCookingHelper {
                   var4.depositFailed = true;
                }
 
-               var5.method_5431();
-               var6.method_5431();
+               var5.setChanged();
+               var6.setChanged();
                BoryaSmeltHelper.rememberSortedChest(var0, var1, var4.targetChest, var5);
                var4.targetChest = null;
                var4.phase = BoryaCookingHelper.Phase.FIND_WORK;
@@ -1306,24 +1306,24 @@ public final class BoryaCookingHelper {
       }
    }
 
-   private static void finishJob(BoryaEntity var0, class_3218 var1, BoryaCookingHelper.CookJob var2, String var3) {
-      ACTIVE_JOBS.remove(var0.method_5667());
-      long var4 = var1.method_8510();
+   private static void finishJob(BoryaEntity var0, ServerLevel var1, BoryaCookingHelper.CookJob var2, String var3) {
+      ACTIVE_JOBS.remove(var0.getUUID());
+      long var4 = var1.getGameTime();
       if (var2.mode != BoryaCookingHelper.CookMode.PLAYER_ORDER && var2.totalLoaded == 0 && var2.totalCollected == 0) {
-         AUTO_RETRY_BACKOFF_UNTIL.put(var0.method_5667(), var4 + 600L);
+         AUTO_RETRY_BACKOFF_UNTIL.put(var0.getUUID(), var4 + 600L);
       }
 
       try {
          var0.stop();
-         var0.method_5942().method_6340();
+         var0.getNavigation().stop();
          PortalAndDimensionHelper.interruptCompetingTasks(var0);
       } catch (Throwable var9) {
       }
 
       if (var3 != null && !var3.isEmpty()) {
-         class_243 var6 = null;
-         if (var2.playerUuid != null && var1.method_14190(var2.playerUuid) instanceof class_3222 var7) {
-            var6 = var7.method_33571();
+         Vec3 var6 = null;
+         if (var2.playerUuid != null && var1.getEntity(var2.playerUuid) instanceof ServerPlayer var7) {
+            var6 = var7.getEyePosition();
          }
 
          if (var2.mode == BoryaCookingHelper.CookMode.PLAYER_ORDER) {
@@ -1334,18 +1334,18 @@ public final class BoryaCookingHelper {
       }
    }
 
-   private static int getStationKind(class_3218 var0, class_2338 var1) {
-      if (var0 != null && var1 != null && var0.method_8477(var1)) {
-         class_2680 var2 = var0.method_8320(var1);
-         class_2248 var3 = var2.method_26204();
-         if (var3 == class_2246.field_16334) {
+   private static int getStationKind(ServerLevel var0, BlockPos var1) {
+      if (var0 != null && var1 != null && var0.isLoaded(var1)) {
+         BlockState var2 = var0.getBlockState(var1);
+         Block var3 = var2.getBlock();
+         if (var3 == Blocks.SMOKER) {
             return 1;
-         } else if (var3 == class_2246.field_10181) {
+         } else if (var3 == Blocks.FURNACE) {
             return 2;
          } else {
-            return (var3 == class_2246.field_17350 || var3 == class_2246.field_23860)
-                  && var2.method_28498(class_3922.field_17352)
-                  && Boolean.TRUE.equals(var2.method_11654(class_3922.field_17352))
+            return (var3 == Blocks.CAMPFIRE || var3 == Blocks.SOUL_CAMPFIRE)
+                  && var2.hasProperty(CampfireBlock.LIT)
+                  && Boolean.TRUE.equals(var2.getValue(CampfireBlock.LIT))
                ? 3
                : 0;
          }
@@ -1354,20 +1354,20 @@ public final class BoryaCookingHelper {
       }
    }
 
-   private static class_2609 getFurnaceEntity(class_3218 var0, class_2338 var1) {
-      return var0.method_8321(var1) instanceof class_2609 var3 ? var3 : null;
+   private static AbstractFurnaceBlockEntity getFurnaceEntity(ServerLevel var0, BlockPos var1) {
+      return var0.getBlockEntity(var1) instanceof AbstractFurnaceBlockEntity var3 ? var3 : null;
    }
 
-   private static class_3924 getCampfireEntity(class_3218 var0, class_2338 var1) {
-      return var0.method_8321(var1) instanceof class_3924 var3 ? var3 : null;
+   private static CampfireBlockEntity getCampfireEntity(ServerLevel var0, BlockPos var1) {
+      return var0.getBlockEntity(var1) instanceof CampfireBlockEntity var3 ? var3 : null;
    }
 
-   private static List<class_2338> scanCookingStations(class_3218 var0, class_2338 var1) {
+   private static List<BlockPos> scanCookingStations(ServerLevel var0, BlockPos var1) {
       ArrayList var2 = new ArrayList();
       if (var0 != null && var1 != null) {
-         int var3 = var1.method_10263();
-         int var4 = var1.method_10264();
-         int var5 = var1.method_10260();
+         int var3 = var1.getX();
+         int var4 = var1.getY();
+         int var5 = var1.getZ();
          short var6 = 400;
          int var7 = var3 - 20 >> 4;
          int var8 = var3 + 20 >> 4;
@@ -1376,16 +1376,16 @@ public final class BoryaCookingHelper {
 
          for (int var11 = var7; var11 <= var8; var11++) {
             for (int var12 = var9; var12 <= var10; var12++) {
-               class_2818 var13 = var0.method_14178().method_21730(var11, var12);
+               LevelChunk var13 = var0.getChunkSource().getChunkNow(var11, var12);
                if (var13 != null) {
-                  for (class_2586 var15 : var13.method_12214().values()) {
-                     if (var15 instanceof class_2609 || var15 instanceof class_3924) {
-                        class_2338 var16 = var15.method_11016();
-                        int var17 = var16.method_10263() - var3;
-                        int var18 = var16.method_10260() - var5;
-                        int var19 = var16.method_10264() - var4;
+                  for (BlockEntity var15 : var13.getBlockEntities().values()) {
+                     if (var15 instanceof AbstractFurnaceBlockEntity || var15 instanceof CampfireBlockEntity) {
+                        BlockPos var16 = var15.getBlockPos();
+                        int var17 = var16.getX() - var3;
+                        int var18 = var16.getZ() - var5;
+                        int var19 = var16.getY() - var4;
                         if (var19 >= -5 && var19 <= 6 && var17 * var17 + var18 * var18 <= var6 && getStationKind(var0, var16) != 0) {
-                           var2.add(var16.method_10062());
+                           var2.add(var16.immutable());
                         }
                      }
                   }
@@ -1393,15 +1393,15 @@ public final class BoryaCookingHelper {
             }
          }
 
-         var2.sort(Comparator.comparingDouble(var1x -> var1x.method_10262(var1)));
+         var2.sort(Comparator.comparingDouble(var1x -> var1x.distSqr(var1)));
          return var2;
       } else {
          return var2;
       }
    }
 
-   private static boolean hasStationKind(class_3218 var0, List<class_2338> var1, int var2) {
-      for (class_2338 var4 : var1) {
+   private static boolean hasStationKind(ServerLevel var0, List<BlockPos> var1, int var2) {
+      for (BlockPos var4 : var1) {
          if (getStationKind(var0, var4) == var2) {
             return true;
          }
@@ -1410,30 +1410,30 @@ public final class BoryaCookingHelper {
       return false;
    }
 
-   private static class_2338 findBestFurnaceOrSmokerToLoad(class_3218 var0, List<class_2338> var1) {
+   private static BlockPos findBestFurnaceOrSmokerToLoad(ServerLevel var0, List<BlockPos> var1) {
       return findBestFurnaceOrSmokerToLoad(var0, var1, null, true);
    }
 
-   private static class_2338 findBestFurnaceOrSmokerToLoad(class_3218 var0, List<class_2338> var1, class_1263 var2, boolean var3) {
-      for (class_2338 var5 : var1) {
+   private static BlockPos findBestFurnaceOrSmokerToLoad(ServerLevel var0, List<BlockPos> var1, Container var2, boolean var3) {
+      for (BlockPos var5 : var1) {
          if (getStationKind(var0, var5) == 1 && (var3 || furnaceHasFuelOrBurning(var0, var5)) && isFurnaceEmptyInput(var0, var5, var2)) {
             return var5;
          }
       }
 
-      for (class_2338 var9 : var1) {
+      for (BlockPos var9 : var1) {
          if (getStationKind(var0, var9) == 2 && (var3 || furnaceHasFuelOrBurning(var0, var9)) && isFurnaceEmptyInput(var0, var9, var2)) {
             return var9;
          }
       }
 
-      for (class_2338 var10 : var1) {
+      for (BlockPos var10 : var1) {
          if (getStationKind(var0, var10) == 1 && (var3 || furnaceHasFuelOrBurning(var0, var10)) && canTopUpFurnaceWithRawFood(var0, var10, var2)) {
             return var10;
          }
       }
 
-      for (class_2338 var11 : var1) {
+      for (BlockPos var11 : var1) {
          if (getStationKind(var0, var11) == 2 && (var3 || furnaceHasFuelOrBurning(var0, var11)) && canTopUpFurnaceWithRawFood(var0, var11, var2)) {
             return var11;
          }
@@ -1442,10 +1442,10 @@ public final class BoryaCookingHelper {
       return null;
    }
 
-   private static class_2338 findBestCampfireToLoad(class_3218 var0, List<class_2338> var1) {
-      for (class_2338 var3 : var1) {
+   private static BlockPos findBestCampfireToLoad(ServerLevel var0, List<BlockPos> var1) {
+      for (BlockPos var3 : var1) {
          if (getStationKind(var0, var3) == 3) {
-            class_3924 var4 = getCampfireEntity(var0, var3);
+            CampfireBlockEntity var4 = getCampfireEntity(var0, var3);
             if (var4 != null && countCampfireItems(var4) < 4) {
                return var3;
             }
@@ -1455,11 +1455,11 @@ public final class BoryaCookingHelper {
       return null;
    }
 
-   private static boolean isFurnaceEmptyInput(class_3218 var0, class_2338 var1, class_1263 var2) {
-      class_2609 var3 = getFurnaceEntity(var0, var1);
-      if (var3 != null && var3.method_5438(0).method_7960()) {
-         class_1799 var4 = var3.method_5438(2);
-         if (!var4.method_7960()) {
+   private static boolean isFurnaceEmptyInput(ServerLevel var0, BlockPos var1, Container var2) {
+      AbstractFurnaceBlockEntity var3 = getFurnaceEntity(var0, var1);
+      if (var3 != null && var3.getItem(0).isEmpty()) {
+         ItemStack var4 = var3.getItem(2);
+         if (!var4.isEmpty()) {
             if (!isCookedOutput(var4)) {
                return false;
             }
@@ -1469,51 +1469,51 @@ public final class BoryaCookingHelper {
             }
          }
 
-         class_1799 var5 = var3.method_5438(1);
-         return !var5.method_31574(class_1802.field_8550) || var2 == null || canBagAcceptAny(var2, var5);
+         ItemStack var5 = var3.getItem(1);
+         return !var5.is(Items.BUCKET) || var2 == null || canBagAcceptAny(var2, var5);
       } else {
          return false;
       }
    }
 
-   private static boolean canTopUpFurnaceWithRawFood(class_3218 var0, class_2338 var1, class_1263 var2) {
-      class_2609 var3 = getFurnaceEntity(var0, var1);
+   private static boolean canTopUpFurnaceWithRawFood(ServerLevel var0, BlockPos var1, Container var2) {
+      AbstractFurnaceBlockEntity var3 = getFurnaceEntity(var0, var1);
       if (var3 == null) {
          return false;
       }
 
-      class_1799 var4 = var3.method_5438(0);
-      if (!var4.method_7960() && isCookableRawFood(var4) && var4.method_7947() < var4.method_7914()) {
-         class_1799 var5 = var3.method_5438(2);
-         if (!var5.method_7960() && !isCookedOutput(var5)) {
+      ItemStack var4 = var3.getItem(0);
+      if (!var4.isEmpty() && isCookableRawFood(var4) && var4.getCount() < var4.getMaxStackSize()) {
+         ItemStack var5 = var3.getItem(2);
+         if (!var5.isEmpty() && !isCookedOutput(var5)) {
             return false;
          } else {
-            return var2 != null ? hasMatching(var2, var1x -> class_1799.method_31577(var1x, var4)) : true;
+            return var2 != null ? hasMatching(var2, var1x -> ItemStack.isSameItemSameComponents(var1x, var4)) : true;
          }
       } else {
          return false;
       }
    }
 
-   private static boolean furnaceHasFuelOrBurning(class_3218 var0, class_2338 var1) {
-      class_2609 var2 = getFurnaceEntity(var0, var1);
+   private static boolean furnaceHasFuelOrBurning(ServerLevel var0, BlockPos var1) {
+      AbstractFurnaceBlockEntity var2 = getFurnaceEntity(var0, var1);
       if (var2 == null) {
          return false;
       }
 
-      class_1799 var3 = var2.method_5438(1);
-      if (!var3.method_7960() && !var3.method_31574(class_1802.field_8550) && class_2609.method_11195(var3)) {
+      ItemStack var3 = var2.getItem(1);
+      if (!var3.isEmpty() && !var3.is(Items.BUCKET) && AbstractFurnaceBlockEntity.isFuel(var3)) {
          return true;
       }
 
-      class_2680 var4 = var0.method_8320(var1);
-      return var4.method_28498(class_3865.field_11105) && Boolean.TRUE.equals(var4.method_11654(class_3865.field_11105))
+      BlockState var4 = var0.getBlockState(var1);
+      return var4.hasProperty(FurnaceBlock.LIT) && Boolean.TRUE.equals(var4.getValue(FurnaceBlock.LIT))
          ? true
-         : var4.method_28498(class_3716.field_11105) && Boolean.TRUE.equals(var4.method_11654(class_3716.field_11105));
+         : var4.hasProperty(SmokerBlock.LIT) && Boolean.TRUE.equals(var4.getValue(SmokerBlock.LIT));
    }
 
-   private static boolean hasAnyFurnaceWithFuel(class_3218 var0, List<class_2338> var1) {
-      for (class_2338 var3 : var1) {
+   private static boolean hasAnyFurnaceWithFuel(ServerLevel var0, List<BlockPos> var1) {
+      for (BlockPos var3 : var1) {
          int var4 = getStationKind(var0, var3);
          if ((var4 == 1 || var4 == 2) && furnaceHasFuelOrBurning(var0, var3)) {
             return true;
@@ -1523,15 +1523,15 @@ public final class BoryaCookingHelper {
       return false;
    }
 
-   private static class_2338 findStationWithReadyOutput(BoryaEntity var0, class_3218 var1, List<class_2338> var2) {
-      for (class_2338 var4 : var2) {
+   private static BlockPos findStationWithReadyOutput(BoryaEntity var0, ServerLevel var1, List<BlockPos> var2) {
+      for (BlockPos var4 : var2) {
          int var5 = getStationKind(var1, var4);
          if (var5 == 1 || var5 == 2) {
-            class_2609 var6 = getFurnaceEntity(var1, var4);
+            AbstractFurnaceBlockEntity var6 = getFurnaceEntity(var1, var4);
             if (var6 != null) {
-               class_1799 var7 = var6.method_5438(2);
-               boolean var8 = !var7.method_7960() && (isCookedOutput(var7) || isTracked(var0, var4));
-               boolean var9 = var6.method_5438(1).method_31574(class_1802.field_8550) && isTracked(var0, var4);
+               ItemStack var7 = var6.getItem(2);
+               boolean var8 = !var7.isEmpty() && (isCookedOutput(var7) || isTracked(var0, var4));
+               boolean var9 = var6.getItem(1).is(Items.BUCKET) && isTracked(var0, var4);
                if (var8 || var9) {
                   return var4;
                }
@@ -1544,19 +1544,19 @@ public final class BoryaCookingHelper {
       return null;
    }
 
-   private static class_2338 findActivelyCookingStation(BoryaEntity var0, class_3218 var1, List<class_2338> var2) {
-      for (class_2338 var4 : var2) {
+   private static BlockPos findActivelyCookingStation(BoryaEntity var0, ServerLevel var1, List<BlockPos> var2) {
+      for (BlockPos var4 : var2) {
          int var5 = getStationKind(var1, var4);
          if (var5 == 1 || var5 == 2) {
-            class_2609 var8 = getFurnaceEntity(var1, var4);
-            if (var8 != null && isCookableRawFood(var8.method_5438(0)) && furnaceHasFuelOrBurning(var1, var4)) {
-               class_1799 var7 = var8.method_5438(2);
-               if (var7.method_7960() || isCookedOutput(var7) && var7.method_7947() < var7.method_7914()) {
+            AbstractFurnaceBlockEntity var8 = getFurnaceEntity(var1, var4);
+            if (var8 != null && isCookableRawFood(var8.getItem(0)) && furnaceHasFuelOrBurning(var1, var4)) {
+               ItemStack var7 = var8.getItem(2);
+               if (var7.isEmpty() || isCookedOutput(var7) && var7.getCount() < var7.getMaxStackSize()) {
                   return var4;
                }
             }
          } else if (var5 == 3) {
-            class_3924 var6 = getCampfireEntity(var1, var4);
+            CampfireBlockEntity var6 = getCampfireEntity(var1, var4);
             if (var6 != null && countCampfireItems(var6) > 0 && isTracked(var0, var4)) {
                return var4;
             }
@@ -1566,15 +1566,15 @@ public final class BoryaCookingHelper {
       return null;
    }
 
-   private static boolean hasTrackedOrNearbyFoodActivity(BoryaEntity var0, class_3218 var1, List<class_2338> var2) {
+   private static boolean hasTrackedOrNearbyFoodActivity(BoryaEntity var0, ServerLevel var1, List<BlockPos> var2) {
       return findStationWithReadyOutput(var0, var1, var2) != null || findActivelyCookingStation(var0, var1, var2) != null;
    }
 
-   private static int countCampfireItems(class_3924 var0) {
+   private static int countCampfireItems(CampfireBlockEntity var0) {
       int var1 = 0;
 
-      for (class_1799 var4 : var0.method_17505()) {
-         if (!var4.method_7960()) {
+      for (ItemStack var4 : var0.getItems()) {
+         if (!var4.isEmpty()) {
             var1++;
          }
       }
@@ -1582,61 +1582,61 @@ public final class BoryaCookingHelper {
       return var1;
    }
 
-   private static boolean hasNearbyDroppedCookedFood(class_3218 var0, class_2338 var1) {
-      class_238 var2 = new class_238(var1).method_1009(4.2, 2.5, 4.2);
-      List var3 = var0.method_8390(class_1542.class, var2, var0x -> var0x != null && var0x.method_5805() && isCookedOutput(var0x.method_6983()));
+   private static boolean hasNearbyDroppedCookedFood(ServerLevel var0, BlockPos var1) {
+      AABB var2 = new AABB(var1).inflate(4.2, 2.5, 4.2);
+      List var3 = var0.getEntitiesOfClass(ItemEntity.class, var2, var0x -> var0x != null && var0x.isAlive() && isCookedOutput(var0x.getItem()));
       return !var3.isEmpty();
    }
 
-   private static int scoopNearbyCookedDrops(BoryaEntity var0, class_3218 var1, class_2338 var2, double var3, BoryaCookingHelper.CookJob var5) {
-      class_238 var6 = new class_238(var2).method_1009(var3, 2.5, var3);
-      List var7 = var1.method_8390(class_1542.class, var6, var0x -> var0x != null && var0x.method_5805() && isCookedOutput(var0x.method_6983()));
+   private static int scoopNearbyCookedDrops(BoryaEntity var0, ServerLevel var1, BlockPos var2, double var3, BoryaCookingHelper.CookJob var5) {
+      AABB var6 = new AABB(var2).inflate(var3, 2.5, var3);
+      List var7 = var1.getEntitiesOfClass(ItemEntity.class, var6, var0x -> var0x != null && var0x.isAlive() && isCookedOutput(var0x.getItem()));
       if (var7.isEmpty()) {
          return 0;
       }
 
       int var8 = 0;
-      class_1263 var9 = var0.bag();
+      Container var9 = var0.bag();
 
-      for (class_1542 var11 : var7) {
-         class_1799 var12 = var11.method_6983().method_7972();
-         int var13 = var12.method_7947();
-         class_1799 var14 = insertInto(var9, var12);
-         int var15 = var13 - var14.method_7947();
+      for (ItemEntity var11 : var7) {
+         ItemStack var12 = var11.getItem().copy();
+         int var13 = var12.getCount();
+         ItemStack var14 = insertInto(var9, var12);
+         int var15 = var13 - var14.getCount();
          if (var15 > 0) {
             var8 += var15;
             if (var5 != null) {
                var5.totalCollected += var15;
             }
 
-            if (var14.method_7960()) {
-               var11.method_31472();
+            if (var14.isEmpty()) {
+               var11.discard();
             } else {
-               var11.method_6979(var14);
+               var11.setItem(var14);
             }
          }
       }
 
       if (var8 > 0) {
-         var9.method_5431();
-         var1.method_8396(null, var0.method_24515(), class_3417.field_15197, class_3419.field_15248, 0.7F, 1.15F);
-         var1.method_14199(class_2398.field_11211, var0.method_23317(), var0.method_23318() + 1.35, var0.method_23321(), 4, 0.25, 0.2, 0.25, 0.02);
+         var9.setChanged();
+         var1.playSound(null, var0.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.7F, 1.15F);
+         var1.sendParticles(ParticleTypes.HAPPY_VILLAGER, var0.getX(), var0.getY() + 1.35, var0.getZ(), 4, 0.25, 0.2, 0.25, 0.02);
       }
 
       return var8;
    }
 
-   private static int collectFurnaceOutput(BoryaEntity var0, class_3218 var1, class_2609 var2, class_2338 var3) {
-      class_1263 var4 = var0.bag();
+   private static int collectFurnaceOutput(BoryaEntity var0, ServerLevel var1, AbstractFurnaceBlockEntity var2, BlockPos var3) {
+      Container var4 = var0.bag();
       int var5 = 0;
-      class_1799 var6 = var2.method_5438(2);
-      if (!var6.method_7960() && (isCookedOutput(var6) || isTracked(var0, var3))) {
-         int var7 = var6.method_7947();
-         class_1799 var8 = insertInto(var4, var6.method_7972());
-         int var9 = var7 - var8.method_7947();
+      ItemStack var6 = var2.getItem(2);
+      if (!var6.isEmpty() && (isCookedOutput(var6) || isTracked(var0, var3))) {
+         int var7 = var6.getCount();
+         ItemStack var8 = insertInto(var4, var6.copy());
+         int var9 = var7 - var8.getCount();
          if (var9 > 0) {
-            var2.method_5447(2, var8);
-            var2.method_5431();
+            var2.setItem(2, var8);
+            var2.setChanged();
             var5 += var9;
 
             try {
@@ -1644,42 +1644,42 @@ public final class BoryaCookingHelper {
             } catch (Throwable var12) {
             }
 
-            var1.method_8396(null, var3, class_3417.field_15197, class_3419.field_15248, 0.7F, 1.15F);
-            var1.method_14199(class_2398.field_11211, var0.method_23317(), var0.method_23318() + 1.35, var0.method_23321(), 4, 0.25, 0.2, 0.25, 0.02);
+            var1.playSound(null, var3, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.7F, 1.15F);
+            var1.sendParticles(ParticleTypes.HAPPY_VILLAGER, var0.getX(), var0.getY() + 1.35, var0.getZ(), 4, 0.25, 0.2, 0.25, 0.02);
          }
       }
 
-      class_1799 var13 = var2.method_5438(1);
+      ItemStack var13 = var2.getItem(1);
       boolean var14 = false;
-      if (!var13.method_7960() && var13.method_31574(class_1802.field_8550)) {
-         int var15 = var13.method_7947();
-         class_1799 var10 = insertInto(var4, var13.method_7972());
-         int var11 = var15 - var10.method_7947();
+      if (!var13.isEmpty() && var13.is(Items.BUCKET)) {
+         int var15 = var13.getCount();
+         ItemStack var10 = insertInto(var4, var13.copy());
+         int var11 = var15 - var10.getCount();
          if (var11 > 0) {
-            var2.method_5447(1, var10);
-            var2.method_5431();
+            var2.setItem(1, var10);
+            var2.setChanged();
             var14 = true;
          }
       }
 
       if (var5 > 0 || var14) {
-         var4.method_5431();
+         var4.setChanged();
       }
 
       return var5;
    }
 
-   private static int loadRawFoodIntoFurnace(class_1263 var0, class_2609 var1) {
-      class_1799 var2 = var1.method_5438(0);
-      if (!var2.method_7960()) {
-         if (isCookableRawFood(var2) && var2.method_7947() < var2.method_7914()) {
-            int var5 = var2.method_7914() - var2.method_7947();
-            class_1799 var4 = extractSameItem(var0, var2, var5);
-            if (!var4.method_7960()) {
-               var2.method_7933(var4.method_7947());
-               var1.method_5431();
-               var0.method_5431();
-               return var4.method_7947();
+   private static int loadRawFoodIntoFurnace(Container var0, AbstractFurnaceBlockEntity var1) {
+      ItemStack var2 = var1.getItem(0);
+      if (!var2.isEmpty()) {
+         if (isCookableRawFood(var2) && var2.getCount() < var2.getMaxStackSize()) {
+            int var5 = var2.getMaxStackSize() - var2.getCount();
+            ItemStack var4 = extractSameItem(var0, var2, var5);
+            if (!var4.isEmpty()) {
+               var2.grow(var4.getCount());
+               var1.setChanged();
+               var0.setChanged();
+               return var4.getCount();
             } else {
                return 0;
             }
@@ -1687,67 +1687,67 @@ public final class BoryaCookingHelper {
             return 0;
          }
       } else {
-         class_1799 var3 = extractOneKind(var0, BoryaCookingHelper::isCookableRawFood, 64);
-         if (!var3.method_7960()) {
-            var1.method_5447(0, var3);
-            var1.method_5431();
-            var0.method_5431();
-            return var3.method_7947();
+         ItemStack var3 = extractOneKind(var0, BoryaCookingHelper::isCookableRawFood, 64);
+         if (!var3.isEmpty()) {
+            var1.setItem(0, var3);
+            var1.setChanged();
+            var0.setChanged();
+            return var3.getCount();
          } else {
             return 0;
          }
       }
    }
 
-   private static int loadFuelIntoFurnace(class_1263 var0, class_2609 var1, int var2) {
-      class_1799 var3 = var1.method_5438(1);
-      if (!var3.method_7960()) {
-         if (var3.method_31574(class_1802.field_8550) || var3.method_31574(class_1802.field_8187) || var3.method_7947() >= var3.method_7914()) {
+   private static int loadFuelIntoFurnace(Container var0, AbstractFurnaceBlockEntity var1, int var2) {
+      ItemStack var3 = var1.getItem(1);
+      if (!var3.isEmpty()) {
+         if (var3.is(Items.BUCKET) || var3.is(Items.LAVA_BUCKET) || var3.getCount() >= var3.getMaxStackSize()) {
             return 0;
          } else if (!isSafeFuel(var3)) {
             return 0;
          } else {
-            int var6 = Math.min(8, var3.method_7914() - var3.method_7947());
-            class_1799 var5 = extractSameItem(var0, var3, var6);
-            if (!var5.method_7960()) {
-               var3.method_7933(var5.method_7947());
-               var1.method_5431();
-               var0.method_5431();
-               return var5.method_7947();
+            int var6 = Math.min(8, var3.getMaxStackSize() - var3.getCount());
+            ItemStack var5 = extractSameItem(var0, var3, var6);
+            if (!var5.isEmpty()) {
+               var3.grow(var5.getCount());
+               var1.setChanged();
+               var0.setChanged();
+               return var5.getCount();
             } else {
                return 0;
             }
          }
       } else {
-         class_1799 var4 = extractBestFuel(var0, var2);
-         if (!var4.method_7960()) {
-            var1.method_5447(1, var4);
-            var1.method_5431();
-            var0.method_5431();
-            return var4.method_7947();
+         ItemStack var4 = extractBestFuel(var0, var2);
+         if (!var4.isEmpty()) {
+            var1.setItem(1, var4);
+            var1.setChanged();
+            var0.setChanged();
+            return var4.getCount();
          } else {
             return 0;
          }
       }
    }
 
-   public static boolean isSafeFuel(class_1799 var0) {
-      if (var0 == null || var0.method_7960()) {
+   public static boolean isSafeFuel(ItemStack var0) {
+      if (var0 == null || var0.isEmpty()) {
          return false;
-      } else if (!class_2609.method_11195(var0)) {
+      } else if (!AbstractFurnaceBlockEntity.isFuel(var0)) {
          return false;
       } else {
-         class_1792 var1 = var0.method_7909();
-         if (var1 != class_1802.field_8713
-            && var1 != class_1802.field_8665
-            && var1 != class_1802.field_8797
-            && var1 != class_1802.field_8894
-            && var1 != class_1802.field_17533
-            && var1 != class_1802.field_8187
-            && var1 != class_1802.field_8600
-            && var1 != class_1802.field_8648
-            && var1 != class_1802.field_41066
-            && var1 != class_1802.field_41065) {
+         Item var1 = var0.getItem();
+         if (var1 != Items.COAL
+            && var1 != Items.CHARCOAL
+            && var1 != Items.COAL_BLOCK
+            && var1 != Items.BLAZE_ROD
+            && var1 != Items.DRIED_KELP_BLOCK
+            && var1 != Items.LAVA_BUCKET
+            && var1 != Items.STICK
+            && var1 != Items.BAMBOO
+            && var1 != Items.BAMBOO_BLOCK
+            && var1 != Items.STRIPPED_BAMBOO_BLOCK) {
             String var2 = itemPath(var0);
             return var2.endsWith("_planks")
                || var2.endsWith("_log")
@@ -1769,13 +1769,13 @@ public final class BoryaCookingHelper {
       }
    }
 
-   private static boolean hasValidFuelInBag(class_1263 var0) {
+   private static boolean hasValidFuelInBag(Container var0) {
       if (var0 == null) {
          return false;
       }
 
-      for (int var1 = 0; var1 < var0.method_5439(); var1++) {
-         if (isSafeFuel(var0.method_5438(var1))) {
+      for (int var1 = 0; var1 < var0.getContainerSize(); var1++) {
+         if (isSafeFuel(var0.getItem(var1))) {
             return true;
          }
       }
@@ -1783,49 +1783,49 @@ public final class BoryaCookingHelper {
       return false;
    }
 
-   private static class_1799 extractBestFuel(class_1263 var0, int var1) {
+   private static ItemStack extractBestFuel(Container var0, int var1) {
       if (var0 == null) {
-         return class_1799.field_8037;
+         return ItemStack.EMPTY;
       }
 
       int var2 = Math.max(1, var1);
       int var3 = Math.max(1, Math.min(16, (var2 + 7) / 8));
-      class_1799 var4 = extractExactItem(var0, class_1802.field_8713, var3);
-      if (!var4.method_7960()) {
+      ItemStack var4 = extractExactItem(var0, Items.COAL, var3);
+      if (!var4.isEmpty()) {
          return var4;
       }
 
-      var4 = extractExactItem(var0, class_1802.field_8665, var3);
-      if (!var4.method_7960()) {
+      var4 = extractExactItem(var0, Items.CHARCOAL, var3);
+      if (!var4.isEmpty()) {
          return var4;
       }
 
       if (var2 >= 16) {
-         var4 = extractExactItem(var0, class_1802.field_17533, 1);
-         if (!var4.method_7960()) {
+         var4 = extractExactItem(var0, Items.DRIED_KELP_BLOCK, 1);
+         if (!var4.isEmpty()) {
             return var4;
          }
 
-         var4 = extractExactItem(var0, class_1802.field_8797, 1);
-         if (!var4.method_7960()) {
+         var4 = extractExactItem(var0, Items.COAL_BLOCK, 1);
+         if (!var4.isEmpty()) {
             return var4;
          }
 
-         var4 = extractExactItem(var0, class_1802.field_8187, 1);
-         if (!var4.method_7960()) {
+         var4 = extractExactItem(var0, Items.LAVA_BUCKET, 1);
+         if (!var4.isEmpty()) {
             return var4;
          }
       }
 
       int var5 = Math.max(1, Math.min(8, (var2 + 11) / 12));
-      var4 = extractExactItem(var0, class_1802.field_8894, var5);
-      if (!var4.method_7960()) {
+      var4 = extractExactItem(var0, Items.BLAZE_ROD, var5);
+      if (!var4.isEmpty()) {
          return var4;
       }
 
       int var6 = Math.max(2, Math.min(24, (var2 * 2 + 2) / 3));
       var4 = extractOneKind(var0, var0x -> isSafeFuel(var0x) && itemPath(var0x).endsWith("_planks"), var6);
-      if (!var4.method_7960()) {
+      if (!var4.isEmpty()) {
          return var4;
       }
 
@@ -1835,75 +1835,75 @@ public final class BoryaCookingHelper {
          }
 
          String var1x = itemPath(var0x);
-         return var1x.endsWith("_log") || var1x.endsWith("_wood") || var0x.method_31574(class_1802.field_41066);
+         return var1x.endsWith("_log") || var1x.endsWith("_wood") || var0x.is(Items.BAMBOO_BLOCK);
       }, var6);
-      if (!var4.method_7960()) {
+      if (!var4.isEmpty()) {
          return var4;
       }
 
       int var7 = Math.max(4, Math.min(32, var2 * 2));
-      var4 = extractExactItem(var0, class_1802.field_8600, var7);
-      if (!var4.method_7960()) {
+      var4 = extractExactItem(var0, Items.STICK, var7);
+      if (!var4.isEmpty()) {
          return var4;
       }
 
-      var4 = extractExactItem(var0, class_1802.field_8648, var7);
-      if (!var4.method_7960()) {
+      var4 = extractExactItem(var0, Items.BAMBOO, var7);
+      if (!var4.isEmpty()) {
          return var4;
       }
 
-      var4 = extractExactItem(var0, class_1802.field_17533, 1);
-      if (!var4.method_7960()) {
+      var4 = extractExactItem(var0, Items.DRIED_KELP_BLOCK, 1);
+      if (!var4.isEmpty()) {
          return var4;
       }
 
-      var4 = extractExactItem(var0, class_1802.field_8797, 1);
-      if (!var4.method_7960()) {
+      var4 = extractExactItem(var0, Items.COAL_BLOCK, 1);
+      if (!var4.isEmpty()) {
          return var4;
       }
 
-      var4 = extractExactItem(var0, class_1802.field_8187, 1);
-      return !var4.method_7960() ? var4 : extractOneKind(var0, BoryaCookingHelper::isSafeFuel, Math.min(16, var2));
+      var4 = extractExactItem(var0, Items.LAVA_BUCKET, 1);
+      return !var4.isEmpty() ? var4 : extractOneKind(var0, BoryaCookingHelper::isSafeFuel, Math.min(16, var2));
    }
 
    private static boolean canPlaceOrCraftFieldFurnace(BoryaEntity var0) {
       if (var0 != null && var0.bag() != null) {
-         class_1263 var1 = var0.bag();
-         return countItem(var1, class_1802.field_16309) < 1 && countItem(var1, class_1802.field_8732) < 1 ? countFurnaceStone(var1) >= 8 : true;
+         Container var1 = var0.bag();
+         return countItem(var1, Items.SMOKER) < 1 && countItem(var1, Items.FURNACE) < 1 ? countFurnaceStone(var1) >= 8 : true;
       } else {
          return false;
       }
    }
 
-   private static int countFurnaceStone(class_1263 var0) {
-      return countItem(var0, class_1802.field_20412) + countItem(var0, class_1802.field_29025) + countItem(var0, class_1802.field_23843);
+   private static int countFurnaceStone(Container var0) {
+      return countItem(var0, Items.COBBLESTONE) + countItem(var0, Items.COBBLED_DEEPSLATE) + countItem(var0, Items.BLACKSTONE);
    }
 
-   private static boolean consumeFurnaceStone(class_1263 var0, int var1) {
+   private static boolean consumeFurnaceStone(Container var0, int var1) {
       if (countFurnaceStone(var0) < var1) {
          return false;
       }
 
       int var2 = var1;
-      var2 -= extractExactItem(var0, class_1802.field_20412, var2).method_7947();
+      var2 -= extractExactItem(var0, Items.COBBLESTONE, var2).getCount();
       if (var2 > 0) {
-         var2 -= extractExactItem(var0, class_1802.field_29025, var2).method_7947();
+         var2 -= extractExactItem(var0, Items.COBBLED_DEEPSLATE, var2).getCount();
       }
 
       if (var2 > 0) {
-         var2 -= extractExactItem(var0, class_1802.field_23843, var2).method_7947();
+         var2 -= extractExactItem(var0, Items.BLACKSTONE, var2).getCount();
       }
 
       return var2 <= 0;
    }
 
-   private static class_2338 findSafePlaceSpot(class_3218 var0, class_2338 var1) {
+   private static BlockPos findSafePlaceSpot(ServerLevel var0, BlockPos var1) {
       for (int var2 = 1; var2 <= 3; var2++) {
          for (int var3 = -var2; var3 <= var2; var3++) {
             for (int var4 = -var2; var4 <= var2; var4++) {
                if (Math.abs(var3) == var2 || Math.abs(var4) == var2) {
                   for (int var5 = -1; var5 <= 1; var5++) {
-                     class_2338 var6 = var1.method_10069(var3, var5, var4);
+                     BlockPos var6 = var1.offset(var3, var5, var4);
                      if (isSafeToPlaceAt(var0, var6)) {
                         return var6;
                      }
@@ -1916,35 +1916,35 @@ public final class BoryaCookingHelper {
       return null;
    }
 
-   private static boolean isSafeToPlaceAt(class_3218 var0, class_2338 var1) {
-      if (!var0.method_8477(var1)) {
+   private static boolean isSafeToPlaceAt(ServerLevel var0, BlockPos var1) {
+      if (!var0.isLoaded(var1)) {
          return false;
       }
 
-      class_2680 var2 = var0.method_8320(var1);
-      if (!var2.method_26215() && !var2.method_45474()) {
+      BlockState var2 = var0.getBlockState(var1);
+      if (!var2.isAir() && !var2.canBeReplaced()) {
          return false;
       }
 
-      if (!var0.method_8316(var1).method_15769()) {
+      if (!var0.getFluidState(var1).isEmpty()) {
          return false;
       }
 
-      class_2680 var3 = var0.method_8320(var1.method_10074());
-      return var3.method_26206(var0, var1.method_10074(), class_2350.field_11036);
+      BlockState var3 = var0.getBlockState(var1.below());
+      return var3.isFaceSturdy(var0, var1.below(), Direction.UP);
    }
 
-   private static List<class_2338> scanStorageChests(class_3218 var0, class_2338 var1) {
+   private static List<BlockPos> scanStorageChests(ServerLevel var0, BlockPos var1) {
       try {
          ArrayList var2 = new ArrayList<>(ChestSortLogic.findStorageChests(var0, var1, 20));
-         var2.sort(Comparator.comparingDouble(var1x -> var1x.method_10262(var1)));
+         var2.sort(Comparator.comparingDouble(var1x -> var1x.distSqr(var1)));
          return var2;
       } catch (Throwable var3) {
          return List.of();
       }
    }
 
-   private static class_1263 resolveStorage(class_3218 var0, class_2338 var1) {
+   private static Container resolveStorage(ServerLevel var0, BlockPos var1) {
       try {
          return ChestSortLogic.resolveContainer(var0, var1);
       } catch (Throwable var3) {
@@ -1952,9 +1952,9 @@ public final class BoryaCookingHelper {
       }
    }
 
-   private static class_2338 findChestWithRawFood(class_3218 var0, List<class_2338> var1) {
-      for (class_2338 var3 : var1) {
-         class_1263 var4 = resolveStorage(var0, var3);
+   private static BlockPos findChestWithRawFood(ServerLevel var0, List<BlockPos> var1) {
+      for (BlockPos var3 : var1) {
+         Container var4 = resolveStorage(var0, var3);
          if (var4 != null && hasMatching(var4, BoryaCookingHelper::isCookableRawFood)) {
             return var3;
          }
@@ -1963,9 +1963,9 @@ public final class BoryaCookingHelper {
       return null;
    }
 
-   private static class_2338 findChestWithValidFuel(class_3218 var0, List<class_2338> var1) {
-      for (class_2338 var3 : var1) {
-         class_1263 var4 = resolveStorage(var0, var3);
+   private static BlockPos findChestWithValidFuel(ServerLevel var0, List<BlockPos> var1) {
+      for (BlockPos var3 : var1) {
+         Container var4 = resolveStorage(var0, var3);
          if (var4 != null && hasMatching(var4, BoryaCookingHelper::isSafeFuel)) {
             return var3;
          }
@@ -1974,33 +1974,33 @@ public final class BoryaCookingHelper {
       return null;
    }
 
-   private static class_1799 findFirstCookedOutputInBag(class_1263 var0) {
+   private static ItemStack findFirstCookedOutputInBag(Container var0) {
       if (var0 == null) {
-         return class_1799.field_8037;
+         return ItemStack.EMPTY;
       }
 
-      for (int var1 = 0; var1 < var0.method_5439(); var1++) {
-         class_1799 var2 = var0.method_5438(var1);
-         if (!var2.method_7960() && isCookedOutput(var2)) {
-            return var2.method_46651(1);
+      for (int var1 = 0; var1 < var0.getContainerSize(); var1++) {
+         ItemStack var2 = var0.getItem(var1);
+         if (!var2.isEmpty() && isCookedOutput(var2)) {
+            return var2.copyWithCount(1);
          }
       }
 
-      return class_1799.field_8037;
+      return ItemStack.EMPTY;
    }
 
-   private static boolean canBagAcceptAny(class_1263 var0, class_1799 var1) {
-      if (var0 != null && var1 != null && !var1.method_7960()) {
+   private static boolean canBagAcceptAny(Container var0, ItemStack var1) {
+      if (var0 != null && var1 != null && !var1.isEmpty()) {
          int var2 = AddonBoryaState.mainBagLimit(var0);
 
          for (int var3 = 0; var3 < var2; var3++) {
-            class_1799 var4 = var0.method_5438(var3);
-            if (var4.method_7960() && var0.method_5437(var3, var1)) {
+            ItemStack var4 = var0.getItem(var3);
+            if (var4.isEmpty() && var0.canPlaceItem(var3, var1)) {
                return true;
             }
 
-            int var5 = Math.min(var4.method_7914(), var0.method_5444());
-            if (!var4.method_7960() && class_1799.method_31577(var4, var1) && var4.method_7947() < var5) {
+            int var5 = Math.min(var4.getMaxStackSize(), var0.getMaxStackSize());
+            if (!var4.isEmpty() && ItemStack.isSameItemSameComponents(var4, var1) && var4.getCount() < var5) {
                return true;
             }
          }
@@ -2011,7 +2011,7 @@ public final class BoryaCookingHelper {
       }
    }
 
-   private static boolean canBagCollectFromStation(class_1263 var0, class_3218 var1, class_2338 var2) {
+   private static boolean canBagCollectFromStation(Container var0, ServerLevel var1, BlockPos var2) {
       if (var0 != null && var1 != null && var2 != null) {
          int var3 = getStationKind(var1, var2);
          if (var3 == 3) {
@@ -2022,43 +2022,43 @@ public final class BoryaCookingHelper {
             int var7 = AddonBoryaState.mainBagLimit(var0);
 
             for (int var8 = 0; var8 < var7; var8++) {
-               class_1799 var9 = var0.method_5438(var8);
-               if (!var9.method_7960() && isCookedOutput(var9) && var9.method_7947() < var9.method_7914()) {
+               ItemStack var9 = var0.getItem(var8);
+               if (!var9.isEmpty() && isCookedOutput(var9) && var9.getCount() < var9.getMaxStackSize()) {
                   return true;
                }
             }
 
             return false;
          } else {
-            class_2609 var4 = getFurnaceEntity(var1, var2);
+            AbstractFurnaceBlockEntity var4 = getFurnaceEntity(var1, var2);
             if (var4 == null) {
                return false;
             }
 
-            class_1799 var5 = var4.method_5438(2);
-            if (!var5.method_7960() && canBagAcceptAny(var0, var5)) {
+            ItemStack var5 = var4.getItem(2);
+            if (!var5.isEmpty() && canBagAcceptAny(var0, var5)) {
                return true;
             }
 
-            class_1799 var6 = var4.method_5438(1);
-            return !var6.method_7960() && var6.method_31574(class_1802.field_8550) && canBagAcceptAny(var0, var6);
+            ItemStack var6 = var4.getItem(1);
+            return !var6.isEmpty() && var6.is(Items.BUCKET) && canBagAcceptAny(var0, var6);
          }
       } else {
          return false;
       }
    }
 
-   private static class_2338 findBestFoodDepositChest(class_3218 var0, class_1799 var1, List<class_2338> var2) {
-      class_1799 var3 = var1 != null && !var1.method_7960() ? var1 : new class_1799(class_1802.field_8176);
-      class_2338 var4 = BoryaSmartChestHelper.findBestChestForItem(null, var0, var3, var2);
+   private static BlockPos findBestFoodDepositChest(ServerLevel var0, ItemStack var1, List<BlockPos> var2) {
+      ItemStack var3 = var1 != null && !var1.isEmpty() ? var1 : new ItemStack(Items.COOKED_BEEF);
+      BlockPos var4 = BoryaSmartChestHelper.findBestChestForItem(null, var0, var3, var2);
       if (var4 != null) {
          return var4;
       }
 
-      class_2338 var5 = null;
+      BlockPos var5 = null;
 
-      for (class_2338 var7 : var2) {
-         class_1263 var8 = resolveStorage(var0, var7);
+      for (BlockPos var7 : var2) {
+         Container var8 = resolveStorage(var0, var7);
          if (var8 != null && canBagAcceptAny(var8, var3)) {
             if (hasMatching(var8, var0x -> isCookedOutput(var0x) || isCookableRawFood(var0x))) {
                return var7;
@@ -2073,10 +2073,10 @@ public final class BoryaCookingHelper {
       return var5;
    }
 
-   private static boolean hasMatching(class_1263 var0, Predicate<class_1799> var1) {
-      for (int var2 = 0; var2 < var0.method_5439(); var2++) {
-         class_1799 var3 = var0.method_5438(var2);
-         if (!var3.method_7960() && var1.test(var3)) {
+   private static boolean hasMatching(Container var0, Predicate<ItemStack> var1) {
+      for (int var2 = 0; var2 < var0.getContainerSize(); var2++) {
+         ItemStack var3 = var0.getItem(var2);
+         if (!var3.isEmpty() && var1.test(var3)) {
             return true;
          }
       }
@@ -2084,7 +2084,7 @@ public final class BoryaCookingHelper {
       return false;
    }
 
-   private static boolean hasFreeBagSpace(class_1263 var0) {
+   private static boolean hasFreeBagSpace(Container var0) {
       if (var0 == null) {
          return false;
       }
@@ -2092,7 +2092,7 @@ public final class BoryaCookingHelper {
       int var1 = AddonBoryaState.mainBagLimit(var0);
 
       for (int var2 = 0; var2 < var1; var2++) {
-         if (var0.method_5438(var2).method_7960()) {
+         if (var0.getItem(var2).isEmpty()) {
             return true;
          }
       }
@@ -2100,9 +2100,9 @@ public final class BoryaCookingHelper {
       return false;
    }
 
-   private static int findFirstRawFoodSlot(class_1263 var0) {
-      for (int var1 = 0; var1 < var0.method_5439(); var1++) {
-         if (isCookableRawFood(var0.method_5438(var1))) {
+   private static int findFirstRawFoodSlot(Container var0) {
+      for (int var1 = 0; var1 < var0.getContainerSize(); var1++) {
+         if (isCookableRawFood(var0.getItem(var1))) {
             return var1;
          }
       }
@@ -2110,142 +2110,142 @@ public final class BoryaCookingHelper {
       return -1;
    }
 
-   private static int countItem(class_1263 var0, class_1792 var1) {
+   private static int countItem(Container var0, Item var1) {
       int var2 = 0;
 
-      for (int var3 = 0; var3 < var0.method_5439(); var3++) {
-         class_1799 var4 = var0.method_5438(var3);
-         if (!var4.method_7960() && var4.method_31574(var1)) {
-            var2 += var4.method_7947();
+      for (int var3 = 0; var3 < var0.getContainerSize(); var3++) {
+         ItemStack var4 = var0.getItem(var3);
+         if (!var4.isEmpty() && var4.is(var1)) {
+            var2 += var4.getCount();
          }
       }
 
       return var2;
    }
 
-   private static boolean consumeExactItem(class_1263 var0, class_1792 var1, int var2) {
-      return countItem(var0, var1) < var2 ? false : extractExactItem(var0, var1, var2).method_7947() >= var2;
+   private static boolean consumeExactItem(Container var0, Item var1, int var2) {
+      return countItem(var0, var1) < var2 ? false : extractExactItem(var0, var1, var2).getCount() >= var2;
    }
 
-   private static class_1799 extractExactItem(class_1263 var0, class_1792 var1, int var2) {
+   private static ItemStack extractExactItem(Container var0, Item var1, int var2) {
       if (var0 != null && var2 > 0) {
-         class_1799 var3 = class_1799.field_8037;
+         ItemStack var3 = ItemStack.EMPTY;
          int var4 = var2;
 
-         for (int var5 = 0; var5 < var0.method_5439() && var4 > 0; var5++) {
-            class_1799 var6 = var0.method_5438(var5);
-            if (!var6.method_7960() && var6.method_31574(var1)) {
-               int var7 = Math.min(var4, var6.method_7947());
-               if (var3.method_7960()) {
-                  var3 = var6.method_46651(var7);
+         for (int var5 = 0; var5 < var0.getContainerSize() && var4 > 0; var5++) {
+            ItemStack var6 = var0.getItem(var5);
+            if (!var6.isEmpty() && var6.is(var1)) {
+               int var7 = Math.min(var4, var6.getCount());
+               if (var3.isEmpty()) {
+                  var3 = var6.copyWithCount(var7);
                } else {
-                  var3.method_7933(var7);
+                  var3.grow(var7);
                }
 
-               var6.method_7934(var7);
-               if (var6.method_7960()) {
-                  var0.method_5447(var5, class_1799.field_8037);
+               var6.shrink(var7);
+               if (var6.isEmpty()) {
+                  var0.setItem(var5, ItemStack.EMPTY);
                }
 
                var4 -= var7;
             }
          }
 
-         if (!var3.method_7960()) {
-            var0.method_5431();
+         if (!var3.isEmpty()) {
+            var0.setChanged();
          }
 
          return var3;
       } else {
-         return class_1799.field_8037;
+         return ItemStack.EMPTY;
       }
    }
 
-   private static class_1799 extractSameItem(class_1263 var0, class_1799 var1, int var2) {
-      if (var0 != null && var1 != null && !var1.method_7960() && var2 > 0) {
-         class_1799 var3 = class_1799.field_8037;
+   private static ItemStack extractSameItem(Container var0, ItemStack var1, int var2) {
+      if (var0 != null && var1 != null && !var1.isEmpty() && var2 > 0) {
+         ItemStack var3 = ItemStack.EMPTY;
          int var4 = var2;
 
-         for (int var5 = 0; var5 < var0.method_5439() && var4 > 0; var5++) {
-            class_1799 var6 = var0.method_5438(var5);
-            if (!var6.method_7960() && class_1799.method_31577(var6, var1)) {
-               int var7 = Math.min(var4, var6.method_7947());
-               if (var3.method_7960()) {
-                  var3 = var6.method_46651(var7);
+         for (int var5 = 0; var5 < var0.getContainerSize() && var4 > 0; var5++) {
+            ItemStack var6 = var0.getItem(var5);
+            if (!var6.isEmpty() && ItemStack.isSameItemSameComponents(var6, var1)) {
+               int var7 = Math.min(var4, var6.getCount());
+               if (var3.isEmpty()) {
+                  var3 = var6.copyWithCount(var7);
                } else {
-                  var3.method_7933(var7);
+                  var3.grow(var7);
                }
 
-               var6.method_7934(var7);
-               if (var6.method_7960()) {
-                  var0.method_5447(var5, class_1799.field_8037);
+               var6.shrink(var7);
+               if (var6.isEmpty()) {
+                  var0.setItem(var5, ItemStack.EMPTY);
                }
 
                var4 -= var7;
             }
          }
 
-         if (!var3.method_7960()) {
-            var0.method_5431();
+         if (!var3.isEmpty()) {
+            var0.setChanged();
          }
 
          return var3;
       } else {
-         return class_1799.field_8037;
+         return ItemStack.EMPTY;
       }
    }
 
-   private static class_1799 extractOneKind(class_1263 var0, Predicate<class_1799> var1, int var2) {
+   private static ItemStack extractOneKind(Container var0, Predicate<ItemStack> var1, int var2) {
       if (var0 != null && var2 > 0) {
-         class_1799 var3 = class_1799.field_8037;
+         ItemStack var3 = ItemStack.EMPTY;
 
-         for (int var4 = 0; var4 < var0.method_5439(); var4++) {
-            class_1799 var5 = var0.method_5438(var4);
-            if (!var5.method_7960() && var1.test(var5)) {
+         for (int var4 = 0; var4 < var0.getContainerSize(); var4++) {
+            ItemStack var5 = var0.getItem(var4);
+            if (!var5.isEmpty() && var1.test(var5)) {
                var3 = var5;
                break;
             }
          }
 
-         return var3.method_7960() ? class_1799.field_8037 : extractSameItem(var0, var3, Math.min(var2, var3.method_7914()));
+         return var3.isEmpty() ? ItemStack.EMPTY : extractSameItem(var0, var3, Math.min(var2, var3.getMaxStackSize()));
       } else {
-         return class_1799.field_8037;
+         return ItemStack.EMPTY;
       }
    }
 
-   private static class_1799 insertInto(class_1263 var0, class_1799 var1) {
-      if (var0 != null && var1 != null && !var1.method_7960()) {
+   private static ItemStack insertInto(Container var0, ItemStack var1) {
+      if (var0 != null && var1 != null && !var1.isEmpty()) {
          int var2 = AddonBoryaState.mainBagLimit(var0);
-         class_1799 var3 = var1.method_7972();
+         ItemStack var3 = var1.copy();
 
-         for (int var4 = 0; var4 < var2 && !var3.method_7960(); var4++) {
-            class_1799 var5 = var0.method_5438(var4);
-            if (!var5.method_7960() && class_1799.method_31577(var5, var3)) {
-               int var6 = Math.min(var5.method_7914(), var0.method_5444()) - var5.method_7947();
+         for (int var4 = 0; var4 < var2 && !var3.isEmpty(); var4++) {
+            ItemStack var5 = var0.getItem(var4);
+            if (!var5.isEmpty() && ItemStack.isSameItemSameComponents(var5, var3)) {
+               int var6 = Math.min(var5.getMaxStackSize(), var0.getMaxStackSize()) - var5.getCount();
                if (var6 > 0) {
-                  int var7 = Math.min(var6, var3.method_7947());
-                  var5.method_7933(var7);
-                  var3.method_7934(var7);
+                  int var7 = Math.min(var6, var3.getCount());
+                  var5.grow(var7);
+                  var3.shrink(var7);
                }
             }
          }
 
-         for (int var8 = 0; var8 < var2 && !var3.method_7960(); var8++) {
-            if (var0.method_5438(var8).method_7960() && var0.method_5437(var8, var3)) {
-               int var9 = Math.min(var3.method_7914(), Math.min(var0.method_5444(), var3.method_7947()));
-               var0.method_5447(var8, var3.method_7971(var9));
+         for (int var8 = 0; var8 < var2 && !var3.isEmpty(); var8++) {
+            if (var0.getItem(var8).isEmpty() && var0.canPlaceItem(var8, var3)) {
+               int var9 = Math.min(var3.getMaxStackSize(), Math.min(var0.getMaxStackSize(), var3.getCount()));
+               var0.setItem(var8, var3.split(var9));
             }
          }
 
-         var0.method_5431();
+         var0.setChanged();
          return var3;
       } else {
-         return var1 == null ? class_1799.field_8037 : var1;
+         return var1 == null ? ItemStack.EMPTY : var1;
       }
    }
 
-   private static boolean moveCloser(BoryaEntity var0, class_2338 var1, long var2, BoryaCookingHelper.CookJob var4) {
-      if (!(var0.method_37908() instanceof class_3218 var5 && var1 != null)) {
+   private static boolean moveCloser(BoryaEntity var0, BlockPos var1, long var2, BoryaCookingHelper.CookJob var4) {
+      if (!(var0.level() instanceof ServerLevel var5 && var1 != null)) {
          return false;
       } else {
          if (CoreBugFixHooks.hasDirectBlockReach(var0, var5, var1, 2.05, 1.55)) {
@@ -2256,27 +2256,27 @@ public final class BoryaCookingHelper {
             return true;
          }
 
-         class_243 var10 = class_243.method_24953(var1);
+         Vec3 var10 = Vec3.atCenterOf(var1);
          if (CoreBugFixHooks.hasLineOfSightToBlock(var0, var5, var1)) {
             PortalAndDimensionHelper.facePointSmoothly(var0, var10);
          }
 
-         if (var2 - var4.lastMoveTick >= 8L || var0.method_5942().method_6357() || var0.method_5799()) {
+         if (var2 - var4.lastMoveTick >= 8L || var0.getNavigation().isDone() || var0.isInWater()) {
             var4.lastMoveTick = var2;
             CoreBugFixHooks.navigateToWorkTarget(var0, var5, var1, 1.12);
          }
 
          if (!var1.equals(var4.progressTarget)) {
-            var4.progressTarget = var1.method_10062();
-            var4.bestTargetDistSq = var0.method_5707(var10);
+            var4.progressTarget = var1.immutable();
+            var4.bestTargetDistSq = var0.distanceToSqr(var10);
             var4.noProgressTicks = 0;
             var4.stuckTicks = 0;
          }
 
          if (var2 >= var4.nextMoveCheckTick) {
             var4.nextMoveCheckTick = var2 + 20L;
-            class_243 var7 = var0.method_19538();
-            double var8 = var7.method_1025(var10);
+            Vec3 var7 = var0.position();
+            double var8 = var7.distanceToSqr(var10);
             if (var8 < var4.bestTargetDistSq - 0.55) {
                var4.bestTargetDistSq = var8;
                var4.noProgressTicks = 0;
@@ -2284,7 +2284,7 @@ public final class BoryaCookingHelper {
                var4.noProgressTicks += 20;
             }
 
-            if (var4.lastStuckCheckPos != null && var7.method_1025(var4.lastStuckCheckPos) < 0.09) {
+            if (var4.lastStuckCheckPos != null && var7.distanceToSqr(var4.lastStuckCheckPos) < 0.09) {
                var4.stuckTicks += 20;
             } else {
                var4.stuckTicks = 0;
@@ -2297,8 +2297,8 @@ public final class BoryaCookingHelper {
                var4.progressTarget = null;
                var4.bestTargetDistSq = Double.MAX_VALUE;
                var0.stop();
-               var0.method_5942().method_6340();
-               var4.unreachable.add(var1.method_10062());
+               var0.getNavigation().stop();
+               var4.unreachable.add(var1.immutable());
                var4.targetStation = null;
                var4.targetChest = null;
                var4.placeSpot = null;
@@ -2310,10 +2310,10 @@ public final class BoryaCookingHelper {
       }
    }
 
-   private static void stopAndLookAt(BoryaEntity var0, class_3218 var1, class_2338 var2) {
+   private static void stopAndLookAt(BoryaEntity var0, ServerLevel var1, BlockPos var2) {
       var0.stop();
-      var0.method_5942().method_6340();
-      class_243 var3 = class_243.method_24953(var2);
+      var0.getNavigation().stop();
+      Vec3 var3 = Vec3.atCenterOf(var2);
       PortalAndDimensionHelper.facePointSmoothly(var0, var3);
 
       try {
@@ -2336,25 +2336,25 @@ public final class BoryaCookingHelper {
          }
 
          var0.stop();
-         var0.method_5942().method_6340();
+         var0.getNavigation().stop();
          PortalAndDimensionHelper.interruptCompetingTasks(var0);
       } catch (Throwable var3) {
       }
    }
 
-   private static void trackStation(BoryaEntity var0, class_2338 var1) {
-      TRACKED_STATIONS.computeIfAbsent(var0.method_5667(), var0x -> ConcurrentHashMap.newKeySet()).add(var1.method_10062());
+   private static void trackStation(BoryaEntity var0, BlockPos var1) {
+      TRACKED_STATIONS.computeIfAbsent(var0.getUUID(), var0x -> ConcurrentHashMap.newKeySet()).add(var1.immutable());
    }
 
-   private static void untrackStation(BoryaEntity var0, class_2338 var1) {
-      Set var2 = TRACKED_STATIONS.get(var0.method_5667());
+   private static void untrackStation(BoryaEntity var0, BlockPos var1) {
+      Set var2 = TRACKED_STATIONS.get(var0.getUUID());
       if (var2 != null) {
          var2.remove(var1);
       }
    }
 
-   private static boolean isTracked(BoryaEntity var0, class_2338 var1) {
-      Set var2 = TRACKED_STATIONS.get(var0.method_5667());
+   private static boolean isTracked(BoryaEntity var0, BlockPos var1) {
+      Set var2 = TRACKED_STATIONS.get(var0.getUUID());
       return var2 != null && var2.contains(var1);
    }
 
@@ -2366,29 +2366,29 @@ public final class BoryaCookingHelper {
       }
    }
 
-   private static String itemPath(class_1799 var0) {
-      if (var0 != null && !var0.method_7960()) {
-         class_2960 var1 = class_7923.field_41178.method_10221(var0.method_7909());
-         return var1 != null ? var1.method_12832() : "";
+   private static String itemPath(ItemStack var0) {
+      if (var0 != null && !var0.isEmpty()) {
+         Identifier var1 = BuiltInRegistries.ITEM.getKey(var0.getItem());
+         return var1 != null ? var1.getPath() : "";
       } else {
          return "";
       }
    }
 
-   private static void speak(BoryaEntity var0, String var1, String var2, int var3, class_243 var4) {
+   private static void speak(BoryaEntity var0, String var1, String var2, int var3, Vec3 var4) {
       try {
          AddonSpeech.speakExact(var0, var1, var2, var3, null, var4);
       } catch (Throwable var6) {
       }
    }
 
-   private static void speakThrottled(BoryaEntity var0, class_3218 var1, String var2, String var3, int var4, class_243 var5, long var6) {
+   private static void speakThrottled(BoryaEntity var0, ServerLevel var1, String var2, String var3, int var4, Vec3 var5, long var6) {
       if (var0 != null && var1 != null && var2 != null && !var2.isEmpty()) {
          if (var0.bubble() == null || !var0.bubble().говорит()) {
-            long var8 = var1.method_8510();
-            Long var10 = LAST_COOK_SPEAK_TICK.get(var0.method_5667());
+            long var8 = var1.getGameTime();
+            Long var10 = LAST_COOK_SPEAK_TICK.get(var0.getUUID());
             if (var10 == null || var8 - var10 >= var6) {
-               LAST_COOK_SPEAK_TICK.put(var0.method_5667(), var8);
+               LAST_COOK_SPEAK_TICK.put(var0.getUUID(), var8);
                speak(var0, var2, var3, var4, var5);
             }
          }
@@ -2399,9 +2399,9 @@ public final class BoryaCookingHelper {
       BoryaCookingHelper.CookMode mode;
       BoryaCookingHelper.Phase phase;
       UUID playerUuid;
-      class_2338 targetStation;
-      class_2338 targetChest;
-      class_2338 placeSpot;
+      BlockPos targetStation;
+      BlockPos targetChest;
+      BlockPos placeSpot;
       long startedTick;
       long untilTick;
       long lastActionTick;
@@ -2410,20 +2410,20 @@ public final class BoryaCookingHelper {
       int totalLoaded;
       int totalCollected;
       int stuckTicks;
-      class_243 lastStuckCheckPos;
-      class_2338 progressTarget;
+      Vec3 lastStuckCheckPos;
+      BlockPos progressTarget;
       double bestTargetDistSq = Double.MAX_VALUE;
       int noProgressTicks;
       boolean pullChestsAllowed;
       boolean spokeCraft;
       boolean depositFailed;
-      List<class_2338> cachedStations = List.of();
-      List<class_2338> cachedChests = List.of();
+      List<BlockPos> cachedStations = List.of();
+      List<BlockPos> cachedChests = List.of();
       long cachedScanTick = -9999L;
       long nextInterruptTick = 0L;
       long nextScoopTick = 0L;
       long nextMoveCheckTick = 0L;
-      final Set<class_2338> unreachable = new HashSet<>();
+      final Set<BlockPos> unreachable = new HashSet<>();
    }
 
    public enum CookMode {

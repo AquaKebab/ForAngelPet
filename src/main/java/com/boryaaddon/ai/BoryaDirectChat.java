@@ -9,10 +9,10 @@ import java.util.WeakHashMap;
 import java.util.regex.Pattern;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Bubble;
-import net.minecraft.class_1297;
-import net.minecraft.class_2561;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 
 public final class BoryaDirectChat {
    static final int OTHER = 0;
@@ -383,8 +383,8 @@ public final class BoryaDirectChat {
       return "За последнюю минуту мне нечего повторить.";
    }
 
-   private static void reply(class_3222 p, String text) {
-      p.method_43496(class_2561.method_43470("§6[Боря] §r" + text));
+   private static void reply(ServerPlayer p, String text) {
+      p.sendSystemMessage(Component.literal("§6[Боря] §r" + text));
    }
 
    static boolean nearOwner(UUID id, UUID owner, boolean sameWorld, double distance2) {
@@ -401,35 +401,35 @@ public final class BoryaDirectChat {
       return true;
    }
 
-   public static boolean handle(class_3222 player, String raw) {
+   public static boolean handle(ServerPlayer player, String raw) {
       int action = intent(raw);
       if (action == 0) {
          return false;
       }
 
-      if (action != 8 && player != null && player.method_5805() && !player.method_14239() && !player.method_7325()) {
-         class_3218 world = player.method_51469();
-         if (world != null && world.method_8503() != null && world.method_8503().method_18854()) {
-            UUID id = player.method_5667();
-            BoryaMultiplayerData data = BoryaMultiplayerData.get(world.method_8503());
+      if (action != 8 && player != null && player.isAlive() && !player.hasDisconnected() && !player.isSpectator()) {
+         ServerLevel world = player.level();
+         if (world != null && world.getServer() != null && world.getServer().isSameThread()) {
+            UUID id = player.getUUID();
+            BoryaMultiplayerData data = BoryaMultiplayerData.get(world.getServer());
             BoryaMultiplayerData.Profile profile = data == null ? null : data.getByOwner(id);
             if (profile != null && profile.boryaUuid != null && id.equals(profile.ownerUuid)) {
-               class_1297 var8;
-               if ((var8 = world.method_14190(profile.boryaUuid)) instanceof BoryaEntity) {
+               Entity var8;
+               if ((var8 = world.getEntity(profile.boryaUuid)) instanceof BoryaEntity) {
                   BoryaEntity pet = (BoryaEntity)var8;
-                  if (!pet.method_31481() && nearOwner(id, BoryaMultiplayerHelper.getOwnerUuid(pet), pet.method_37908() == world, pet.method_5858(player))) {
-                     long now = world.method_8510();
+                  if (!pet.isRemoved() && nearOwner(id, BoryaMultiplayerHelper.getOwnerUuid(pet), pet.level() == world, pet.distanceToSqr(player))) {
+                     long now = world.getGameTime();
                      if (!accept(RECENT.computeIfAbsent(pet, k -> new long[2]), action, now)) {
                         return true;
                      }
 
                      if (BoryaCombatHelper.isUnavailable(pet)) {
-                        reply(player, pet.method_6113() ? "Сейчас спит." : "Сейчас не может ответить.");
+                        reply(player, pet.isSleeping() ? "Сейчас спит." : "Сейчас не может ответить.");
                         return true;
                      }
 
                      if (action == 4) {
-                        reply(player, identity(player.method_7334() == null ? null : player.method_7334().getName()));
+                        reply(player, identity(player.getGameProfile() == null ? null : player.getGameProfile().getName()));
                         return true;
                      }
 
@@ -466,7 +466,7 @@ public final class BoryaDirectChat {
                         default:
                            return true;
                         case 6:
-                           AddonSpeech.speakExact(pet, "Слышу тебя! Оба уха на месте.", "радость", 9, null, player.method_33571());
+                           AddonSpeech.speakExact(pet, "Слышу тебя! Оба уха на месте.", "радость", 9, null, player.getEyePosition());
                            fallback = "Связь есть. Оба уха на месте!";
                            break;
                         case 7:

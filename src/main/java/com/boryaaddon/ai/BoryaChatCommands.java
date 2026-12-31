@@ -14,45 +14,45 @@ import net.donila.friend.skills.MineProgress;
 import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.task.Wood;
 import net.donila.friend.wheel.Wheel;
-import net.minecraft.class_1263;
-import net.minecraft.class_1268;
-import net.minecraft.class_1308;
-import net.minecraft.class_1542;
-import net.minecraft.class_1560;
-import net.minecraft.class_1569;
-import net.minecraft.class_1590;
-import net.minecraft.class_1628;
-import net.minecraft.class_1657;
-import net.minecraft.class_1743;
-import net.minecraft.class_1753;
-import net.minecraft.class_1787;
-import net.minecraft.class_1794;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_1810;
-import net.minecraft.class_1819;
-import net.minecraft.class_1820;
-import net.minecraft.class_1821;
-import net.minecraft.class_1829;
-import net.minecraft.class_1937;
-import net.minecraft.class_2246;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_2382;
-import net.minecraft.class_239;
-import net.minecraft.class_243;
-import net.minecraft.class_2680;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3417;
-import net.minecraft.class_3419;
-import net.minecraft.class_3481;
-import net.minecraft.class_3489;
-import net.minecraft.class_3965;
-import net.minecraft.class_4836;
-import net.minecraft.class_7260;
-import net.minecraft.class_9334;
-import net.minecraft.class_239.class_240;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.zombie.ZombifiedPiglin;
+import net.minecraft.world.entity.monster.spider.Spider;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.FishingRodItem;
+import net.minecraft.world.item.HoeItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.PickaxeItem;
+import net.minecraft.world.item.ShieldItem;
+import net.minecraft.world.item.ShearsItem;
+import net.minecraft.world.item.ShovelItem;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.entity.monster.piglin.Piglin;
+import net.minecraft.world.entity.monster.warden.Warden;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.phys.HitResult.Type;
 
 public final class BoryaChatCommands {
    private static final Random CMD_RNG = new Random();
@@ -60,7 +60,7 @@ public final class BoryaChatCommands {
    private BoryaChatCommands() {
    }
 
-   public static boolean tryExecute(BoryaEntity var0, class_3218 var1, class_3222 var2, String var3, String[] var4) {
+   public static boolean tryExecute(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, String var3, String[] var4) {
       if (BoryaBaseFixesHelper.tryHandleManualHomeChat(var0, var1, var2, var3)) {
          return true;
       }
@@ -140,7 +140,7 @@ public final class BoryaChatCommands {
          ElytraFlightHelper.forceLandIfFlying(var0);
          CoreBugFixHooks.stopAllCancellableTasks(var0, var1, var2, false);
          BoryaFollowHelper.stopFollowing(var0, var1, var2, false);
-         AddonSpeech.speakExact(var0, "понял, торможу! стою тут на месте и ничего не трогаю", "спокойно", 9, (String)null, var2.method_33571());
+         AddonSpeech.speakExact(var0, "понял, торможу! стою тут на месте и ничего не трогаю", "спокойно", 9, (String)null, var2.getEyePosition());
          return true;
       }
 
@@ -469,7 +469,7 @@ public final class BoryaChatCommands {
             new String[]{"порыбач", "налов"}
          )) {
          if (!AddonSkillsData.has(AddonSkill.FISH_CAST)) {
-            AddonSpeech.speakExact(var0, "я ещё не умею рыбачить! открой Первый заброс в ветке Рыбалка (K)", "вопрос", 8, (String)null, var2.method_33571());
+            AddonSpeech.speakExact(var0, "я ещё не умею рыбачить! открой Первый заброс в ветке Рыбалка (K)", "вопрос", 8, (String)null, var2.getEyePosition());
             return true;
          } else {
             CoreBugFixHooks.cancelAllPhase8Tasks(var0);
@@ -490,7 +490,7 @@ public final class BoryaChatCommands {
                "Хмф, ладно, схожу на рыбалку, рыбка мне как раз настроение поднимет!",
                "радость",
                4,
-               var2.method_33571()
+               var2.getEyePosition()
             );
             return true;
          }
@@ -521,7 +521,7 @@ public final class BoryaChatCommands {
             (String[])null
          )) {
          if (!AddonSkillsData.has(AddonSkill.GARDEN_HARVEST)) {
-            AddonSpeech.speakExact(var0, "открой первый навык в Садовничестве (K) и я займусь грядками!", "вопрос", 8, (String)null, var2.method_33571());
+            AddonSpeech.speakExact(var0, "открой первый навык в Садовничестве (K) и я займусь грядками!", "вопрос", 8, (String)null, var2.getEyePosition());
             return true;
          } else {
             CoreBugFixHooks.cancelAllPhase8Tasks(var0);
@@ -537,7 +537,7 @@ public final class BoryaChatCommands {
                "Ладно, присмотрю за грядками, хоть и ворчу!",
                "радость",
                9,
-               var2.method_33571()
+               var2.getEyePosition()
             );
             return true;
          }
@@ -565,7 +565,7 @@ public final class BoryaChatCommands {
             (String[])null
          )) {
          if (!AddonSkillsData.has(AddonSkill.HERD_FEED)) {
-            AddonSpeech.speakExact(var0, "открой первый навык в Животноводстве (K) и я пойду к зверям!", "вопрос", 8, (String)null, var2.method_33571());
+            AddonSpeech.speakExact(var0, "открой первый навык в Животноводстве (K) и я пойду к зверям!", "вопрос", 8, (String)null, var2.getEyePosition());
             return true;
          } else {
             CoreBugFixHooks.cancelAllPhase8Tasks(var0);
@@ -581,7 +581,7 @@ public final class BoryaChatCommands {
                "Хмф, пойду покормлю зверюшек, они хотя бы меня не толкают!",
                "радость",
                9,
-               var2.method_33571()
+               var2.getEyePosition()
             );
             return true;
          }
@@ -800,7 +800,7 @@ public final class BoryaChatCommands {
                         )) {
                            if (!AddonSkillsData.has(AddonSkill.FRIEND_ORE_SENSE)) {
                               AddonSpeech.speakExact(
-                                 var0, "для чутья на руду открой Кошачье чутьё в Дружбе (K)!", "вопрос", 8, (String)null, var2.method_33571()
+                                 var0, "для чутья на руду открой Кошачье чутьё в Дружбе (K)!", "вопрос", 8, (String)null, var2.getEyePosition()
                               );
                               return true;
                            } else {
@@ -814,37 +814,37 @@ public final class BoryaChatCommands {
                               new String[]{"поставь факел", "факел поставь", "факел сюда", "дай свет", "освети тут", "поставь свет", "тут темно поставь"},
                               (String[])null
                            )) {
-                           class_2338 var23 = var0.method_24515();
-                           if (!var1.method_8320(var23).method_26215()
-                              || !var1.method_8320(var23.method_10074()).method_26206(var1, var23.method_10074(), class_2350.field_11036)) {
-                              var23 = var2.method_24515();
+                           BlockPos var23 = var0.blockPosition();
+                           if (!var1.getBlockState(var23).isAir()
+                              || !var1.getBlockState(var23.below()).isFaceSturdy(var1, var23.below(), Direction.UP)) {
+                              var23 = var2.blockPosition();
                            }
 
-                           class_1263 var26 = var0.bag();
+                           Container var26 = var0.bag();
 
-                           for (int var28 = 0; var28 < var26.method_5439(); var28++) {
-                              class_1799 var14 = var26.method_5438(var28);
-                              if (!var14.method_7960()
-                                 && var14.method_31574(class_1802.field_8810)
-                                 && var1.method_8320(var23).method_26215()
-                                 && var1.method_8320(var23.method_10074()).method_26206(var1, var23.method_10074(), class_2350.field_11036)) {
-                                 var14.method_7934(1);
-                                 if (var14.method_7960()) {
-                                    var26.method_5447(var28, class_1799.field_8037);
+                           for (int var28 = 0; var28 < var26.getContainerSize(); var28++) {
+                              ItemStack var14 = var26.getItem(var28);
+                              if (!var14.isEmpty()
+                                 && var14.is(Items.TORCH)
+                                 && var1.getBlockState(var23).isAir()
+                                 && var1.getBlockState(var23.below()).isFaceSturdy(var1, var23.below(), Direction.UP)) {
+                                 var14.shrink(1);
+                                 if (var14.isEmpty()) {
+                                    var26.setItem(var28, ItemStack.EMPTY);
                                  }
 
-                                 var26.method_5431();
-                                 var1.method_8652(var23, class_2246.field_10336.method_9564(), 3);
-                                 var0.method_6104(class_1268.field_5808);
-                                 var1.method_8396((class_1657)null, var23, class_3417.field_14718, class_3419.field_15245, 0.75F, 1.0F);
+                                 var26.setChanged();
+                                 var1.setBlock(var23, Blocks.TORCH.defaultBlockState(), 3);
+                                 var0.swing(InteractionHand.MAIN_HAND);
+                                 var1.playSound((Player)null, var23, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.75F, 1.0F);
                                  AddonSpeech.speakExact(
-                                    var0, "готово, поставил факел! сразу светлее стало", "радость", 9, (String)null, class_243.method_24953(var23)
+                                    var0, "готово, поставил факел! сразу светлее стало", "радость", 9, (String)null, Vec3.atCenterOf(var23)
                                  );
                                  return true;
                               }
                            }
 
-                           AddonSpeech.speakExact(var0, "у меня в мешке факелов нет! закинь штучку и я освещу", "вопрос", 8, (String)null, var2.method_33571());
+                           AddonSpeech.speakExact(var0, "у меня в мешке факелов нет! закинь штучку и я освещу", "вопрос", 8, (String)null, var2.getEyePosition());
                            return true;
                         } else if (!var5
                            && hasAny(
@@ -872,36 +872,36 @@ public final class BoryaChatCommands {
                            )) {
                            if (!CoreBugFixHooks.canBoryaFight()) {
                               AddonSpeech.speakExact(
-                                 var0, "я пока не умею драться! открой навык «Бой» во вкладке Боря (K)", "испуг", 16, (String)null, var2.method_33571()
+                                 var0, "я пока не умею драться! открой навык «Бой» во вкладке Боря (K)", "испуг", 16, (String)null, var2.getEyePosition()
                               );
                               return true;
                            }
 
-                           List var22 = var1.method_8390(
-                              class_1308.class,
-                              var2.method_5829().method_1009(20.0, 6.0, 20.0),
+                           List var22 = var1.getEntitiesOfClass(
+                              Mob.class,
+                              var2.getBoundingBox().inflate(20.0, 6.0, 20.0),
                               var2x -> {
-                                 if (!var2x.method_5805() || !(var2x instanceof class_1569)) {
+                                 if (!var2x.isAlive() || !(var2x instanceof Enemy)) {
                                     return false;
-                                 } else if (var2x instanceof class_7260) {
+                                 } else if (var2x instanceof Warden) {
                                     return false;
-                                 } else if (var2x instanceof class_1590 || var2x instanceof class_4836) {
-                                    return var2x.method_5968() == var2 || var2x.method_5968() == var0;
-                                 } else if (var2x instanceof class_1560 var4x) {
-                                    return var4x.method_7028() || var4x.method_5968() == var2 || var4x.method_5968() == var0;
+                                 } else if (var2x instanceof ZombifiedPiglin || var2x instanceof Piglin) {
+                                    return var2x.getTarget() == var2 || var2x.getTarget() == var0;
+                                 } else if (var2x instanceof EnderMan var4x) {
+                                    return var4x.isCreepy() || var4x.getTarget() == var2 || var4x.getTarget() == var0;
                                  } else {
-                                    return var2x instanceof class_1628 var3x && var3x.method_5718() >= 0.5F
-                                       ? var3x.method_5968() == var2 || var3x.method_5968() == var0
+                                    return var2x instanceof Spider var3x && var3x.getLightLevelDependentMagicValue() >= 0.5F
+                                       ? var3x.getTarget() == var2 || var3x.getTarget() == var0
                                        : true;
                                  }
                               }
                            );
                            if (!var22.isEmpty()) {
-                              class_1308 var25 = (class_1308)var22.get(0);
-                              double var27 = var25.method_5858(var2);
+                              Mob var25 = (Mob)var22.get(0);
+                              double var27 = var25.distanceToSqr(var2);
 
-                              for (class_1308 var16 : var22) {
-                                 double var17 = var16.method_5858(var2);
+                              for (Mob var16 : var22) {
+                                 double var17 = var16.distanceToSqr(var2);
                                  if (var17 < var27) {
                                     var27 = var17;
                                     var25 = var16;
@@ -911,15 +911,15 @@ public final class BoryaChatCommands {
                               CoreBugFixHooks.cancelAllPhase8Tasks(var0);
                               BoryaBugfixes281Helper.preemptForImmediateOrder(var0);
                               AddonBoryaState.stopOrder(var0);
-                              var0.method_5980(var25);
-                              var0.method_5942().method_6340();
-                              var0.sendTo(var25.method_24515());
-                              AddonSpeech.speakExact(var0, "В АТАКУ!! щас разберусь с ним!", "злой", 11, (String)null, var25.method_33571());
+                              var0.setTarget(var25);
+                              var0.getNavigation().stop();
+                              var0.sendTo(var25.blockPosition());
+                              AddonSpeech.speakExact(var0, "В АТАКУ!! щас разберусь с ним!", "злой", 11, (String)null, var25.getEyePosition());
                            } else {
                               var0.flip("ходить за мной", true);
                               BoryaFollowHelper.onFollowStarted(var0);
                               AddonSpeech.speakExact(
-                                 var0, "врагов рядом пока не вижу, но я начеку и прикрою тебя!", "спокойно", 3, (String)null, var2.method_33571()
+                                 var0, "врагов рядом пока не вижу, но я начеку и прикрою тебя!", "спокойно", 3, (String)null, var2.getEyePosition()
                               );
                            }
 
@@ -932,15 +932,15 @@ public final class BoryaChatCommands {
                            },
                            (String[])null
                         )) {
-                           class_243 var21 = var2.method_33571();
+                           Vec3 var21 = var2.getEyePosition();
                            if (var3.contains("сюда")) {
-                              class_239 var24 = var2.method_5745(12.0, 0.0F, false);
-                              if (var24 instanceof class_3965 var13 && var24.method_17783() == class_240.field_1332) {
-                                 var21 = class_243.method_24953(var13.method_17777());
+                              HitResult var24 = var2.pick(12.0, 0.0F, false);
+                              if (var24 instanceof BlockHitResult var13 && var24.getType() == Type.BLOCK) {
+                                 var21 = Vec3.atCenterOf(var13.getBlockPos());
                               }
                            }
 
-                           var0.method_5988().method_6230(var21.field_1352, var21.field_1351, var21.field_1350, 60.0F, 60.0F);
+                           var0.getLookControl().setLookAt(var21.x, var21.y, var21.z, 60.0F, 60.0F);
                            var0.eyes().разглядывать(var21, 70);
                            AddonSpeech.speakExact(var0, "смотрю во все глаза! что там такое?", "вопрос", 6, (String)null, var21);
                            return true;
@@ -970,32 +970,32 @@ public final class BoryaChatCommands {
                BoryaFollowHelper.onSentHome(var0);
                HomeMemory.Дом var20 = var0.дом().дом();
                if (var20 != null) {
-                  var0.method_5942().method_6340();
-                  var0.sendTo(class_2338.method_49637(var20.x(), var20.низ() + 1, var20.z()));
-                  AddonSpeech.speakExact(var0, "ладно, потопал домой отдыхать!", "спокойно", 9, (String)null, var2.method_33571());
+                  var0.getNavigation().stop();
+                  var0.sendTo(BlockPos.containing(var20.x(), var20.низ() + 1, var20.z()));
+                  AddonSpeech.speakExact(var0, "ладно, потопал домой отдыхать!", "спокойно", 9, (String)null, var2.getEyePosition());
                } else {
-                  AddonSpeech.speakExact(var0, "я бы пошёл домой, но пока не знаю где наш дом!", "вопрос", 8, (String)null, var2.method_33571());
+                  AddonSpeech.speakExact(var0, "я бы пошёл домой, но пока не знаю где наш дом!", "вопрос", 8, (String)null, var2.getEyePosition());
                }
 
                return true;
             }
          } else {
             if (!OpenSkills.шахта()) {
-               AddonSpeech.speakExact(var0, "я ещё боюсь шахт! открой навык Шахта во вкладке Боря (K)", "испуг", 16, (String)null, var2.method_33571());
+               AddonSpeech.speakExact(var0, "я ещё боюсь шахт! открой навык Шахта во вкладке Боря (K)", "испуг", 16, (String)null, var2.getEyePosition());
                return true;
             }
 
             CoreBugFixHooks.cancelAllPhase8Tasks(var0);
             BoryaBugfixes281Helper.preemptForImmediateOrder(var0);
             AddonBoryaState.stopOrder(var0);
-            if (var0.шахта() instanceof MineLockAccessor var12 && var1.method_8311(var0.method_24515().method_10084())) {
+            if (var0.шахта() instanceof MineLockAccessor var12 && var1.canSeeSky(var0.blockPosition().above())) {
                var12.boryaaddon$clearStuckMineLock();
             }
 
             var0.flip("ходить за мной", true);
             BoryaFollowHelper.onFollowStarted(var0);
-            var0.sendTo(var2.method_24515());
-            AddonSpeech.speakExact(var0, "погнали в шахту! кирка наготове, веди!", "радость", 9, (String)null, var2.method_33571());
+            var0.sendTo(var2.blockPosition());
+            AddonSpeech.speakExact(var0, "погнали в шахту! кирка наготове, веди!", "радость", 9, (String)null, var2.getEyePosition());
             return true;
          }
       } else {
@@ -1003,7 +1003,7 @@ public final class BoryaChatCommands {
       }
    }
 
-   private static boolean handlePutAwayOrStash(BoryaEntity var0, class_3218 var1, class_3222 var2, String var3, String[] var4) {
+   private static boolean handlePutAwayOrStash(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, String var3, String[] var4) {
       boolean var5 = var3.contains("сундук")
          || var3.contains("бочк")
          || var3.contains("сложи вещи")
@@ -1016,77 +1016,77 @@ public final class BoryaChatCommands {
       }
 
       if (var5) {
-         class_2338 var14 = AddonBoryaState.findNearestStorageWithSpace(var1, var0.method_24515(), 16);
+         BlockPos var14 = AddonBoryaState.findNearestStorageWithSpace(var1, var0.blockPosition(), 16);
          if (var14 == null) {
-            var14 = AddonBoryaState.findNearestStorageWithSpace(var1, var2.method_24515(), 16);
+            var14 = AddonBoryaState.findNearestStorageWithSpace(var1, var2.blockPosition(), 16);
          }
 
          if (var14 != null) {
-            class_1263 var17 = AddonBoryaState.resolveStorageContainer(var1, var14);
+            Container var17 = AddonBoryaState.resolveStorageContainer(var1, var14);
             if (var17 != null) {
                Predicate var9 = var6 != null
                   ? var6.pred
-                  : var0x -> !var0x.method_7963()
-                     && !var0x.method_57826(class_9334.field_50075)
-                     && !var0x.method_31574(class_1802.field_8810)
-                     && !var0x.method_31574(class_1802.field_8107);
+                  : var0x -> !var0x.isDamageableItem()
+                     && !var0x.has(DataComponents.FOOD)
+                     && !var0x.is(Items.TORCH)
+                     && !var0x.is(Items.ARROW);
                int var10 = 0;
-               class_1799 var11 = AddonBoryaState.of(var0).holdingVisualProp ? class_1799.field_8037 : var0.method_6047();
-               if (!var11.method_7960() && var9.test(var11)) {
-                  class_1799 var12 = AddonBoryaState.insertInto(var17, var11.method_7972());
-                  int var13 = var11.method_7947() - var12.method_7947();
+               ItemStack var11 = AddonBoryaState.of(var0).holdingVisualProp ? ItemStack.EMPTY : var0.getMainHandItem();
+               if (!var11.isEmpty() && var9.test(var11)) {
+                  ItemStack var12 = AddonBoryaState.insertInto(var17, var11.copy());
+                  int var13 = var11.getCount() - var12.getCount();
                   if (var13 > 0) {
                      var10 += var13;
-                     var0.method_6122(class_1268.field_5808, var12);
+                     var0.setItemInHand(InteractionHand.MAIN_HAND, var12);
                   }
                }
 
                var10 += AddonBoryaState.depositMatchingToContainer(var0.bag(), var17, var9, 0);
                if (var10 > 0) {
-                  var17.method_5431();
-                  var1.method_8396((class_1657)null, var14, class_3417.field_14823, class_3419.field_15245, 0.6F, 1.0F);
+                  var17.setChanged();
+                  var1.playSound((Player)null, var14, SoundEvents.CHEST_CLOSE, SoundSource.BLOCKS, 0.6F, 1.0F);
                   String var19 = var6 != null ? var6.ruAcc : "лишние вещи";
                   AddonSpeech.speakExact(
-                     var0, "положил " + var19 + " в сундук, всего " + var10 + "!", "радость", 9, (String)null, class_243.method_24953(var14)
+                     var0, "положил " + var19 + " в сундук, всего " + var10 + "!", "радость", 9, (String)null, Vec3.atCenterOf(var14)
                   );
                } else {
                   String var20 = var6 != null ? var6.ruGen : "лишних вещей";
-                  AddonSpeech.speakExact(var0, "у меня сейчас нет " + var20 + ", чтобы убрать в сундук!", "спокойно", 3, (String)null, var2.method_33571());
+                  AddonSpeech.speakExact(var0, "у меня сейчас нет " + var20 + ", чтобы убрать в сундук!", "спокойно", 3, (String)null, var2.getEyePosition());
                }
 
                return true;
             }
          }
 
-         AddonSpeech.speakExact(var0, "рядом нет сундука со свободным местом!", "вопрос", 8, (String)null, var2.method_33571());
+         AddonSpeech.speakExact(var0, "рядом нет сундука со свободным местом!", "вопрос", 8, (String)null, var2.getEyePosition());
          return true;
       } else {
-         class_1799 var7 = AddonBoryaState.of(var0).holdingVisualProp ? class_1799.field_8037 : var0.method_6047();
+         ItemStack var7 = AddonBoryaState.of(var0).holdingVisualProp ? ItemStack.EMPTY : var0.getMainHandItem();
          if (var6 == null) {
-            if (!var7.method_7960()) {
-               class_1799 var16 = var0.stow(var7.method_7972());
-               var0.method_6122(class_1268.field_5808, var16);
-               AddonSpeech.speakExact(var0, "убрал всё из лап в мешок, руки свободны!", "спокойно", 9, (String)null, var2.method_33571());
+            if (!var7.isEmpty()) {
+               ItemStack var16 = var0.stow(var7.copy());
+               var0.setItemInHand(InteractionHand.MAIN_HAND, var16);
+               AddonSpeech.speakExact(var0, "убрал всё из лап в мешок, руки свободны!", "спокойно", 9, (String)null, var2.getEyePosition());
             } else {
-               AddonSpeech.speakExact(var0, "у меня лапы и так пустые!", "спокойно", 4, (String)null, var2.method_33571());
+               AddonSpeech.speakExact(var0, "у меня лапы и так пустые!", "спокойно", 4, (String)null, var2.getEyePosition());
             }
 
             return true;
          } else {
-            if (!var7.method_7960() && var6.pred.test(var7)) {
-               class_1799 var15 = var0.stow(var7.method_7972());
-               var0.method_6122(class_1268.field_5808, var15);
-               AddonSpeech.speakExact(var0, "понял, убрал " + var6.ruAcc + " в мешок!", "спокойно", 9, (String)null, var2.method_33571());
+            if (!var7.isEmpty() && var6.pred.test(var7)) {
+               ItemStack var15 = var0.stow(var7.copy());
+               var0.setItemInHand(InteractionHand.MAIN_HAND, var15);
+               AddonSpeech.speakExact(var0, "понял, убрал " + var6.ruAcc + " в мешок!", "спокойно", 9, (String)null, var2.getEyePosition());
                return true;
             }
 
-            boolean var8 = !AddonBoryaState.findInBagOrChest(var0, var6.pred, 0).method_7960();
+            boolean var8 = !AddonBoryaState.findInBagOrChest(var0, var6.pred, 0).isEmpty();
             if (var8) {
                AddonSpeech.speakExact(
-                  var0, "я и так не держу " + var6.ruAcc + ", она спокойно лежит в мешке!", "спокойно", 4, (String)null, var2.method_33571()
+                  var0, "я и так не держу " + var6.ruAcc + ", она спокойно лежит в мешке!", "спокойно", 4, (String)null, var2.getEyePosition()
                );
             } else {
-               AddonSpeech.speakExact(var0, "у меня в руках и в мешке нет " + var6.ruGen + "!", "вопрос", 8, (String)null, var2.method_33571());
+               AddonSpeech.speakExact(var0, "у меня в руках и в мешке нет " + var6.ruGen + "!", "вопрос", 8, (String)null, var2.getEyePosition());
             }
 
             return true;
@@ -1094,13 +1094,13 @@ public final class BoryaChatCommands {
       }
    }
 
-   private static boolean handleChestSortCommand(BoryaEntity var0, class_3218 var1, class_3222 var2, String var3) {
+   private static boolean handleChestSortCommand(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, String var3) {
       BoryaBugfixes281Helper.preemptForImmediateOrder(var0);
       BoryaSmartChestHelper.requestSmartStashOrder(var0, var1, var2, true);
       return true;
    }
 
-   private static boolean handleGiveItemCommand(BoryaEntity var0, class_3218 var1, class_3222 var2, String var3, String[] var4) {
+   private static boolean handleGiveItemCommand(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, String var3, String[] var4) {
       boolean var5 = var3.contains("отдай все")
          || var3.contains("отдай всё")
          || var3.contains("весь лут")
@@ -1126,10 +1126,10 @@ public final class BoryaChatCommands {
          }
 
          if (var11.id.equals("food") && !var3.contains("всю") && !var3.contains("все")) {
-            class_1799 var14 = takeFromBag(var0.bag(), var11.pred, 3);
-            if (!var14.method_7960()) {
+            ItemStack var14 = takeFromBag(var0.bag(), var11.pred, 3);
+            if (!var14.isEmpty()) {
                tossToPlayer(var1, var0, var2, var14);
-               AddonSpeech.speakExact(var0, "лови перекус! подкрепись как следует!", "радость", 9, (String)null, var2.method_33571());
+               AddonSpeech.speakExact(var0, "лови перекус! подкрепись как следует!", "радость", 9, (String)null, var2.getEyePosition());
             } else {
                BoryaFoodForageHelper.startFoodForage(var0, var1, var2, false);
             }
@@ -1137,18 +1137,18 @@ public final class BoryaChatCommands {
             return true;
          } else {
             int var12 = 0;
-            class_1799 var15 = AddonBoryaState.of(var0).holdingVisualProp ? class_1799.field_8037 : var0.method_6047();
-            if (!var15.method_7960() && var11.pred.test(var15)) {
-               var12 += var15.method_7947();
-               tossToPlayer(var1, var0, var2, var15.method_7972());
-               var0.method_6122(class_1268.field_5808, class_1799.field_8037);
+            ItemStack var15 = AddonBoryaState.of(var0).holdingVisualProp ? ItemStack.EMPTY : var0.getMainHandItem();
+            if (!var15.isEmpty() && var11.pred.test(var15)) {
+               var12 += var15.getCount();
+               tossToPlayer(var1, var0, var2, var15.copy());
+               var0.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             }
 
             var12 += tossAllMatching(var1, var0, var2, var11.pred);
             if (var12 > 0) {
-               AddonSpeech.speakExact(var0, "держи " + var11.ruAcc + ", всего " + var12 + "!", "радость", 9, (String)null, var2.method_33571());
+               AddonSpeech.speakExact(var0, "держи " + var11.ruAcc + ", всего " + var12 + "!", "радость", 9, (String)null, var2.getEyePosition());
             } else {
-               AddonSpeech.speakExact(var0, "у меня сейчас нет " + var11.ruGen + "!", "вопрос", 8, (String)null, var2.method_33571());
+               AddonSpeech.speakExact(var0, "у меня сейчас нет " + var11.ruGen + "!", "вопрос", 8, (String)null, var2.getEyePosition());
             }
 
             return true;
@@ -1157,10 +1157,10 @@ public final class BoryaChatCommands {
          int var6 = 0;
          AddonBoryaState.Data var7 = AddonBoryaState.of(var0);
          if (var7 != null && !var7.targetedMineCollected.isEmpty()) {
-            for (class_1799 var9 : var7.targetedMineCollected) {
-               if (var9 != null && !var9.method_7960()) {
-                  var6 += var9.method_7947();
-                  tossToPlayer(var1, var0, var2, var9.method_7972());
+            for (ItemStack var9 : var7.targetedMineCollected) {
+               if (var9 != null && !var9.isEmpty()) {
+                  var6 += var9.getCount();
+                  tossToPlayer(var1, var0, var2, var9.copy());
                }
             }
 
@@ -1168,21 +1168,21 @@ public final class BoryaChatCommands {
          }
 
          var6 += tossAllMatching(
-            var1, var0, var2, var0x -> !var0x.method_7963() && !var0x.method_31574(class_1802.field_8107) && !var0x.method_31574(class_1802.field_8810), true
+            var1, var0, var2, var0x -> !var0x.isDamageableItem() && !var0x.is(Items.ARROW) && !var0x.is(Items.TORCH), true
          );
          if (var6 > 0) {
             AddonSpeech.speakExact(
-               var0, "держи всю добычу, всего " + var6 + "! оставил себе только инструменты и факелы", "радость", 9, (String)null, var2.method_33571()
+               var0, "держи всю добычу, всего " + var6 + "! оставил себе только инструменты и факелы", "радость", 9, (String)null, var2.getEyePosition()
             );
          } else {
-            AddonSpeech.speakExact(var0, "в мешке пусто, только мои инструменты!", "вопрос", 8, (String)null, var2.method_33571());
+            AddonSpeech.speakExact(var0, "в мешке пусто, только мои инструменты!", "вопрос", 8, (String)null, var2.getEyePosition());
          }
 
          return true;
       }
    }
 
-   private static boolean handleEquipCommand(BoryaEntity var0, class_3222 var1, String[] var2) {
+   private static boolean handleEquipCommand(BoryaEntity var0, ServerPlayer var1, String[] var2) {
       BoryaChatCommands.ItemFilter var3 = detectItemFilter(var2);
       if (var3 == null) {
          return false;
@@ -1194,29 +1194,29 @@ public final class BoryaChatCommands {
          CoreBugFixHooks.stopActiveTasksSafely(var0);
       }
 
-      class_1799 var5 = var4.holdingVisualProp ? class_1799.field_8037 : var0.method_6047();
-      if (!var5.method_7960() && var3.pred.test(var5)) {
-         AddonSpeech.speakExact(var0, "я и так держу " + var3.ruAcc + " в лапах!", "спокойно", 9, (String)null, var1.method_33571());
+      ItemStack var5 = var4.holdingVisualProp ? ItemStack.EMPTY : var0.getMainHandItem();
+      if (!var5.isEmpty() && var3.pred.test(var5)) {
+         AddonSpeech.speakExact(var0, "я и так держу " + var3.ruAcc + " в лапах!", "спокойно", 9, (String)null, var1.getEyePosition());
          return true;
       }
 
-      class_1263 var6 = var0.bag();
+      Container var6 = var0.bag();
       boolean var7 = false;
 
-      for (int var8 = 0; var8 < var6.method_5439(); var8++) {
-         class_1799 var9 = var6.method_5438(var8);
-         if (!var9.method_7960() && var3.pred.test(var9)) {
+      for (int var8 = 0; var8 < var6.getContainerSize(); var8++) {
+         ItemStack var9 = var6.getItem(var8);
+         if (!var9.isEmpty() && var3.pred.test(var9)) {
             if (CoreBugFixHooks.canBoryaUseToolOrWeapon(var9)) {
-               class_1799 var10 = var5.method_7972();
+               ItemStack var10 = var5.copy();
                var4.holdingVisualProp = false;
-               var0.method_6122(class_1268.field_5808, var9.method_7972());
-               var6.method_5447(var8, class_1799.field_8037);
-               if (!var10.method_7960()) {
+               var0.setItemInHand(InteractionHand.MAIN_HAND, var9.copy());
+               var6.setItem(var8, ItemStack.EMPTY);
+               if (!var10.isEmpty()) {
                   AddonBoryaState.stowOrDrop(var0, var10);
                }
 
-               var6.method_5431();
-               AddonSpeech.speakExact(var0, "достал " + var3.ruAcc + "! готов!", "радость", 9, (String)null, var1.method_33571());
+               var6.setChanged();
+               AddonSpeech.speakExact(var0, "достал " + var3.ruAcc + "! готов!", "радость", 9, (String)null, var1.getEyePosition());
                return true;
             }
 
@@ -1231,38 +1231,38 @@ public final class BoryaChatCommands {
             "вопрос",
             8,
             (String)null,
-            var1.method_33571()
+            var1.getEyePosition()
          );
          return true;
       } else {
-         AddonSpeech.speakExact(var0, "в мешке нет " + var3.ruGen + "!", "вопрос", 8, (String)null, var1.method_33571());
+         AddonSpeech.speakExact(var0, "в мешке нет " + var3.ruGen + "!", "вопрос", 8, (String)null, var1.getEyePosition());
          return true;
       }
    }
 
-   private static boolean handleEatCommand(BoryaEntity var0, class_3218 var1, class_3222 var2) {
+   private static boolean handleEatCommand(BoryaEntity var0, ServerLevel var1, ServerPlayer var2) {
       double var3 = var0.meters().value("сытость");
-      if (var3 >= 9.0 && var0.method_6032() >= var0.method_6063() - 0.5F) {
-         AddonSpeech.speakExact(var0, "спасибо за заботу, но я и так сыт и полон сил!", "радость", 4, (String)null, var2.method_33571());
+      if (var3 >= 9.0 && var0.getHealth() >= var0.getMaxHealth() - 0.5F) {
+         AddonSpeech.speakExact(var0, "спасибо за заботу, но я и так сыт и полон сил!", "радость", 4, (String)null, var2.getEyePosition());
          return true;
       }
 
       if (!CoreBugFixHooks.isAnimatedEating(var0) && !CoreBugFixHooks.isNativeEatTaskActive(var0)) {
-         class_1263 var5 = var0.bag();
+         Container var5 = var0.bag();
          int var6 = -1;
          if (var5 != null) {
-            for (int var7 = 0; var7 < var5.method_5439(); var7++) {
-               class_1799 var8 = var5.method_5438(var7);
-               if (!var8.method_7960() && BoryaCookingHelper.isReadyToEatFood(var8)) {
+            for (int var7 = 0; var7 < var5.getContainerSize(); var7++) {
+               ItemStack var8 = var5.getItem(var7);
+               if (!var8.isEmpty() && BoryaCookingHelper.isReadyToEatFood(var8)) {
                   var6 = var7;
                   break;
                }
             }
 
             if (var6 < 0) {
-               for (int var9 = 0; var9 < var5.method_5439(); var9++) {
-                  class_1799 var10 = var5.method_5438(var9);
-                  if (!var10.method_7960() && FriendshipPerks.isSafeGiftFood(var10)) {
+               for (int var9 = 0; var9 < var5.getContainerSize(); var9++) {
+                  ItemStack var10 = var5.getItem(var9);
+                  if (!var10.isEmpty() && FriendshipPerks.isSafeGiftFood(var10)) {
                      var6 = var9;
                      break;
                   }
@@ -1271,21 +1271,21 @@ public final class BoryaChatCommands {
          }
 
          if (var6 >= 0) {
-            CoreBugFixHooks.startAnimatedEat(var0, var1, var6, false, "ням-ням! вкусно, спасибо что напомнил!", var2.method_33571());
+            CoreBugFixHooks.startAnimatedEat(var0, var1, var6, false, "ням-ням! вкусно, спасибо что напомнил!", var2.getEyePosition());
          } else {
-            AddonSpeech.speakExact(var0, "с радостью бы перекусил, но еды в мешке нет!", "ворчит", 12, (String)null, var2.method_33571());
+            AddonSpeech.speakExact(var0, "с радостью бы перекусил, но еды в мешке нет!", "ворчит", 12, (String)null, var2.getEyePosition());
          }
 
          return true;
       } else {
-         AddonSpeech.speakExact(var0, "я уже жую, секундочку!", "радость", 4, (String)null, var2.method_33571());
+         AddonSpeech.speakExact(var0, "я уже жую, секундочку!", "радость", 4, (String)null, var2.getEyePosition());
          return true;
       }
    }
 
-   private static boolean startSoloMineTrip(BoryaEntity var0, class_3218 var1, class_3222 var2, String var3) {
-      if (!class_1937.field_25179.equals(var1.method_27983())) {
-         AddonSpeech.speakExact(var0, "в этом измерении обычную шахту не выкопать — давай в обычном мире!", "вопрос", 8, (String)null, var2.method_33571());
+   private static boolean startSoloMineTrip(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, String var3) {
+      if (!Level.OVERWORLD.equals(var1.dimension())) {
+         AddonSpeech.speakExact(var0, "в этом измерении обычную шахту не выкопать — давай в обычном мире!", "вопрос", 8, (String)null, var2.getEyePosition());
          return true;
       }
 
@@ -1293,7 +1293,7 @@ public final class BoryaChatCommands {
          String var7 = var3 != null
             ? "рядом на поверхности нет " + var3 + ", а в шахту я ещё боюсь — открой навык Шахта во вкладке Боря (K)!"
             : "я ещё боюсь шахт! открой навык Шахта во вкладке Боря (K)";
-         AddonSpeech.speakExact(var0, var7, "испуг", 16, (String)null, var2.method_33571());
+         AddonSpeech.speakExact(var0, var7, "испуг", 16, (String)null, var2.getEyePosition());
          return true;
       }
 
@@ -1309,30 +1309,30 @@ public final class BoryaChatCommands {
             "радость",
             9,
             (String)null,
-            var2.method_33571()
+            var2.getEyePosition()
          );
          return true;
       }
 
       if (!var0.естьКирка()) {
-         AddonSpeech.speakExact(var0, "у меня сейчас нет кирки! дай кирку и я сразу сгоняю в шахту!", "вопрос", 8, (String)null, var2.method_33571());
+         AddonSpeech.speakExact(var0, "у меня сейчас нет кирки! дай кирку и я сразу сгоняю в шахту!", "вопрос", 8, (String)null, var2.getEyePosition());
          return true;
       }
 
       if (var0.свояШахта() != null && var0.свояШахта().вПоходе()) {
-         AddonSpeech.speakExact(var0, "я уже в походе за рудой в шахте! скоро вернусь с добычей!", "радость", 9, (String)null, var2.method_33571());
+         AddonSpeech.speakExact(var0, "я уже в походе за рудой в шахте! скоро вернусь с добычей!", "радость", 9, (String)null, var2.getEyePosition());
          return true;
       }
 
-      if (var0.method_6032() <= var0.method_6063() / 2.0F) {
-         AddonSpeech.speakExact(var0, "я сейчас ранен, в шахту опасно! дай перекусить и подлечиться!", "грусть", 14, (String)null, var2.method_33571());
+      if (var0.getHealth() <= var0.getMaxHealth() / 2.0F) {
+         AddonSpeech.speakExact(var0, "я сейчас ранен, в шахту опасно! дай перекусить и подлечиться!", "грусть", 14, (String)null, var2.getEyePosition());
          return true;
       }
 
       if (!Tiredness.устал(var0) && !Tiredness.отдыхает(var0)) {
          if (var0.meters().value("сытость") < 3.0 && !BoryaCookingHelper.hasReadyFoodInBag(var0)) {
             AddonSpeech.speakExact(
-               var0, "я голодный и еды с собой нет — дай перекусить, и сразу пойду в шахту!", "вопрос", 8, (String)null, var2.method_33571()
+               var0, "я голодный и еды с собой нет — дай перекусить, и сразу пойду в шахту!", "вопрос", 8, (String)null, var2.getEyePosition()
             );
             return true;
          }
@@ -1341,12 +1341,12 @@ public final class BoryaChatCommands {
          AddonBoryaState.stopOrder(var0);
          BoryaFollowHelper.onSentHome(var0);
          BoryaFollowHelper.onClearedStayMode(var0);
-         if (var0.method_5765()) {
-            var0.method_5848();
+         if (var0.isPassenger()) {
+            var0.stopRiding();
          }
 
          if (var0.шахта() instanceof MineLockAccessor var5
-            && (var1.method_8311(var0.method_24515().method_10084()) || var0.method_23318() >= var1.method_8615() - 10)) {
+            && (var1.canSeeSky(var0.blockPosition().above()) || var0.getY() >= var1.getSeaLevel() - 10)) {
             var5.boryaaddon$clearStuckMineLock();
          }
 
@@ -1358,16 +1358,16 @@ public final class BoryaChatCommands {
          var0.flip("ходить за мной", false);
          if (Wood.дождь(var1, var0)) {
             if (var0.свояШахта() != null) {
-               var0.свояШахта().послеДождя(var2.method_5667(), var1.method_8510());
+               var0.свояШахта().послеДождя(var2.getUUID(), var1.getGameTime());
             }
 
             AddonSpeech.speakExact(
-               var0, "сейчас дождь льёт — подожду под крышей и сразу пойду в шахту, как закончится!", "спокойно", 4, (String)null, var2.method_33571()
+               var0, "сейчас дождь льёт — подожду под крышей и сразу пойду в шахту, как закончится!", "спокойно", 4, (String)null, var2.getEyePosition()
             );
             return true;
          } else {
             BoryaBugfixes281Helper.preemptForImmediateOrder(var0);
-            Wheel.вШахтуПойти(var0, var2.method_5667(), var1.method_8510());
+            Wheel.вШахтуПойти(var0, var2.getUUID(), var1.getGameTime());
             boolean var8 = var0.свояШахта() != null && var0.свояШахта().поход() != null;
             if (var8) {
                BoryaSmartMineHelper.watchSoloMineStart(var0, var1, var2, var3);
@@ -1377,16 +1377,16 @@ public final class BoryaChatCommands {
                List var6 = TargetedMineLogic.findSafeResourceBlocks(
                   var1,
                   var0,
-                  var0.method_24515(),
+                  var0.blockPosition(),
                   24,
-                  var0x -> var0x.method_26164(class_3481.field_29193)
-                     || var0x.method_26164(class_3481.field_28988)
-                     || var0x.method_26164(class_3481.field_29195)
-                     || var0x.method_26164(class_3481.field_23062)
-                     || var0x.method_26164(class_3481.field_28989)
-                     || var0x.method_26164(class_3481.field_28990)
-                     || var0x.method_26164(class_3481.field_28991)
-                     || var0x.method_26164(class_3481.field_29194),
+                  var0x -> var0x.is(BlockTags.COAL_ORES)
+                     || var0x.is(BlockTags.IRON_ORES)
+                     || var0x.is(BlockTags.COPPER_ORES)
+                     || var0x.is(BlockTags.GOLD_ORES)
+                     || var0x.is(BlockTags.DIAMOND_ORES)
+                     || var0x.is(BlockTags.REDSTONE_ORES)
+                     || var0x.is(BlockTags.LAPIS_ORES)
+                     || var0x.is(BlockTags.EMERALD_ORES),
                   12,
                   false
                );
@@ -1394,9 +1394,9 @@ public final class BoryaChatCommands {
                   var6 = TargetedMineLogic.findSafeResourceBlocks(
                      var1,
                      var0,
-                     var0.method_24515(),
+                     var0.blockPosition(),
                      16,
-                     var0x -> var0x.method_27852(class_2246.field_10340) || var0x.method_27852(class_2246.field_28888),
+                     var0x -> var0x.is(Blocks.STONE) || var0x.is(Blocks.DEEPSLATE),
                      8,
                      false
                   );
@@ -1411,35 +1411,35 @@ public final class BoryaChatCommands {
             String var9 = var3 != null
                ? "рядом " + var3 + " не видно, но я сгоняю в шахту и накопаю! кирка наготове!"
                : "понял, сбегаю в шахту за рудой! кирка наготове, скоро вернусь с добычей!";
-            AddonSpeech.speakExact(var0, var9, "радость", 9, (String)null, var2.method_33571());
+            AddonSpeech.speakExact(var0, var9, "радость", 9, (String)null, var2.getEyePosition());
             return true;
          }
       } else {
          AddonSpeech.speakExact(
-            var0, "я сейчас слишком устал, дай немного передохнуть или поспать — и сразу схожу в шахту!", "грусть", 14, (String)null, var2.method_33571()
+            var0, "я сейчас слишком устал, дай немного передохнуть или поспать — и сразу схожу в шахту!", "грусть", 14, (String)null, var2.getEyePosition()
          );
          return true;
       }
    }
 
-   private static boolean handleTargetedMineCommand(BoryaEntity var0, class_3218 var1, class_3222 var2, String var3, String[] var4) {
+   private static boolean handleTargetedMineCommand(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, String var3, String[] var4) {
       boolean var5 = var3.contains("себе") || var3.contains("в мешок");
       boolean var6 = !var5;
       int var7 = parseRequestedCount(var4);
       if (var3.contains("над собой") || var3.contains("потолок") || var3.contains("сверху")) {
-         class_2338 var27 = var0.method_24515().method_10086(2);
-         if (var1.method_8320(var27).method_26215()) {
-            var27 = var2.method_24515().method_10086(2);
+         BlockPos var27 = var0.blockPosition().above(2);
+         if (var1.getBlockState(var27).isAir()) {
+            var27 = var2.blockPosition().above(2);
          }
 
-         if (var1.method_8320(var27).method_26215() || !(var1.method_8320(var27).method_26214(var1, var27) >= 0.0F)) {
-            AddonSpeech.speakExact(var0, "над головой пусто, ломать нечего!", "вопрос", 8, (String)null, var2.method_33571());
+         if (var1.getBlockState(var27).isAir() || !(var1.getBlockState(var27).getDestroySpeed(var1, var27) >= 0.0F)) {
+            AddonSpeech.speakExact(var0, "над головой пусто, ломать нечего!", "вопрос", 8, (String)null, var2.getEyePosition());
             return true;
          } else if (TargetedMineLogic.isProtectedHouseBlock(var1, var0, var27, true)) {
-            AddonSpeech.speakExact(var0, "не буду ломать наш дом или крышу!", "ворчит", 13, (String)null, var2.method_33571());
+            AddonSpeech.speakExact(var0, "не буду ломать наш дом или крышу!", "ворчит", 13, (String)null, var2.getEyePosition());
             return true;
          } else {
-            startTargetMine(var0, List.of(var27.method_10062()), "блок сверху", var2, var6);
+            startTargetMine(var0, List.of(var27.immutable()), "блок сверху", var2, var6);
             return true;
          }
       } else if (!var3.contains("под собой") && !var3.contains("снизу") && !var3.contains("копай вниз")) {
@@ -1448,69 +1448,69 @@ public final class BoryaChatCommands {
          boolean var10 = false;
          if (containsStem(var4, "угля", "углём", "углем", "угол")) {
             var26 = "уголь";
-            var9 = var0x -> var0x.method_26164(class_3481.field_29193);
+            var9 = var0x -> var0x.is(BlockTags.COAL_ORES);
          } else if (containsStem(var4, "желез")) {
             var26 = "железо";
-            var9 = var0x -> var0x.method_26164(class_3481.field_28988);
+            var9 = var0x -> var0x.is(BlockTags.IRON_ORES);
          } else if (containsStem(var4, "медь", "меди", "медью", "медн")) {
             var26 = "медь";
-            var9 = var0x -> var0x.method_26164(class_3481.field_29195);
+            var9 = var0x -> var0x.is(BlockTags.COPPER_ORES);
          } else if (containsStem(var4, "золот")) {
             var26 = "золото";
-            var9 = var0x -> var0x.method_26164(class_3481.field_23062);
+            var9 = var0x -> var0x.is(BlockTags.GOLD_ORES);
          } else if (containsStem(var4, "алмаз")) {
             var26 = "алмазы";
-            var9 = var0x -> var0x.method_26164(class_3481.field_28989);
+            var9 = var0x -> var0x.is(BlockTags.DIAMOND_ORES);
          } else if (containsStem(var4, "изумруд")) {
             var26 = "изумруды";
-            var9 = var0x -> var0x.method_26164(class_3481.field_29194);
+            var9 = var0x -> var0x.is(BlockTags.EMERALD_ORES);
          } else if (!containsStem(var4, "редстоун") && !var3.contains("красную руду") && !var3.contains("красной руды") && !var3.contains("красная руда")) {
             if (containsStem(var4, "лазурит")) {
                var26 = "лазурит";
-               var9 = var0x -> var0x.method_26164(class_3481.field_28991);
+               var9 = var0x -> var0x.is(BlockTags.LAPIS_ORES);
             } else if (containsStem(var4, "кварц")) {
                var26 = "кварц";
-               var9 = var0x -> var0x.method_27852(class_2246.field_10213);
+               var9 = var0x -> var0x.is(Blocks.NETHER_QUARTZ_ORE);
             } else if (containsStem(var4, "обломк", "незерит")) {
                var26 = "древние обломки";
-               var9 = var0x -> var0x.method_27852(class_2246.field_22109);
+               var9 = var0x -> var0x.is(Blocks.ANCIENT_DEBRIS);
             } else if (containsStem(var4, "обсидиан")) {
                var26 = "обсидиан";
-               var9 = var0x -> var0x.method_27852(class_2246.field_10540);
+               var9 = var0x -> var0x.is(Blocks.OBSIDIAN);
             } else if (containsStem(var4, "дерев", "брев", "дров", "дуб", "берез", "елк", "елов", "сосн", "акац", "вишн", "ствол", "леса", "лесу")) {
                var26 = "дерево";
-               var9 = var0x -> var0x.method_26164(class_3481.field_15475);
+               var9 = var0x -> var0x.is(BlockTags.LOGS);
                var10 = true;
             } else if (containsStem(var4, "камен", "камн", "булыж", "сланец")) {
                var26 = "камень";
-               var9 = var0x -> var0x.method_27852(class_2246.field_10340)
-                  || var0x.method_27852(class_2246.field_10445)
-                  || var0x.method_27852(class_2246.field_28888)
-                  || var0x.method_27852(class_2246.field_29031);
+               var9 = var0x -> var0x.is(Blocks.STONE)
+                  || var0x.is(Blocks.COBBLESTONE)
+                  || var0x.is(Blocks.DEEPSLATE)
+                  || var0x.is(Blocks.COBBLED_DEEPSLATE);
             } else if (containsStem(var4, "песк", "песок", "песоч", "sand")) {
                var26 = "песок";
-               var9 = var0x -> var0x.method_27852(class_2246.field_10102) || var0x.method_27852(class_2246.field_10534);
+               var9 = var0x -> var0x.is(Blocks.SAND) || var0x.is(Blocks.RED_SAND);
             } else if (containsStem(var4, "грави", "gravel")) {
                var26 = "гравий";
-               var9 = var0x -> var0x.method_27852(class_2246.field_10255);
+               var9 = var0x -> var0x.is(Blocks.GRAVEL);
             } else if (containsStem(var4, "глин", "clay")) {
                var26 = "глину";
-               var9 = var0x -> var0x.method_27852(class_2246.field_10460);
+               var9 = var0x -> var0x.is(Blocks.CLAY);
             } else if (containsStem(var4, "снег", "снеж", "snow")) {
                var26 = "снег";
-               var9 = var0x -> var0x.method_27852(class_2246.field_10491) || var0x.method_27852(class_2246.field_10477);
+               var9 = var0x -> var0x.is(Blocks.SNOW_BLOCK) || var0x.is(Blocks.SNOW);
             } else if (containsStem(var4, "земл", "дерн", "dirt")) {
                var26 = "землю";
-               var9 = var0x -> var0x.method_27852(class_2246.field_10566)
-                  || var0x.method_27852(class_2246.field_10219)
-                  || var0x.method_27852(class_2246.field_10253);
+               var9 = var0x -> var0x.is(Blocks.DIRT)
+                  || var0x.is(Blocks.GRASS_BLOCK)
+                  || var0x.is(Blocks.COARSE_DIRT);
             } else if (containsStem(var4, "руда", "руду", "руды", "рудой", "руде")) {
                var26 = "руду";
                var9 = TargetedMineLogic::isAnyOre;
             }
          } else {
             var26 = "редстоун";
-            var9 = var0x -> var0x.method_26164(class_3481.field_28990);
+            var9 = var0x -> var0x.is(BlockTags.REDSTONE_ORES);
          }
 
          boolean var11 = var3.contains("это")
@@ -1520,13 +1520,13 @@ public final class BoryaChatCommands {
             || var3.contains("блок")
             || var3.contains("тут")
             || var3.contains("сюда");
-         class_2338 var12 = null;
-         class_239 var13 = var2.method_5745(16.0, 0.0F, false);
-         if (var13 instanceof class_3965 var14 && var13.method_17783() == class_240.field_1332) {
-            class_2338 var15 = var14.method_17777();
-            class_2680 var16 = var1.method_8320(var15);
-            if (!var16.method_26215() && var16.method_26214(var1, var15) >= 0.0F) {
-               var12 = var15.method_10062();
+         BlockPos var12 = null;
+         HitResult var13 = var2.pick(16.0, 0.0F, false);
+         if (var13 instanceof BlockHitResult var14 && var13.getType() == Type.BLOCK) {
+            BlockPos var15 = var14.getBlockPos();
+            BlockState var16 = var1.getBlockState(var15);
+            if (!var16.isAir() && var16.getDestroySpeed(var1, var15) >= 0.0F) {
+               var12 = var15.immutable();
             }
          }
 
@@ -1536,22 +1536,22 @@ public final class BoryaChatCommands {
             List var29;
             if (var9 == null) {
                if (var12 == null) {
-                  AddonSpeech.speakExact(var0, "наведи прицел на блок, который нужно сломать!", "вопрос", 8, (String)null, var2.method_33571());
+                  AddonSpeech.speakExact(var0, "наведи прицел на блок, который нужно сломать!", "вопрос", 8, (String)null, var2.getEyePosition());
                   return true;
                }
 
                if (TargetedMineLogic.isProtectedHouseBlock(var1, var0, var12, true)) {
-                  AddonSpeech.speakExact(var0, "не буду ломать наш дом, печки или сундуки! это же наши вещи!", "ворчит", 13, "SHOCK_BACK", var2.method_33571());
+                  AddonSpeech.speakExact(var0, "не буду ломать наш дом, печки или сундуки! это же наши вещи!", "ворчит", 13, "SHOCK_BACK", var2.getEyePosition());
                   return true;
                }
 
-               class_2680 var30 = var1.method_8320(var12);
+               BlockState var30 = var1.getBlockState(var12);
                if (TargetedMineLogic.isAnyOre(var30)) {
                   if (!CoreBugFixHooks.canBoryaMineOre()) {
                      String var33 = !OpenSkills.шахта()
                         ? "я ещё не умею добывать руду — открой навык «Шахта» во вкладке Боря (K)!"
                         : "я ещё не научился работать киркой — сходим вместе в шахту!";
-                     AddonSpeech.speakExact(var0, var33, "вопрос", 8, (String)null, var2.method_33571());
+                     AddonSpeech.speakExact(var0, var33, "вопрос", 8, (String)null, var2.getEyePosition());
                      return true;
                   }
 
@@ -1559,7 +1559,7 @@ public final class BoryaChatCommands {
                   var29 = TargetedMineLogic.expandSafeVein(
                      var1,
                      var12,
-                     var3x -> var1.method_8320(var3x).method_27852(var30.method_26204()) && !TargetedMineLogic.isProtectedHouseBlock(var1, var0, var3x, false),
+                     var3x -> var1.getBlockState(var3x).is(var30.getBlock()) && !TargetedMineLogic.isProtectedHouseBlock(var1, var0, var3x, false),
                      var17
                   );
                   var26 = "указанную руду";
@@ -1587,7 +1587,7 @@ public final class BoryaChatCommands {
                   String var37 = !OpenSkills.шахта()
                      ? "я ещё не умею добывать руду — открой навык «Шахта» во вкладке Боря (K)!"
                      : "я ещё не научился работать киркой — сходим вместе в шахту!";
-                  AddonSpeech.speakExact(var0, var37, "вопрос", 8, (String)null, var2.method_33571());
+                  AddonSpeech.speakExact(var0, var37, "вопрос", 8, (String)null, var2.getEyePosition());
                   return true;
                }
 
@@ -1600,7 +1600,7 @@ public final class BoryaChatCommands {
                int var35 = var7 > 0 ? var7 : (var10 ? 12 : (var19 ? 12 : 14));
                boolean var18;
                if (var12 != null
-                  && var9.test(var1.method_8320(var12))
+                  && var9.test(var1.getBlockState(var12))
                   && (var10 ? TargetedMineLogic.isNaturalTreeLog(var1, var0, var12) : !TargetedMineLogic.isProtectedHouseBlock(var1, var0, var12, false))) {
                   var18 = true;
                } else {
@@ -1612,13 +1612,13 @@ public final class BoryaChatCommands {
                if (var19) {
                   Predicate var21 = var10
                      ? var2x -> TargetedMineLogic.isNaturalTreeLog(var1, var0, var2x)
-                     : var3x -> var20.test(var1.method_8320(var3x)) && !TargetedMineLogic.isProtectedHouseBlock(var1, var0, var3x, false);
+                     : var3x -> var20.test(var1.getBlockState(var3x)) && !TargetedMineLogic.isProtectedHouseBlock(var1, var0, var3x, false);
                   var29 = TargetedMineLogic.expandSafeVein(var1, var12, var21, var35);
                   if (var29.size() < var35) {
                      List var22 = TargetedMineLogic.findSafeResourceBlocks(var1, var0, var12, var10 ? 32 : 20, var9, var35, var10);
                      LinkedHashSet var23 = new LinkedHashSet(var29);
 
-                     for (class_2338 var25 : var22) {
+                     for (BlockPos var25 : var22) {
                         if (var23.size() >= var35) {
                            break;
                         }
@@ -1637,9 +1637,9 @@ public final class BoryaChatCommands {
                         && !"землю".equals(var26)
                      ? 28
                      : 36;
-                  var29 = TargetedMineLogic.findSafeResourceBlocks(var1, var0, var2.method_24515(), var39, var9, var35, var10);
+                  var29 = TargetedMineLogic.findSafeResourceBlocks(var1, var0, var2.blockPosition(), var39, var9, var35, var10);
                   if (var29.isEmpty()) {
-                     var29 = TargetedMineLogic.findSafeResourceBlocks(var1, var0, var0.method_24515(), var39, var9, var35, var10);
+                     var29 = TargetedMineLogic.findSafeResourceBlocks(var1, var0, var0.blockPosition(), var39, var9, var35, var10);
                   }
                }
             }
@@ -1666,7 +1666,7 @@ public final class BoryaChatCommands {
                   String var36 = var10
                      ? "не вижу рядом живых деревьев поблизости, дом ломать не стану! выйдем на улицу или покажи дерево"
                      : "не вижу рядом " + (var26 != null ? var26 : "этот блок") + "! покажи поближе";
-                  AddonSpeech.speakExact(var0, var36, "вопрос", 8, (String)null, var2.method_33571());
+                  AddonSpeech.speakExact(var0, var36, "вопрос", 8, (String)null, var2.getEyePosition());
                   return true;
                } else {
                   return startSoloMineTrip(var0, var1, var2, var26);
@@ -1683,20 +1683,20 @@ public final class BoryaChatCommands {
                "вопрос",
                8,
                (String)null,
-               var2.method_33571()
+               var2.getEyePosition()
             );
             return true;
          }
       } else {
-         class_2338 var8 = var0.method_24515().method_10074();
-         if (var1.method_8320(var8).method_26215() || !(var1.method_8320(var8).method_26214(var1, var8) >= 0.0F)) {
-            AddonSpeech.speakExact(var0, "под ногами и так ничего ломать нельзя!", "вопрос", 8, (String)null, var2.method_33571());
+         BlockPos var8 = var0.blockPosition().below();
+         if (var1.getBlockState(var8).isAir() || !(var1.getBlockState(var8).getDestroySpeed(var1, var8) >= 0.0F)) {
+            AddonSpeech.speakExact(var0, "под ногами и так ничего ломать нельзя!", "вопрос", 8, (String)null, var2.getEyePosition());
             return true;
          } else if (TargetedMineLogic.isProtectedHouseBlock(var1, var0, var8, true)) {
-            AddonSpeech.speakExact(var0, "не буду ломать пол в нашем доме!", "ворчит", 13, (String)null, var2.method_33571());
+            AddonSpeech.speakExact(var0, "не буду ломать пол в нашем доме!", "ворчит", 13, (String)null, var2.getEyePosition());
             return true;
          } else {
-            startTargetMine(var0, List.of(var8.method_10062()), "блок под собой", var2, var6);
+            startTargetMine(var0, List.of(var8.immutable()), "блок под собой", var2, var6);
             return true;
          }
       }
@@ -1733,7 +1733,7 @@ public final class BoryaChatCommands {
       return var0[CMD_RNG.nextInt(var0.length)];
    }
 
-   private static void speakCommandReply(BoryaEntity var0, class_3218 var1, String var2, String var3, String var4, int var5, class_243 var6) {
+   private static void speakCommandReply(BoryaEntity var0, ServerLevel var1, String var2, String var3, String var4, int var5, Vec3 var6) {
       if (var0 != null && var2 != null) {
          BoryaReactionAnimHelper.playEyeTrickSilent(var0, var5 > 0 ? var5 : 9, 2.5F);
          AddonSpeech.speakExact(var0, var2, var4, var5, (String)null, var6);
@@ -1758,7 +1758,7 @@ public final class BoryaChatCommands {
       }
    }
 
-   private static void startTargetMine(BoryaEntity var0, List<class_2338> var1, String var2, class_3222 var3, boolean var4) {
+   private static void startTargetMine(BoryaEntity var0, List<BlockPos> var1, String var2, ServerPlayer var3, boolean var4) {
       boolean var5 = BoryaFollowHelper.isFollowingPlayer(var0);
 
       try {
@@ -1781,9 +1781,9 @@ public final class BoryaChatCommands {
       TargetedMineLogic.rememberFollowBeforeMine(var0, var5);
       AddonBoryaState.Data var6 = AddonBoryaState.of(var0);
       if (!var6.targetedMineCollected.isEmpty()) {
-         for (class_1799 var8 : var6.targetedMineCollected) {
-            if (var8 != null && !var8.method_7960()) {
-               AddonBoryaState.stowOrDrop(var0, var8.method_7972());
+         for (ItemStack var8 : var6.targetedMineCollected) {
+            if (var8 != null && !var8.isEmpty()) {
+               AddonBoryaState.stowOrDrop(var0, var8.copy());
             }
          }
 
@@ -1793,7 +1793,7 @@ public final class BoryaChatCommands {
       var6.targetedMineQueue.clear();
       var6.targetedMineQueue.addAll(var1);
       var6.targetedMineLabel = var2;
-      var6.targetedMineDeliverTo = var4 ? var3.method_5667() : null;
+      var6.targetedMineDeliverTo = var4 ? var3.getUUID() : null;
       AddonBoryaState.startOrder(var0, AddonBoryaState.Order.MINE_TARGET, Math.max(3200L, var1.size() * 220L));
       String var14 = var4 ? " и сразу принесу тебе!" : "!";
       String var9;
@@ -1844,8 +1844,8 @@ public final class BoryaChatCommands {
          var9 = "Ладно, выкопаю " + var2 + ", я ж все равно твой друг!";
       }
 
-      class_3218 var10 = var0.method_37908() instanceof class_3218 var11 ? var11 : null;
-      speakCommandReply(var0, var10, var15, var9, "радость", 9, class_243.method_24953((class_2382)var1.get(0)));
+      ServerLevel var10 = var0.level() instanceof ServerLevel var11 ? var11 : null;
+      speakCommandReply(var0, var10, var15, var9, "радость", 9, Vec3.atCenterOf((Vec3i)var1.get(0)));
    }
 
    private static BoryaChatCommands.ItemFilter detectItemFilter(String[] var0) {
@@ -1855,112 +1855,112 @@ public final class BoryaChatCommands {
       } else if (BoryaTaczCompatHelper.isTaczLoaded() && containsStem(var0, "патрон", "боеприп")) {
          return new BoryaChatCommands.ItemFilter("ammo", "патроны", "патронов", BoryaTaczCompatHelper::isAmmoItem);
       } else if (containsStem(var0, "удочк")) {
-         return new BoryaChatCommands.ItemFilter("rod", "удочку", "удочки", var0x -> var0x.method_7909() instanceof class_1787);
+         return new BoryaChatCommands.ItemFilter("rod", "удочку", "удочки", var0x -> var0x.getItem() instanceof FishingRodItem);
       } else if (containsStem(var0, "кирк")) {
-         return new BoryaChatCommands.ItemFilter("pick", "кирку", "кирки", var0x -> var0x.method_7909() instanceof class_1810);
+         return new BoryaChatCommands.ItemFilter("pick", "кирку", "кирки", var0x -> var0x.getItem() instanceof PickaxeItem);
       } else if (containsStem(var0, "меч")) {
-         return new BoryaChatCommands.ItemFilter("sword", "меч", "меча", var0x -> var0x.method_7909() instanceof class_1829);
+         return new BoryaChatCommands.ItemFilter("sword", "меч", "меча", var0x -> var0x.getItem() instanceof SwordItem);
       } else if (containsStem(var0, "топор")) {
-         return new BoryaChatCommands.ItemFilter("axe", "топор", "топора", var0x -> var0x.method_7909() instanceof class_1743);
+         return new BoryaChatCommands.ItemFilter("axe", "топор", "топора", var0x -> var0x.getItem() instanceof AxeItem);
       } else if (containsStem(var0, "лопат")) {
-         return new BoryaChatCommands.ItemFilter("shovel", "лопату", "лопаты", var0x -> var0x.method_7909() instanceof class_1821);
+         return new BoryaChatCommands.ItemFilter("shovel", "лопату", "лопаты", var0x -> var0x.getItem() instanceof ShovelItem);
       } else if (containsStem(var0, "мотыг")) {
-         return new BoryaChatCommands.ItemFilter("hoe", "мотыгу", "мотыги", var0x -> var0x.method_7909() instanceof class_1794);
+         return new BoryaChatCommands.ItemFilter("hoe", "мотыгу", "мотыги", var0x -> var0x.getItem() instanceof HoeItem);
       } else if (containsStem(var0, "ножниц")) {
-         return new BoryaChatCommands.ItemFilter("shears", "ножницы", "ножниц", var0x -> var0x.method_7909() instanceof class_1820);
+         return new BoryaChatCommands.ItemFilter("shears", "ножницы", "ножниц", var0x -> var0x.getItem() instanceof ShearsItem);
       } else if (containsStem(var0, "лук")) {
-         return new BoryaChatCommands.ItemFilter("bow", "лук", "лука", var0x -> var0x.method_7909() instanceof class_1753);
+         return new BoryaChatCommands.ItemFilter("bow", "лук", "лука", var0x -> var0x.getItem() instanceof BowItem);
       } else if (containsStem(var0, "щит")) {
-         return new BoryaChatCommands.ItemFilter("shield", "щит", "щита", var0x -> var0x.method_7909() instanceof class_1819);
+         return new BoryaChatCommands.ItemFilter("shield", "щит", "щита", var0x -> var0x.getItem() instanceof ShieldItem);
       } else if (containsStem(var0, "факел")) {
-         return new BoryaChatCommands.ItemFilter("torch", "факелы", "факелов", var0x -> var0x.method_31574(class_1802.field_8810));
+         return new BoryaChatCommands.ItemFilter("torch", "факелы", "факелов", var0x -> var0x.is(Items.TORCH));
       } else if (containsStem(var0, "стрел")) {
-         return new BoryaChatCommands.ItemFilter("arrow", "стрелы", "стрел", var0x -> var0x.method_31573(class_3489.field_18317));
+         return new BoryaChatCommands.ItemFilter("arrow", "стрелы", "стрел", var0x -> var0x.is(ItemTags.ARROWS));
       } else if (containsStem(var0, "рыба", "рыбу", "рыбы", "рыбк", "улов", "лосос", "треск")) {
          return new BoryaChatCommands.ItemFilter(
             "fish",
             "рыбу",
             "рыбы",
-            var0x -> var0x.method_31574(class_1802.field_8429)
-               || var0x.method_31574(class_1802.field_8373)
-               || var0x.method_31574(class_1802.field_8209)
-               || var0x.method_31574(class_1802.field_8509)
-               || var0x.method_31574(class_1802.field_8846)
-               || var0x.method_31574(class_1802.field_8323)
+            var0x -> var0x.is(Items.COD)
+               || var0x.is(Items.COOKED_COD)
+               || var0x.is(Items.SALMON)
+               || var0x.is(Items.COOKED_SALMON)
+               || var0x.is(Items.TROPICAL_FISH)
+               || var0x.is(Items.PUFFERFISH)
          );
       } else if (containsStem(var0, "угля", "углём", "углем", "угол")) {
          return new BoryaChatCommands.ItemFilter(
-            "coal", "уголь", "угля", var0x -> var0x.method_31574(class_1802.field_8713) || var0x.method_31574(class_1802.field_8665)
+            "coal", "уголь", "угля", var0x -> var0x.is(Items.COAL) || var0x.is(Items.CHARCOAL)
          );
       } else if (containsStem(var0, "желез")) {
          return new BoryaChatCommands.ItemFilter(
-            "iron", "железо", "железа", var0x -> var0x.method_31574(class_1802.field_33400) || var0x.method_31574(class_1802.field_8620)
+            "iron", "железо", "железа", var0x -> var0x.is(Items.RAW_IRON) || var0x.is(Items.IRON_INGOT)
          );
       } else if (containsStem(var0, "золот")) {
          return new BoryaChatCommands.ItemFilter(
-            "gold", "золото", "золота", var0x -> var0x.method_31574(class_1802.field_33402) || var0x.method_31574(class_1802.field_8695)
+            "gold", "золото", "золота", var0x -> var0x.is(Items.RAW_GOLD) || var0x.is(Items.GOLD_INGOT)
          );
       } else if (containsStem(var0, "медь", "меди", "медью", "медн")) {
          return new BoryaChatCommands.ItemFilter(
-            "copper", "медь", "меди", var0x -> var0x.method_31574(class_1802.field_33401) || var0x.method_31574(class_1802.field_27022)
+            "copper", "медь", "меди", var0x -> var0x.is(Items.RAW_COPPER) || var0x.is(Items.COPPER_INGOT)
          );
       } else if (containsStem(var0, "алмаз")) {
-         return new BoryaChatCommands.ItemFilter("diamond", "алмазы", "алмазов", var0x -> var0x.method_31574(class_1802.field_8477));
+         return new BoryaChatCommands.ItemFilter("diamond", "алмазы", "алмазов", var0x -> var0x.is(Items.DIAMOND));
       } else if (containsStem(var0, "изумруд")) {
-         return new BoryaChatCommands.ItemFilter("emerald", "изумруды", "изумрудов", var0x -> var0x.method_31574(class_1802.field_8687));
+         return new BoryaChatCommands.ItemFilter("emerald", "изумруды", "изумрудов", var0x -> var0x.is(Items.EMERALD));
       } else if (containsStem(var0, "редстоун")) {
-         return new BoryaChatCommands.ItemFilter("redstone", "редстоун", "редстоуна", var0x -> var0x.method_31574(class_1802.field_8725));
+         return new BoryaChatCommands.ItemFilter("redstone", "редстоун", "редстоуна", var0x -> var0x.is(Items.REDSTONE));
       } else if (containsStem(var0, "лазурит")) {
-         return new BoryaChatCommands.ItemFilter("lapis", "лазурит", "лазурита", var0x -> var0x.method_31574(class_1802.field_8759));
+         return new BoryaChatCommands.ItemFilter("lapis", "лазурит", "лазурита", var0x -> var0x.is(Items.LAPIS_LAZULI));
       } else if (containsStem(var0, "руда", "руду", "руды", "рудой", "руде")) {
          return new BoryaChatCommands.ItemFilter(
             "ore",
             "руду",
             "руды",
-            var0x -> var0x.method_31574(class_1802.field_8713)
-               || var0x.method_31574(class_1802.field_33400)
-               || var0x.method_31574(class_1802.field_8620)
-               || var0x.method_31574(class_1802.field_33402)
-               || var0x.method_31574(class_1802.field_8695)
-               || var0x.method_31574(class_1802.field_33401)
-               || var0x.method_31574(class_1802.field_8477)
-               || var0x.method_31574(class_1802.field_8687)
-               || var0x.method_31574(class_1802.field_8725)
-               || var0x.method_31574(class_1802.field_8759)
-               || var0x.method_31574(class_1802.field_8155)
-               || var0x.method_31574(class_1802.field_22019)
+            var0x -> var0x.is(Items.COAL)
+               || var0x.is(Items.RAW_IRON)
+               || var0x.is(Items.IRON_INGOT)
+               || var0x.is(Items.RAW_GOLD)
+               || var0x.is(Items.GOLD_INGOT)
+               || var0x.is(Items.RAW_COPPER)
+               || var0x.is(Items.DIAMOND)
+               || var0x.is(Items.EMERALD)
+               || var0x.is(Items.REDSTONE)
+               || var0x.is(Items.LAPIS_LAZULI)
+               || var0x.is(Items.QUARTZ)
+               || var0x.is(Items.ANCIENT_DEBRIS)
          );
       } else if (containsStem(var0, "дерев", "доск", "брев", "палк", "дров")) {
          return new BoryaChatCommands.ItemFilter(
             "wood",
             "дерево",
             "дерева",
-            var0x -> var0x.method_31573(class_3489.field_15539) || var0x.method_31573(class_3489.field_15537) || var0x.method_31574(class_1802.field_8600)
+            var0x -> var0x.is(ItemTags.LOGS) || var0x.is(ItemTags.PLANKS) || var0x.is(Items.STICK)
          );
       } else if (containsStem(var0, "камн", "камен", "булыж", "блок")) {
          return new BoryaChatCommands.ItemFilter(
             "stone",
             "камень и блоки",
             "камня",
-            var0x -> var0x.method_31574(class_1802.field_20412)
-               || var0x.method_31574(class_1802.field_29025)
-               || var0x.method_31574(class_1802.field_20391)
-               || var0x.method_31574(class_1802.field_8831)
-               || var0x.method_31574(class_1802.field_8110)
+            var0x -> var0x.is(Items.COBBLESTONE)
+               || var0x.is(Items.COBBLED_DEEPSLATE)
+               || var0x.is(Items.STONE)
+               || var0x.is(Items.DIRT)
+               || var0x.is(Items.GRAVEL)
          );
       } else if (containsStem(var0, "хлам", "мусор")) {
          return new BoryaChatCommands.ItemFilter(
             "junk",
             "хлам",
             "хлама",
-            var0x -> var0x.method_31574(class_1802.field_20412)
-               || var0x.method_31574(class_1802.field_29025)
-               || var0x.method_31574(class_1802.field_8831)
-               || var0x.method_31574(class_1802.field_8110)
-               || var0x.method_31574(class_1802.field_8511)
-               || var0x.method_31574(class_1802.field_20407)
-               || var0x.method_31574(class_1802.field_20401)
-               || var0x.method_31574(class_1802.field_20394)
+            var0x -> var0x.is(Items.COBBLESTONE)
+               || var0x.is(Items.COBBLED_DEEPSLATE)
+               || var0x.is(Items.DIRT)
+               || var0x.is(Items.GRAVEL)
+               || var0x.is(Items.ROTTEN_FLESH)
+               || var0x.is(Items.ANDESITE)
+               || var0x.is(Items.DIORITE)
+               || var0x.is(Items.GRANITE)
          );
       } else {
          return containsStem(var0, "еда", "еду", "еды", "едой", "поест", "перекус", "хлеб", "мясо", "мяса", "мясом", "яблок", "морков", "картош")
@@ -1968,60 +1968,60 @@ public final class BoryaChatCommands {
                "food",
                "еду",
                "еды",
-               var0x -> var0x.method_57826(class_9334.field_50075) && !var0x.method_31574(class_1802.field_8511) && !var0x.method_31574(class_1802.field_8680)
+               var0x -> var0x.has(DataComponents.FOOD) && !var0x.is(Items.ROTTEN_FLESH) && !var0x.is(Items.SPIDER_EYE)
             )
             : null;
       }
    }
 
-   private static class_1799 takeFromBag(class_1263 var0, Predicate<class_1799> var1, int var2) {
-      for (int var3 = 0; var3 < var0.method_5439(); var3++) {
-         class_1799 var4 = var0.method_5438(var3);
-         if (!var4.method_7960() && var1.test(var4)) {
-            class_1799 var5 = var4.method_7971(Math.min(var2, var4.method_7947()));
-            if (var4.method_7960()) {
-               var0.method_5447(var3, class_1799.field_8037);
+   private static ItemStack takeFromBag(Container var0, Predicate<ItemStack> var1, int var2) {
+      for (int var3 = 0; var3 < var0.getContainerSize(); var3++) {
+         ItemStack var4 = var0.getItem(var3);
+         if (!var4.isEmpty() && var1.test(var4)) {
+            ItemStack var5 = var4.split(Math.min(var2, var4.getCount()));
+            if (var4.isEmpty()) {
+               var0.setItem(var3, ItemStack.EMPTY);
             }
 
-            var0.method_5431();
+            var0.setChanged();
             return var5;
          }
       }
 
-      return class_1799.field_8037;
+      return ItemStack.EMPTY;
    }
 
-   private static int tossAllMatching(class_3218 var0, BoryaEntity var1, class_3222 var2, Predicate<class_1799> var3) {
+   private static int tossAllMatching(ServerLevel var0, BoryaEntity var1, ServerPlayer var2, Predicate<ItemStack> var3) {
       return tossAllMatching(var0, var1, var2, var3, false);
    }
 
-   private static int tossAllMatching(class_3218 var0, BoryaEntity var1, class_3222 var2, Predicate<class_1799> var3, boolean var4) {
+   private static int tossAllMatching(ServerLevel var0, BoryaEntity var1, ServerPlayer var2, Predicate<ItemStack> var3, boolean var4) {
       int var5 = 0;
-      class_1263 var6 = var1.bag();
-      int var7 = var4 ? AddonBoryaState.mainBagLimit(var6) : var6.method_5439();
+      Container var6 = var1.bag();
+      int var7 = var4 ? AddonBoryaState.mainBagLimit(var6) : var6.getContainerSize();
 
       for (int var8 = 0; var8 < var7; var8++) {
-         class_1799 var9 = var6.method_5438(var8);
-         if (!var9.method_7960() && var3.test(var9)) {
-            var5 += var9.method_7947();
-            tossToPlayer(var0, var1, var2, var9.method_7972());
-            var6.method_5447(var8, class_1799.field_8037);
-            var6.method_5431();
+         ItemStack var9 = var6.getItem(var8);
+         if (!var9.isEmpty() && var3.test(var9)) {
+            var5 += var9.getCount();
+            tossToPlayer(var0, var1, var2, var9.copy());
+            var6.setItem(var8, ItemStack.EMPTY);
+            var6.setChanged();
          }
       }
 
       return var5;
    }
 
-   public static void tossToPlayer(class_3218 var0, BoryaEntity var1, class_3222 var2, class_1799 var3) {
-      var1.method_6104(class_1268.field_5808);
-      class_1542 var4 = new class_1542(var0, var1.method_23317(), var1.method_23320() - 0.15, var1.method_23321(), var3);
-      class_243 var5 = var2.method_19538().method_1031(0.0, 0.7, 0.0).method_1020(var1.method_33571());
-      class_243 var6 = var5.method_1027() > 1.0E-4 ? var5.method_1029() : new class_243(0.0, 0.2, 0.0);
-      var4.method_18800(var6.field_1352 * 0.34, Math.max(0.16, var6.field_1351 * 0.34), var6.field_1350 * 0.34);
-      var4.method_6982(8);
-      var0.method_8649(var4);
-      var0.method_8396((class_1657)null, var1.method_24515(), class_3417.field_15197, class_3419.field_15254, 0.55F, 1.1F);
+   public static void tossToPlayer(ServerLevel var0, BoryaEntity var1, ServerPlayer var2, ItemStack var3) {
+      var1.swing(InteractionHand.MAIN_HAND);
+      ItemEntity var4 = new ItemEntity(var0, var1.getX(), var1.getEyeY() - 0.15, var1.getZ(), var3);
+      Vec3 var5 = var2.position().add(0.0, 0.7, 0.0).subtract(var1.getEyePosition());
+      Vec3 var6 = var5.lengthSqr() > 1.0E-4 ? var5.normalize() : new Vec3(0.0, 0.2, 0.0);
+      var4.setDeltaMovement(var6.x * 0.34, Math.max(0.16, var6.y * 0.34), var6.z * 0.34);
+      var4.setPickUpDelay(8);
+      var0.addFreshEntity(var4);
+      var0.playSound((Player)null, var1.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 0.55F, 1.1F);
    }
 
    private static boolean hasNegationWord(String var0, String[] var1) {
@@ -2095,6 +2095,6 @@ public final class BoryaChatCommands {
       return false;
    }
 
-   private record ItemFilter(String id, String ruAcc, String ruGen, Predicate<class_1799> pred) {
+   private record ItemFilter(String id, String ruAcc, String ruGen, Predicate<ItemStack> pred) {
    }
 }

@@ -8,23 +8,23 @@ import net.donila.friend.home.HomeMemory;
 import net.donila.friend.skills.BoryaProgress;
 import net.donila.friend.task.Блоки;
 import net.donila.friend.task.Замурован;
-import net.minecraft.class_1263;
-import net.minecraft.class_1297;
-import net.minecraft.class_1299;
-import net.minecraft.class_1576;
-import net.minecraft.class_1657;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_2246;
-import net.minecraft.class_2338;
-import net.minecraft.class_2487;
-import net.minecraft.class_2495;
-import net.minecraft.class_3218;
-import net.minecraft.class_2902.class_2903;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.monster.zombie.Husk;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.IntArrayTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.levelgen.Heightmap.Types;
 
 public final class ПроверкаВторой {
-   private static final class_2338 ДОМИК = new class_2338(4423, 0, -3103);
-   private static final class_2338 ПЕЩЕРА = new class_2338(4373, 58, -3113);
+   private static final BlockPos ДОМИК = new BlockPos(4423, 0, -3103);
+   private static final BlockPos ПЕЩЕРА = new BlockPos(4373, 58, -3113);
    private static final int ЗАБОР = 16;
    public static final List<Проверка.Пункт> ПУНКТЫ = вместе(
       вместе(вместе(вместе(вместе(ПроверкаСам.ПУНКТЫ, ПроверкаПостройки.ПУНКТЫ), ПроверкаШахта.ПУНКТЫ), ПроверкаДвенадцатое.ПУНКТЫ), ПроверкаКирки.ПУНКТЫ),
@@ -53,7 +53,7 @@ public final class ПроверкаВторой {
             "На первый и второй стак говорит спасибо и радуется. На третий молчит: ячейки уже полные. На четвёртый говорит, что блоков у него и так много, и смотрит вопросительно. Расширенных зрачков нет.",
             с -> ПроверкаГолод.голодный(с, 10.0, б -> {
                блоки(б, 40);
-               тебе(б, new class_1799(class_1802.field_8831, 64), 4);
+               тебе(б, new ItemStack(Items.DIRT, 64), 4);
             })
          ),
          new Проверка.Пункт(
@@ -78,7 +78,7 @@ public final class ПроверкаВторой {
             с -> уДомика(с).через(1, б -> {
                блоки(б, 5);
                забор(б);
-               тебе(б, new class_1799(class_1802.field_8831, 64), 1);
+               тебе(б, new ItemStack(Items.DIRT, 64), 1);
                Проверка.через(3600, ПроверкаВторой::безЗабора);
             })
          ),
@@ -117,10 +117,10 @@ public final class ПроверкаВторой {
             с -> уДомика(с.домик(ДОМИК).кровати(), false).через(1, б -> {
                блоки(б, 10);
                сундук(б, 0);
-               int y = б.method_37908().method_8624(class_2903.field_13203, ДОМИК.method_10263() - 1, ДОМИК.method_10260() + 4);
-               б.method_5859(ДОМИК.method_10263() - 1 + 0.5, y, ДОМИК.method_10260() + 4 + 0.5);
-               б.method_37908().method_8503().method_30002().method_29199(106700L);
-               BoryaProgress.часыСдвинули(б.method_37908().method_8503().method_30002());
+               int y = б.level().getHeight(Types.MOTION_BLOCKING_NO_LEAVES, ДОМИК.getX() - 1, ДОМИК.getZ() + 4);
+               б.teleportTo(ДОМИК.getX() - 1 + 0.5, y, ДОМИК.getZ() + 4 + 0.5);
+               б.level().getServer().method_30002().setDayTime(106700L);
+               BoryaProgress.часыСдвинули(б.level().getServer().method_30002());
             })
          ),
          new Проверка.Пункт(
@@ -175,16 +175,16 @@ public final class ПроверкаВторой {
    private static Проверка.Сцена уДомика(Проверка.Сцена с, boolean строить) {
       безЗабора(с.ты);
       Проверка.Сцена сДомом = строить ? с.домик(ДОМИК) : с;
-      return сДомом.поле(ДОМИК.method_10263() + 1, ДОМИК.method_10260() + 4, 2).через(1, б -> ПроверкаГолод.сытость(б, 10.0));
+      return сДомом.поле(ДОМИК.getX() + 1, ДОМИК.getZ() + 4, 2).через(1, б -> ПроверкаГолод.сытость(б, 10.0));
    }
 
    static void блоки(BoryaEntity б, int сколько) {
       б.meters().set("энергия", 10.0);
-      class_1263 м = б.bag();
+      Container м = б.bag();
 
-      for (int i = 0; i < м.method_5439(); i++) {
-         if (м.method_5438(i).method_31574(class_1802.field_8831) || м.method_5438(i).method_31574(class_1802.field_20412)) {
-            м.method_5447(i, class_1799.field_8037);
+      for (int i = 0; i < м.getContainerSize(); i++) {
+         if (м.getItem(i).is(Items.DIRT) || м.getItem(i).is(Items.COBBLESTONE)) {
+            м.setItem(i, ItemStack.EMPTY);
          }
       }
 
@@ -192,76 +192,76 @@ public final class ПроверкаВторой {
 
       for (int i = 0; i < куда.length && сколько > 0; i++) {
          int n = Math.min(64, сколько);
-         м.method_5447(куда[i], new class_1799(class_1802.field_8831, n));
+         м.setItem(куда[i], new ItemStack(Items.DIRT, n));
          сколько -= n;
       }
    }
 
    private static void сундук(BoryaEntity б, int земли) {
-      class_3218 мир = (class_3218)б.method_37908();
+      ServerLevel мир = (ServerLevel)б.level();
       HomeMemory.Дом дом = б.дом().дом();
       if (дом != null) {
-         class_2338 где = new class_2338(ДОМИК.method_10263() + 1, дом.низ(), ДОМИК.method_10260() - 1);
-         мир.method_8652(где, class_2246.field_10034.method_9564(), 3);
-         class_1263 ящик = Box.at(мир, где);
+         BlockPos где = new BlockPos(ДОМИК.getX() + 1, дом.низ(), ДОМИК.getZ() - 1);
+         мир.setBlock(где, Blocks.CHEST.defaultBlockState(), 3);
+         Container ящик = Box.at(мир, где);
          if (ящик != null) {
-            ящик.method_5448();
+            ящик.clearContent();
 
             for (int i = 0; земли > 0; i++) {
                int n = Math.min(64, земли);
-               ящик.method_5447(i, new class_1799(class_1802.field_8831, n));
+               ящик.setItem(i, new ItemStack(Items.DIRT, n));
                земли -= n;
             }
          }
       }
    }
 
-   private static void тебе(BoryaEntity б, class_1799 что, int раз) {
-      class_1657 ты = б.method_37908().method_18460(б, 32.0);
+   private static void тебе(BoryaEntity б, ItemStack что, int раз) {
+      Player ты = б.level().getNearestPlayer(б, 32.0);
 
       for (int i = 0; ты != null && i < раз; i++) {
-         ты.method_31548().method_7394(что.method_7972());
+         ты.getInventory().add(что.copy());
       }
    }
 
    private static void забор(BoryaEntity б) {
-      class_3218 мир = (class_3218)б.method_37908();
+      ServerLevel мир = (ServerLevel)б.level();
 
-      for (class_2338 к : столбыЗабора()) {
-         int y = мир.method_8624(class_2903.field_13203, к.method_10263(), к.method_10260());
+      for (BlockPos к : столбыЗабора()) {
+         int y = мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, к.getX(), к.getZ());
 
          for (int h = 0; h < 3; h++) {
-            мир.method_8652(new class_2338(к.method_10263(), y + h, к.method_10260()), class_2246.field_10033.method_9564(), 2);
+            мир.setBlock(new BlockPos(к.getX(), y + h, к.getZ()), Blocks.GLASS.defaultBlockState(), 2);
          }
       }
    }
 
-   private static void безЗабора(class_1297 кто) {
-      if (кто.method_37908() instanceof class_3218 мир) {
-         for (class_2338 к : столбыЗабора()) {
-            int y = мир.method_8624(class_2903.field_13203, к.method_10263(), к.method_10260());
+   private static void безЗабора(Entity кто) {
+      if (кто.level() instanceof ServerLevel мир) {
+         for (BlockPos к : столбыЗабора()) {
+            int y = мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, к.getX(), к.getZ());
 
             for (int h = y - 1; h >= y - 6; h--) {
-               class_2338 п = new class_2338(к.method_10263(), h, к.method_10260());
-               if (!мир.method_8320(п).method_27852(class_2246.field_10033)) {
+               BlockPos п = new BlockPos(к.getX(), h, к.getZ());
+               if (!мир.getBlockState(п).is(Blocks.GLASS)) {
                   break;
                }
 
-               мир.method_8652(п, class_2246.field_10124.method_9564(), 2);
+               мир.setBlock(п, Blocks.AIR.defaultBlockState(), 2);
             }
          }
       }
    }
 
-   private static List<class_2338> столбыЗабора() {
-      List<class_2338> столбы = new ArrayList<>();
+   private static List<BlockPos> столбыЗабора() {
+      List<BlockPos> столбы = new ArrayList<>();
 
       for (int i = -16; i <= 16; i++) {
-         столбы.add(new class_2338(ДОМИК.method_10263() + i, 0, ДОМИК.method_10260() - 16));
-         столбы.add(new class_2338(ДОМИК.method_10263() + i, 0, ДОМИК.method_10260() + 16));
+         столбы.add(new BlockPos(ДОМИК.getX() + i, 0, ДОМИК.getZ() - 16));
+         столбы.add(new BlockPos(ДОМИК.getX() + i, 0, ДОМИК.getZ() + 16));
          if (i != -16 && i != 16) {
-            столбы.add(new class_2338(ДОМИК.method_10263() - 16, 0, ДОМИК.method_10260() + i));
-            столбы.add(new class_2338(ДОМИК.method_10263() + 16, 0, ДОМИК.method_10260() + i));
+            столбы.add(new BlockPos(ДОМИК.getX() - 16, 0, ДОМИК.getZ() + i));
+            столбы.add(new BlockPos(ДОМИК.getX() + 16, 0, ДОМИК.getZ() + i));
          }
       }
 
@@ -269,23 +269,23 @@ public final class ПроверкаВторой {
    }
 
    private static void староеМесто(BoryaEntity б) {
-      class_3218 мир = (class_3218)б.method_37908();
-      int x = ДОМИК.method_10263() + 23;
-      int z = ДОМИК.method_10260();
+      ServerLevel мир = (ServerLevel)б.level();
+      int x = ДОМИК.getX() + 23;
+      int z = ДОМИК.getZ();
       int n = 17;
       int[] верх = new int[n * n];
 
       for (int dx = -8; dx <= 8; dx++) {
          for (int dz = -8; dz <= 8; dz++) {
-            верх[(dx + 8) * n + dz + 8] = мир.method_8624(class_2903.field_13203, x + dx, z + dz) - 1;
+            верх[(dx + 8) * n + dz + 8] = мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x + dx, z + dz) - 1;
          }
       }
 
-      class_2487 т = new class_2487();
-      т.method_10556("БлокиНужда", true);
-      т.method_10544("БлокиМесто", new class_2338(x, верх[8 * n + 8], z).method_10063());
-      т.method_10566("БлокиВерх", new class_2495(верх));
-      т.method_10569("БлокиРадиус", 2);
+      CompoundTag т = new CompoundTag();
+      т.putBoolean("БлокиНужда", true);
+      т.putLong("БлокиМесто", new BlockPos(x, верх[8 * n + 8], z).asLong());
+      т.put("БлокиВерх", new IntArrayTag(верх));
+      т.putInt("БлокиРадиус", 2);
       б.запасБлоков().прочитать(т);
    }
 
@@ -294,15 +294,15 @@ public final class ПроверкаВторой {
    }
 
    private static void кадавр(BoryaEntity б) {
-      class_3218 мир = (class_3218)б.method_37908();
-      class_1576 кадавр = (class_1576)class_1299.field_6071.method_5883(мир);
+      ServerLevel мир = (ServerLevel)б.level();
+      Husk кадавр = (Husk)EntityType.HUSK.create(мир);
       if (кадавр != null) {
-         int x = б.method_31477() + 6;
-         int z = б.method_31479();
-         кадавр.method_5808(x + 0.5, мир.method_8624(class_2903.field_13203, x, z), z + 0.5, 0.0F, 0.0F);
-         кадавр.method_5980(б);
-         мир.method_8649(кадавр);
-         Проверка.через(400, кто -> кадавр.method_31472());
+         int x = б.getBlockX() + 6;
+         int z = б.getBlockZ();
+         кадавр.snapTo(x + 0.5, мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5, 0.0F, 0.0F);
+         кадавр.setTarget(б);
+         мир.addFreshEntity(кадавр);
+         Проверка.через(400, кто -> кадавр.discard());
       }
    }
 
@@ -310,10 +310,10 @@ public final class ПроверкаВторой {
       с.поле(4500, -3400, 40).потом(б -> {
          Замурован.держать(б);
          int y = площадкаНоры(с);
-         б.method_5808(4460.5, y, -3399.5, 90.0F, 0.0F);
-         б.method_5847(90.0F);
-         б.field_6283 = 90.0F;
-         б.method_5780("mcfriend.без_драки");
+         б.snapTo(4460.5, y, -3399.5, 90.0F, 0.0F);
+         б.setYHeadRot(90.0F);
+         б.yBodyRot = 90.0F;
+         б.addTag("mcfriend.без_драки");
          ПроверкаГолод.сытость(б, 10.0);
          блоки(б, 128);
 
@@ -324,18 +324,18 @@ public final class ПроверкаВторой {
    }
 
    private static int площадкаНоры(Проверка.Сцена с) {
-      int y = с.ты.method_31478();
+      int y = с.ты.getBlockY();
 
       for (int x = 4436; x <= 4504; x++) {
          for (int z = -3410; z <= -3390; z++) {
             for (int h = y - 4; h <= y - 2; h++) {
-               с.мир.method_8652(new class_2338(x, h, z), class_2246.field_10566.method_9564(), 2);
+               с.мир.setBlock(new BlockPos(x, h, z), Blocks.DIRT.defaultBlockState(), 2);
             }
 
-            с.мир.method_8652(new class_2338(x, y - 1, z), class_2246.field_10219.method_9564(), 2);
+            с.мир.setBlock(new BlockPos(x, y - 1, z), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
 
             for (int h = y; h <= y + 16; h++) {
-               с.мир.method_8652(new class_2338(x, h, z), class_2246.field_10124.method_9564(), 2);
+               с.мир.setBlock(new BlockPos(x, h, z), Blocks.AIR.defaultBlockState(), 2);
             }
          }
       }
@@ -344,16 +344,16 @@ public final class ПроверкаВторой {
    }
 
    private static void кадаврНаНего(BoryaEntity б, int dx, int dz, int живёт) {
-      class_3218 мир = (class_3218)б.method_37908();
-      class_1576 кадавр = (class_1576)class_1299.field_6071.method_5883(мир);
+      ServerLevel мир = (ServerLevel)б.level();
+      Husk кадавр = (Husk)EntityType.HUSK.create(мир);
       if (кадавр != null) {
-         int x = б.method_31477() + dx;
-         int z = б.method_31479() + dz;
-         кадавр.method_5808(x + 0.5, мир.method_8624(class_2903.field_13203, x, z), z + 0.5, -90.0F, 0.0F);
-         кадавр.method_5971();
-         кадавр.method_5980(б);
-         мир.method_8649(кадавр);
-         Проверка.через(живёт, кто -> кадавр.method_31472());
+         int x = б.getBlockX() + dx;
+         int z = б.getBlockZ() + dz;
+         кадавр.snapTo(x + 0.5, мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5, -90.0F, 0.0F);
+         кадавр.setPersistenceRequired();
+         кадавр.setTarget(б);
+         мир.addFreshEntity(кадавр);
+         Проверка.через(живёт, кто -> кадавр.discard());
       }
    }
 }

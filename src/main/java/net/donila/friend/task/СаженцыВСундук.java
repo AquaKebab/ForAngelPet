@@ -4,14 +4,14 @@ import net.donila.friend.McFriend;
 import net.donila.friend.box.Box;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.HomeMemory;
-import net.minecraft.class_2338;
-import net.minecraft.class_3218;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 
 public final class СаженцыВСундук implements Task {
    static final int RANK = 1;
    public static final String ИМЯ = "кладёт саженцы в сундук";
    static final int СМОТРЕТЬ_КАЖДЫЕ = 40;
-   private class_2338 решено;
+   private BlockPos решено;
    private boolean кончил;
    private long смотрелВ = -4611686018427387904L;
    private final ДоСундука сундук = new ДоСундука();
@@ -32,8 +32,8 @@ public final class СаженцыВСундук implements Task {
          return !this.кончил;
       }
 
-      if (who.method_37908() instanceof class_3218 мир && Роща.свободен(who)) {
-         long сейчас = мир.method_8510();
+      if (who.level() instanceof ServerLevel мир && Роща.свободен(who)) {
+         long сейчас = мир.getGameTime();
          Роща роща = who.роща();
          boolean следом = роща.держит(сейчас);
          if (сейчас - this.смотрелВ < 40L && !следом) {
@@ -62,7 +62,7 @@ public final class СаженцыВСундук implements Task {
       who.роща().отпустить();
       if (!this.кончил) {
          this.сундук.начать(who, this.решено);
-         McFriend.LOGGER.info("Боря: роща — несу {} саженцев в сундук {}", Роща.вМешке(who), this.решено.method_23854());
+         McFriend.LOGGER.info("Боря: роща — несу {} саженцев в сундук {}", Роща.вМешке(who), this.решено.toShortString());
       }
 
       this.решено = null;
@@ -70,7 +70,7 @@ public final class СаженцыВСундук implements Task {
 
    @Override
    public void tick(BoryaEntity who) {
-      if (!this.кончил && who.method_37908() instanceof class_3218 мир) {
+      if (!this.кончил && who.level() instanceof ServerLevel мир) {
          ДоСундука.Итог итог = this.сундук.тик(мир, who, ящик -> Box.move(who.bag(), ящик, Роща::саженец, Integer.MAX_VALUE));
          if (итог != ДоСундука.Итог.ИДЁТ) {
             McFriend.LOGGER
@@ -87,9 +87,9 @@ public final class СаженцыВСундук implements Task {
 
    @Override
    public void end(BoryaEntity who) {
-      if (who.method_37908() instanceof class_3218 мир) {
+      if (who.level() instanceof ServerLevel мир) {
          this.сундук.закрыть(мир);
-         this.смотрелВ = мир.method_8510();
+         this.смотрелВ = мир.getGameTime();
       }
 
       this.сундук.стоп(who);
@@ -98,6 +98,6 @@ public final class СаженцыВСундук implements Task {
 
    @Override
    public String doing() {
-      return this.сундук.сундук() == null ? "" : "к сундуку " + this.сундук.сундук().method_23854();
+      return this.сундук.сундук() == null ? "" : "к сундуку " + this.сундук.сундук().toShortString();
    }
 }

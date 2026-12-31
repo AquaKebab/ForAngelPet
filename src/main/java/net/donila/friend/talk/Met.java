@@ -5,23 +5,23 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
-import net.minecraft.class_2487;
-import net.minecraft.class_2499;
-import net.minecraft.class_2519;
-import net.minecraft.class_2960;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.resources.Identifier;
 
 public final class Met {
-   private final Map<class_2960, Integer> сколько = new LinkedHashMap<>();
+   private final Map<Identifier, Integer> сколько = new LinkedHashMap<>();
    private final Set<String> сказаноРаз = new HashSet<>();
-   private final Map<class_2960, Set<String>> колода = new LinkedHashMap<>();
-   private final Map<class_2960, String> прошлая = new LinkedHashMap<>();
+   private final Map<Identifier, Set<String>> колода = new LinkedHashMap<>();
+   private final Map<Identifier, String> прошлая = new LinkedHashMap<>();
    private boolean молчит;
 
-   public Set<String> колода(class_2960 вид) {
+   public Set<String> колода(Identifier вид) {
       return this.колода.computeIfAbsent(вид, любой -> new HashSet<>());
    }
 
-   public String прошлая(class_2960 вид) {
+   public String прошлая(Identifier вид) {
       return this.прошлая.get(вид);
    }
 
@@ -29,127 +29,127 @@ public final class Met {
       this.молчит = да;
    }
 
-   public void прошлая(class_2960 вид, String текст) {
+   public void прошлая(Identifier вид, String текст) {
       if (!this.молчит) {
          this.прошлая.put(вид, текст);
       }
    }
 
-   public int встреч(class_2960 вид) {
+   public int встреч(Identifier вид) {
       return this.сколько.getOrDefault(вид, 0);
    }
 
-   public void встретил(class_2960 вид) {
+   public void встретил(Identifier вид) {
       if (!this.молчит) {
          this.сколько.merge(вид, 1, Integer::sum);
       }
    }
 
-   public boolean сказанаРаз(class_2960 вид, String текст) {
+   public boolean сказанаРаз(Identifier вид, String текст) {
       return this.сказаноРаз.contains(ключ(вид, текст));
    }
 
-   public void сказалРаз(class_2960 вид, String текст) {
+   public void сказалРаз(Identifier вид, String текст) {
       if (!this.молчит) {
          this.сказаноРаз.add(ключ(вид, текст));
       }
    }
 
-   public void забыть(class_2960 вид) {
+   public void забыть(Identifier вид) {
       this.сколько.remove(вид);
       this.сказаноРаз.removeIf(к -> к.startsWith(вид + "|"));
       this.колода.remove(вид);
       this.прошлая.remove(вид);
    }
 
-   public Map<class_2960, Integer> снимок() {
+   public Map<Identifier, Integer> снимок() {
       return new LinkedHashMap<>(this.сколько);
    }
 
-   private static String ключ(class_2960 вид, String текст) {
+   private static String ключ(Identifier вид, String текст) {
       return вид + "|" + текст;
    }
 
-   public void save(class_2487 tag) {
-      class_2487 встречи = new class_2487();
+   public void save(CompoundTag tag) {
+      CompoundTag встречи = new CompoundTag();
 
-      for (Entry<class_2960, Integer> одна : this.сколько.entrySet()) {
-         встречи.method_10569(одна.getKey().toString(), одна.getValue());
+      for (Entry<Identifier, Integer> одна : this.сколько.entrySet()) {
+         встречи.putInt(одна.getKey().toString(), одна.getValue());
       }
 
-      class_2499 раз = new class_2499();
+      ListTag раз = new ListTag();
 
       for (String к : this.сказаноРаз) {
-         раз.add(class_2519.method_23256(к));
+         раз.add(StringTag.valueOf(к));
       }
 
-      class_2487 колоды = new class_2487();
+      CompoundTag колоды = new CompoundTag();
 
-      for (Entry<class_2960, Set<String>> одна : this.колода.entrySet()) {
-         class_2499 сказано = new class_2499();
+      for (Entry<Identifier, Set<String>> одна : this.колода.entrySet()) {
+         ListTag сказано = new ListTag();
 
          for (String текст : одна.getValue()) {
-            сказано.add(class_2519.method_23256(текст));
+            сказано.add(StringTag.valueOf(текст));
          }
 
-         колоды.method_10566(одна.getKey().toString(), сказано);
+         колоды.put(одна.getKey().toString(), сказано);
       }
 
-      class_2487 последние = new class_2487();
+      CompoundTag последние = new CompoundTag();
 
-      for (Entry<class_2960, String> одна : this.прошлая.entrySet()) {
-         последние.method_10582(одна.getKey().toString(), одна.getValue());
+      for (Entry<Identifier, String> одна : this.прошлая.entrySet()) {
+         последние.putString(одна.getKey().toString(), одна.getValue());
       }
 
-      class_2487 всё = new class_2487();
-      всё.method_10566("сколько", встречи);
-      всё.method_10566("один раз", раз);
-      всё.method_10566("колода", колоды);
-      всё.method_10566("прошлая", последние);
-      tag.method_10566("Встречи", всё);
+      CompoundTag всё = new CompoundTag();
+      всё.put("сколько", встречи);
+      всё.put("один раз", раз);
+      всё.put("колода", колоды);
+      всё.put("прошлая", последние);
+      tag.put("Встречи", всё);
    }
 
-   public void load(class_2487 tag) {
+   public void load(CompoundTag tag) {
       this.сколько.clear();
       this.сказаноРаз.clear();
       this.колода.clear();
       this.прошлая.clear();
-      if (tag.method_10545("Встречи")) {
-         class_2487 всё = tag.method_10562("Встречи");
-         class_2487 встречи = всё.method_10562("сколько");
+      if (tag.contains("Встречи")) {
+         CompoundTag всё = tag.getCompound("Встречи");
+         CompoundTag встречи = всё.getCompound("сколько");
 
-         for (String вид : встречи.method_10541()) {
-            class_2960 кто = class_2960.method_12829(вид);
+         for (String вид : встречи.keySet()) {
+            Identifier кто = Identifier.tryParse(вид);
             if (кто != null) {
-               this.сколько.put(кто, встречи.method_10550(вид));
+               this.сколько.put(кто, встречи.getInt(вид));
             }
          }
 
-         class_2499 раз = всё.method_10554("один раз", 8);
+         ListTag раз = всё.getList("один раз", 8);
 
          for (int i = 0; i < раз.size(); i++) {
-            this.сказаноРаз.add(раз.method_10608(i));
+            this.сказаноРаз.add(раз.getString(i));
          }
 
-         class_2487 колоды = всё.method_10562("колода");
+         CompoundTag колоды = всё.getCompound("колода");
 
-         for (String вид : колоды.method_10541()) {
-            class_2960 кто = class_2960.method_12829(вид);
+         for (String вид : колоды.keySet()) {
+            Identifier кто = Identifier.tryParse(вид);
             if (кто != null) {
-               class_2499 сказано = колоды.method_10554(вид, 8);
+               ListTag сказано = колоды.getList(вид, 8);
 
                for (int i = 0; i < сказано.size(); i++) {
-                  this.колода(кто).add(сказано.method_10608(i));
+                  this.колода(кто).add(сказано.getString(i));
                }
             }
          }
 
-         class_2487 последние = всё.method_10562("прошлая");
+         CompoundTag последние = всё.getCompound("прошлая");
 
-         for (String вид : последние.method_10541()) {
-            class_2960 кто = class_2960.method_12829(вид);
+         for (String вид : последние.keySet()) {
+            Identifier кто = Identifier.tryParse(вид);
             if (кто != null) {
-               this.прошлая.put(кто, последние.method_10558(вид));
+               this.прошлая.put(кто, последние.getString(вид));
             }
          }
       }

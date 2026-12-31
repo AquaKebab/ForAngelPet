@@ -2,20 +2,20 @@ package net.donila.friend.task;
 
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Remark;
-import net.minecraft.class_1304;
-import net.minecraft.class_1657;
-import net.minecraft.class_1799;
-import net.minecraft.class_243;
-import net.minecraft.class_3532;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.util.Mth;
 
 public final class ДержитЦенное implements Task {
    static final int RANK = 11;
    private static final float ВЫПАДЕТ = 0.085F;
    private ДержитЦенное.Шаг шаг = ДержитЦенное.Шаг.СМОТРИТ;
    private Ценности.Подарок подарок;
-   private class_1657 ты;
-   private class_243 рука;
-   private class_1799 былоВЛевой = class_1799.field_8037;
+   private Player ты;
+   private Vec3 рука;
+   private ItemStack былоВЛевой = ItemStack.EMPTY;
    private boolean держит;
    private int взялВ;
    private int смотритС;
@@ -48,18 +48,18 @@ public final class ДержитЦенное implements Task {
       this.шаг = ДержитЦенное.Шаг.СМОТРИТ;
       this.кончил = false;
       this.держит = false;
-      this.былоВЛевой = class_1799.field_8037;
+      this.былоВЛевой = ItemStack.EMPTY;
       this.подарок = who.ценности().первый(who);
       if (this.подарок == null) {
          this.кончил = true;
       } else {
          who.stop();
          this.ты = this.подарок.от();
-         this.взялВ = who.field_6012;
+         this.взялВ = who.tickCount;
          this.смотритС = -1;
-         this.былоВЛевой = who.method_6079();
-         who.method_5673(class_1304.field_6171, this.подарок.вещь().method_46651(1));
-         who.method_5946(class_1304.field_6171, 0.0F);
+         this.былоВЛевой = who.getOffhandItem();
+         who.setItemSlot(EquipmentSlot.OFFHAND, this.подарок.вещь().copyWithCount(1));
+         who.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
          this.держит = true;
          who.показывать(true);
          this.рука = гдеРука(who);
@@ -67,14 +67,14 @@ public final class ДержитЦенное implements Task {
       }
    }
 
-   private static class_243 гдеРука(BoryaEntity who) {
-      float угол = who.field_6283 * (float) (Math.PI / 180.0);
+   private static Vec3 гдеРука(BoryaEntity who) {
+      float угол = who.yBodyRot * (float) (Math.PI / 180.0);
       double вперёд = 0.55;
       double влево = 0.3;
-      return new class_243(
-         who.method_23317() - class_3532.method_15374(угол) * вперёд + class_3532.method_15362(угол) * влево,
-         who.method_23318() + who.method_17682() * 0.58,
-         who.method_23321() + class_3532.method_15362(угол) * вперёд + class_3532.method_15374(угол) * влево
+      return new Vec3(
+         who.getX() - Mth.sin(угол) * вперёд + Mth.cos(угол) * влево,
+         who.getY() + who.getBbHeight() * 0.58,
+         who.getZ() + Mth.cos(угол) * вперёд + Mth.sin(угол) * влево
       );
    }
 
@@ -87,14 +87,14 @@ public final class ДержитЦенное implements Task {
             }
          } else {
             if (this.смотритС < 0) {
-               if (!who.eyes().наЦели() && who.field_6012 - this.взялВ < 12) {
+               if (!who.eyes().наЦели() && who.tickCount - this.взялВ < 12) {
                   return;
                }
 
-               this.смотритС = who.field_6012;
+               this.смотритС = who.tickCount;
             }
 
-            if (who.field_6012 - this.смотритС >= 10) {
+            if (who.tickCount - this.смотритС >= 10) {
                if (this.ты != null) {
                   who.eyes().смотреть(this.ты);
                }
@@ -104,7 +104,7 @@ public final class ДержитЦенное implements Task {
                   ц.забыть(this.подарок);
                   this.кончил = true;
                } else {
-                  ц.сказал(this.подарок, who.method_37908().method_8510());
+                  ц.сказал(this.подарок, who.level().getGameTime());
                   this.шаг = ДержитЦенное.Шаг.ГОВОРИТ;
                }
             }
@@ -122,9 +122,9 @@ public final class ДержитЦенное implements Task {
       if (this.держит) {
          this.держит = false;
          who.показывать(false);
-         who.method_5673(class_1304.field_6171, this.былоВЛевой);
-         who.method_5946(class_1304.field_6171, 0.085F);
-         this.былоВЛевой = class_1799.field_8037;
+         who.setItemSlot(EquipmentSlot.OFFHAND, this.былоВЛевой);
+         who.setDropChance(EquipmentSlot.OFFHAND, 0.085F);
+         this.былоВЛевой = ItemStack.EMPTY;
       }
 
       Gaze.отпустить(who, this.рука);

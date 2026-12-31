@@ -9,7 +9,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.ServerStopping;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.Join;
-import net.minecraft.class_3222;
+import net.minecraft.server.level.ServerPlayer;
 
 public final class BoryaAiChatMod implements ModInitializer {
    private static final Set<UUID> GREETED_SESSION = ConcurrentHashMap.newKeySet();
@@ -23,9 +23,9 @@ public final class BoryaAiChatMod implements ModInitializer {
       BoryaAiProactive.register();
       BoryaAiCommands.register();
       ServerPlayConnectionEvents.JOIN.register((Join)(var0, var1x, var2) -> {
-         if (var0 != null && var0.method_32311() != null) {
-            class_3222 var3 = var0.method_32311();
-            GREETED_SESSION.add(var3.method_5667());
+         if (var0 != null && var0.getPlayer() != null) {
+            ServerPlayer var3 = var0.getPlayer();
+            GREETED_SESSION.add(var3.getUUID());
          }
       });
       ServerLifecycleEvents.SERVER_STOPPING.register((ServerStopping)var0 -> {

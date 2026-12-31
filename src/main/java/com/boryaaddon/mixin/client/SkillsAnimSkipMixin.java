@@ -14,11 +14,11 @@ import net.donila.friend.client.skills.SkillsScreen;
 import net.donila.friend.skills.FightProgress;
 import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.skills.SkillTiers;
-import net.minecraft.class_156;
-import net.minecraft.class_2561;
-import net.minecraft.class_310;
-import net.minecraft.class_332;
-import net.minecraft.class_437;
+import net.minecraft.util.Util;
+import net.minecraft.network.chat.Component;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -27,7 +27,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = SkillsScreen.class, remap = false)
-public abstract class SkillsAnimSkipMixin extends class_437 {
+public abstract class SkillsAnimSkipMixin extends Screen {
    @Unique
    private static boolean boryaaddon$reflInit = false;
    @Unique
@@ -63,7 +63,7 @@ public abstract class SkillsAnimSkipMixin extends class_437 {
    @Unique
    private static Object boryaaddon$lockNoneEnum;
 
-   protected SkillsAnimSkipMixin(class_2561 var1) {
+   protected SkillsAnimSkipMixin(Component var1) {
       super(var1);
    }
 
@@ -129,7 +129,7 @@ public abstract class SkillsAnimSkipMixin extends class_437 {
 
          Object var1 = boryaaddon$fOpening != null ? boryaaddon$fOpening.get(this) : null;
          if (var1 != null && boryaaddon$mOpeningDone != null) {
-            long var2 = class_156.method_658();
+            long var2 = Util.getMillis();
             if (!Boolean.TRUE.equals(boryaaddon$mOpeningDone.invoke(var1, var2))) {
                return true;
             }
@@ -159,7 +159,7 @@ public abstract class SkillsAnimSkipMixin extends class_437 {
          Object var1 = boryaaddon$fOpening != null ? boryaaddon$fOpening.get(this) : null;
          if (var1 != null) {
             if (boryaaddon$fOpeningT0 != null) {
-               boryaaddon$fOpeningT0.setLong(var1, class_156.method_658() - 10000L);
+               boryaaddon$fOpeningT0.setLong(var1, Util.getMillis() - 10000L);
             }
 
             if (boryaaddon$fOpeningBoryaSnd != null) {
@@ -214,29 +214,29 @@ public abstract class SkillsAnimSkipMixin extends class_437 {
       }
    }
 
-   @Inject(method = "method_25422()Z", at = @At("HEAD"), cancellable = true, remap = false)
+   @Inject(method = "shouldCloseOnEsc()Z", at = @At("HEAD"), cancellable = true, remap = false)
    private void boryaaddon$alwaysAllowEscClose(CallbackInfoReturnable<Boolean> var1) {
       var1.setReturnValue(true);
    }
 
-   @Inject(method = "method_25432()V", at = @At("HEAD"), remap = false)
+   @Inject(method = "removed()V", at = @At("HEAD"), remap = false)
    private void boryaaddon$finishPendingOnRemoved(CallbackInfo var1) {
       if (this.boryaaddon$isUpgradeLocked()) {
          this.boryaaddon$skipAllAnimations();
       }
    }
 
-   @Inject(method = "method_25404(III)Z", at = @At("HEAD"), cancellable = true, remap = false)
+   @Inject(method = "keyPressed(III)Z", at = @At("HEAD"), cancellable = true, remap = false)
    private void boryaaddon$skipOrExitOnKey(int var1, int var2, int var3, CallbackInfoReturnable<Boolean> var4) {
       if (var1 == 256) {
          if (this.boryaaddon$isAnimating()) {
             this.boryaaddon$skipAllAnimations();
          }
 
-         this.method_25419();
+         this.onClose();
          var4.setReturnValue(true);
       } else {
-         if (SkillsScreen.клавиша != null && SkillsScreen.клавиша.method_1417(var1, var2) && this.boryaaddon$isUpgradeLocked()) {
+         if (SkillsScreen.клавиша != null && SkillsScreen.клавиша.matches(var1, var2) && this.boryaaddon$isUpgradeLocked()) {
             boolean var5 = true;
 
             try {
@@ -248,7 +248,7 @@ public abstract class SkillsAnimSkipMixin extends class_437 {
 
             if (var5) {
                this.boryaaddon$skipAllAnimations();
-               this.method_25419();
+               this.onClose();
                var4.setReturnValue(true);
                return;
             }
@@ -261,46 +261,46 @@ public abstract class SkillsAnimSkipMixin extends class_437 {
       }
    }
 
-   @Inject(method = "method_25402(DDI)Z", at = @At("HEAD"), cancellable = true, remap = false)
+   @Inject(method = "mouseClicked(DDI)Z", at = @At("HEAD"), cancellable = true, remap = false)
    private void boryaaddon$skipOrDoneOnClick(double var1, double var3, int var5, CallbackInfoReturnable<Boolean> var6) {
       if (this.boryaaddon$isUpgradeLocked()) {
-         boolean var7 = Math.abs(var1 - this.field_22789 * 0.5) <= 105.0 && var3 >= this.field_22790 - 42;
+         boolean var7 = Math.abs(var1 - this.width * 0.5) <= 105.0 && var3 >= this.height - 42;
          this.boryaaddon$skipAllAnimations();
          if (var7) {
-            this.method_25419();
+            this.onClose();
          }
 
          var6.setReturnValue(true);
       }
    }
 
-   @Inject(method = "method_25394(Lnet/minecraft/class_332;IIF)V", at = @At("HEAD"), remap = false)
-   private void boryaaddon$clearDepthBeforeSkillsRender(class_332 var1, int var2, int var3, float var4, CallbackInfo var5) {
+   @Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V", at = @At("HEAD"), remap = false)
+   private void boryaaddon$clearDepthBeforeSkillsRender(GuiGraphics var1, int var2, int var3, float var4, CallbackInfo var5) {
       if (var1 != null) {
-         var1.method_51452();
+         var1.flush();
       }
 
       RenderSystem.depthMask(true);
       RenderSystem.clearDepth(1.0);
-      RenderSystem.clear(256, class_310.field_1703);
+      RenderSystem.clear(256, Minecraft.ON_OSX);
    }
 
-   @Inject(method = "method_25394(Lnet/minecraft/class_332;IIF)V", at = @At("TAIL"), remap = false)
-   private void boryaaddon$drawSkipHint(class_332 var1, int var2, int var3, float var4, CallbackInfo var5) {
+   @Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V", at = @At("TAIL"), remap = false)
+   private void boryaaddon$drawSkipHint(GuiGraphics var1, int var2, int var3, float var4, CallbackInfo var5) {
       boolean var6 = var2 <= -5000 && var3 <= -5000;
       if (var6) {
          if (var1 != null) {
-            var1.method_51452();
+            var1.flush();
          }
 
          RenderSystem.depthMask(true);
          RenderSystem.clearDepth(1.0);
-         RenderSystem.clear(256, class_310.field_1703);
+         RenderSystem.clear(256, Minecraft.ON_OSX);
       } else {
-         if (this.boryaaddon$isUpgradeLocked() && this.field_22793 != null) {
+         if (this.boryaaddon$isUpgradeLocked() && this.font != null) {
             String var7 = "§eПробел / Клик §7— пропустить анимацию  §8|  §eESC §7— выйти";
-            int var8 = Math.max(8, this.field_22790 - 44);
-            var1.method_25300(this.field_22793, var7, this.field_22789 / 2, var8, 16777215);
+            int var8 = Math.max(8, this.height - 44);
+            var1.drawCenteredString(this.font, var7, this.width / 2, var8, 16777215);
          }
       }
    }

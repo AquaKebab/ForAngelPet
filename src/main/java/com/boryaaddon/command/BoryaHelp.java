@@ -3,9 +3,9 @@ package com.boryaaddon.command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.minecraft.class_2168;
-import net.minecraft.class_2170;
-import net.minecraft.class_2561;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
 
 public final class BoryaHelp implements ModInitializer {
    static final String[] LINES = new String[]{
@@ -20,12 +20,12 @@ public final class BoryaHelp implements ModInitializer {
 
    public void onInitialize() {
       CommandRegistrationCallback.EVENT.register((CommandRegistrationCallback)(var0, var1, var2) -> {
-         LiteralArgumentBuilder var3 = class_2170.method_9247("boryahelp");
+         LiteralArgumentBuilder var3 = Commands.literal("boryahelp");
          var0.register((LiteralArgumentBuilder)var3.executes(var0x -> {
-            class_2168 var1x = (class_2168)var0x.getSource();
+            CommandSourceStack var1x = (CommandSourceStack)var0x.getSource();
 
             for (String var5 : LINES) {
-               var1x.method_9226(() -> class_2561.method_43470(var5), false);
+               var1x.sendSuccess(() -> Component.literal(var5), false);
             }
 
             return 1;

@@ -1,8 +1,8 @@
 package com.boryaaddon.client;
 
 import java.lang.reflect.Method;
-import net.minecraft.class_591;
-import net.minecraft.class_630;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.model.geom.ModelPart;
 
 public final class BoryaModCompatClient {
    private static boolean initialized;
@@ -33,14 +33,14 @@ public final class BoryaModCompatClient {
 
          try {
             Class var5 = Class.forName("punchymoves.client.render.PlayerModelRoot");
-            pmResetRoot = var5.getMethod("reset", class_591.class);
+            pmResetRoot = var5.getMethod("reset", PlayerModel.class);
          } catch (Throwable var1) {
             pmResetRoot = null;
          }
       }
    }
 
-   public static void afterBoryaModelSetupAnim(class_591<?> var0) {
+   public static void afterBoryaModelSetupAnim(PlayerModel<?> var0) {
       if (var0 != null) {
          ensureInit();
          if (pmFinishLocomotion != null) {
@@ -67,57 +67,57 @@ public final class BoryaModCompatClient {
             }
          }
 
-         sanitizePart(var0.field_3398);
-         sanitizePart(var0.field_3394);
-         sanitizePart(var0.field_3391);
-         sanitizePart(var0.field_3483);
-         sanitizePart(var0.field_27433);
-         sanitizePart(var0.field_3484);
-         sanitizePart(var0.field_3401);
-         sanitizePart(var0.field_3486);
-         sanitizePart(var0.field_3397);
-         sanitizePart(var0.field_3482);
-         sanitizePart(var0.field_3392);
-         sanitizePart(var0.field_3479);
+         sanitizePart(var0.head);
+         sanitizePart(var0.hat);
+         sanitizePart(var0.body);
+         sanitizePart(var0.jacket);
+         sanitizePart(var0.leftArm);
+         sanitizePart(var0.leftSleeve);
+         sanitizePart(var0.rightArm);
+         sanitizePart(var0.rightSleeve);
+         sanitizePart(var0.leftLeg);
+         sanitizePart(var0.leftPants);
+         sanitizePart(var0.rightLeg);
+         sanitizePart(var0.rightPants);
       }
    }
 
-   private static void sanitizePart(class_630 var0) {
+   private static void sanitizePart(ModelPart var0) {
       if (var0 != null) {
-         if (!Float.isFinite(var0.field_3657)) {
-            var0.field_3657 = 0.0F;
+         if (!Float.isFinite(var0.x)) {
+            var0.x = 0.0F;
          }
 
-         if (!Float.isFinite(var0.field_3656)) {
-            var0.field_3656 = 0.0F;
+         if (!Float.isFinite(var0.y)) {
+            var0.y = 0.0F;
          }
 
-         if (!Float.isFinite(var0.field_3655)) {
-            var0.field_3655 = 0.0F;
+         if (!Float.isFinite(var0.z)) {
+            var0.z = 0.0F;
          }
 
-         if (!Float.isFinite(var0.field_3654)) {
-            var0.field_3654 = 0.0F;
+         if (!Float.isFinite(var0.xRot)) {
+            var0.xRot = 0.0F;
          }
 
-         if (!Float.isFinite(var0.field_3675)) {
-            var0.field_3675 = 0.0F;
+         if (!Float.isFinite(var0.yRot)) {
+            var0.yRot = 0.0F;
          }
 
-         if (!Float.isFinite(var0.field_3674)) {
-            var0.field_3674 = 0.0F;
+         if (!Float.isFinite(var0.zRot)) {
+            var0.zRot = 0.0F;
          }
 
-         if (!Float.isFinite(var0.field_37938) || var0.field_37938 == 0.0F) {
-            var0.field_37938 = 1.0F;
+         if (!Float.isFinite(var0.xScale) || var0.xScale == 0.0F) {
+            var0.xScale = 1.0F;
          }
 
-         if (!Float.isFinite(var0.field_37939) || var0.field_37939 == 0.0F) {
-            var0.field_37939 = 1.0F;
+         if (!Float.isFinite(var0.yScale) || var0.yScale == 0.0F) {
+            var0.yScale = 1.0F;
          }
 
-         if (!Float.isFinite(var0.field_37940) || var0.field_37940 == 0.0F) {
-            var0.field_37940 = 1.0F;
+         if (!Float.isFinite(var0.zScale) || var0.zScale == 0.0F) {
+            var0.zScale = 1.0F;
          }
       }
    }

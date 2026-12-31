@@ -6,10 +6,10 @@ import java.util.Set;
 import net.donila.friend.McFriend;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_2960;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 final class Branches {
@@ -18,12 +18,12 @@ final class Branches {
    static final int ЗАБАГОВАНО_ЦВЕТ = 16733525;
    private static final String[] МАТЕРИАЛ = new String[]{"Деревянные", "Каменные и золотые", "Железные", "Алмазные", "Незеритовые"};
    private static final String[] ЧЕМ = new String[]{"деревянными", "каменными и золотыми", "железными", "алмазными", "незеритовыми"};
-   private static final class_1792[][] ИНСТРУМЕНТЫ = new class_1792[][]{
-      {class_1802.field_8406, class_1802.field_8876, class_1802.field_8167},
-      {class_1802.field_8062, class_1802.field_8776, class_1802.field_8431},
-      {class_1802.field_8475, class_1802.field_8699, class_1802.field_8609},
-      {class_1802.field_8556, class_1802.field_8250, class_1802.field_8527},
-      {class_1802.field_22025, class_1802.field_22023, class_1802.field_22026}
+   private static final Item[][] ИНСТРУМЕНТЫ = new Item[][]{
+      {Items.WOODEN_AXE, Items.WOODEN_SHOVEL, Items.WOODEN_HOE},
+      {Items.STONE_AXE, Items.STONE_SHOVEL, Items.STONE_HOE},
+      {Items.IRON_AXE, Items.IRON_SHOVEL, Items.IRON_HOE},
+      {Items.DIAMOND_AXE, Items.DIAMOND_SHOVEL, Items.DIAMOND_HOE},
+      {Items.NETHERITE_AXE, Items.NETHERITE_SHOVEL, Items.NETHERITE_HOE}
    };
    static final Branches.Ветка БОРЯ;
 
@@ -34,19 +34,19 @@ final class Branches {
       List<Branches.Узел> узлы = new ArrayList<>();
 
       for (int i = 0; i < 5; i++) {
-         class_1792[] и = ИНСТРУМЕНТЫ[i];
+         Item[] и = ИНСТРУМЕНТЫ[i];
          узлы.add(
             new Branches.Узел(
                "и" + (i + 1),
                0,
                i + 1,
                Branches.Вид.МОЖНО,
-               new class_1799(и[0]),
+               new ItemStack(и[0]),
                -1.0F,
                -2.0F,
                -11.0F,
                13.0F,
-               List.of(new Branches.Веер(new class_1799(и[1]), -38.0F), new Branches.Веер(new class_1799(и[2]), 38.0F)),
+               List.of(new Branches.Веер(new ItemStack(и[1]), -38.0F), new Branches.Веер(new ItemStack(и[2]), 38.0F)),
                true,
                Branches.Знак.НИЧЕГО,
                МАТЕРИАЛ[i] + " инструменты",
@@ -61,7 +61,7 @@ final class Branches {
             1,
             1,
             Branches.Вид.МОЖНО,
-            new class_1799(class_1802.field_8371),
+            new ItemStack(Items.IRON_SWORD),
             -1.0F,
             -2.0F,
             -11.0F,
@@ -79,7 +79,7 @@ final class Branches {
             1,
             2,
             Branches.Вид.МОЖНО,
-            new class_1799(class_1802.field_16539),
+            new ItemStack(Items.LANTERN),
             -1.0F,
             -2.0F,
             -11.0F,
@@ -97,7 +97,7 @@ final class Branches {
             1,
             4,
             Branches.Вид.МОЖНО,
-            new class_1799(class_1802.field_8465),
+            new ItemStack(Items.CRAFTING_TABLE),
             -1.0F,
             -2.0F,
             -11.0F,
@@ -114,7 +114,7 @@ final class Branches {
       for (int[] п : пустые) {
          узлы.add(
             new Branches.Узел(
-               "?" + п[0] + п[1], п[0], п[1], Branches.Вид.ПУСТО, class_1799.field_8037, 0.0F, 0.0F, 0.0F, 0.0F, List.of(), true, Branches.Знак.НИЧЕГО, "", ""
+               "?" + п[0] + п[1], п[0], п[1], Branches.Вид.ПУСТО, ItemStack.EMPTY, 0.0F, 0.0F, 0.0F, 0.0F, List.of(), true, Branches.Знак.НИЧЕГО, "", ""
             )
          );
       }
@@ -130,11 +130,11 @@ final class Branches {
    }
 
    @Environment(EnvType.CLIENT)
-   record Веер(class_1799 что, float угол) {
+   record Веер(ItemStack что, float угол) {
    }
 
    @Environment(EnvType.CLIENT)
-   record Ветка(String id, String название, class_2960 окно, List<Branches.Узел> узлы, List<String> ряды, Set<Integer> безСвязей) {
+   record Ветка(String id, String название, Identifier окно, List<Branches.Узел> узлы, List<String> ряды, Set<Integer> безСвязей) {
    }
 
    @Environment(EnvType.CLIENT)
@@ -157,7 +157,7 @@ final class Branches {
       int ряд,
       int ст,
       Branches.Вид вид,
-      class_1799 значок,
+      ItemStack значок,
       float sx,
       float sy,
       float рукX,

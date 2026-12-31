@@ -2,8 +2,8 @@ package net.donila.friend.task;
 
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_2338;
-import net.minecraft.class_3218;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 
 public final class Разгрузка implements Task {
    static final int RANK = 1;
@@ -11,7 +11,7 @@ public final class Разгрузка implements Task {
    static final int НЕТ_СУНДУКА = 180;
    static final double ДАЛЬ = 64.0;
    private final КСундуку поход = new КСундуку(64.0);
-   private class_2338 решено;
+   private BlockPos решено;
    private long смотрелВ = -4611686018427387904L;
    private boolean кончил;
 
@@ -22,7 +22,7 @@ public final class Разгрузка implements Task {
 
    @Override
    public String doing() {
-      return this.поход.сундук() == null ? "" : "сундук " + this.поход.сундук().method_23854();
+      return this.поход.сундук() == null ? "" : "сундук " + this.поход.сундук().toShortString();
    }
 
    @Override
@@ -36,13 +36,13 @@ public final class Разгрузка implements Task {
          return !this.кончил;
       }
 
-      if (!who.ordered() && !who.method_6113() && !who.method_5799() && !who.вОбмороке() && who.method_37908() instanceof class_3218 мир) {
+      if (!who.ordered() && !who.isSleeping() && !who.isInWater() && !who.вОбмороке() && who.level() instanceof ServerLevel мир) {
          Task сейчас = who.tasks().current();
          if (сейчас != null && !(сейчас instanceof NothingToDo) && !(сейчас instanceof HomeIdle)) {
             return false;
          }
 
-         long t = мир.method_8510();
+         long t = мир.getGameTime();
          if (t - this.смотрелВ < 20L) {
             return this.решено != null;
          }
@@ -67,11 +67,11 @@ public final class Разгрузка implements Task {
    @Override
    public void begin(BoryaEntity who) {
       this.кончил = false;
-      long сейчас = who.method_37908().method_8510();
+      long сейчас = who.level().getGameTime();
       if (this.решено == null) {
          this.кончил = true;
       } else {
-         McFriend.LOGGER.info("Боря: инвентарь — лишнего {} мест, несу в сундук {}", Лишнее.мест(who), this.решено.method_23854());
+         McFriend.LOGGER.info("Боря: инвентарь — лишнего {} мест, несу в сундук {}", Лишнее.мест(who), this.решено.toShortString());
          this.поход.начать(who, this.решено, сейчас);
          this.решено = null;
       }
@@ -79,8 +79,8 @@ public final class Разгрузка implements Task {
 
    @Override
    public void tick(BoryaEntity who) {
-      if (!this.кончил && who.method_37908() instanceof class_3218 мир) {
-         long var5 = мир.method_8510();
+      if (!this.кончил && who.level() instanceof ServerLevel мир) {
+         long var5 = мир.getGameTime();
          switch (this.поход.тик(who, мир, var5)) {
             case ИДЁТ:
             default:
@@ -103,7 +103,7 @@ public final class Разгрузка implements Task {
    @Override
    public void end(BoryaEntity who) {
       this.поход.стоп(who);
-      if (who.method_37908() instanceof class_3218 мир) {
+      if (who.level() instanceof ServerLevel мир) {
          this.поход.закрыть(мир);
       }
 
@@ -112,6 +112,6 @@ public final class Разгрузка implements Task {
       }
 
       this.поход.положено = 0;
-      this.смотрелВ = who.method_37908().method_8510();
+      this.смотрелВ = who.level().getGameTime();
    }
 }

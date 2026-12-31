@@ -18,12 +18,12 @@ import net.donila.friend.food.Food;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.wheel.Wheel;
 import net.donila.friend.wheel.WheelShow;
-import net.minecraft.class_1661;
-import net.minecraft.class_1799;
-import net.minecraft.class_1937;
-import net.minecraft.class_2338;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Desc;
@@ -33,13 +33,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value = Wheel.class, priority = 1550, remap = false)
 public final class BoryaSmartWheelPostMixin {
    @Inject(
-      target = @Desc(value = "ответы", args = {class_3222.class, BoryaEntity.class, class_2338.class}, ret = List.class),
+      target = @Desc(value = "ответы", args = {ServerPlayer.class, BoryaEntity.class, BlockPos.class}, ret = List.class),
       at = @At("RETURN"),
       cancellable = true,
       remap = false
    )
    private static void boryaaddon$postProcessWheelOptions(
-      class_3222 var0, BoryaEntity var1, class_2338 var2, CallbackInfoReturnable<List<WheelShow.Ответ>> var3
+      ServerPlayer var0, BoryaEntity var1, BlockPos var2, CallbackInfoReturnable<List<WheelShow.Ответ>> var3
    ) {
       if (var0 != null && var1 != null && !BoryaCombatHelper.isUnavailable(var1)) {
          if (BoryaHuntConfirmHelper.hasPendingAsk(var1, var0)) {
@@ -82,7 +82,7 @@ public final class BoryaSmartWheelPostMixin {
                   }
                } else {
                   AddonBoryaState.Data var5 = AddonBoryaState.of(var1);
-                  if (var1.method_37908() != null && var5.craftAskUntilTick > var1.method_37908().method_8510() && var5.craftAskReply == null) {
+                  if (var1.level() != null && var5.craftAskUntilTick > var1.level().getGameTime() && var5.craftAskReply == null) {
                      boolean var32 = false;
 
                      for (WheelShow.Ответ var40 : var4) {
@@ -189,7 +189,7 @@ public final class BoryaSmartWheelPostMixin {
                         }
                      }
 
-                     if (!var9 && var1.method_37908() != null && class_1937.field_25179.equals(var1.method_37908().method_27983())) {
+                     if (!var9 && var1.level() != null && Level.OVERWORLD.equals(var1.level().dimension())) {
                         boolean var49 = BoryaBaseFixesHelper.hasManualHome(var1);
                         String var54 = var49 ? "Перенести дом сюда" : "Пометить дом здесь";
                         String var58 = "Запомнить это место как наш настоящий дом с Борей";
@@ -228,7 +228,7 @@ public final class BoryaSmartWheelPostMixin {
                         }
                      }
 
-                     if (var1.method_37908() instanceof class_3218 var52) {
+                     if (var1.level() instanceof ServerLevel var52) {
                         boolean var57 = BoryaVehicleHelper.isRidingMinecart(var1);
                         if (var57) {
                            try {
@@ -254,15 +254,15 @@ public final class BoryaSmartWheelPostMixin {
       }
    }
 
-   private static int findBestPlayerFoodSlot(class_3222 var0) {
+   private static int findBestPlayerFoodSlot(ServerPlayer var0) {
       if (var0 == null) {
          return -1;
       }
 
-      class_1661 var1 = var0.method_31548();
-      int var2 = var1.field_7545;
+      Inventory var1 = var0.getInventory();
+      int var2 = var1.selected;
       if (var2 >= 0 && var2 < 9) {
-         class_1799 var3 = var1.method_5438(var2);
+         ItemStack var3 = var1.getItem(var2);
          if (BoryaCookingHelper.isReadyToEatFood(var3) || BoryaCookingHelper.isCookableRawFood(var3)) {
             return var2;
          }
@@ -273,9 +273,9 @@ public final class BoryaSmartWheelPostMixin {
       int var6 = -1;
       double var7 = -1.0;
 
-      for (int var9 = 0; var9 < var1.method_5439(); var9++) {
-         class_1799 var10 = var1.method_5438(var9);
-         if (!var10.method_7960() && !BoryaCookingHelper.isDangerousRawOrBadFood(var10)) {
+      for (int var9 = 0; var9 < var1.getContainerSize(); var9++) {
+         ItemStack var10 = var1.getItem(var9);
+         if (!var10.isEmpty() && !BoryaCookingHelper.isDangerousRawOrBadFood(var10)) {
             if (BoryaCookingHelper.isReadyToEatFood(var10)) {
                double var11 = Food.restores(var10);
                if (var11 > var4) {

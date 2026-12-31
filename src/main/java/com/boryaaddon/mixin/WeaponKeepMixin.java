@@ -17,8 +17,8 @@ public abstract class WeaponKeepMixin {
 
    @Inject(target = @Desc(value = "тик", args = BoryaEntity.class, ret = void.class), at = @At("HEAD"))
    private void boryaaddon$keepWeaponDrawnInCombat(BoryaEntity var1, CallbackInfo var2) {
-      if (var1 != null && var1.method_37908() != null && BoryaCombatHelper.shouldKeepWeaponDrawn(var1)) {
-         this.дракаВ = var1.method_37908().method_8510();
+      if (var1 != null && var1.level() != null && BoryaCombatHelper.shouldKeepWeaponDrawn(var1)) {
+         this.дракаВ = var1.level().getGameTime();
          BoryaCombatHelper.ensureMeleeWeaponEquipped(var1);
       }
    }

@@ -7,9 +7,9 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
-import net.minecraft.class_2338;
-import net.minecraft.class_243;
-import net.minecraft.class_3218;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.server.level.ServerLevel;
 
 public final class СажаетРощу implements Task {
    static final int RANK = 1;
@@ -20,7 +20,7 @@ public final class СажаетРощу implements Task {
    static final int ДОЙТИ = 2400;
    static final double ПРИШЁЛ = 8.0;
    private СажаетРощу.Шаг шаг = СажаетРощу.Шаг.ВЗЯТЬ;
-   private class_2338 решено;
+   private BlockPos решено;
    private boolean кончил;
    private boolean назадНачат;
    private long смотрелВ = -4611686018427387904L;
@@ -29,7 +29,7 @@ public final class СажаетРощу implements Task {
    private final Посылка посылка = new Посылка();
    private final Сажалка сажалка = new Сажалка();
    private final ИзРощиДомой домой = new ИзРощиДомой();
-   private static final class_2338 СУНДУК_НЕ_НУЖЕН = new class_2338(0, -10000, 0);
+   private static final BlockPos СУНДУК_НЕ_НУЖЕН = new BlockPos(0, -10000, 0);
 
    @Override
    public String name() {
@@ -52,8 +52,8 @@ public final class СажаетРощу implements Task {
          return !this.кончил;
       }
 
-      if (who.method_37908() instanceof class_3218 мир && Роща.свободен(who)) {
-         long сейчас = мир.method_8510();
+      if (who.level() instanceof ServerLevel мир && Роща.свободен(who)) {
+         long сейчас = мир.getGameTime();
          Роща роща = who.роща();
          if (сейчас - this.смотрелВ < 100L && !роща.держит(сейчас)) {
             return this.решено != null;
@@ -76,13 +76,13 @@ public final class СажаетРощу implements Task {
 
    private void пошёл(BoryaEntity who) {
       this.шаг = СажаетРощу.Шаг.ИДТИ;
-      this.начал = who.field_6012;
+      this.начал = who.tickCount;
       this.посылка.сброс();
       Роща роща = who.роща();
       McFriend.LOGGER
          .info(
             "Боря: роща — с собой {} саженцев, иду сажать в {}{}",
-            new Object[]{Роща.вМешке(who), роща.середина().method_23854(), роща.досадить() ? " (досаживаю)" : ""}
+            new Object[]{Роща.вМешке(who), роща.середина().toShortString(), роща.досадить() ? " (досаживаю)" : ""}
          );
       if (Роща.тыРядом(who) && who.запасБлоков().уСвоегоДома(who)) {
          Remark.сказать(who, Lines.РОЩА_ИДУ, this, роща.метки());
@@ -94,7 +94,7 @@ public final class СажаетРощу implements Task {
       this.шаг = СажаетРощу.Шаг.ВЗЯТЬ;
       this.кончил = this.решено == null;
       this.назадНачат = false;
-      this.начал = who.field_6012;
+      this.начал = who.tickCount;
       this.посылка.сброс();
       this.сажалка.сброс();
       who.роща().отпустить();
@@ -103,7 +103,7 @@ public final class СажаетРощу implements Task {
             this.пошёл(who);
          } else {
             this.сундук.начать(who, this.решено);
-            McFriend.LOGGER.info("Боря: роща — беру саженцы из сундука {}, с собой {}", this.решено.method_23854(), Роща.вМешке(who));
+            McFriend.LOGGER.info("Боря: роща — беру саженцы из сундука {}, с собой {}", this.решено.toShortString(), Роща.вМешке(who));
          }
       }
 
@@ -112,7 +112,7 @@ public final class СажаетРощу implements Task {
 
    @Override
    public void tick(BoryaEntity who) {
-      if (!this.кончил && who.method_37908() instanceof class_3218 мир) {
+      if (!this.кончил && who.level() instanceof ServerLevel мир) {
          Роща var6 = who.роща();
          switch (this.шаг) {
             case ВЗЯТЬ:
@@ -130,13 +130,13 @@ public final class СажаетРощу implements Task {
                this.кончил = true;
                return;
             case ИДТИ:
-               class_2338 ц = var6.середина();
+               BlockPos ц = var6.середина();
                if (ц == null) {
                   this.назад();
                   return;
                }
 
-               if (Math.hypot(who.method_23317() - (ц.method_10263() + 0.5), who.method_23321() - (ц.method_10260() + 0.5)) <= 8.0) {
+               if (Math.hypot(who.getX() - (ц.getX() + 0.5), who.getZ() - (ц.getZ() + 0.5)) <= 8.0) {
                   if (this.посылка.идёт(who)) {
                      who.stop();
                   }
@@ -146,13 +146,13 @@ public final class СажаетРощу implements Task {
                   return;
                }
 
-               if (who.field_6012 - this.начал > 2400) {
+               if (who.tickCount - this.начал > 2400) {
                   McFriend.LOGGER.info("Боря: роща — до рощи не дошёл, несу саженцы назад");
                   this.назад();
                   return;
                }
 
-               this.посылка.к(who, ц, class_243.method_24955(ц), 2.0);
+               this.посылка.к(who, ц, Vec3.atBottomCenterOf(ц), 2.0);
                break;
             case САЖАТЬ:
                if (!this.сажалка.тик(мир, who, var6)) {
@@ -173,7 +173,7 @@ public final class СажаетРощу implements Task {
             case НАЗАД:
                if (!this.назадНачат) {
                   HomeMemory.Дом дом = who.дом().дом();
-                  class_2338 с = дом == null ? null : Роща.сундукСМестом(мир, who, дом);
+                  BlockPos с = дом == null ? null : Роща.сундукСМестом(мир, who, дом);
                   if (с == null) {
                      this.кончил = true;
                      return;
@@ -203,7 +203,7 @@ public final class СажаетРощу implements Task {
 
    @Override
    public boolean done(BoryaEntity who) {
-      if (!(!this.кончил && who.method_37908() instanceof class_3218 мир)) {
+      if (!(!this.кончил && who.level() instanceof ServerLevel мир)) {
          return true;
       } else {
          return this.шаг != СажаетРощу.Шаг.ИДТИ && this.шаг != СажаетРощу.Шаг.САЖАТЬ
@@ -221,13 +221,13 @@ public final class СажаетРощу implements Task {
          McFriend.LOGGER.info("Боря: роща — посадку перебили, с собой {} саженцев: досажу потом", Роща.вМешке(who));
       }
 
-      if (who.method_37908() instanceof class_3218 мир) {
+      if (who.level() instanceof ServerLevel мир) {
          this.сундук.закрыть(мир);
          if (перебили && Роща.льёт(мир, роща.середина())) {
-            роща.держать(мир.method_8510());
+            роща.держать(мир.getGameTime());
          }
 
-         this.смотрелВ = перебили ? -4611686018427387904L : мир.method_8510();
+         this.смотрелВ = перебили ? -4611686018427387904L : мир.getGameTime();
       }
 
       this.сундук.стоп(who);

@@ -8,8 +8,8 @@ import java.util.List;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.wheel.Wheel;
 import net.donila.friend.wheel.WheelShow;
-import net.minecraft.class_2338;
-import net.minecraft.class_3222;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Desc;
@@ -19,15 +19,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value = Wheel.class, priority = 1270, remap = false)
 public final class BoryaCookWheelMixin {
    @Inject(
-      target = @Desc(value = "ответы", args = {class_3222.class, BoryaEntity.class, class_2338.class}, ret = List.class),
+      target = @Desc(value = "ответы", args = {ServerPlayer.class, BoryaEntity.class, BlockPos.class}, ret = List.class),
       at = @At("RETURN"),
       remap = false
    )
-   private static void boryaaddon$enableFoodCookOption(class_3222 var0, BoryaEntity var1, class_2338 var2, CallbackInfoReturnable<List<WheelShow.Ответ>> var3) {
+   private static void boryaaddon$enableFoodCookOption(ServerPlayer var0, BoryaEntity var1, BlockPos var2, CallbackInfoReturnable<List<WheelShow.Ответ>> var3) {
       if (FieldOrders.canCookFood() || BoryaCookingHelper.isCookingActive(var1)) {
          if (var0 != null && var1 != null && !BoryaCombatHelper.isUnavailable(var1) && !Wheel.ждётОтвета(var1)) {
             AddonBoryaState.Data var4 = AddonBoryaState.of(var1);
-            if (var1.method_37908() == null || var4.craftAskUntilTick <= var1.method_37908().method_8510() || var4.craftAskReply != null) {
+            if (var1.level() == null || var4.craftAskUntilTick <= var1.level().getGameTime() || var4.craftAskReply != null) {
                List var5 = (List)var3.getReturnValue();
                if (var5 != null && !var5.isEmpty()) {
                   for (WheelShow.Ответ var7 : var5) {

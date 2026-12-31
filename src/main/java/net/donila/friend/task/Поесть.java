@@ -28,41 +28,41 @@ import net.donila.friend.move.Terrain;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
 import net.donila.friend.wood.Axes;
-import net.minecraft.class_1263;
-import net.minecraft.class_1268;
-import net.minecraft.class_1291;
-import net.minecraft.class_1297;
-import net.minecraft.class_1299;
-import net.minecraft.class_1304;
-import net.minecraft.class_1428;
-import net.minecraft.class_1429;
-import net.minecraft.class_1430;
-import net.minecraft.class_1452;
-import net.minecraft.class_1472;
-import net.minecraft.class_1542;
-import net.minecraft.class_1657;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_2281;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_238;
-import net.minecraft.class_243;
-import net.minecraft.class_2680;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3417;
-import net.minecraft.class_3419;
-import net.minecraft.class_3481;
-import net.minecraft.class_3489;
-import net.minecraft.class_3532;
-import net.minecraft.class_4174;
-import net.minecraft.class_9334;
-import net.minecraft.class_2350.class_2353;
-import net.minecraft.class_2902.class_2903;
-import net.minecraft.class_4174.class_9423;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.animal.chicken.Chicken;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.cow.AbstractCow;
+import net.minecraft.world.entity.animal.pig.Pig;
+import net.minecraft.world.entity.animal.sheep.Sheep;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.Direction.Plane;
+import net.minecraft.world.level.levelgen.Heightmap.Types;
+import net.minecraft.world.food.FoodProperties.PossibleEffect;
 
 public final class Поесть implements Task {
    static final int RANK = 11;
@@ -110,21 +110,21 @@ public final class Поесть implements Task {
    private Поесть.Шаг шаг = Поесть.Шаг.ЕСТ;
    private boolean кончил;
    private long шагС;
-   private class_2338 сундук;
-   private class_2338 открыт;
+   private BlockPos сундук;
+   private BlockPos открыт;
    private boolean взял;
    private long паузаДо;
-   private class_1429 зверь;
-   private class_243 гдеУбил;
+   private Animal зверь;
+   private Vec3 гдеУбил;
    private boolean охотился;
    private boolean убратьТопор;
    private long готовВ;
    private int неДошёл;
    private long уБерегаС = -1L;
    static final int У_БЕРЕГА = 40;
-   private class_2338 куда;
+   private BlockPos куда;
    private long послалВ;
-   private class_3222 ты;
+   private ServerPlayer ты;
    private boolean спросил;
    private boolean рядомПросить;
    private double ближеВсего;
@@ -140,27 +140,27 @@ public final class Поесть implements Task {
    private boolean благодарить;
    private boolean своё;
    private final Object охотаЧья = new Object();
-   private final Map<UUID, class_1542> добыча = new HashMap<>();
-   private final Map<UUID, Map<class_1792, Integer>> былоУТебя = new HashMap<>();
+   private final Map<UUID, ItemEntity> добыча = new HashMap<>();
+   private final Map<UUID, Map<Item, Integer>> былоУТебя = new HashMap<>();
    static final double ПОДОБРАЛ_ТЫ = 3.0;
    static final long ДУЕТСЯ = 1200L;
-   private class_243 обходС;
-   private class_3222 обходТы;
+   private Vec3 обходС;
+   private ServerPlayer обходТы;
    private double обходУгол;
    private int обходТочка;
    private long точкаС;
-   private class_2338 точкаКуда;
+   private BlockPos точкаКуда;
    private double точкаБыло;
    private long точкаПровер;
-   private class_3222 кТебе;
+   private ServerPlayer кТебе;
    private Object взгляд;
    private int trip = -1;
-   private class_2338 послан;
+   private BlockPos послан;
    private final Map<UUID, Long> недостать = new HashMap<>();
    private final Set<UUID> вВоде = new HashSet<>();
    private final Map<UUID, Поесть.Загон> загоны = new HashMap<>();
-   private class_1799 еда = class_1799.field_8037;
-   private class_1799 костюм = class_1799.field_8037;
+   private ItemStack еда = ItemStack.EMPTY;
+   private ItemStack костюм = ItemStack.EMPTY;
    private boolean вРуке;
    private int пауза;
    private int ждал;
@@ -178,7 +178,7 @@ public final class Поесть implements Task {
    private int заказКругов;
    private boolean обходШире;
    private int отложено;
-   private class_3222 отложеноКому;
+   private ServerPlayer отложеноКому;
    private long отложеноС;
    private static final Pattern СЛОВО_ОТДАТЬ = Pattern.compile("(^|[^а-яё])(держи|на|вот|бери|возьми|угощайся|забери)([^а-яё]|$)");
    private boolean елСам;
@@ -188,33 +188,33 @@ public final class Поесть implements Task {
    private boolean приВстрече;
    private long приВстречеДля;
    static final double ПРИ_ВСТРЕЧЕ_ДАЛЬ = 60.0;
-   private class_243 заказГдеТы;
+   private Vec3 заказГдеТы;
    private double ближеК = Double.MAX_VALUE;
    private long ближеВ;
-   private class_2960 просьба;
+   private Identifier просьба;
    private long просьбаДо;
-   private static final Set<class_1792> СЫРОЕ = Set.of(
-      class_1802.field_8046,
-      class_1802.field_8389,
-      class_1802.field_8748,
-      class_1802.field_8726,
-      class_1802.field_8504,
-      class_1802.field_8429,
-      class_1802.field_8209
+   private static final Set<Item> СЫРОЕ = Set.of(
+      Items.BEEF,
+      Items.PORKCHOP,
+      Items.MUTTON,
+      Items.CHICKEN,
+      Items.RABBIT,
+      Items.COD,
+      Items.SALMON
    );
-   private class_1799 назад = class_1799.field_8037;
-   private class_3222 кому;
+   private ItemStack назад = ItemStack.EMPTY;
+   private ServerPlayer кому;
    private long назадС;
 
    public boolean просит() {
       return this.шаг == Поесть.Шаг.ПРОСИТ;
    }
 
-   private boolean неБлиже(BoryaEntity who, class_3222 ты, long сейчас) {
-      double d = who.method_5739(ты);
+   private boolean неБлиже(BoryaEntity who, ServerPlayer ты, long сейчас) {
+      double d = who.distanceTo(ты);
       if (this.ближеС >= 0L && !(d < this.ближеВсего - 1.0)) {
          if (сейчас - this.ближеС >= 300L && (!(d <= 3.0) || !Sights.видитТебя(who, ты))) {
-            if (!Теснота.подЗемлёй(who.method_37908(), who.method_24515()) && !Теснота.подЗемлёй(who.method_37908(), ты.method_24515())) {
+            if (!Теснота.подЗемлёй(who.level(), who.blockPosition()) && !Теснота.подЗемлёй(who.level(), ты.blockPosition())) {
                return false;
             }
 
@@ -259,7 +259,7 @@ public final class Поесть implements Task {
 
    @Override
    public boolean claims(BoryaEntity who) {
-      if (who.method_37908() instanceof class_3218 мир && !who.погиб() && !who.вОбмороке() && !who.method_6113()) {
+      if (who.level() instanceof ServerLevel мир && !who.погиб() && !who.вОбмороке() && !who.isSleeping()) {
          double сыт = сытость(who);
          this.отложенное(who);
          this.попутно(who, мир, сыт);
@@ -267,7 +267,7 @@ public final class Поесть implements Task {
             return true;
          }
 
-         if (who.найдиЕды() != null && (сыт >= 7.0 || сыт >= 5.0 && выбрать(who, сыт).method_7960())) {
+         if (who.найдиЕды() != null && (сыт >= 7.0 || сыт >= 5.0 && выбрать(who, сыт).isEmpty())) {
             return this.заказ(who, мир);
          }
 
@@ -275,7 +275,7 @@ public final class Поесть implements Task {
             return false;
          }
 
-         if (!выбрать(who, сыт).method_7960()) {
+         if (!выбрать(who, сыт).isEmpty()) {
             return true;
          }
 
@@ -287,7 +287,7 @@ public final class Поесть implements Task {
             return false;
          }
 
-         long сейчас = мир.method_8510();
+         long сейчас = мир.getGameTime();
          if (сейчас >= this.планДо) {
             this.планДо = сейчас + 20L;
             this.план = this.спланировать(who, мир, сыт);
@@ -302,9 +302,9 @@ public final class Поесть implements Task {
 
    @Override
    public void begin(BoryaEntity who) {
-      class_3218 мир = (class_3218)who.method_37908();
+      ServerLevel мир = (ServerLevel)who.level();
       this.кончил = false;
-      this.шагС = мир.method_8510();
+      this.шагС = мир.getGameTime();
       this.рядомПросить = false;
       this.ближеС = -1L;
       this.открыт = null;
@@ -330,18 +330,18 @@ public final class Поесть implements Task {
       double сыт = сытость(who);
       BoryaEntity.Подобрал кусочек = who.голод().взятьКусочек();
       if (кусочек != null) {
-         class_1799 вМешке = вМешке(who, кусочек.что());
-         if (!вМешке.method_7960()) {
+         ItemStack вМешке = вМешке(who, кусочек.что());
+         if (!вМешке.isEmpty()) {
             this.благодарить = true;
             this.начатьЕсть(who, вМешке);
-            McFriend.LOGGER.info("Боря: ем, что ты дал на «дашь откусить?» — {}", вМешке.method_7964().getString());
+            McFriend.LOGGER.info("Боря: ем, что ты дал на «дашь откусить?» — {}", вМешке.getHoverName().getString());
          } else {
             Remark.сказать(who, Lines.ЕДА_СПАСИБО, null);
             this.кончил = true;
          }
       } else {
-         class_1799 своё = выбрать(who, сыт);
-         if (своё.method_7960() || who.найдиЕды() != null && !(сыт < 7.0)) {
+         ItemStack своё = выбрать(who, сыт);
+         if (своё.isEmpty() || who.найдиЕды() != null && !(сыт < 7.0)) {
             this.отдатьС = 0L;
             this.кинутьВ = 0L;
             switch (this.план) {
@@ -370,7 +370,7 @@ public final class Поесть implements Task {
                   break;
                case К_ТЕБЕ:
                   this.шаг = Поесть.Шаг.К_ТЕБЕ;
-                  this.просить(Lines.ЕДА_ПРИШЁЛ, мир.method_8510() + 6000L);
+                  this.просить(Lines.ЕДА_ПРИШЁЛ, мир.getGameTime() + 6000L);
                   break;
                case ОТДАТЬ:
                   this.шаг = Поесть.Шаг.ОТДАЁТ;
@@ -378,13 +378,13 @@ public final class Поесть implements Task {
                case ДЕРЕВНЯ:
                   this.сундук = this.чужой.где();
                   this.шаг = Поесть.Шаг.К_СУНДУКУ;
-                  this.чужойС = мир.method_8510();
+                  this.чужойС = мир.getGameTime();
                   this.сказалЧужой = false;
                   this.ухожу(who);
                   McFriend.LOGGER
                      .info(
                         "Боря: голоден, еды нигде нет — иду в дом жителя к сундуку {}{}",
-                        this.сундук.method_23854(),
+                        this.сундук.toShortString(),
                         this.чужой.твой() ? " (сундук поставил игрок)" : ""
                      );
                   break;
@@ -404,8 +404,8 @@ public final class Поесть implements Task {
 
    @Override
    public void tick(BoryaEntity who) {
-      if (!this.кончил && who.method_37908() instanceof class_3218 мир) {
-         long var5 = мир.method_8510();
+      if (!this.кончил && who.level() instanceof ServerLevel мир) {
+         long var5 = мир.getGameTime();
          this.показ(who, var5);
          this.отложенное(who);
          if (this.шаг != Поесть.Шаг.ПРОСИТ && who.подобрал() != null) {
@@ -476,25 +476,25 @@ public final class Поесть implements Task {
          && (who.найдиЕды() == null || сытость(who) < 7.0);
    }
 
-   private boolean кБрошенному(BoryaEntity who, class_3218 мир, long сейчас) {
+   private boolean кБрошенному(BoryaEntity who, ServerLevel мир, long сейчас) {
       if (this.кБрошеннойШёл) {
-         class_1799 своё = выбрать(who, сытость(who));
-         if (!своё.method_7960()) {
+         ItemStack своё = выбрать(who, сытость(who));
+         if (!своё.isEmpty()) {
             this.кБрошеннойШёл = false;
-            McFriend.LOGGER.info("Боря: голоден, искал еду — поднял, что ты кинул: ем {}", своё.method_7964().getString());
+            McFriend.LOGGER.info("Боря: голоден, искал еду — поднял, что ты кинул: ем {}", своё.getHoverName().getString());
             this.начатьЕсть(who, своё);
             return true;
          }
       }
 
-      class_1542 вещь = null;
+      ItemEntity вещь = null;
 
-      for (class_1542 e : мир.method_8390(
-         class_1542.class,
-         who.method_5829().method_1014(8.0),
-         ex -> ex.method_5805() && ex.method_24921() instanceof class_3222 && Pickup.лежит(ex) && !who.цветокМусор(ex) && можноИзРук(ex.method_6983())
+      for (ItemEntity e : мир.getEntitiesOfClass(
+         ItemEntity.class,
+         who.getBoundingBox().inflate(8.0),
+         ex -> ex.isAlive() && ex.getOwner() instanceof ServerPlayer && Pickup.лежит(ex) && !who.цветокМусор(ex) && можноИзРук(ex.getItem())
       )) {
-         if (вещь == null || e.method_5858(who) < вещь.method_5858(who)) {
+         if (вещь == null || e.distanceToSqr(who) < вещь.distanceToSqr(who)) {
             вещь = e;
          }
       }
@@ -511,7 +511,7 @@ public final class Поесть implements Task {
          return false;
       } else {
          if (!this.кБрошеннойШёл) {
-            McFriend.LOGGER.info("Боря: голоден, ищу еду — ты кинул {}, беру", вещь.method_6983().method_7964().getString());
+            McFriend.LOGGER.info("Боря: голоден, ищу еду — ты кинул {}, беру", вещь.getItem().getHoverName().getString());
          }
 
          this.кБрошеннойШёл = true;
@@ -522,8 +522,8 @@ public final class Поесть implements Task {
                this.trip = -1;
             }
 
-            if (вещь.method_6977()) {
-               вещь.method_6975();
+            if (вещь.hasPickUpDelay()) {
+               вещь.setNoPickUpDelay();
             }
 
             who.притянуть(вещь);
@@ -531,7 +531,7 @@ public final class Поесть implements Task {
          } else {
             if (сейчас - this.кБрошеннойПослал >= 20L || who.цельХода() == null) {
                this.кБрошеннойПослал = сейчас;
-               if (who.sendTo(вещь.method_24515())) {
+               if (who.sendTo(вещь.blockPosition())) {
                   this.trip = who.trip();
                }
             }
@@ -541,14 +541,14 @@ public final class Поесть implements Task {
       }
    }
 
-   private boolean изДеревни(BoryaEntity who, class_3218 мир, long сейчас) {
+   private boolean изДеревни(BoryaEntity who, ServerLevel мир, long сейчас) {
       if (!who.switched("ходить за мной")) {
          return false;
       } else if (сейчас - this.чужойС > 600L) {
          McFriend.LOGGER.info("Боря: в доме жителя уже 30 с — бросаю, к тебе");
          this.кончил = true;
          return true;
-      } else if (ДомЖителя.злыеРядом(мир, who.method_19538())) {
+      } else if (ДомЖителя.злыеРядом(мир, who.position())) {
          McFriend.LOGGER.info("Боря: в деревне злой — бросаю поход за едой, к тебе");
          ДомЖителя.кТебе(who);
          this.кончил = true;
@@ -566,7 +566,7 @@ public final class Поесть implements Task {
    @Override
    public void end(BoryaEntity who) {
       if (this.вРуке) {
-         who.method_6021();
+         who.stopUsingItem();
       }
 
       if (this.уходилСКнопки && who.switched("ходить за мной")) {
@@ -581,7 +581,7 @@ public final class Поесть implements Task {
       this.обходШире = false;
       who.голод().неЖдать();
       this.спросил = false;
-      if (this.открыт != null && who.method_37908() instanceof class_3218 мир) {
+      if (this.открыт != null && who.level() instanceof ServerLevel мир) {
          Box.close(мир, this.открыт);
       }
 
@@ -598,9 +598,9 @@ public final class Поесть implements Task {
       who.неХочу("голод: охота");
       this.смотреть(who, null);
       if (this.убратьТопор) {
-         class_1799 рука = who.method_6047();
+         ItemStack рука = who.getMainHandItem();
          if (Axes.ступень(рука) > 0) {
-            who.method_6122(class_1268.field_5808, who.stow(рука));
+            who.setItemInHand(InteractionHand.MAIN_HAND, who.stow(рука));
          }
 
          this.убратьТопор = false;
@@ -611,19 +611,19 @@ public final class Поесть implements Task {
       this.ты = null;
    }
 
-   private Поесть.План спланировать(BoryaEntity who, class_3218 мир, double сыт) {
+   private Поесть.План спланировать(BoryaEntity who, ServerLevel мир, double сыт) {
       Поесть.План п = this.выбратьПлан(who, мир, сыт);
       return this.сперваНаверх(who, мир, п) ? Поесть.План.НАВЕРХ : п;
    }
 
-   private boolean сперваНаверх(BoryaEntity who, class_3218 мир, Поесть.План п) {
+   private boolean сперваНаверх(BoryaEntity who, ServerLevel мир, Поесть.План п) {
       return (п == Поесть.План.СУНДУК || п == Поесть.План.ДЕРЕВНЯ || п == Поесть.План.ОХОТА || п == Поесть.План.ОБХОД || п == Поесть.План.ДОМОЙ)
-         && мир.method_8510() >= this.наверхНеДо
-         && !WalkerEntity.выбрался(мир, who.method_24515())
+         && мир.getGameTime() >= this.наверхНеДо
+         && !WalkerEntity.выбрался(мир, who.blockPosition())
          && !who.шахта().глубоко(who);
    }
 
-   private Поесть.План выбратьПлан(BoryaEntity who, class_3218 мир, double сыт) {
+   private Поесть.План выбратьПлан(BoryaEntity who, ServerLevel мир, double сыт) {
       this.сундук = null;
       this.зверь = null;
       this.ты = null;
@@ -633,13 +633,13 @@ public final class Поесть implements Task {
       }
 
       if (who.шахта().глубоко(who)) {
-         this.ты = кого(who, мир, мир.method_8510());
+         this.ты = кого(who, мир, мир.getGameTime());
          return this.ты != null ? Поесть.План.ПРОСИТЬ : Поесть.План.НИЧЕГО;
       }
 
       if (who.вПутиДомой()) {
          if (можноОхотиться(who, мир, сыт)) {
-            this.зверь = this.найтиЗверя(who, мир, 16, мир.method_8510());
+            this.зверь = this.найтиЗверя(who, мир, 16, мир.getGameTime());
             if (this.зверь != null) {
                return Поесть.План.ОХОТА;
             }
@@ -648,14 +648,14 @@ public final class Поесть implements Task {
          return Поесть.План.НИЧЕГО;
       } else {
          boolean кнопка = who.switched("ходить за мной");
-         long сейчас = мир.method_8510();
+         long сейчас = мир.getGameTime();
          this.сундук = сундукСЕдой(who, мир, кнопка ? 32 : 64);
          if (this.сундук != null) {
             return Поесть.План.СУНДУК;
          }
 
-         class_3222 ты = кого(who, мир, сейчас);
-         if (ты != null && who.погода().снаружиДождь() && (!who.погода().вУкрытии() || ты.method_5739(who) > 6.0)) {
+         ServerPlayer ты = кого(who, мир, сейчас);
+         if (ты != null && who.погода().снаружиДождь() && (!who.погода().вУкрытии() || ты.distanceTo(who) > 6.0)) {
             ты = null;
          }
 
@@ -681,7 +681,7 @@ public final class Поесть implements Task {
             this.ты = ты;
             return ты != null ? Поесть.План.ПРОСИТЬ : Поесть.План.НИЧЕГО;
          } else {
-            class_3222 рядом = рядом(who, мир);
+            ServerPlayer рядом = рядом(who, мир);
             HomeMemory.Дом дом = who.дом().дом();
             if (рядом == null && сыт < 3.0) {
                if (this.вДеревню(who, мир, false, сейчас)) {
@@ -700,7 +700,7 @@ public final class Поесть implements Task {
                }
             }
 
-            if (охота && !who.голод().обошёлНедавно(сейчас) && !who.method_5752().contains("голод_без_обхода")) {
+            if (охота && !who.голод().обошёлНедавно(сейчас) && !who.getTags().contains("голод_без_обхода")) {
                return Поесть.План.ОБХОД;
             }
 
@@ -725,27 +725,27 @@ public final class Поесть implements Task {
       }
    }
 
-   private boolean вДеревню(BoryaEntity who, class_3218 мир, boolean кнопка, long сейчас) {
+   private boolean вДеревню(BoryaEntity who, ServerLevel мир, boolean кнопка, long сейчас) {
       this.чужой = ДомЖителя.найти(who, мир, кнопка, this.чужиеНедостать, сейчас);
       return this.чужой != null;
    }
 
    private static boolean вдалиОтДома(BoryaEntity who) {
       HomeMemory.Дом дом = who.дом().дом();
-      return дом == null || Math.hypot(who.method_23317() - дом.x(), who.method_23321() - дом.z()) > 64.0;
+      return дом == null || Math.hypot(who.getX() - дом.x(), who.getZ() - дом.z()) > 64.0;
    }
 
-   static class_3222 рядом(BoryaEntity who, class_3218 мир) {
+   static ServerPlayer рядом(BoryaEntity who, ServerLevel мир) {
       if (who.шахта().тыНедоступен()) {
          return null;
       }
 
-      class_3222 ближний = null;
+      ServerPlayer ближний = null;
       double ближе = 4096.0;
 
-      for (class_3222 п : мир.method_18456()) {
-         double d = п.method_5858(who);
-         if (п.method_5805() && !п.method_7325() && d <= ближе) {
+      for (ServerPlayer п : мир.players()) {
+         double d = п.distanceToSqr(who);
+         if (п.isAlive() && !п.isSpectator() && d <= ближе) {
             ближний = п;
             ближе = d;
          }
@@ -754,17 +754,17 @@ public final class Поесть implements Task {
       return ближний;
    }
 
-   private static class_3222 ктоНибудь(BoryaEntity who, class_3218 мир) {
+   private static ServerPlayer ктоНибудь(BoryaEntity who, ServerLevel мир) {
       if (who.шахта().тыНедоступен()) {
          return null;
       }
 
-      class_3222 ближний = null;
+      ServerPlayer ближний = null;
       double ближе = Double.MAX_VALUE;
 
-      for (class_3222 п : мир.method_18456()) {
-         double d = п.method_5858(who);
-         if (п.method_5805() && !п.method_7325() && d < ближе) {
+      for (ServerPlayer п : мир.players()) {
+         double d = п.distanceToSqr(who);
+         if (п.isAlive() && !п.isSpectator() && d < ближе) {
             ближний = п;
             ближе = d;
          }
@@ -773,7 +773,7 @@ public final class Поесть implements Task {
       return ближний;
    }
 
-   private static boolean можноОхотиться(BoryaEntity who, class_3218 мир, double сыт) {
+   private static boolean можноОхотиться(BoryaEntity who, ServerLevel мир, double сыт) {
       return сыт < 2.0 || !who.погода().снаружиДождь() && !Sleep.ночь(мир) && !Tiredness.устал(who);
    }
 
@@ -796,14 +796,14 @@ public final class Поесть implements Task {
       }
    }
 
-   private static class_3222 кого(BoryaEntity who, class_3218 мир, long сейчас) {
+   private static ServerPlayer кого(BoryaEntity who, ServerLevel мир, long сейчас) {
       if (!who.злится() && who.голод().можноПросить(who, сейчас) && !who.шахта().тыНедоступен()) {
-         class_3222 ближний = null;
+         ServerPlayer ближний = null;
          double ближе = 4096.0;
 
-         for (class_3222 п : мир.method_18456()) {
-            if (п.method_5805() && !п.method_7325()) {
-               double d = п.method_5858(who);
+         for (ServerPlayer п : мир.players()) {
+            if (п.isAlive() && !п.isSpectator()) {
+               double d = п.distanceToSqr(who);
                if (d <= ближе) {
                   ближний = п;
                   ближе = d;
@@ -831,11 +831,11 @@ public final class Поесть implements Task {
       return who.meters().value("сытость");
    }
 
-   static boolean плохая(class_1799 s) {
-      class_4174 еда = (class_4174)s.method_57824(class_9334.field_50075);
-      if (еда != null && !s.method_31574(class_1802.field_8726)) {
-         for (class_9423 что : еда.comp_2495()) {
-            if (!((class_1291)что.comp_2496().method_5579().comp_349()).method_5573()) {
+   static boolean плохая(ItemStack s) {
+      FoodProperties еда = (FoodProperties)s.get(DataComponents.FOOD);
+      if (еда != null && !s.is(Items.CHICKEN)) {
+         for (PossibleEffect что : еда.comp_2495()) {
+            if (!((MobEffect)что.comp_2496().getEffect().comp_349()).isBeneficial()) {
                return true;
             }
          }
@@ -846,31 +846,31 @@ public final class Поесть implements Task {
       }
    }
 
-   static boolean особая(class_1799 s) {
-      return s.method_31574(class_1802.field_8463)
-         || s.method_31574(class_1802.field_8367)
-         || s.method_31574(class_1802.field_8071)
-         || s.method_31574(class_1802.field_8233)
-         || s.method_31574(class_1802.field_8766);
+   static boolean особая(ItemStack s) {
+      return s.is(Items.GOLDEN_APPLE)
+         || s.is(Items.ENCHANTED_GOLDEN_APPLE)
+         || s.is(Items.GOLDEN_CARROT)
+         || s.is(Items.CHORUS_FRUIT)
+         || s.is(Items.SUSPICIOUS_STEW);
    }
 
-   public static boolean можноСамому(class_1799 s) {
+   public static boolean можноСамому(ItemStack s) {
       return Food.edible(s) && !плохая(s) && !особая(s);
    }
 
-   static boolean можноИзРук(class_1799 s) {
-      return можноСамому(s) || s.method_31574(class_1802.field_8071);
+   static boolean можноИзРук(ItemStack s) {
+      return можноСамому(s) || s.is(Items.GOLDEN_CARROT);
    }
 
-   public static class_1799 выбрать(BoryaEntity who, double сыт) {
+   public static ItemStack выбрать(BoryaEntity who, double сыт) {
       Meter сытость = who.meters().get("сытость");
       double место = (сытость == null ? 10.0 : сытость.max()) - сыт;
-      class_1799 лучшая = class_1799.field_8037;
+      ItemStack лучшая = ItemStack.EMPTY;
       double меньше = Double.MAX_VALUE;
-      class_1263 мешок = who.bag();
+      Container мешок = who.bag();
 
-      for (int i = 0; i < мешок.method_5439(); i++) {
-         class_1799 s = мешок.method_5438(i);
+      for (int i = 0; i < мешок.getContainerSize(); i++) {
+         ItemStack s = мешок.getItem(i);
          if (можноСамому(s)) {
             double даёт = Food.restores(s);
             if (даёт <= место && даёт < меньше) {
@@ -885,45 +885,45 @@ public final class Поесть implements Task {
 
    static double запас(BoryaEntity who) {
       double всего = 0.0;
-      class_1263 мешок = who.bag();
+      Container мешок = who.bag();
 
-      for (int i = 0; i < мешок.method_5439(); i++) {
-         class_1799 s = мешок.method_5438(i);
+      for (int i = 0; i < мешок.getContainerSize(); i++) {
+         ItemStack s = мешок.getItem(i);
          if (можноСамому(s)) {
-            всего += Food.restores(s) * s.method_7947();
+            всего += Food.restores(s) * s.getCount();
          }
       }
 
       return всего;
    }
 
-   private void начатьЕсть(BoryaEntity who, class_1799 что) {
+   private void начатьЕсть(BoryaEntity who, ItemStack что) {
       this.шаг = Поесть.Шаг.ЕСТ;
       this.еда = что;
       this.просьба = null;
       if (who.найдиЕды() != null) {
          this.елСам = true;
          Remark.сказать(who, Lines.НАЙДИ_СЪЕЛ, null, Set.of("охота"));
-      } else if (СЫРОЕ.contains(что.method_7909()) && who.method_59922().method_43057() < 0.3F) {
+      } else if (СЫРОЕ.contains(что.getItem()) && who.getRandom().nextFloat() < 0.3F) {
          Remark.сказать(who, Lines.ЕДА_СЫРОЕ, null);
       }
 
       this.вРуке = false;
-      this.костюм = class_1799.field_8037;
+      this.костюм = ItemStack.EMPTY;
       if (this.trip >= 0 && who.trip() == this.trip) {
          who.stop();
          this.trip = -1;
       }
 
-      class_1799 держал = who.method_6047();
-      class_1799 неВлезло = держал.method_7960() ? class_1799.field_8037 : who.stow(держал);
-      if (неВлезло.method_7960()) {
-         this.костюм = что.method_46651(1);
-         who.method_6122(class_1268.field_5808, this.костюм);
-         who.method_5946(class_1304.field_6173, 0.0F);
+      ItemStack держал = who.getMainHandItem();
+      ItemStack неВлезло = держал.isEmpty() ? ItemStack.EMPTY : who.stow(держал);
+      if (неВлезло.isEmpty()) {
+         this.костюм = что.copyWithCount(1);
+         who.setItemInHand(InteractionHand.MAIN_HAND, this.костюм);
+         who.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
          this.вРуке = true;
       } else {
-         who.method_6122(class_1268.field_5808, неВлезло);
+         who.setItemInHand(InteractionHand.MAIN_HAND, неВлезло);
       }
 
       this.пауза = Settings.get().eatPause();
@@ -933,24 +933,24 @@ public final class Поесть implements Task {
    }
 
    private void есть(BoryaEntity who) {
-      if (this.еда.method_7960()) {
+      if (this.еда.isEmpty()) {
          this.снять(who);
          this.поел(who);
       } else if (this.ждал < this.пауза) {
          this.ждал++;
          if (this.ждал == this.пауза && this.вРуке) {
-            who.method_6019(class_1268.field_5808);
+            who.startUsingItem(InteractionHand.MAIN_HAND);
          }
       } else if (++this.жевал >= this.жевать) {
-         if (this.вРуке && !who.method_6115()) {
+         if (this.вРуке && !who.isUsingItem()) {
             this.снять(who);
             this.поел(who);
          } else {
             if (this.вРуке) {
-               who.method_6021();
+               who.stopUsingItem();
             }
 
-            String имя = this.еда.method_7964().getString();
+            String имя = this.еда.getHoverName().getString();
             double даёт = Food.eat(who.bag(), this.еда);
             Meter сытость = who.meters().get("сытость");
             if (сытость != null) {
@@ -958,8 +958,8 @@ public final class Поесть implements Task {
             }
 
             who.усталость().поел(who);
-            who.method_37908()
-               .method_43128(null, who.method_23317(), who.method_23318(), who.method_23321(), class_3417.field_19149, class_3419.field_15254, 0.4F, 1.0F);
+            who.level()
+               .playSound(null, who.getX(), who.getY(), who.getZ(), SoundEvents.PLAYER_BURP, SoundSource.NEUTRAL, 0.4F, 1.0F);
             McFriend.LOGGER
                .info(
                   "Боря: съел {} — сытости прибыло {}, теперь {}",
@@ -983,51 +983,51 @@ public final class Поесть implements Task {
          who.голод().поелСКнопки(who.switched("ходить за мной"));
       }
 
-      class_1799 ещё = сыт < 7.0 ? выбрать(who, сыт) : class_1799.field_8037;
-      if (!ещё.method_7960()) {
+      ItemStack ещё = сыт < 7.0 ? выбрать(who, сыт) : ItemStack.EMPTY;
+      if (!ещё.isEmpty()) {
          this.начатьЕсть(who, ещё);
-      } else if (!this.охотился || !(who.method_37908() instanceof class_3218 мир && this.охотаДальше(who, мир, мир.method_8510()))) {
+      } else if (!this.охотился || !(who.level() instanceof ServerLevel мир && this.охотаДальше(who, мир, мир.getGameTime()))) {
          this.кончил = true;
       }
    }
 
    private void снять(BoryaEntity who) {
-      this.еда = class_1799.field_8037;
+      this.еда = ItemStack.EMPTY;
       if (this.вРуке) {
          this.вРуке = false;
-         if (who.method_6047() == this.костюм) {
-            who.method_6122(class_1268.field_5808, class_1799.field_8037);
-            who.method_5946(class_1304.field_6173, 2.0F);
+         if (who.getMainHandItem() == this.костюм) {
+            who.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            who.setDropChance(EquipmentSlot.MAINHAND, 2.0F);
          } else {
-            class_1263 мешок = who.bag();
+            Container мешок = who.bag();
 
-            for (int i = 0; i < мешок.method_5439(); i++) {
-               if (мешок.method_5438(i) == this.костюм) {
-                  мешок.method_5447(i, class_1799.field_8037);
+            for (int i = 0; i < мешок.getContainerSize(); i++) {
+               if (мешок.getItem(i) == this.костюм) {
+                  мешок.setItem(i, ItemStack.EMPTY);
                   break;
                }
             }
          }
 
-         this.костюм = class_1799.field_8037;
+         this.костюм = ItemStack.EMPTY;
       }
    }
 
-   static class_2338 сундукСЕдой(BoryaEntity who, class_3218 мир, int даль) {
+   static BlockPos сундукСЕдой(BoryaEntity who, ServerLevel мир, int даль) {
       HomeMemory.Дом дом = who.дом().дом();
-      if (дом != null && !(Math.hypot(who.method_23317() - дом.x(), who.method_23321() - дом.z()) > даль + 24)) {
-         int cx = class_3532.method_15357(дом.x());
-         int cz = class_3532.method_15357(дом.z());
-         class_2338 лучший = null;
+      if (дом != null && !(Math.hypot(who.getX() - дом.x(), who.getZ() - дом.z()) > даль + 24)) {
+         int cx = Mth.floor(дом.x());
+         int cz = Mth.floor(дом.z());
+         BlockPos лучший = null;
          double ближе = (double)даль * даль;
 
-         for (class_2338 p : class_2338.method_10094(cx - 24, дом.низ() - 1, cz - 24, cx + 24, дом.верх() + 1, cz + 24)) {
-            if (мир.method_8477(p) && мир.method_8320(p).method_26204() instanceof class_2281 && !Box.trapped(мир, p) && BoryaBed.вДоме(дом, p)) {
-               double d = who.method_5707(class_243.method_24953(p));
+         for (BlockPos p : BlockPos.betweenClosed(cx - 24, дом.низ() - 1, cz - 24, cx + 24, дом.верх() + 1, cz + 24)) {
+            if (мир.isLoaded(p) && мир.getBlockState(p).getBlock() instanceof ChestBlock && !Box.trapped(мир, p) && BoryaBed.вДоме(дом, p)) {
+               double d = who.distanceToSqr(Vec3.atCenterOf(p));
                if (!(d > ближе)) {
-                  class_1263 ящик = Box.at(мир, p);
+                  Container ящик = Box.at(мир, p);
                   if (ящик != null && Box.has(ящик, Поесть::можноСамому)) {
-                     лучший = p.method_10062();
+                     лучший = p.immutable();
                      ближе = d;
                   }
                }
@@ -1040,7 +1040,7 @@ public final class Поесть implements Task {
       }
    }
 
-   private void кСундуку(BoryaEntity who, class_3218 мир, long сейчас) {
+   private void кСундуку(BoryaEntity who, ServerLevel мир, long сейчас) {
       if (this.сундук == null) {
          this.кончил = true;
       } else if (this.шаг == Поесть.Шаг.К_СУНДУКУ) {
@@ -1054,25 +1054,25 @@ public final class Поесть implements Task {
             this.trip = -1;
             Box.open(мир, this.сундук);
             this.открыт = this.сундук;
-            this.смотреть(who, class_243.method_24953(this.сундук));
+            this.смотреть(who, Vec3.atCenterOf(this.сундук));
             this.шаг = Поесть.Шаг.СУНДУК;
             this.паузаДо = сейчас + 10L;
          } else {
             if (this.чужой != null && сейчас - this.шагС > 300L) {
-               McFriend.LOGGER.info("Боря: голоден — до сундука в доме жителя {} не дошёл за 15 с, 5 минут к нему не иду", this.сундук.method_23854());
-               this.чужиеНедостать.put(this.сундук.method_10063(), сейчас + 6000L);
+               McFriend.LOGGER.info("Боря: голоден — до сундука в доме жителя {} не дошёл за 15 с, 5 минут к нему не иду", this.сундук.toShortString());
+               this.чужиеНедостать.put(this.сундук.asLong(), сейчас + 6000L);
                this.кончил = true;
             } else if (сейчас - this.шагС > 1200L) {
-               McFriend.LOGGER.info("Боря: голоден — до сундука {} не дошёл", this.сундук.method_23854());
+               McFriend.LOGGER.info("Боря: голоден — до сундука {} не дошёл", this.сундук.toShortString());
                this.кончил = true;
             }
          }
       } else {
-         this.смотреть(who, class_243.method_24953(this.сундук));
+         this.смотреть(who, Vec3.atCenterOf(this.сундук));
          if (сейчас >= this.паузаДо) {
             if (!this.взял) {
                this.взятьЕду(who, мир);
-               who.method_6104(class_1268.field_5808);
+               who.swing(InteractionHand.MAIN_HAND);
                this.взял = true;
                this.паузаДо = сейчас + 10L;
             } else {
@@ -1085,27 +1085,27 @@ public final class Поесть implements Task {
       }
    }
 
-   private void взятьЕду(BoryaEntity who, class_3218 мир) {
-      class_1263 ящик = Box.at(мир, this.сундук);
+   private void взятьЕду(BoryaEntity who, ServerLevel мир) {
+      Container ящик = Box.at(мир, this.сундук);
       if (ящик != null) {
          double есть = запас(who);
          List<Integer> места = new ArrayList<>();
 
-         for (int i = 0; i < ящик.method_5439(); i++) {
-            if (можноСамому(ящик.method_5438(i))) {
+         for (int i = 0; i < ящик.getContainerSize(); i++) {
+            if (можноСамому(ящик.getItem(i))) {
                места.add(i);
             }
          }
 
-         места.sort(Comparator.comparingDouble(ix -> Food.restores(ящик.method_5438(ix))));
+         места.sort(Comparator.comparingDouble(ix -> Food.restores(ящик.getItem(ix))));
          int взял = 0;
 
          for (int i : места) {
-            class_1799 стопка;
-            for (стопка = ящик.method_5438(i); есть < 10.0 && !стопка.method_7960(); взял++) {
-               class_1799 один = стопка.method_7971(1);
-               if (!who.stow(один).method_7960()) {
-                  стопка.method_7933(1);
+            ItemStack стопка;
+            for (стопка = ящик.getItem(i); есть < 10.0 && !стопка.isEmpty(); взял++) {
+               ItemStack один = стопка.split(1);
+               if (!who.stow(один).isEmpty()) {
+                  стопка.grow(1);
                   есть = 10.0;
                   break;
                }
@@ -1113,43 +1113,43 @@ public final class Поесть implements Task {
                есть += Food.restores(один);
             }
 
-            ящик.method_5447(i, стопка.method_7960() ? class_1799.field_8037 : стопка);
+            ящик.setItem(i, стопка.isEmpty() ? ItemStack.EMPTY : стопка);
             if (есть >= 10.0) {
                break;
             }
          }
 
-         ящик.method_5431();
+         ящик.setChanged();
          McFriend.LOGGER.info("Боря: голоден — взял из сундука {} шт. еды, в кармане на {} сытости", взял, String.format(Locale.ROOT, "%.1f", запас(who)));
       }
    }
 
-   static boolean годится(class_1429 a) {
-      class_1299<?> т = a.method_5864();
-      return (т == class_1299.field_6085 || т == class_1299.field_6093 || т == class_1299.field_6132 || т == class_1299.field_6115)
-         && a.method_5805()
-         && !a.method_6109()
-         && !a.method_16914()
-         && !a.method_60953();
+   static boolean годится(Animal a) {
+      EntityType<?> т = a.getType();
+      return (т == EntityType.COW || т == EntityType.PIG || т == EntityType.CHICKEN || т == EntityType.SHEEP)
+         && a.isAlive()
+         && !a.isBaby()
+         && !a.hasCustomName()
+         && !a.isLeashed();
    }
 
-   private class_1429 найтиЗверя(BoryaEntity who, class_3218 мир, int даль, long сейчас) {
+   private Animal найтиЗверя(BoryaEntity who, ServerLevel мир, int даль, long сейчас) {
       this.недостать.values().removeIf(до -> до < сейчас);
       this.загоны.values().removeIf(з -> з.до() < сейчас);
-      class_1429 лучший = null;
+      Animal лучший = null;
       double ближе = (double)даль * даль;
 
-      for (class_1429 a : мир.method_8390(class_1429.class, who.method_5829().method_1009(даль, 8.0, даль), Поесть::годится)) {
-         double d = who.method_5858(a);
-         if (this.вВоде.contains(a.method_5667())) {
-            if (a.method_5799()) {
+      for (Animal a : мир.getEntitiesOfClass(Animal.class, who.getBoundingBox().inflate(даль, 8.0, даль), Поесть::годится)) {
+         double d = who.distanceToSqr(a);
+         if (this.вВоде.contains(a.getUUID())) {
+            if (a.isInWater()) {
                continue;
             }
 
-            this.вВоде.remove(a.method_5667());
+            this.вВоде.remove(a.getUUID());
          }
 
-         if (!(d > ближе) && !this.недостать.containsKey(a.method_5667()) && !this.вЗагоне(мир, a, сейчас)) {
+         if (!(d > ближе) && !this.недостать.containsKey(a.getUUID()) && !this.вЗагоне(мир, a, сейчас)) {
             лучший = a;
             ближе = d;
          }
@@ -1158,46 +1158,46 @@ public final class Поесть implements Task {
       return лучший;
    }
 
-   private boolean вЗагоне(class_3218 мир, class_1429 a, long сейчас) {
-      Поесть.Загон было = this.загоны.get(a.method_5667());
-      if (было != null && было.где().method_19455(a.method_24515()) <= 2) {
+   private boolean вЗагоне(ServerLevel мир, Animal a, long сейчас) {
+      Поесть.Загон было = this.загоны.get(a.getUUID());
+      if (было != null && было.где().distManhattan(a.blockPosition()) <= 2) {
          return было.да();
       }
 
-      boolean да = загон(мир, a.method_24515());
-      this.загоны.put(a.method_5667(), new Поесть.Загон(да, a.method_24515(), сейчас + 600L));
+      boolean да = загон(мир, a.blockPosition());
+      this.загоны.put(a.getUUID(), new Поесть.Загон(да, a.blockPosition(), сейчас + 600L));
       McFriend.LOGGER
          .info(
-            "Боря: голоден — {} {}: {}", new Object[]{a.method_5477().getString(), a.method_24515().method_23854(), да ? "в загоне, не трогаю" : "не в загоне"}
+            "Боря: голоден — {} {}: {}", new Object[]{a.getName().getString(), a.blockPosition().toShortString(), да ? "в загоне, не трогаю" : "не в загоне"}
          );
       return да;
    }
 
-   static boolean загон(class_3218 мир, class_2338 старт) {
-      ArrayDeque<class_2338> очередь = new ArrayDeque<>();
+   static boolean загон(ServerLevel мир, BlockPos старт) {
+      ArrayDeque<BlockPos> очередь = new ArrayDeque<>();
       Set<Long> были = new HashSet<>();
       очередь.add(старт);
-      были.add(старт.method_10063());
+      были.add(старт.asLong());
       boolean забор = false;
       int клеток = 0;
 
       while (!очередь.isEmpty()) {
-         class_2338 p = очередь.poll();
-         if (Math.abs(p.method_10263() - старт.method_10263()) > 16 || Math.abs(p.method_10260() - старт.method_10260()) > 16 || ++клеток > 400) {
+         BlockPos p = очередь.poll();
+         if (Math.abs(p.getX() - старт.getX()) > 16 || Math.abs(p.getZ() - старт.getZ()) > 16 || ++клеток > 400) {
             return false;
          }
 
-         for (class_2350 сторона : class_2353.field_11062) {
-            class_2338 q = p.method_10093(сторона);
-            if (были.add(q.method_10063())) {
-               if (!мир.method_8477(q)) {
+         for (Direction сторона : Plane.HORIZONTAL) {
+            BlockPos q = p.relative(сторона);
+            if (были.add(q.asLong())) {
+               if (!мир.isLoaded(q)) {
                   return true;
                }
 
-               class_2680 ноги = мир.method_8320(q);
-               if (заборный(ноги) || заборный(мир.method_8320(q.method_10084()))) {
+               BlockState ноги = мир.getBlockState(q);
+               if (заборный(ноги) || заборный(мир.getBlockState(q.above()))) {
                   забор = true;
-               } else if (ноги.method_26220(мир, q).method_1110()) {
+               } else if (ноги.getCollisionShape(мир, q).isEmpty()) {
                   очередь.add(q);
                }
             }
@@ -1207,22 +1207,22 @@ public final class Поесть implements Task {
       return забор;
    }
 
-   private static boolean заборный(class_2680 s) {
-      return s.method_26164(class_3481.field_16584) || s.method_26164(class_3481.field_15504) || s.method_26164(class_3481.field_25147);
+   private static boolean заборный(BlockState s) {
+      return s.is(BlockTags.FENCES) || s.is(BlockTags.WALLS) || s.is(BlockTags.FENCE_GATES);
    }
 
    private void взятьОружие(BoryaEntity who) {
-      if (!Снаряжение.лучшийМеч(who).method_7960()) {
+      if (!Снаряжение.лучшийМеч(who).isEmpty()) {
          who.снаряжение().достатьМеч(who, null);
       } else {
-         class_1799 топор = Axes.лучший(who);
-         if (!топор.method_7960() && топор != who.method_6047()) {
-            class_1263 мешок = who.bag();
+         ItemStack топор = Axes.лучший(who);
+         if (!топор.isEmpty() && топор != who.getMainHandItem()) {
+            Container мешок = who.bag();
 
-            for (int i = 0; i < мешок.method_5439(); i++) {
-               if (мешок.method_5438(i) == топор) {
-                  мешок.method_5447(i, who.method_6047());
-                  who.method_6122(class_1268.field_5808, топор);
+            for (int i = 0; i < мешок.getContainerSize(); i++) {
+               if (мешок.getItem(i) == топор) {
+                  мешок.setItem(i, who.getMainHandItem());
+                  who.setItemInHand(InteractionHand.MAIN_HAND, топор);
                   this.убратьТопор = true;
                   return;
                }
@@ -1231,21 +1231,21 @@ public final class Поесть implements Task {
       }
    }
 
-   private void охота(BoryaEntity who, class_3218 мир, long сейчас) {
-      class_1429 з = this.зверь;
+   private void охота(BoryaEntity who, ServerLevel мир, long сейчас) {
+      Animal з = this.зверь;
       if (з == null) {
          this.кончил = true;
-      } else if (!з.method_5805()) {
-         if (з.method_6065() == who) {
-            McFriend.LOGGER.info("Боря: голоден — добыл {}", з.method_5477().getString());
+      } else if (!з.isAlive()) {
+         if (з.getLastHurtByMob() == who) {
+            McFriend.LOGGER.info("Боря: голоден — добыл {}", з.getName().getString());
             Remark.сказать(who, Lines.ЕДА_ДОБЫЛ, this.охотаЧья);
             this.ближеК = Double.MAX_VALUE;
             this.ближеВ = сейчас;
-            this.гдеУбил = з.method_19538();
+            this.гдеУбил = з.position();
             this.шаг = Поесть.Шаг.ПОДБИРАЕТ;
             this.шагС = сейчас;
-            class_243 там = this.гдеУбил;
-            who.хочу("голод: охота", e -> e.method_19538().method_1025(там) < 64.0 && сОхоты(e.method_6983()), сейчас + 400L + 40L);
+            Vec3 там = this.гдеУбил;
+            who.хочу("голод: охота", e -> e.position().distanceToSqr(там) < 64.0 && сОхоты(e.getItem()), сейчас + 400L + 40L);
          } else {
             this.зверь = null;
             if (!this.охотаДальше(who, мир, сейчас)) {
@@ -1253,15 +1253,15 @@ public final class Поесть implements Task {
             }
          }
       } else if (сейчас - this.шагС > 600L) {
-         McFriend.LOGGER.info("Боря: голоден — {} не догнать, бросаю", з.method_5477().getString());
+         McFriend.LOGGER.info("Боря: голоден — {} не догнать, бросаю", з.getName().getString());
          Remark.сказать(who, Lines.ЕДА_УБЕЖАЛ, null);
          this.просить(Lines.ЕДА_ОХОТА_НЕ_ВЫШЛА, сейчас + 600L);
-         this.недостать.put(з.method_5667(), сейчас + 1200L);
+         this.недостать.put(з.getUUID(), сейчас + 1200L);
          this.кончил = true;
       } else {
          who.снаряжение().дерётся(who);
          this.смотреть(who, з);
-         if (!(who.method_5739(з) > 2.6) && who.method_6057(з)) {
+         if (!(who.distanceTo(з) > 2.6) && who.hasLineOfSight(з)) {
             this.неДошёл = 0;
             this.уБерегаС = -1L;
             if (this.trip >= 0 && who.trip() == this.trip) {
@@ -1278,16 +1278,16 @@ public final class Поесть implements Task {
       }
    }
 
-   private void догнать(BoryaEntity who, class_3218 мир, class_1429 з, long сейчас) {
-      class_2338 там = з.method_24515();
-      boolean ушёл = this.куда == null || там.method_10262(this.куда) > 2.25;
+   private void догнать(BoryaEntity who, ServerLevel мир, Animal з, long сейчас) {
+      BlockPos там = з.blockPosition();
+      boolean ушёл = this.куда == null || там.distSqr(this.куда) > 2.25;
       boolean стоит = this.trip < 0 || who.trip() != this.trip;
-      if (з.method_5799() && стоит && this.куда != null && !who.method_5799()) {
+      if (з.isInWater() && стоит && this.куда != null && !who.isInWater()) {
          this.trip = -1;
          if (this.уБерегаС < 0L) {
             this.уБерегаС = сейчас;
             McFriend.LOGGER
-               .info("Боря: голоден — {} {} в воде, с берега не достаю, смотрю пару секунд", з.method_5477().getString(), з.method_24515().method_23854());
+               .info("Боря: голоден — {} {} в воде, с берега не достаю, смотрю пару секунд", з.getName().getString(), з.blockPosition().toShortString());
          }
 
          if (сейчас - this.уБерегаС >= 40L) {
@@ -1295,10 +1295,10 @@ public final class Поесть implements Task {
             McFriend.LOGGER
                .info(
                   "Боря: голоден — {} {} в воде, с берега не достать, бросаю, пока не выйдет на сушу",
-                  з.method_5477().getString(),
-                  з.method_24515().method_23854()
+                  з.getName().getString(),
+                  з.blockPosition().toShortString()
                );
-            this.вВоде.add(з.method_5667());
+            this.вВоде.add(з.getUUID());
             Remark.сказать(who, Lines.ЕДА_ЗВЕРЬ_В_ВОДЕ, null);
             if (!this.охотаДальше(who, мир, сейчас)) {
                this.кончил = true;
@@ -1308,14 +1308,14 @@ public final class Поесть implements Task {
          this.уБерегаС = -1L;
          if (this.trip >= 0 && who.trip() != this.trip) {
             this.trip = -1;
-            if (з.method_5799()) {
+            if (з.isInWater()) {
                McFriend.LOGGER
                   .info(
                      "Боря: голоден — {} {} в воде, с берега не достать, бросаю, пока не выйдет на сушу",
-                     з.method_5477().getString(),
-                     з.method_24515().method_23854()
+                     з.getName().getString(),
+                     з.blockPosition().toShortString()
                   );
-               this.вВоде.add(з.method_5667());
+               this.вВоде.add(з.getUUID());
                Remark.сказать(who, Lines.ЕДА_ЗВЕРЬ_В_ВОДЕ, null);
                if (!this.охотаДальше(who, мир, сейчас)) {
                   this.кончил = true;
@@ -1325,9 +1325,9 @@ public final class Поесть implements Task {
             }
 
             if (!ушёл && ++this.неДошёл >= 2) {
-               McFriend.LOGGER.info("Боря: голоден — до {} {} не дойти, бросаю", з.method_5477().getString(), там.method_23854());
+               McFriend.LOGGER.info("Боря: голоден — до {} {} не дойти, бросаю", з.getName().getString(), там.toShortString());
                this.неДостать(who, з, сейчас);
-               this.недостать.put(з.method_5667(), сейчас + 1200L);
+               this.недостать.put(з.getUUID(), сейчас + 1200L);
                if (!this.охотаДальше(who, мир, сейчас)) {
                   this.кончил = true;
                }
@@ -1343,8 +1343,8 @@ public final class Поесть implements Task {
             this.куда = там;
             who.hurry(true);
             who.вплавь(false);
-            who.строить(з.method_23318() - who.method_23318() >= 1.0);
-            who.догоняет(who.method_5739(з) > 6.0);
+            who.строить(з.getY() - who.getY() >= 1.0);
+            who.догоняет(who.distanceTo(з) > 6.0);
             if (who.sendTo(там)) {
                this.trip = who.trip();
             }
@@ -1352,30 +1352,30 @@ public final class Поесть implements Task {
       }
    }
 
-   private class_3222 ктоЗабрал(class_3218 мир, List<class_1542> лежит) {
-      class_3222 забрал = null;
+   private ServerPlayer ктоЗабрал(ServerLevel мир, List<ItemEntity> лежит) {
+      ServerPlayer забрал = null;
       Set<UUID> есть = new HashSet<>();
 
-      for (class_1542 e : лежит) {
-         есть.add(e.method_5667());
+      for (ItemEntity e : лежит) {
+         есть.add(e.getUUID());
       }
 
-      Iterator<Entry<UUID, class_1542>> it = this.добыча.entrySet().iterator();
+      Iterator<Entry<UUID, ItemEntity>> it = this.добыча.entrySet().iterator();
 
       while (it.hasNext()) {
-         Entry<UUID, class_1542> было = it.next();
+         Entry<UUID, ItemEntity> было = it.next();
          if (!есть.contains(было.getKey())) {
             it.remove();
-            class_1542 e = было.getValue();
+            ItemEntity e = было.getValue();
             if (забрал == null) {
-               class_1792 что = e.method_6983().method_7909();
+               Item что = e.getItem().getItem();
 
-               for (class_3222 ты : мир.method_18456()) {
-                  Map<class_1792, Integer> было2 = this.былоУТебя.get(ты.method_5667());
-                  if (!ты.method_7325()
-                     && ты.method_19538().method_1022(e.method_19538()) <= 3.0
+               for (ServerPlayer ты : мир.players()) {
+                  Map<Item, Integer> было2 = this.былоУТебя.get(ты.getUUID());
+                  if (!ты.isSpectator()
+                     && ты.position().distanceTo(e.position()) <= 3.0
                      && было2 != null
-                     && ты.method_31548().method_18861(что) > было2.getOrDefault(что, 0)) {
+                     && ты.getInventory().countItem(что) > было2.getOrDefault(что, 0)) {
                      забрал = ты;
                      break;
                   }
@@ -1384,13 +1384,13 @@ public final class Поесть implements Task {
          }
       }
 
-      for (class_1542 e : лежит) {
-         if (this.добыча.putIfAbsent(e.method_5667(), e) == null) {
-            class_1792 что = e.method_6983().method_7909();
+      for (ItemEntity e : лежит) {
+         if (this.добыча.putIfAbsent(e.getUUID(), e) == null) {
+            Item что = e.getItem().getItem();
 
-            for (class_3222 ты : мир.method_18456()) {
-               if (ты.method_5739(e) <= 32.0) {
-                  this.былоУТебя.computeIfAbsent(ты.method_5667(), к -> new HashMap<>()).putIfAbsent(что, ты.method_31548().method_18861(что));
+            for (ServerPlayer ты : мир.players()) {
+               if (ты.distanceTo(e) <= 32.0) {
+                  this.былоУТебя.computeIfAbsent(ты.getUUID(), к -> new HashMap<>()).putIfAbsent(что, ты.getInventory().countItem(что));
                }
             }
          }
@@ -1399,33 +1399,33 @@ public final class Поесть implements Task {
       return забрал;
    }
 
-   private void ударить(BoryaEntity who, class_1429 з, long сейчас) {
+   private void ударить(BoryaEntity who, Animal з, long сейчас) {
       this.готовВ = сейчас + 12L;
-      who.method_6104(class_1268.field_5808);
-      class_1799 рука = who.method_6047();
+      who.swing(InteractionHand.MAIN_HAND);
+      ItemStack рука = who.getMainHandItem();
       boolean оружием = Снаряжение.ступеньМеча(рука) > 0 || Axes.ступень(рука) > 0;
       float сила = оружием ? Снаряжение.урон(рука, з) : 2.0F;
-      if (з.method_5643(who.method_48923().method_48812(who), сила)) {
-         who.method_6114(з);
-         who.method_5783(оружием ? class_3417.field_14840 : class_3417.field_14625, 1.0F, 1.0F);
+      if (з.hurtClient(who.damageSources().mobAttack(who), сила)) {
+         who.setLastHurtMob(з);
+         who.playSound(оружием ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_WEAK, 1.0F, 1.0F);
          if (оружием) {
-            рука.method_7970(1, who, class_1304.field_6173);
+            рука.hurtAndBreak(1, who, EquipmentSlot.MAINHAND);
          }
       }
    }
 
-   static boolean сОхоты(class_1799 s) {
-      return s.method_57826(class_9334.field_50075)
-         || s.method_31574(class_1802.field_8745)
-         || s.method_31574(class_1802.field_8153)
-         || s.method_31573(class_3489.field_15544);
+   static boolean сОхоты(ItemStack s) {
+      return s.has(DataComponents.FOOD)
+         || s.is(Items.LEATHER)
+         || s.is(Items.FEATHER)
+         || s.is(ItemTags.WOOL);
    }
 
-   private void подбирать(BoryaEntity who, class_3218 мир, long сейчас) {
-      List<class_1542> лежит = мир.method_8390(
-         class_1542.class, new class_238(class_2338.method_49638(this.гдеУбил)).method_1014(8.0), ex -> ex.method_5805() && сОхоты(ex.method_6983())
+   private void подбирать(BoryaEntity who, ServerLevel мир, long сейчас) {
+      List<ItemEntity> лежит = мир.getEntitiesOfClass(
+         ItemEntity.class, new AABB(BlockPos.containing(this.гдеУбил)).inflate(8.0), ex -> ex.isAlive() && сОхоты(ex.getItem())
       );
-      class_3222 забрал = this.ктоЗабрал(мир, лежит);
+      ServerPlayer забрал = this.ктоЗабрал(мир, лежит);
       if (забрал != null) {
          McFriend.LOGGER.info("Боря: голоден — ты подобрал мою добычу, прошу назад");
          who.bubble().оборвать(this.охотаЧья);
@@ -1442,25 +1442,25 @@ public final class Поесть implements Task {
       } else {
          boolean притянул = false;
 
-         for (class_1542 e : лежит) {
-            if (e.method_5805() && e.method_5799() && !Pickup.достаёт(who, e) && e.method_5739(who) <= 4.0 && who.method_6057(e) && who.притянуть(e)) {
+         for (ItemEntity e : лежит) {
+            if (e.isAlive() && e.isInWater() && !Pickup.достаёт(who, e) && e.distanceTo(who) <= 4.0 && who.hasLineOfSight(e) && who.притянуть(e)) {
                McFriend.LOGGER
                   .info(
                      "Боря: голоден — добыча {} на воде в {} бл: притянул к себе",
-                     e.method_6983().method_7964().getString(),
-                     String.format(Locale.ROOT, "%.1f", e.method_5739(who))
+                     e.getItem().getHoverName().getString(),
+                     String.format(Locale.ROOT, "%.1f", e.distanceTo(who))
                   );
                притянул = true;
             }
          }
 
          if (притянул) {
-            лежит = лежит.stream().filter(class_1297::method_5805).toList();
+            лежит = лежит.stream().filter(Entity::isAlive).toList();
          }
 
-         class_1542 ближайшее = лежит.stream().min(Comparator.comparingDouble(ex -> ex.method_5858(who))).orElse(null);
+         ItemEntity ближайшее = лежит.stream().min(Comparator.comparingDouble(ex -> ex.distanceToSqr(who))).orElse(null);
          if (ближайшее != null && !Pickup.достаёт(who, ближайшее)) {
-            double д = ближайшее.method_5739(who);
+            double д = ближайшее.distanceTo(who);
             if (д < this.ближеК - 0.5) {
                this.ближеК = д;
                this.ближеВ = сейчас;
@@ -1468,10 +1468,10 @@ public final class Поесть implements Task {
                McFriend.LOGGER
                   .info(
                      "Боря: голоден — к добыче {} не подойти 5 с, бросаю{}",
-                     ближайшее.method_24515().method_23854(),
-                     ближайшее.method_5799() ? " (в воде)" : ""
+                     ближайшее.blockPosition().toShortString(),
+                     ближайшее.isInWater() ? " (в воде)" : ""
                   );
-               if (ближайшее.method_5799()) {
+               if (ближайшее.isInWater()) {
                   Remark.сказать(who, Lines.ЕДА_МЯСО_В_ВОДЕ, null);
                }
 
@@ -1480,10 +1480,10 @@ public final class Поесть implements Task {
          }
 
          if (!лежит.isEmpty() && сейчас - this.шагС <= 400L) {
-            class_1542 ближнее = лежит.get(0);
+            ItemEntity ближнее = лежит.get(0);
 
-            for (class_1542 e : лежит) {
-               if (e.method_5858(who) < ближнее.method_5858(who)) {
+            for (ItemEntity e : лежит) {
+               if (e.distanceToSqr(who) < ближнее.distanceToSqr(who)) {
                   ближнее = e;
                }
             }
@@ -1495,10 +1495,10 @@ public final class Поесть implements Task {
                   this.trip = -1;
                }
             } else {
-               if (сейчас - this.послалВ >= 20L && (who.цельХода() == null || this.куда == null || ближнее.method_24515().method_10262(this.куда) > 2.25)) {
+               if (сейчас - this.послалВ >= 20L && (who.цельХода() == null || this.куда == null || ближнее.blockPosition().distSqr(this.куда) > 2.25)) {
                   this.послалВ = сейчас;
-                  this.куда = ближнее.method_24515();
-                  if (who.sendTo(ближнее.method_24515())) {
+                  this.куда = ближнее.blockPosition();
+                  if (who.sendTo(ближнее.blockPosition())) {
                      this.trip = who.trip();
                   }
                }
@@ -1512,9 +1512,9 @@ public final class Поесть implements Task {
       }
    }
 
-   private boolean охотаДальше(BoryaEntity who, class_3218 мир, long сейчас) {
+   private boolean охотаДальше(BoryaEntity who, ServerLevel мир, long сейчас) {
       if (!(запас(who) >= 10.0) && можноОхотиться(who, мир, сытость(who))) {
-         class_1429 ещё = this.найтиЗверя(who, мир, who.switched("ходить за мной") ? 16 : 64, сейчас);
+         Animal ещё = this.найтиЗверя(who, мир, who.switched("ходить за мной") ? 16 : 64, сейчас);
          if (ещё == null) {
             return false;
          }
@@ -1533,17 +1533,17 @@ public final class Поесть implements Task {
       }
    }
 
-   private void начатьОбход(BoryaEntity who, class_3218 мир) {
+   private void начатьОбход(BoryaEntity who, ServerLevel мир) {
       this.обходТы = рядом(who, мир);
-      this.обходС = this.обходТы != null ? this.обходТы.method_19538() : who.method_19538();
-      class_243 к = who.method_19538().method_1020(this.обходС);
-      this.обходУгол = к.method_37268() < 1.0 ? who.method_59922().method_43058() * Math.PI * 2.0 : Math.atan2(к.field_1350, к.field_1352);
+      this.обходС = this.обходТы != null ? this.обходТы.position() : who.position();
+      Vec3 к = who.position().subtract(this.обходС);
+      this.обходУгол = к.horizontalDistanceSqr() < 1.0 ? who.getRandom().nextDouble() * Math.PI * 2.0 : Math.atan2(к.z, к.x);
       this.обходТочка = 0;
       this.trip = -1;
       McFriend.LOGGER.info("Боря: голоден — зверей в {} бл нет, обхожу округу {}", 64, this.обходТы != null ? "вокруг тебя" : "вокруг себя");
    }
 
-   private void обходить(BoryaEntity who, class_3218 мир, long сейчас) {
+   private void обходить(BoryaEntity who, ServerLevel мир, long сейчас) {
       if (!this.зверьПоПути(who, мир, сейчас, false)) {
          if (this.обходТочка >= 8) {
             who.голод().обошёл(сейчас);
@@ -1553,12 +1553,12 @@ public final class Поесть implements Task {
          } else if (this.trip >= 0) {
             boolean идёт = who.trip() == this.trip;
             boolean далеко = this.обходТы != null
-               && this.обходТы.method_5805()
-               && this.обходТы.method_37908() == мир
-               && who.method_5739(this.обходТы) > 64.0 * (this.обходШире ? 2.0 : 1.0);
+               && this.обходТы.isAlive()
+               && this.обходТы.level() == мир
+               && who.distanceTo(this.обходТы) > 64.0 * (this.обходШире ? 2.0 : 1.0);
             boolean стоит = false;
             if (идёт && сейчас - this.точкаПровер >= 60L) {
-               double д = who.method_19538().method_1022(class_243.method_24955(this.точкаКуда));
+               double д = who.position().distanceTo(Vec3.atBottomCenterOf(this.точкаКуда));
                стоит = д > this.точкаБыло - 2.0;
                this.точкаБыло = д;
                this.точкаПровер = сейчас;
@@ -1578,15 +1578,15 @@ public final class Поесть implements Task {
                this.обходТочка++;
             }
          } else {
-            boolean вокругТебя = this.обходТы != null && this.обходТы.method_5805() && this.обходТы.method_37908() == мир;
-            class_243 центр = вокругТебя ? this.обходТы.method_19538() : this.обходС;
+            boolean вокругТебя = this.обходТы != null && this.обходТы.isAlive() && this.обходТы.level() == мир;
+            Vec3 центр = вокругТебя ? this.обходТы.position() : this.обходС;
             double радиус = (this.обходТы != null ? 48.0 : 64.0) * (this.обходШире ? 2.0 : 1.0);
             double угол = this.обходУгол + this.обходТочка * (Math.PI / 4);
-            class_2338 куда = null;
+            BlockPos куда = null;
 
             for (double r : new double[]{радиус, радиус - 12.0, радиус - 24.0, радиус + 12.0}) {
                куда = наЗемле(
-                  мир, class_3532.method_15357(центр.field_1352 + Math.cos(угол) * r), class_3532.method_15357(центр.field_1350 + Math.sin(угол) * r)
+                  мир, Mth.floor(центр.x + Math.cos(угол) * r), Mth.floor(центр.z + Math.sin(угол) * r)
                );
                if (куда != null) {
                   break;
@@ -1597,7 +1597,7 @@ public final class Поесть implements Task {
                McFriend.LOGGER.info("Боря: голоден — обход: точка {} из {} в воде, в лаве или не загружена, дальше", this.обходТочка + 1, 8);
                this.обходТочка++;
             } else {
-               McFriend.LOGGER.info("Боря: голоден — обход: точка {} из {}, {}", new Object[]{this.обходТочка + 1, 8, куда.method_23854()});
+               McFriend.LOGGER.info("Боря: голоден — обход: точка {} из {}, {}", new Object[]{this.обходТочка + 1, 8, куда.toShortString()});
                who.hurry(false);
                who.вплавь(false);
                who.строить(false);
@@ -1605,7 +1605,7 @@ public final class Поесть implements Task {
                   this.trip = who.trip();
                   this.точкаС = сейчас;
                   this.точкаКуда = куда;
-                  this.точкаБыло = who.method_19538().method_1022(class_243.method_24955(куда));
+                  this.точкаБыло = who.position().distanceTo(Vec3.atBottomCenterOf(куда));
                   this.точкаПровер = сейчас;
                } else {
                   this.обходТочка++;
@@ -1615,33 +1615,33 @@ public final class Поесть implements Task {
       }
    }
 
-   private void домой(BoryaEntity who, class_3218 мир, long сейчас) {
+   private void домой(BoryaEntity who, ServerLevel мир, long сейчас) {
       HomeMemory.Дом дом = who.дом().дом();
-      if (дом == null || сейчас - this.шагС > 6000L || Math.hypot(who.method_23317() - дом.x(), who.method_23321() - дом.z()) <= 48.0) {
+      if (дом == null || сейчас - this.шагС > 6000L || Math.hypot(who.getX() - дом.x(), who.getZ() - дом.z()) <= 48.0) {
          this.кончил = true;
       } else if (!this.зверьПоПути(who, мир, сейчас, true)) {
-         this.идтиДалеко(who, class_2338.method_49637(дом.x(), дом.низ() + 1, дом.z()), сейчас);
+         this.идтиДалеко(who, BlockPos.containing(дом.x(), дом.низ() + 1, дом.z()), сейчас);
       }
    }
 
-   private void кТебе(BoryaEntity who, class_3218 мир, long сейчас) {
-      class_3222 ты = this.кТебе;
+   private void кТебе(BoryaEntity who, ServerLevel мир, long сейчас) {
+      ServerPlayer ты = this.кТебе;
       if (ты == null
-         || !ты.method_5805()
-         || ты.method_37908() != мир
-         || ты.method_7325()
+         || !ты.isAlive()
+         || ты.level() != мир
+         || ты.isSpectator()
          || сейчас - this.шагС > 6000L
-         || who.method_5739(ты) <= 48.0
+         || who.distanceTo(ты) <= 48.0
          || who.шахта().тыНедоступен()) {
          this.кончил = true;
       } else if (!this.зверьПоПути(who, мир, сейчас, true)) {
-         this.идтиДалеко(who, ты.method_24515(), сейчас);
+         this.идтиДалеко(who, ты.blockPosition(), сейчас);
       }
    }
 
-   private void идтиДалеко(BoryaEntity who, class_2338 куда, long сейчас) {
+   private void идтиДалеко(BoryaEntity who, BlockPos куда, long сейчас) {
       boolean идёт = this.trip >= 0 && who.trip() == this.trip;
-      if ((!идёт || this.куда != null && !(this.куда.method_10262(куда) < 64.0)) && сейчас - this.послалВ >= 40L) {
+      if ((!идёт || this.куда != null && !(this.куда.distSqr(куда) < 64.0)) && сейчас - this.послалВ >= 40L) {
          this.послалВ = сейчас;
          this.куда = куда;
          who.hurry(true);
@@ -1653,15 +1653,15 @@ public final class Поесть implements Task {
       }
    }
 
-   private boolean зверьПоПути(BoryaEntity who, class_3218 мир, long сейчас, boolean спешит) {
+   private boolean зверьПоПути(BoryaEntity who, ServerLevel мир, long сейчас, boolean спешит) {
       if ((сейчас - this.шагС) % 20L == 0L && (можноОхотиться(who, мир, сытость(who)) || спешит && сытость(who) < 3.0)) {
-         class_1429 з = this.найтиЗверя(who, мир, 64, сейчас);
+         Animal з = this.найтиЗверя(who, мир, 64, сейчас);
          if (з == null) {
             return false;
          }
 
-         McFriend.LOGGER.info("Боря: голоден — по пути нашёл {} {}, охочусь", з.method_5477().getString(), з.method_24515().method_23854());
-         if (who.method_6057(з)) {
+         McFriend.LOGGER.info("Боря: голоден — по пути нашёл {} {}, охочусь", з.getName().getString(), з.blockPosition().toShortString());
+         if (who.hasLineOfSight(з)) {
             Remark.сказать(who, Lines.ЕДА_ЗАМЕТИЛ, null);
          }
 
@@ -1683,21 +1683,21 @@ public final class Поесть implements Task {
       }
    }
 
-   private static class_2338 наЗемле(class_3218 мир, int x, int z) {
-      class_2338 низ = new class_2338(x, мир.method_31607(), z);
-      if (!мир.method_22340(низ)) {
+   private static BlockPos наЗемле(ServerLevel мир, int x, int z) {
+      BlockPos низ = new BlockPos(x, мир.getMinY(), z);
+      if (!мир.hasChunkAt(низ)) {
          return null;
       }
 
-      class_2338 ноги = new class_2338(x, мир.method_8624(class_2903.field_13203, x, z), z);
-      return мир.method_8316(ноги).method_15769() && мир.method_8316(ноги.method_10074()).method_15769() && !Terrain.burning(мир, ноги.method_10074())
+      BlockPos ноги = new BlockPos(x, мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+      return мир.getFluidState(ноги).isEmpty() && мир.getFluidState(ноги.below()).isEmpty() && !Terrain.burning(мир, ноги.below())
          ? ноги
          : null;
    }
 
-   private void просить(BoryaEntity who, class_3218 мир, long сейчас) {
-      class_3222 ты = this.ты;
-      if (ты == null || !ты.method_5805() || ты.method_37908() != мир || ты.method_7325()) {
+   private void просить(BoryaEntity who, ServerLevel мир, long сейчас) {
+      ServerPlayer ты = this.ты;
+      if (ты == null || !ты.isAlive() || ты.level() != мир || ты.isSpectator()) {
          this.кончил = true;
       } else if (who.шахта().тыНедоступен()) {
          McFriend.LOGGER.info("Боря: голоден — ты в шахте, вниз просить не иду");
@@ -1733,15 +1733,15 @@ public final class Поесть implements Task {
 
             if (this.разом.size() > 1) {
                McFriend.LOGGER
-                  .info("Боря: голоден — ты кинул разом {} вещей: отвечаю на {}, прочее молча себе", this.разом.size(), ответ.что().method_7964().getString());
+                  .info("Боря: голоден — ты кинул разом {} вещей: отвечаю на {}, прочее молча себе", this.разом.size(), ответ.что().getHoverName().getString());
             }
 
             this.разом.clear();
             if (this.спросил
                || this.напомнил
                || можноИзРук(ответ.что())
-               || ответ.что().method_31574(class_1802.field_8463)
-               || ответ.что().method_31574(class_1802.field_8367)) {
+               || ответ.что().is(Items.GOLDEN_APPLE)
+               || ответ.что().is(Items.ENCHANTED_GOLDEN_APPLE)) {
                this.спросил = false;
                who.голод().неЖдать();
                this.дали(who, ты, ответ.что(), сейчас);
@@ -1750,7 +1750,7 @@ public final class Поесть implements Task {
          }
 
          if (!this.спросил) {
-            double d = who.method_5739(ты);
+            double d = who.distanceTo(ты);
             if (!(d > 80.0) && сейчас - this.шагС <= 1200L) {
                if (d <= 10.0) {
                   this.рядомПросить = true;
@@ -1761,10 +1761,10 @@ public final class Поесть implements Task {
                if (this.неБлиже(who, ты, сейчас) && Teleport.кТебеНетДороги(who, ты, "голоден, иду просить еду")) {
                   this.ближеС = -1L;
                } else if (!this.рядомПросить) {
-                  this.подойти(who, ты.method_24515(), 3.0);
+                  this.подойти(who, ты.blockPosition(), 3.0);
                } else if (!Sights.видитТебя(who, ты)) {
-                  class_2338 откуда = Sights.откудаВидно(who, ты);
-                  this.подойти(who, откуда != null ? откуда : ты.method_24515(), откуда != null ? 1.0 : 3.0);
+                  BlockPos откуда = Sights.откудаВидно(who, ты);
+                  this.подойти(who, откуда != null ? откуда : ты.blockPosition(), откуда != null ? 1.0 : 3.0);
                } else {
                   if (this.trip >= 0 && who.trip() == this.trip) {
                      who.stop();
@@ -1773,7 +1773,7 @@ public final class Поесть implements Task {
 
                   this.смотреть(who, ты);
                   if (!who.bubble().говорит() || сейчас - this.шагС >= 100L) {
-                     class_2960 вид = this.своё ? Lines.ЕДА_МОЁ : (this.напомнил ? Lines.ЕДА_НАПОМНИТЬ : this.просьба(who, сейчас));
+                     Identifier вид = this.своё ? Lines.ЕДА_МОЁ : (this.напомнил ? Lines.ЕДА_НАПОМНИТЬ : this.просьба(who, сейчас));
                      if (!Remark.сказать(who, вид, this)) {
                         who.bubble().сказать(фраза(who, вид), "спокойно", this);
                      }
@@ -1781,9 +1781,9 @@ public final class Поесть implements Task {
                      this.спросил = true;
                      this.спросилВ = сейчас;
                      this.ждатьДо = сейчас + (this.напомнил ? 30 : 10) * 20L;
-                     who.голод().ждать(ты.method_5667());
+                     who.голод().ждать(ты.getUUID());
                      who.голод().попросил(сейчас);
-                     McFriend.LOGGER.info("Боря: голоден — прошу у тебя еду ({}), жду ответа колесом", вид.method_12832());
+                     McFriend.LOGGER.info("Боря: голоден — прошу у тебя еду ({}), жду ответа колесом", вид.getPath());
                   }
                }
             } else {
@@ -1820,8 +1820,8 @@ public final class Поесть implements Task {
       }
    }
 
-   static String фраза(BoryaEntity who, class_2960 вид) {
-      Lines.Фраза ф = Lines.про(вид, who, who.met(), who.method_59922());
+   static String фраза(BoryaEntity who, Identifier вид) {
+      Lines.Фраза ф = Lines.про(вид, who, who.met(), who.getRandom());
       if (!ф.пусто()) {
          return ф.текст();
       } else {
@@ -1829,12 +1829,12 @@ public final class Поесть implements Task {
       }
    }
 
-   private void ждать(BoryaEntity who, class_3218 мир, class_3222 ты, long сейчас) {
-      class_1542 вещь = брошено(who, мир, ты);
+   private void ждать(BoryaEntity who, ServerLevel мир, ServerPlayer ты, long сейчас) {
+      ItemEntity вещь = брошено(who, мир, ты);
       if (вещь == null) {
          this.смотреть(who, ты);
          if (who.switched("ходить за мной")) {
-            if (this.подойти(who, ты.method_24515(), 3.0) && this.trip >= 0 && who.trip() == this.trip) {
+            if (this.подойти(who, ты.blockPosition(), 3.0) && this.trip >= 0 && who.trip() == this.trip) {
                who.stop();
                this.trip = -1;
             }
@@ -1853,10 +1853,10 @@ public final class Поесть implements Task {
                this.trip = -1;
             }
          } else {
-            if (сейчас - this.послалВ >= 20L && (who.цельХода() == null || this.куда == null || вещь.method_24515().method_10262(this.куда) > 2.25)) {
+            if (сейчас - this.послалВ >= 20L && (who.цельХода() == null || this.куда == null || вещь.blockPosition().distSqr(this.куда) > 2.25)) {
                this.послалВ = сейчас;
-               this.куда = вещь.method_24515();
-               if (who.sendTo(вещь.method_24515())) {
+               this.куда = вещь.blockPosition();
+               if (who.sendTo(вещь.blockPosition())) {
                   this.trip = who.trip();
                }
             }
@@ -1864,13 +1864,13 @@ public final class Поесть implements Task {
       }
    }
 
-   private static class_1542 брошено(BoryaEntity who, class_3218 мир, class_3222 ты) {
-      class_1542 ближнее = null;
+   private static ItemEntity брошено(BoryaEntity who, ServerLevel мир, ServerPlayer ты) {
+      ItemEntity ближнее = null;
 
-      for (class_1542 e : мир.method_8390(
-         class_1542.class, who.method_5829().method_1014(8.0), ex -> ex.method_5805() && ex.method_24921() == ты && Pickup.лежит(ex) && !who.цветокМусор(ex)
+      for (ItemEntity e : мир.getEntitiesOfClass(
+         ItemEntity.class, who.getBoundingBox().inflate(8.0), ex -> ex.isAlive() && ex.getOwner() == ты && Pickup.лежит(ex) && !who.цветокМусор(ex)
       )) {
-         if (ближнее == null || e.method_5858(who) < ближнее.method_5858(who)) {
+         if (ближнее == null || e.distanceToSqr(who) < ближнее.distanceToSqr(who)) {
             ближнее = e;
          }
       }
@@ -1886,7 +1886,7 @@ public final class Поесть implements Task {
       }
 
       for (BoryaEntity.Подобрал п : разом) {
-         if (п.что().method_31574(class_1802.field_8463) || п.что().method_31574(class_1802.field_8367)) {
+         if (п.что().is(Items.GOLDEN_APPLE) || п.что().is(Items.ENCHANTED_GOLDEN_APPLE)) {
             return п;
          }
       }
@@ -1894,7 +1894,7 @@ public final class Поесть implements Task {
       return разом.get(0);
    }
 
-   private static boolean едаВместе(BoryaEntity who, class_3218 мир, class_3222 ты, List<BoryaEntity.Подобрал> разом, long сейчас) {
+   private static boolean едаВместе(BoryaEntity who, ServerLevel мир, ServerPlayer ты, List<BoryaEntity.Подобрал> разом, long сейчас) {
       long с = Long.MAX_VALUE;
       long по = Long.MIN_VALUE;
 
@@ -1903,10 +1903,10 @@ public final class Поесть implements Task {
          по = Math.max(по, п.брошено());
       }
 
-      for (class_1542 e : мир.method_8390(
-         class_1542.class, who.method_5829().method_1014(8.0), ex -> ex.method_5805() && ex.method_24921() == ты && можноИзРук(ex.method_6983())
+      for (ItemEntity e : мир.getEntitiesOfClass(
+         ItemEntity.class, who.getBoundingBox().inflate(8.0), ex -> ex.isAlive() && ex.getOwner() == ты && можноИзРук(ex.getItem())
       )) {
-         long брошен = сейчас - e.method_6985();
+         long брошен = сейчас - e.getAge();
          if (брошен >= с - 30L && брошен <= по + 30L) {
             return true;
          }
@@ -1915,19 +1915,19 @@ public final class Поесть implements Task {
       return false;
    }
 
-   private void дали(BoryaEntity who, class_3222 ты, class_1799 дали, long сейчас) {
-      McFriend.LOGGER.info("Боря: голоден — ты дал {}", дали.method_7964().getString());
+   private void дали(BoryaEntity who, ServerPlayer ты, ItemStack дали, long сейчас) {
+      McFriend.LOGGER.info("Боря: голоден — ты дал {}", дали.getHoverName().getString());
       if (можноИзРук(дали)) {
-         class_1799 вМешке = вМешке(who, дали);
-         if (!вМешке.method_7960()) {
+         ItemStack вМешке = вМешке(who, дали);
+         if (!вМешке.isEmpty()) {
             this.благодарить = true;
             this.начатьЕсть(who, вМешке);
          } else {
             Remark.сказать(who, this.своё ? Lines.ЕДА_МОЁ_СПАСИБО : Lines.ЕДА_СПАСИБО, null);
             this.кончил = true;
          }
-      } else if (!дали.method_31574(class_1802.field_8463) && !дали.method_31574(class_1802.field_8367)) {
-         this.показать(who, Toss.take(who.bag(), дали, дали.method_7947()), ты, сейчас);
+      } else if (!дали.is(Items.GOLDEN_APPLE) && !дали.is(Items.ENCHANTED_GOLDEN_APPLE)) {
+         this.показать(who, Toss.take(who.bag(), дали, дали.getCount()), ты, сейчас);
          Remark.сказать(who, Lines.ЕДА_НЕ_ЕДА, null);
          if (!this.напомнил) {
             this.напомнил = true;
@@ -1944,58 +1944,58 @@ public final class Поесть implements Task {
          this.спросил = true;
          this.спросилВ = сейчас;
          this.ждатьДо = сейчас + 600L;
-         who.голод().ждать(ты.method_5667());
+         who.голод().ждать(ты.getUUID());
          McFriend.LOGGER.info("Боря: голоден — ты дал яблоко вместо еды: сберегу, жду обычную еду");
       }
    }
 
-   private static class_1799 вМешке(BoryaEntity who, class_1799 как) {
-      class_1263 мешок = who.bag();
+   private static ItemStack вМешке(BoryaEntity who, ItemStack как) {
+      Container мешок = who.bag();
 
-      for (int i = 0; i < мешок.method_5439(); i++) {
-         class_1799 s = мешок.method_5438(i);
-         if (!s.method_7960() && class_1799.method_31577(s, как)) {
+      for (int i = 0; i < мешок.getContainerSize(); i++) {
+         ItemStack s = мешок.getItem(i);
+         if (!s.isEmpty() && ItemStack.isSameItemSameComponents(s, как)) {
             return s;
          }
       }
 
-      return class_1799.field_8037;
+      return ItemStack.EMPTY;
    }
 
-   private boolean подойти(BoryaEntity who, class_2338 куда, double близко) {
-      double dx = who.method_23317() - (куда.method_10263() + 0.5);
-      double dz = who.method_23321() - (куда.method_10260() + 0.5);
-      if (Math.hypot(dx, dz) <= близко && Math.abs(who.method_23318() - куда.method_10264()) < 2.5) {
+   private boolean подойти(BoryaEntity who, BlockPos куда, double близко) {
+      double dx = who.getX() - (куда.getX() + 0.5);
+      double dz = who.getZ() - (куда.getZ() + 0.5);
+      if (Math.hypot(dx, dz) <= близко && Math.abs(who.getY() - куда.getY()) < 2.5) {
          return true;
       }
 
       boolean идёт = this.trip >= 0 && who.trip() == this.trip;
-      boolean ушла = this.послан == null || this.послан.method_10262(куда) > 9.0;
+      boolean ушла = this.послан == null || this.послан.distSqr(куда) > 9.0;
       if (!идёт || ушла) {
          who.вплавь(true);
          who.строить(false);
          who.hurry(true);
          if (who.sendTo(куда)) {
             this.trip = who.trip();
-            this.послан = куда.method_10062();
+            this.послан = куда.immutable();
          }
       }
 
       return false;
    }
 
-   private void попутно(BoryaEntity who, class_3218 мир, double сыт) {
-      if (who.field_6012 % 20 == 0) {
-         long сейчас = мир.method_8510();
-         if (who.method_6032() < who.method_6063() * 0.35F && сейчас >= this.золотоВ) {
-            for (int i = 0; i < who.bag().method_5439(); i++) {
-               class_1799 s = who.bag().method_5438(i);
-               if (s.method_31574(class_1802.field_8463) || s.method_31574(class_1802.field_8367)) {
-                  who.method_18866(мир, s.method_46651(1), (class_4174)s.method_57824(class_9334.field_50075));
-                  s.method_7934(1);
+   private void попутно(BoryaEntity who, ServerLevel мир, double сыт) {
+      if (who.tickCount % 20 == 0) {
+         long сейчас = мир.getGameTime();
+         if (who.getHealth() < who.getMaxHealth() * 0.35F && сейчас >= this.золотоВ) {
+            for (int i = 0; i < who.bag().getContainerSize(); i++) {
+               ItemStack s = who.bag().getItem(i);
+               if (s.is(Items.GOLDEN_APPLE) || s.is(Items.ENCHANTED_GOLDEN_APPLE)) {
+                  who.eat(мир, s.copyWithCount(1), (FoodProperties)s.get(DataComponents.FOOD));
+                  s.shrink(1);
                   this.золотоВ = сейчас + 600L;
                   Remark.сказать(who, Lines.ЕДА_ЗОЛОТО_СЪЕЛ, null);
-                  McFriend.LOGGER.info("Боря: съел золотое яблоко от беды, здоровье {}", who.method_6032());
+                  McFriend.LOGGER.info("Боря: съел золотое яблоко от беды, здоровье {}", who.getHealth());
                   return;
                }
             }
@@ -2006,14 +2006,14 @@ public final class Поесть implements Task {
                Remark.сказать(who, Lines.ЕДА_БУРЧИТ, null);
             }
 
-            this.бурчитВ = сейчас + (this.бурчитВ == 0L ? 600 + who.method_59922().method_43048(600) : 2400 + who.method_59922().method_43048(1200));
+            this.бурчитВ = сейчас + (this.бурчитВ == 0L ? 600 + who.getRandom().nextInt(600) : 2400 + who.getRandom().nextInt(1200));
          }
 
-         if (мир.method_18460(who, 8.0) instanceof class_3222 ты && !ты.method_7325() && who.method_6057(ты)) {
-            if (ты.method_7344().method_7586() <= 6 && сейчас >= this.отдалСвоюВ && !who.злится()) {
-               for (int i = 0; i < who.bag().method_5439(); i++) {
-                  class_1799 s = who.bag().method_5438(i);
-                  if (s.method_57826(class_9334.field_50075) && !s.method_31574(class_1802.field_8463) && !s.method_31574(class_1802.field_8367)) {
+         if (мир.getNearestPlayer(who, 8.0) instanceof ServerPlayer ты && !ты.isSpectator() && who.hasLineOfSight(ты)) {
+            if (ты.getFoodData().getFoodLevel() <= 6 && сейчас >= this.отдалСвоюВ && !who.злится()) {
+               for (int i = 0; i < who.bag().getContainerSize(); i++) {
+                  ItemStack s = who.bag().getItem(i);
+                  if (s.has(DataComponents.FOOD) && !s.is(Items.GOLDEN_APPLE) && !s.is(Items.ENCHANTED_GOLDEN_APPLE)) {
                      this.отдалСвоюВ = сейчас + 6000L;
                      Remark.сказать(who, Lines.ЕДА_ОТДАЁТ_СВОЮ, null);
                      this.отложить(1, ты, сейчас);
@@ -2024,21 +2024,21 @@ public final class Поесть implements Task {
             }
 
             if (тыЕшь(ты) && просилБыКусочек(who, сыт) && who.голод().можноКусочек(сейчас) && Remark.сказать(who, Lines.ЕДА_ТЫ_ЕШЬ, null)) {
-               who.голод().кусочек(ты.method_5667(), сейчас);
+               who.голод().кусочек(ты.getUUID(), сейчас);
             }
          }
       }
    }
 
-   static boolean тыЕшь(class_1657 ты) {
-      return ты.method_6115() && ты.method_6030().method_57826(class_9334.field_50075);
+   static boolean тыЕшь(Player ты) {
+      return ты.isUsingItem() && ты.getUseItem().has(DataComponents.FOOD);
    }
 
    static boolean просилБыКусочек(BoryaEntity who, double сыт) {
       return сыт < 7.0 && запас(who) <= 0.0 && !(who.tasks().current() instanceof Поесть п && п.шаг == Поесть.Шаг.ЕСТ);
    }
 
-   private void отложить(int сколько, class_3222 кому, long сейчас) {
+   private void отложить(int сколько, ServerPlayer кому, long сейчас) {
       this.отложено = сколько;
       this.отложеноКому = кому;
       this.отложеноС = сейчас;
@@ -2046,15 +2046,15 @@ public final class Поесть implements Task {
 
    private void отложенное(BoryaEntity who) {
       if (this.отложено != 0 && this.отложеноКому != null) {
-         long сейчас = who.method_37908().method_8510();
+         long сейчас = who.level().getGameTime();
          String текст = who.bubble().текст();
          boolean слово = текст != null && СЛОВО_ОТДАТЬ.matcher(текст.toLowerCase(Locale.ROOT)).find();
          if (сейчас - this.отложеноС >= 5L && (слово || !who.bubble().говорит() || сейчас - this.отложеноС >= 100L)) {
-            for (int i = 0; i < who.bag().method_5439() && this.отложено != 0; i++) {
-               class_1799 s = who.bag().method_5438(i);
-               if (s.method_57826(class_9334.field_50075) && !s.method_31574(class_1802.field_8463) && !s.method_31574(class_1802.field_8367)) {
-                  int сколько = this.отложено < 0 ? s.method_7947() : Math.min(this.отложено, s.method_7947());
-                  Toss.подНоги(who, s.method_7971(сколько), this.отложеноКому.method_19538());
+            for (int i = 0; i < who.bag().getContainerSize() && this.отложено != 0; i++) {
+               ItemStack s = who.bag().getItem(i);
+               if (s.has(DataComponents.FOOD) && !s.is(Items.GOLDEN_APPLE) && !s.is(Items.ENCHANTED_GOLDEN_APPLE)) {
+                  int сколько = this.отложено < 0 ? s.getCount() : Math.min(this.отложено, s.getCount());
+                  Toss.подНоги(who, s.split(сколько), this.отложеноКому.position());
                   if (this.отложено > 0) {
                      this.отложено -= сколько;
                   }
@@ -2067,16 +2067,16 @@ public final class Поесть implements Task {
       }
    }
 
-   private boolean заказ(BoryaEntity who, class_3218 мир) {
-      long сейчас = мир.method_8510();
-      class_3222 ты = мир.method_8503().method_3760().method_14602(who.найдиЕды());
+   private boolean заказ(BoryaEntity who, ServerLevel мир) {
+      long сейчас = мир.getGameTime();
+      ServerPlayer ты = мир.getServer().method_3760().getPlayer(who.найдиЕды());
       if (this.приВстрече && this.приВстречеДля != who.найдиЕдыС()) {
          this.приВстрече = false;
       }
 
       if (ты != null && (сейчас - who.найдиЕдыС() <= 12000L || this.приВстрече)) {
          if (this.приВстрече) {
-            if (ты.method_37908() == мир && !(who.method_5739(ты) > 60.0)) {
+            if (ты.level() == мир && !(who.distanceTo(ты) > 60.0)) {
                this.приВстрече = false;
                this.ты = ты;
                this.план = Поесть.План.ОТДАТЬ;
@@ -2103,8 +2103,8 @@ public final class Поесть implements Task {
             this.планДо = сейчас + 20L;
             if (this.заказС != who.найдиЕдыС()) {
                this.заказС = who.найдиЕдыС();
-               this.заказГдеТы = ты.method_19538();
-               this.заказЦель = 4 + who.method_59922().method_43048(4);
+               this.заказГдеТы = ты.position();
+               this.заказЦель = 4 + who.getRandom().nextInt(4);
                this.заказКругов = 0;
                this.елСам = false;
             }
@@ -2143,10 +2143,10 @@ public final class Поесть implements Task {
       }
    }
 
-   private void наверх(BoryaEntity who, class_3218 мир, long сейчас) {
+   private void наверх(BoryaEntity who, ServerLevel мир, long сейчас) {
       if (this.trip < 0 || who.trip() != this.trip) {
-         if (WalkerEntity.выбрался(мир, who.method_24515())) {
-            McFriend.LOGGER.info("Боря: голоден — выбрался наверх в {}, ищу еду отсюда", who.method_24515().method_23854());
+         if (WalkerEntity.выбрался(мир, who.blockPosition())) {
+            McFriend.LOGGER.info("Боря: голоден — выбрался наверх в {}, ищу еду отсюда", who.blockPosition().toShortString());
             this.кончил = true;
          } else {
             if (this.trip < 0) {
@@ -2155,14 +2155,14 @@ public final class Поесть implements Task {
                who.строить(true);
                if (who.выбратьсяНаверх()) {
                   this.trip = who.trip();
-                  McFriend.LOGGER.info("Боря: голоден — под землёй ({}), за едой сперва наверх", who.method_24515().method_23854());
+                  McFriend.LOGGER.info("Боря: голоден — под землёй ({}), за едой сперва наверх", who.blockPosition().toShortString());
                   return;
                }
             }
 
             this.наверхНеДо = сейчас + 1200L;
             this.кончил = true;
-            McFriend.LOGGER.info("Боря: голоден — наверх не выбрался ({}), решаю, как было", who.method_24515().method_23854());
+            McFriend.LOGGER.info("Боря: голоден — наверх не выбрался ({}), решаю, как было", who.blockPosition().toShortString());
          }
       }
    }
@@ -2170,25 +2170,25 @@ public final class Поесть implements Task {
    private static int еды(BoryaEntity who) {
       int всего = 0;
 
-      for (int i = 0; i < who.bag().method_5439(); i++) {
-         class_1799 s = who.bag().method_5438(i);
-         if (s.method_57826(class_9334.field_50075) && !s.method_31574(class_1802.field_8463) && !s.method_31574(class_1802.field_8367)) {
-            всего += s.method_7947();
+      for (int i = 0; i < who.bag().getContainerSize(); i++) {
+         ItemStack s = who.bag().getItem(i);
+         if (s.has(DataComponents.FOOD) && !s.is(Items.GOLDEN_APPLE) && !s.is(Items.ENCHANTED_GOLDEN_APPLE)) {
+            всего += s.getCount();
          }
       }
 
       return всего;
    }
 
-   private void отдать(BoryaEntity who, class_3218 мир, long сейчас) {
-      class_3222 ты = this.ты;
-      if (ты != null && ты.method_5805() && ты.method_37908() == мир) {
+   private void отдать(BoryaEntity who, ServerLevel мир, long сейчас) {
+      ServerPlayer ты = this.ты;
+      if (ты != null && ты.isAlive() && ты.level() == мир) {
          if (this.отдатьС == 0L) {
             this.отдатьС = сейчас;
-            this.далеко = this.заказГдеТы != null && ты.method_19538().method_1022(this.заказГдеТы) > 24.0;
+            this.далеко = this.заказГдеТы != null && ты.position().distanceTo(this.заказГдеТы) > 24.0;
          }
 
-         if (this.кинутьВ != 0L || !(who.method_5739(ты) > 3.5) && who.method_6057(ты)) {
+         if (this.кинутьВ != 0L || !(who.distanceTo(ты) > 3.5) && who.hasLineOfSight(ты)) {
             this.смотреть(who, ты);
             if (this.кинутьВ == 0L) {
                if (this.trip >= 0 && who.trip() == this.trip) {
@@ -2197,18 +2197,18 @@ public final class Поесть implements Task {
                }
 
                int есть = еды(who);
-               class_2960 вид = who.найдиЕдыПозвал()
+               Identifier вид = who.найдиЕдыПозвал()
                   ? (есть == 0 ? Lines.НАЙДИ_ЗА_МНОЙ_ПУСТО : Lines.НАЙДИ_ЗА_МНОЙ_ДЕРЖИ)
                   : (
                      есть == 0
                         ? Lines.НАЙДИ_НИЧЕГО
-                        : (this.далеко ? Lines.НАЙДИ_НАШЁЛ_ТЕБЯ : (ты.method_31548().method_7376() < 0 ? Lines.НАЙДИ_ПОЛНЫЙ : Lines.НАЙДИ_ДЕРЖИ))
+                        : (this.далеко ? Lines.НАЙДИ_НАШЁЛ_ТЕБЯ : (ты.getInventory().getFreeSlot() < 0 ? Lines.НАЙДИ_ПОЛНЫЙ : Lines.НАЙДИ_ДЕРЖИ))
                   );
                Set<String> метки = new HashSet<>();
                метки.add("охота");
 
-               for (int i = 0; i < who.bag().method_5439(); i++) {
-                  if (СЫРОЕ.contains(who.bag().method_5438(i).method_7909())) {
+               for (int i = 0; i < who.bag().getContainerSize(); i++) {
+                  if (СЫРОЕ.contains(who.bag().getItem(i).getItem())) {
                      метки.add("сырое");
                   }
                }
@@ -2218,7 +2218,7 @@ public final class Поесть implements Task {
                }
 
                Remark.сказать(who, вид, null, метки);
-               McFriend.LOGGER.info("Боря: «Найди еды» — принёс тебе {} ({})", есть, вид.method_12832());
+               McFriend.LOGGER.info("Боря: «Найди еды» — принёс тебе {} ({})", есть, вид.getPath());
                if (есть > 0) {
                   this.отложить(-1, ты, сейчас);
                }
@@ -2232,7 +2232,7 @@ public final class Поесть implements Task {
 
             who.найдиЕды(null, 0L, false);
             this.кончил = true;
-         } else if (who.method_5739(ты) > 60.0) {
+         } else if (who.distanceTo(ты) > 60.0) {
             this.приВстрече = true;
             this.приВстречеДля = who.найдиЕдыС();
             this.кончил = true;
@@ -2244,11 +2244,11 @@ public final class Поесть implements Task {
             who.найдиЕды(null, 0L, false);
             this.кончил = true;
          } else {
-            if (сейчас % 10L == 0L || this.взгляд instanceof class_1429) {
+            if (сейчас % 10L == 0L || this.взгляд instanceof Animal) {
                this.смотреть(who, Sights.видитТебя(who, ты) ? ты : null);
             }
 
-            this.идтиДалеко(who, ты.method_24515(), сейчас);
+            this.идтиДалеко(who, ты.blockPosition(), сейчас);
          }
       } else {
          who.найдиЕды(null, 0L, false);
@@ -2256,13 +2256,13 @@ public final class Поесть implements Task {
       }
    }
 
-   private void просить(class_2960 вид, long до) {
+   private void просить(Identifier вид, long до) {
       this.просьба = вид;
       this.просьбаДо = до;
    }
 
-   private class_2960 просьба(BoryaEntity who, long сейчас) {
-      class_2960 своя = this.просьба != null && сейчас <= this.просьбаДо ? this.просьба : null;
+   private Identifier просьба(BoryaEntity who, long сейчас) {
+      Identifier своя = this.просьба != null && сейчас <= this.просьбаДо ? this.просьба : null;
       this.просьба = null;
       if (Lines.ЕДА_ПРИШЁЛ.equals(своя)) {
          who.голод().дождался(who);
@@ -2277,15 +2277,15 @@ public final class Поесть implements Task {
       return Lines.ЕДА_ЖДАЛ;
    }
 
-   private void неДостать(BoryaEntity who, class_1429 з, long сейчас) {
-      class_2960 вид = з instanceof class_1430
+   private void неДостать(BoryaEntity who, Animal з, long сейчас) {
+      Identifier вид = з instanceof AbstractCow
          ? Lines.ЕДА_НЕ_ДОСТАТЬ_КОРОВУ
          : (
-            з instanceof class_1452
+            з instanceof Pig
                ? Lines.ЕДА_НЕ_ДОСТАТЬ_СВИНЬЮ
-               : (з instanceof class_1472 ? Lines.ЕДА_НЕ_ДОСТАТЬ_ОВЦУ : (з instanceof class_1428 ? Lines.ЕДА_НЕ_ДОСТАТЬ_КУРИЦУ : null))
+               : (з instanceof Sheep ? Lines.ЕДА_НЕ_ДОСТАТЬ_ОВЦУ : (з instanceof Chicken ? Lines.ЕДА_НЕ_ДОСТАТЬ_КУРИЦУ : null))
          );
-      double выше = з.method_23318() - who.method_23318();
+      double выше = з.getY() - who.getY();
       String где = выше > 1.5 ? "выше" : (выше < -1.5 ? "ниже" : "за преградой");
       if (вид != null) {
          Remark.сказать(who, вид, null, Set.of(где));
@@ -2294,24 +2294,24 @@ public final class Поесть implements Task {
       this.просить(Lines.ЕДА_ОХОТА_НЕ_ВЫШЛА, сейчас + 600L);
    }
 
-   private void показать(BoryaEntity who, class_1799 что, class_3222 ты, long сейчас) {
+   private void показать(BoryaEntity who, ItemStack что, ServerPlayer ты, long сейчас) {
       this.отдатьНазад(who);
-      if (!что.method_7960()) {
-         if (!who.method_6079().method_7960()) {
-            Toss.toss(who, что, ты.method_33571());
+      if (!что.isEmpty()) {
+         if (!who.getOffhandItem().isEmpty()) {
+            Toss.toss(who, что, ты.getEyePosition());
          } else {
             this.назад = что;
             this.кому = ты;
             this.назадС = сейчас;
-            who.method_6122(class_1268.field_5810, что);
+            who.setItemInHand(InteractionHand.OFF_HAND, что);
             who.показывать(true);
          }
       }
    }
 
    private void показ(BoryaEntity who, long сейчас) {
-      if (!this.назад.method_7960()) {
-         class_243 рука = who.method_19538().method_1031(0.0, 1.0, 0.0).method_1019(class_243.method_1030(0.0F, who.field_6283).method_1021(0.6));
+      if (!this.назад.isEmpty()) {
+         Vec3 рука = who.position().add(0.0, 1.0, 0.0).add(Vec3.directionFromRotation(0.0F, who.yBodyRot).scale(0.6));
          Gaze.глазами(who, рука);
          if (сейчас - this.назадС > 20L && !who.bubble().говорит() || сейчас - this.назадС > 80L) {
             this.отдатьНазад(who);
@@ -2320,16 +2320,16 @@ public final class Поесть implements Task {
    }
 
    private void отдатьНазад(BoryaEntity who) {
-      if (!this.назад.method_7960()) {
-         class_1799 что = who.method_6079();
-         who.method_6122(class_1268.field_5810, class_1799.field_8037);
+      if (!this.назад.isEmpty()) {
+         ItemStack что = who.getOffhandItem();
+         who.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
          who.показывать(false);
          Gaze.отпустить(who, null);
-         if (!что.method_7960()) {
-            Toss.toss(who, что, this.кому != null ? this.кому.method_33571() : who.method_33571());
+         if (!что.isEmpty()) {
+            Toss.toss(who, что, this.кому != null ? this.кому.getEyePosition() : who.getEyePosition());
          }
 
-         this.назад = class_1799.field_8037;
+         this.назад = ItemStack.EMPTY;
          this.кому = null;
       }
    }
@@ -2340,14 +2340,14 @@ public final class Поесть implements Task {
       }
 
       this.взгляд = на;
-      if (на instanceof class_1297 кто) {
+      if (на instanceof Entity кто) {
          Gaze.глазами(who, кто);
-      } else if (на instanceof class_243 точка) {
+      } else if (на instanceof Vec3 точка) {
          Gaze.глазами(who, точка);
       }
    }
 
-   private record Загон(boolean да, class_2338 где, long до) {
+   private record Загон(boolean да, BlockPos где, long до) {
    }
 
    private enum План {

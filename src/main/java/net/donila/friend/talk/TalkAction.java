@@ -10,10 +10,10 @@ import net.donila.friend.nodes.Action;
 import net.donila.friend.nodes.Run;
 import net.donila.friend.nodes.Step;
 import net.donila.friend.task.Gaze;
-import net.minecraft.class_1542;
-import net.minecraft.class_1657;
-import net.minecraft.class_243;
-import net.minecraft.class_3222;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.server.level.ServerPlayer;
 
 public final class TalkAction implements Action {
    static final double HEARING = 32.0;
@@ -29,14 +29,14 @@ public final class TalkAction implements Action {
    private final boolean looking;
    private final int held;
    private Talk.Line line;
-   private class_1657 to;
+   private Player to;
    private int said;
-   private class_1542 fetching;
-   private class_243 aimedAt = class_243.field_1353;
+   private ItemEntity fetching;
+   private Vec3 aimedAt = Vec3.ZERO;
    private int trip = -1;
    private int walked;
    private int nextLook;
-   private final Set<class_1542> refused = new HashSet<>();
+   private final Set<ItemEntity> refused = new HashSet<>();
    private Object взгляд;
 
    public TalkAction(String name, String task, List<String> answers, boolean wait, int seconds, boolean looking, int held) {
@@ -56,9 +56,9 @@ public final class TalkAction implements Action {
    @Override
    public Step start(Run run) {
       BoryaEntity who = run.who();
-      this.to = run.player() != null ? run.player() : who.method_37908().method_18460(who, 32.0);
-      this.said = who.field_6012;
-      if (this.to instanceof class_3222 player) {
+      this.to = run.player() != null ? run.player() : who.level().getNearestPlayer(who, 32.0);
+      this.said = who.tickCount;
+      if (this.to instanceof ServerPlayer player) {
          this.line = Talk.begin(
             who, player, this.name, this.task, this.answers, this.wait, this.seconds, who.switched("говорить через ЛЛМ"), who.tasks().current()
          );
@@ -83,7 +83,7 @@ public final class TalkAction implements Action {
          return Step.RUNNING;
       }
 
-      if (!this.wait && who.field_6012 - this.said < this.pause()) {
+      if (!this.wait && who.tickCount - this.said < this.pause()) {
          this.watch(who);
          return Step.RUNNING;
       }
@@ -104,12 +104,12 @@ public final class TalkAction implements Action {
          }
 
          if (this.fetching == null) {
-            if (who.field_6012 < this.nextLook) {
+            if (who.tickCount < this.nextLook) {
                this.watch(who);
                return;
             }
 
-            this.nextLook = who.field_6012 + 5;
+            this.nextLook = who.tickCount + 5;
             this.fetching = this.thrown(who);
             if (this.fetching == null) {
                this.watch(who);
@@ -118,7 +118,7 @@ public final class TalkAction implements Action {
 
             this.trip = -1;
             this.walked = 0;
-            McFriend.LOGGER.info("Боря: «{}» — за брошенным: {}", this.name, this.fetching.method_6983().method_7964().getString());
+            McFriend.LOGGER.info("Боря: «{}» — за брошенным: {}", this.name, this.fetching.getItem().getHoverName().getString());
          }
 
          if (this.looking) {
@@ -138,9 +138,9 @@ public final class TalkAction implements Action {
          } else if (++this.walked > 200) {
             this.giveUp(who, "иду слишком долго");
          } else {
-            if (who.field_6012 >= this.nextLook) {
-               this.nextLook = who.field_6012 + 5;
-               if (this.fetching.method_19538().method_1025(this.aimedAt) > 2.25) {
+            if (who.tickCount >= this.nextLook) {
+               this.nextLook = who.tickCount + 5;
+               if (this.fetching.position().distanceToSqr(this.aimedAt) > 2.25) {
                   this.aim(who);
                }
             }
@@ -150,17 +150,17 @@ public final class TalkAction implements Action {
       }
    }
 
-   private class_1542 thrown(BoryaEntity who) {
+   private ItemEntity thrown(BoryaEntity who) {
       if (this.to == null) {
          return null;
       }
 
-      class_1542 best = null;
+      ItemEntity best = null;
       double closest = 256.0;
 
-      for (class_1542 dropped : who.method_37908().method_18467(class_1542.class, who.method_5829().method_1009(16.0, 8.0, 16.0))) {
-         if (alive(dropped) && !this.refused.contains(dropped) && dropped.method_24921() == this.to) {
-            double away = who.method_5858(dropped);
+      for (ItemEntity dropped : who.level().getEntitiesOfClass(ItemEntity.class, who.getBoundingBox().inflate(16.0, 8.0, 16.0))) {
+         if (alive(dropped) && !this.refused.contains(dropped) && dropped.getOwner() == this.to) {
+            double away = who.distanceToSqr(dropped);
             if (away < closest) {
                closest = away;
                best = dropped;
@@ -172,11 +172,11 @@ public final class TalkAction implements Action {
    }
 
    private void aim(BoryaEntity who) {
-      who.sendTo(this.fetching.method_24515());
-      this.aimedAt = this.fetching.method_19538();
+      who.sendTo(this.fetching.blockPosition());
+      this.aimedAt = this.fetching.position();
       this.trip = who.trip();
       this.walked = 0;
-      this.nextLook = who.field_6012 + 5;
+      this.nextLook = who.tickCount + 5;
    }
 
    private void giveUp(BoryaEntity who, String why) {
@@ -198,7 +198,7 @@ public final class TalkAction implements Action {
    }
 
    private void watch(BoryaEntity who) {
-      if (this.looking && this.to != null && this.to.method_5805()) {
+      if (this.looking && this.to != null && this.to.isAlive()) {
          Gaze.глазами(who, this.to);
          this.взгляд = this.to;
       }
@@ -213,13 +213,13 @@ public final class TalkAction implements Action {
       return this.trip >= 0 && who.trip() == this.trip;
    }
 
-   private boolean within(BoryaEntity who, class_1542 what) {
+   private boolean within(BoryaEntity who, ItemEntity what) {
       double reach = Settings.get().pickupReach();
-      return who.method_5829().method_1009(reach, 0.5, reach).method_994(what.method_5829());
+      return who.getBoundingBox().inflate(reach, 0.5, reach).intersects(what.getBoundingBox());
    }
 
-   private static boolean alive(class_1542 what) {
-      return what.method_5805() && !what.method_31481();
+   private static boolean alive(ItemEntity what) {
+      return what.isAlive() && !what.isRemoved();
    }
 
    @Override

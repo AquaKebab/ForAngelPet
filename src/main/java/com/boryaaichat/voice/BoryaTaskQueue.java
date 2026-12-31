@@ -11,8 +11,8 @@ import java.util.UUID;
 import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentHashMap;
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.MinecraftServer;
 
 public final class BoryaTaskQueue {
@@ -40,7 +40,7 @@ public final class BoryaTaskQueue {
    }
 
    public static List<BoryaTaskQueue.Step> consumeStagedPlan(BoryaEntity var0) {
-      return var0 == null ? null : consumeStagedPlan(var0.method_5667());
+      return var0 == null ? null : consumeStagedPlan(var0.getUUID());
    }
 
    public static List<BoryaTaskQueue.Step> consumeStagedPlan(UUID var0) {
@@ -48,18 +48,18 @@ public final class BoryaTaskQueue {
    }
 
    public static void enqueueRemaining(
-      BoryaEntity var0, class_3218 var1, class_3222 var2, String var3, List<BoryaTaskQueue.Step> var4, BoryaTaskQueue.StepRunner var5
+      BoryaEntity var0, ServerLevel var1, ServerPlayer var2, String var3, List<BoryaTaskQueue.Step> var4, BoryaTaskQueue.StepRunner var5
    ) {
       if (var0 != null && var1 != null && var2 != null && var4 != null && !var4.isEmpty() && var5 != null) {
-         BoryaTaskQueue.ActiveQueue var6 = new BoryaTaskQueue.ActiveQueue(var1, var2.method_5667(), var3, var4, var5, var1.method_8510());
-         ACTIVE.put(var0.method_5667(), var6);
+         BoryaTaskQueue.ActiveQueue var6 = new BoryaTaskQueue.ActiveQueue(var1, var2.getUUID(), var3, var4, var5, var1.getGameTime());
+         ACTIVE.put(var0.getUUID(), var6);
       }
    }
 
    public static void cancel(BoryaEntity var0) {
       if (var0 != null) {
-         ACTIVE.remove(var0.method_5667());
-         STAGED_PLANS.remove(var0.method_5667());
+         ACTIVE.remove(var0.getUUID());
+         STAGED_PLANS.remove(var0.getUUID());
       }
    }
 
@@ -69,7 +69,7 @@ public final class BoryaTaskQueue {
    }
 
    public static boolean hasQueuedSteps(BoryaEntity var0) {
-      return var0 != null && ACTIVE.containsKey(var0.method_5667());
+      return var0 != null && ACTIVE.containsKey(var0.getUUID());
    }
 
    public static void tickAll(MinecraftServer var0) {
@@ -80,14 +80,14 @@ public final class BoryaTaskQueue {
             Entry var2 = (Entry)var1.next();
             BoryaTaskQueue.ActiveQueue var3 = (BoryaTaskQueue.ActiveQueue)var2.getValue();
             if (var3 != null && var3.level != null) {
-               long var4 = var3.level.method_8510();
+               long var4 = var3.level.getGameTime();
                if (var4 % 5L == 0L) {
-                  if (var3.level.method_14190((UUID)var2.getKey()) instanceof BoryaEntity var7
-                     && var7.method_5805()
-                     && !var7.method_6113()
-                     && var7.method_37908() == var3.level) {
-                     class_3222 var8 = var0.method_3760().method_14602(var3.playerId);
-                     if (var8 != null && !var8.method_14239() && var8.method_51469() == var3.level) {
+                  if (var3.level.getEntity((UUID)var2.getKey()) instanceof BoryaEntity var7
+                     && var7.isAlive()
+                     && !var7.isSleeping()
+                     && var7.level() == var3.level) {
+                     ServerPlayer var8 = var0.method_3760().getPlayer(var3.playerId);
+                     if (var8 != null && !var8.hasDisconnected() && var8.level() == var3.level) {
                         long var9 = var4 - var3.currentStartedTick;
                         boolean var11 = isBoryaBusyWithStep(var7, var3.currentAction);
                         long var12 = isInstantAction(var3.currentAction) ? 12L : 28L;
@@ -159,7 +159,7 @@ public final class BoryaTaskQueue {
          return true;
       }
 
-      if ("attack".equals(var1) && var0.method_5968() != null && var0.method_5968().method_5805()) {
+      if ("attack".equals(var1) && var0.getTarget() != null && var0.getTarget().isAlive()) {
          return true;
       }
 
@@ -176,7 +176,7 @@ public final class BoryaTaskQueue {
       } catch (Throwable var4) {
       }
 
-      return !var0.method_5942().method_6357();
+      return !var0.getNavigation().isDone();
    }
 
    private static String describeStepRu(String var0) {
@@ -200,7 +200,7 @@ public final class BoryaTaskQueue {
    }
 
    private static final class ActiveQueue {
-      final class_3218 level;
+      final ServerLevel level;
       final UUID playerId;
       final Deque<BoryaTaskQueue.Step> remaining = new ArrayDeque<>();
       final BoryaTaskQueue.StepRunner runner;
@@ -210,7 +210,7 @@ public final class BoryaTaskQueue {
       int completedCount;
       final int totalSteps;
 
-      ActiveQueue(class_3218 var1, UUID var2, String var3, List<BoryaTaskQueue.Step> var4, BoryaTaskQueue.StepRunner var5, long var6) {
+      ActiveQueue(ServerLevel var1, UUID var2, String var3, List<BoryaTaskQueue.Step> var4, BoryaTaskQueue.StepRunner var5, long var6) {
          this.level = var1;
          this.playerId = var2;
          this.currentAction = var3;
@@ -226,6 +226,6 @@ public final class BoryaTaskQueue {
 
    @FunctionalInterface
    public interface StepRunner {
-      boolean runStep(BoryaEntity var1, class_3218 var2, class_3222 var3, String var4, String var5);
+      boolean runStep(BoryaEntity var1, ServerLevel var2, ServerPlayer var3, String var4, String var5);
    }
 }

@@ -3,11 +3,11 @@ package net.donila.friend.home;
 import java.util.List;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.task.Sleep;
-import net.minecraft.class_1309;
-import net.minecraft.class_2561;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_5575;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.entity.EntityTypeTest;
 
 public final class NightSkip {
    static final int НАДПИСЬ_КАЖДЫЕ = 20;
@@ -21,8 +21,8 @@ public final class NightSkip {
    private NightSkip() {
    }
 
-   public static boolean можно(class_3218 мир) {
-      List<? extends BoryaEntity> бори = мир.method_18198(class_5575.method_31795(BoryaEntity.class), class_1309::method_5805);
+   public static boolean можно(ServerLevel мир) {
+      List<? extends BoryaEntity> бори = мир.getEntities(EntityTypeTest.forClass(BoryaEntity.class), LivingEntity::isAlive);
       if (бори.isEmpty()) {
          return true;
       }
@@ -39,14 +39,14 @@ public final class NightSkip {
          return true;
       }
 
-      if (мир.method_8510() % 20L == 0L) {
+      if (мир.getGameTime() % 20L == 0L) {
          boolean ненашёл = false;
          boolean идёт = false;
          boolean злится = false;
 
          for (BoryaEntity боря : бори) {
-            if (!Sleep.спитДолго(боря) && !боря.method_6113() && !боря.вОбмороке()) {
-               if (мир.method_8510() < боря.обиделсяДо()) {
+            if (!Sleep.спитДолго(боря) && !боря.isSleeping() && !боря.вОбмороке()) {
+               if (мир.getGameTime() < боря.обиделсяДо()) {
                   злится = true;
                } else {
                   боря.кровать().проверить(боря);
@@ -62,16 +62,16 @@ public final class NightSkip {
          String ключ = злится
             ? "mcfriend.sleep.borya_angry"
             : (ненашёл ? "mcfriend.sleep.borya_no_bed" : (идёт ? "mcfriend.sleep.borya_going" : "mcfriend.sleep.borya_falling_asleep"));
-         class_2561 текст = class_2561.method_43471(ключ);
+         Component текст = Component.translatable(ключ);
 
-         for (class_3222 игрок : мир.method_18456()) {
-            if (игрок.method_6113()) {
-               игрок.method_7353(текст, true);
+         for (ServerPlayer игрок : мир.players()) {
+            if (игрок.isSleeping()) {
+               игрок.displayClientMessage(текст, true);
             }
          }
 
          надпись = ключ;
-         надписьКогда = мир.method_8510();
+         надписьКогда = мир.getGameTime();
       }
 
       return false;

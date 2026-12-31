@@ -6,8 +6,8 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -30,7 +30,7 @@ public final class BoryaBranchesMixin {
             int.class,
             int.class,
             vidCls,
-            class_1799.class,
+            ItemStack.class,
             float.class,
             float.class,
             float.class,
@@ -53,7 +53,7 @@ public final class BoryaBranchesMixin {
                   1,
                   5,
                   vidMozhno,
-                  new class_1799(class_1802.field_8153),
+                  new ItemStack(Items.FEATHER),
                   -1.0F,
                   -2.0F,
                   -11.0F,
@@ -69,7 +69,7 @@ public final class BoryaBranchesMixin {
                   2,
                   1,
                   vidMozhno,
-                  new class_1799(class_1802.field_8463),
+                  new ItemStack(Items.GOLDEN_APPLE),
                   -1.0F,
                   -2.0F,
                   -11.0F,
@@ -85,7 +85,7 @@ public final class BoryaBranchesMixin {
                   2,
                   3,
                   vidMozhno,
-                  new class_1799(class_1802.field_8597),
+                  new ItemStack(Items.GLISTERING_MELON_SLICE),
                   -1.0F,
                   -2.0F,
                   -11.0F,
@@ -101,7 +101,7 @@ public final class BoryaBranchesMixin {
                   2,
                   5,
                   vidMozhno,
-                  new class_1799(class_1802.field_8288),
+                  new ItemStack(Items.TOTEM_OF_UNDYING),
                   -1.0F,
                   -2.0F,
                   -11.0F,
@@ -117,7 +117,7 @@ public final class BoryaBranchesMixin {
                   3,
                   2,
                   vidMozhno,
-                  new class_1799(class_1802.field_8687),
+                  new ItemStack(Items.EMERALD),
                   -1.0F,
                   -2.0F,
                   -11.0F,
@@ -133,7 +133,7 @@ public final class BoryaBranchesMixin {
                   3,
                   3,
                   vidMozhno,
-                  new class_1799(class_1802.field_20417),
+                  new ItemStack(Items.HONEY_BOTTLE),
                   -1.0F,
                   -2.0F,
                   -11.0F,
@@ -149,7 +149,7 @@ public final class BoryaBranchesMixin {
                   3,
                   5,
                   vidMozhno,
-                  new class_1799(class_1802.field_8466),
+                  new ItemStack(Items.ENDER_CHEST),
                   -1.0F,
                   -2.0F,
                   -11.0F,

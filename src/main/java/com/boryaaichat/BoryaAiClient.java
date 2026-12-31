@@ -37,30 +37,30 @@ import java.util.concurrent.ThreadPoolExecutor.DiscardOldestPolicy;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_1263;
-import net.minecraft.class_1297;
-import net.minecraft.class_1309;
-import net.minecraft.class_1429;
-import net.minecraft.class_1569;
-import net.minecraft.class_1743;
-import net.minecraft.class_1753;
-import net.minecraft.class_1787;
-import net.minecraft.class_1794;
-import net.minecraft.class_1799;
-import net.minecraft.class_1810;
-import net.minecraft.class_1819;
-import net.minecraft.class_1821;
-import net.minecraft.class_1829;
-import net.minecraft.class_1937;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_238;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_6880;
-import net.minecraft.class_7923;
-import net.minecraft.class_9334;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.FishingRodItem;
+import net.minecraft.world.item.HoeItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.PickaxeItem;
+import net.minecraft.world.item.ShieldItem;
+import net.minecraft.world.item.ShovelItem;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.level.Level;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.component.DataComponents;
 
 public final class BoryaAiClient {
    private static final Pattern ACT_PATTERN = Pattern.compile("[\\[(]\\s*(?:ACT|ACTION)\\s*:\\s*([a-zA-Z_]+)(?:\\s*:\\s*([^\\]\\)]+))?\\s*[\\])]", 2);
@@ -164,10 +164,10 @@ public final class BoryaAiClient {
       return BoryaAiMemory.turnCountForPlayer(var0);
    }
 
-   public static String buildWorldContext(BoryaEntity var0, class_3218 var1, class_3222 var2, String var3, BoryaActionBridge.AimSnapshot var4) {
+   public static String buildWorldContext(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, String var3, BoryaActionBridge.AimSnapshot var4) {
       StringBuilder var5 = new StringBuilder(512);
-      String var6 = var0.method_16914() && var0.method_5797() != null ? var0.method_5797().getString() : "Боря";
-      var5.append(var6).append(" HP ").append(Math.round(var0.method_6032())).append("/").append(Math.round(var0.method_6063()));
+      String var6 = var0.hasCustomName() && var0.getCustomName() != null ? var0.getCustomName().getString() : "Боря";
+      var5.append(var6).append(" HP ").append(Math.round(var0.getHealth())).append("/").append(Math.round(var0.getMaxHealth()));
       if (var0.meters() != null) {
          try {
             double var7 = var0.meters().value("сытость");
@@ -187,22 +187,22 @@ public final class BoryaAiClient {
 
       var5.append(". ");
       ArrayList var40 = new ArrayList(3);
-      if (var0.method_5809()) {
+      if (var0.isOnFire()) {
          var40.add("горит");
       }
 
-      if (var0.method_5799()) {
+      if (var0.isInWater()) {
          var40.add("в воде");
-      } else if (var1.method_8520(var0.method_24515().method_10084())) {
+      } else if (var1.isRainingAt(var0.blockPosition().above())) {
          var40.add("под дождём");
       }
 
-      if (var0.method_5765()) {
+      if (var0.isPassenger()) {
          var40.add("в транспорте");
       }
 
-      if (var0.method_5968() != null && var0.method_5968().method_5805()) {
-         var40.add("бьёт " + var0.method_5968().method_5864().method_5897().getString());
+      if (var0.getTarget() != null && var0.getTarget().isAlive()) {
+         var40.add("бьёт " + var0.getTarget().getType().getDescription().getString());
       }
 
       if (!var40.isEmpty()) {
@@ -210,13 +210,13 @@ public final class BoryaAiClient {
       }
 
       var5.append("Дело: ").append(BoryaActionBridge.describeCurrentActivity(var0)).append(". ");
-      class_1799 var8 = var0.method_6047();
-      if (var8 != null && !var8.method_7960()) {
+      ItemStack var8 = var0.getMainHandItem();
+      if (var8 != null && !var8.isEmpty()) {
          var5.append("В лапе: ").append(shortItemName(var8)).append(". ");
       }
 
-      class_1799 var9 = var0.method_6079();
-      if (var9 != null && !var9.method_7960()) {
+      ItemStack var9 = var0.getOffhandItem();
+      if (var9 != null && !var9.isEmpty()) {
          var5.append("Во второй лапе: ").append(shortItemName(var9)).append(". ");
       }
 
@@ -241,23 +241,23 @@ public final class BoryaAiClient {
          var5.append(var13);
       }
 
-      String var14 = var1.method_27983() == class_1937.field_25180 ? "Ад" : (var1.method_27983() == class_1937.field_25181 ? "Энд" : "Мир");
-      long var15 = var1.method_8532() % 24000L;
+      String var14 = var1.dimension() == Level.NETHER ? "Ад" : (var1.dimension() == Level.END ? "Энд" : "Мир");
+      long var15 = var1.getDayTime() % 24000L;
       String var17 = var15 < 1000L
          ? "рассвет"
          : (var15 < 6000L ? "утро" : (var15 < 12000L ? "день" : (var15 < 13500L ? "закат" : (var15 < 22500L ? "ночь" : "ночь"))));
-      class_2338 var18 = var0.method_24515();
-      boolean var19 = var1.method_27983() == class_1937.field_25179 && var1.method_8311(var18.method_10084());
+      BlockPos var18 = var0.blockPosition();
+      boolean var19 = var1.dimension() == Level.OVERWORLD && var1.canSeeSky(var18.above());
       String var20;
-      if (var1.method_27983() != class_1937.field_25179) {
+      if (var1.dimension() != Level.OVERWORLD) {
          var20 = "в этом измерении нет дождя и кровати взрываются";
       } else if (!var19) {
          var20 = "под крышей/в пещере (неба не видно, "
-            + (var1.method_8546() ? "снаружи гроза" : (var1.method_8419() ? "снаружи дождь" : "снаружи дождя нет"))
+            + (var1.isThundering() ? "снаружи гроза" : (var1.isRaining() ? "снаружи дождь" : "снаружи дождя нет"))
             + ")";
-      } else if (var1.method_8546()) {
+      } else if (var1.isThundering()) {
          var20 = "Погода: идёт ГРОЗА и ДОЖДЬ";
-      } else if (var1.method_8419()) {
+      } else if (var1.isRaining()) {
          var20 = "Погода: идёт ДОЖДЬ";
       } else {
          var20 = "Погода: ДОЖДЯ НЕТ (чистое небо)";
@@ -269,32 +269,32 @@ public final class BoryaAiClient {
          var5.append(" (").append(var21).append(")");
       }
 
-      var5.append(", ").append(var17).append(", ").append(var20).append(", Y=").append(var18.method_10264());
-      if (var1.method_27983() == class_1937.field_25179 && var18.method_10264() < 52 && !var19) {
+      var5.append(", ").append(var17).append(", ").append(var20).append(", Y=").append(var18.getY());
+      if (var1.dimension() == Level.OVERWORLD && var18.getY() < 52 && !var19) {
          var5.append(" (пещера)");
       }
 
       var5.append(". ");
-      int var22 = Math.round(var0.method_5739(var2));
+      int var22 = Math.round(var0.distanceTo(var2));
       var5.append("Игрок ")
-         .append(var2.method_5477().getString())
+         .append(var2.getName().getString())
          .append(" (")
          .append(var22)
          .append("м, HP ")
-         .append(Math.round(var2.method_6032()))
+         .append(Math.round(var2.getHealth()))
          .append("/")
-         .append(Math.round(var2.method_6063()));
-      if (var2.method_7344().method_7586() <= 8) {
+         .append(Math.round(var2.getMaxHealth()));
+      if (var2.getFoodData().getFoodLevel() <= 8) {
          var5.append(", голодный");
       }
 
       var5.append(")");
-      class_1799 var23 = var2.method_6047();
-      if (var23 != null && !var23.method_7960()) {
+      ItemStack var23 = var2.getMainHandItem();
+      if (var23 != null && !var23.isEmpty()) {
          var5.append(", держит ").append(shortItemName(var23));
       }
 
-      class_2350 var24 = var4 != null && var4.lookDir() != null ? var4.lookDir() : var2.method_5735();
+      Direction var24 = var4 != null && var4.lookDir() != null ? var4.lookDir() : var2.getDirection();
       var5.append(", смотрит на ").append(ruCompassDir(var24));
       if (var4 != null && var4.lookPitch() > 42.0F) {
          var5.append(" вниз");
@@ -312,52 +312,52 @@ public final class BoryaAiClient {
          var5.append(var25);
       }
 
-      class_1309 var26 = BoryaSmartOrders.findAimedMob(var1, var2, 36.0);
+      LivingEntity var26 = BoryaSmartOrders.findAimedMob(var1, var2, 36.0);
       if (var26 != null) {
          var5.append("Игрок целится в моба «")
-            .append(var26.method_5864().method_5897().getString())
+            .append(var26.getType().getDescription().getString())
             .append("» (")
-            .append(Math.round(var26.method_5739(var0)))
+            .append(Math.round(var26.distanceTo(var0)))
             .append("м). ");
       }
 
-      class_238 var27 = var0.method_5829().method_1014(14.0);
-      List var28 = var1.method_8333(var0, var27, var0x -> var0x != null && var0x.method_5805());
+      AABB var27 = var0.getBoundingBox().inflate(14.0);
+      List var28 = var1.getEntities(var0, var27, var0x -> var0x != null && var0x.isAlive());
       BoryaEntity var29 = null;
       ArrayList var30 = null;
       LinkedHashMap var31 = null;
 
-      for (class_1297 var33 : var28) {
+      for (Entity var33 : var28) {
          if (var29 == null && var33 instanceof BoryaEntity var34 && !var34.погиб()) {
             var29 = var34;
-         } else if (var33 instanceof class_1309 var35 && var33 instanceof class_1569) {
+         } else if (var33 instanceof LivingEntity var35 && var33 instanceof Enemy) {
             if (var30 == null) {
                var30 = new ArrayList(4);
             }
 
             var30.add(var35);
-         } else if (var33 instanceof class_1429 var36 && var36.method_5858(var0) <= 81.0) {
+         } else if (var33 instanceof Animal var36 && var36.distanceToSqr(var0) <= 81.0) {
             if (var31 == null) {
                var31 = new LinkedHashMap();
             }
 
             if (var31.size() < 3) {
-               var31.merge(var36.method_5864().method_5897().getString(), 1, Integer::sum);
+               var31.merge(var36.getType().getDescription().getString(), 1, Integer::sum);
             }
          }
       }
 
       if (var29 != null) {
-         String var41 = var29.method_16914() && var29.method_5797() != null ? var29.method_5797().getString() : "другой Боря";
+         String var41 = var29.hasCustomName() && var29.getCustomName() != null ? var29.getCustomName().getString() : "другой Боря";
          var5.append("Рядом кот ").append(var41).append(". ");
       }
 
       if (var30 != null && !var30.isEmpty()) {
-         var30.sort(Comparator.comparingDouble(var1x -> var1x.method_5858(var0)));
+         var30.sort(Comparator.comparingDouble(var1x -> var1x.distanceToSqr(var0)));
          var5.append("Враги рядом: ");
          int var43 = 0;
 
-         for (class_1309 var50 : var30) {
+         for (LivingEntity var50 : var30) {
             if (var43++ >= 3) {
                break;
             }
@@ -366,7 +366,7 @@ public final class BoryaAiClient {
                var5.append(", ");
             }
 
-            var5.append(var50.method_5864().method_5897().getString()).append(" ").append(Math.round(var50.method_5739(var0))).append("м");
+            var5.append(var50.getType().getDescription().getString()).append(" ").append(Math.round(var50.distanceTo(var0))).append("м");
          }
 
          var5.append(". ");
@@ -395,7 +395,7 @@ public final class BoryaAiClient {
             var5.append("События: ").append(String.join("; ", var44.subList(var47, var44.size()))).append(". ");
          }
 
-         List var48 = var2 != null ? BoryaAiMemory.getFactsForPlayer(var2.method_5667()) : BoryaAiMemory.getFactsSnapshot(var3);
+         List var48 = var2 != null ? BoryaAiMemory.getFactsForPlayer(var2.getUUID()) : BoryaAiMemory.getFactsSnapshot(var3);
          if (!var48.isEmpty()) {
             int var51 = Math.max(0, var48.size() - 12);
             var5.append("Помню об игроке и прошлых разговорах: ").append(String.join("; ", var48.subList(var51, var48.size()))).append(".");
@@ -408,23 +408,23 @@ public final class BoryaAiClient {
    private static String summarizeBag(BoryaEntity var0) {
       try {
          ArrayList var1 = new ArrayList();
-         collectToolName(var0.method_6047(), var1);
-         collectToolName(var0.method_6079(), var1);
-         class_1263 var2 = var0.bag();
+         collectToolName(var0.getMainHandItem(), var1);
+         collectToolName(var0.getOffhandItem(), var1);
+         Container var2 = var0.bag();
          LinkedHashMap var3 = new LinkedHashMap();
          boolean var4 = false;
          if (var2 != null) {
-            int var5 = Math.min(54, var2.method_5439());
+            int var5 = Math.min(54, var2.getContainerSize());
 
             for (int var6 = 0; var6 < var5; var6++) {
-               class_1799 var7 = var2.method_5438(var6);
-               if (!var7.method_7960()) {
+               ItemStack var7 = var2.getItem(var6);
+               if (!var7.isEmpty()) {
                   collectToolName(var7, var1);
-                  if (var7.method_57826(class_9334.field_50075)) {
+                  if (var7.has(DataComponents.FOOD)) {
                      var4 = true;
                   }
 
-                  var3.merge(shortItemName(var7), var7.method_7947(), Integer::sum);
+                  var3.merge(shortItemName(var7), var7.getCount(), Integer::sum);
                }
             }
          }
@@ -465,8 +465,8 @@ public final class BoryaAiClient {
       }
    }
 
-   private static void collectToolName(class_1799 var0, List<String> var1) {
-      if (var0 != null && !var0.method_7960()) {
+   private static void collectToolName(ItemStack var0, List<String> var1) {
+      if (var0 != null && !var0.isEmpty()) {
          String var2 = russianToolName(var0);
          if (var2 != null && !var1.contains(var2)) {
             var1.add(var2);
@@ -474,16 +474,16 @@ public final class BoryaAiClient {
       }
    }
 
-   private static String russianToolName(class_1799 var0) {
-      class_2960 var1 = class_7923.field_41178.method_10221(var0.method_7909());
-      String var2 = var1 != null ? var1.method_12836() : "";
-      String var3 = var1 != null ? var1.method_12832().toLowerCase(Locale.ROOT) : "";
+   private static String russianToolName(ItemStack var0) {
+      Identifier var1 = BuiltInRegistries.ITEM.getKey(var0.getItem());
+      String var2 = var1 != null ? var1.getNamespace() : "";
+      String var3 = var1 != null ? var1.getPath().toLowerCase(Locale.ROOT) : "";
       if ("tacz".equals(var2)) {
          if (var3.contains("gun")) {
             String var7 = "";
 
             try {
-               var7 = var0.method_7964().getString();
+               var7 = var0.getHoverName().getString();
             } catch (Throwable var6) {
             }
 
@@ -529,21 +529,21 @@ public final class BoryaAiClient {
                      )
                )
          );
-      if (var0.method_7909() instanceof class_1743 || var3.endsWith("_axe")) {
+      if (var0.getItem() instanceof AxeItem || var3.endsWith("_axe")) {
          return var4 + "топор";
-      } else if (var0.method_7909() instanceof class_1810 || var3.endsWith("_pickaxe")) {
+      } else if (var0.getItem() instanceof PickaxeItem || var3.endsWith("_pickaxe")) {
          return var5 + "кирка";
-      } else if (var0.method_7909() instanceof class_1821 || var3.endsWith("_shovel")) {
+      } else if (var0.getItem() instanceof ShovelItem || var3.endsWith("_shovel")) {
          return var5 + "лопата";
-      } else if (var0.method_7909() instanceof class_1829 || var3.endsWith("_sword")) {
+      } else if (var0.getItem() instanceof SwordItem || var3.endsWith("_sword")) {
          return var4 + "меч";
-      } else if (var0.method_7909() instanceof class_1794 || var3.endsWith("_hoe")) {
+      } else if (var0.getItem() instanceof HoeItem || var3.endsWith("_hoe")) {
          return var5 + "мотыга";
-      } else if (var0.method_7909() instanceof class_1787 || var3.equals("fishing_rod")) {
+      } else if (var0.getItem() instanceof FishingRodItem || var3.equals("fishing_rod")) {
          return "удочка";
-      } else if (var0.method_7909() instanceof class_1819 || var3.equals("shield")) {
+      } else if (var0.getItem() instanceof ShieldItem || var3.equals("shield")) {
          return "щит";
-      } else if (var0.method_7909() instanceof class_1753 || var3.equals("bow")) {
+      } else if (var0.getItem() instanceof BowItem || var3.equals("bow")) {
          return "лук";
       } else if (var3.equals("crossbow")) {
          return "арбалет";
@@ -558,10 +558,10 @@ public final class BoryaAiClient {
       }
    }
 
-   private static String describeBiome(class_3218 var0, class_2338 var1) {
+   private static String describeBiome(ServerLevel var0, BlockPos var1) {
       try {
-         class_6880 var2 = var0.method_23753(var1);
-         String var3 = var2.method_40230().map(var0x -> var0x.method_29177().method_12832()).orElse("");
+         Holder var2 = var0.getBiome(var1);
+         String var3 = var2.unwrapKey().map(var0x -> var0x.identifier().getPath()).orElse("");
          if (var3.isEmpty()) {
             return "";
          } else if (var3.contains("plains") || var3.contains("meadow")) {
@@ -620,14 +620,14 @@ public final class BoryaAiClient {
       }
    }
 
-   private static String shortItemName(class_1799 var0) {
+   private static String shortItemName(ItemStack var0) {
       try {
          String var1 = russianToolName(var0);
          if (var1 != null) {
             return var1;
          }
 
-         String var2 = class_7923.field_41178.method_10221(var0.method_7909()).method_12832().toLowerCase(Locale.ROOT);
+         String var2 = BuiltInRegistries.ITEM.getKey(var0.getItem()).getPath().toLowerCase(Locale.ROOT);
          if (var2.equals("torch") || var2.equals("soul_torch")) {
             return "факел";
          }
@@ -688,14 +688,14 @@ public final class BoryaAiClient {
             return "доски";
          }
 
-         String var3 = var0.method_7964().getString();
+         String var3 = var0.getHoverName().getString();
          if (var3 != null && !var3.isBlank()) {
             return var3;
          }
       } catch (Throwable var4) {
       }
 
-      return class_7923.field_41178.method_10221(var0.method_7909()).method_12832();
+      return BuiltInRegistries.ITEM.getKey(var0.getItem()).getPath();
    }
 
    private static String buildPersonalityDirective(BoryaAiConfig var0) {
@@ -1906,16 +1906,16 @@ public final class BoryaAiClient {
       }
    }
 
-   private static String ruCompassDir(class_2350 var0) {
+   private static String ruCompassDir(Direction var0) {
       if (var0 == null) {
          return "прямо";
       }
 
       return switch (var0) {
-         case field_11043 -> "север (-Z)";
-         case field_11035 -> "юг (+Z)";
-         case field_11039 -> "запад (-X)";
-         case field_11034 -> "восток (+X)";
+         case NORTH -> "север (-Z)";
+         case SOUTH -> "юг (+Z)";
+         case WEST -> "запад (-X)";
+         case EAST -> "восток (+X)";
          default -> "прямо";
       };
    }

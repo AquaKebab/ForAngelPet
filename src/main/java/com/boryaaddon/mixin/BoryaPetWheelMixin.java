@@ -12,9 +12,9 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.wheel.Wheel;
 import net.donila.friend.wheel.WheelPick;
 import net.donila.friend.wheel.WheelShow;
-import net.minecraft.class_2338;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Desc;
@@ -24,14 +24,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value = Wheel.class, priority = 1260, remap = false)
 public final class BoryaPetWheelMixin {
    @Inject(
-      target = @Desc(value = "ответы", args = {class_3222.class, BoryaEntity.class, class_2338.class}, ret = List.class),
+      target = @Desc(value = "ответы", args = {ServerPlayer.class, BoryaEntity.class, BlockPos.class}, ret = List.class),
       at = @At("RETURN"),
       remap = false
    )
-   private static void boryaaddon$appendPetOption(class_3222 var0, BoryaEntity var1, class_2338 var2, CallbackInfoReturnable<List<WheelShow.Ответ>> var3) {
-      if (var0 != null && var1 != null && !var1.погиб() && !var1.вОбмороке() && !var1.method_6113() && !Wheel.ждётОтвета(var1)) {
+   private static void boryaaddon$appendPetOption(ServerPlayer var0, BoryaEntity var1, BlockPos var2, CallbackInfoReturnable<List<WheelShow.Ответ>> var3) {
+      if (var0 != null && var1 != null && !var1.погиб() && !var1.вОбмороке() && !var1.isSleeping() && !Wheel.ждётОтвета(var1)) {
          AddonBoryaState.Data var4 = AddonBoryaState.of(var1);
-         if (var1.method_37908() == null || var4.craftAskUntilTick <= var1.method_37908().method_8510() || var4.craftAskReply != null) {
+         if (var1.level() == null || var4.craftAskUntilTick <= var1.level().getGameTime() || var4.craftAskReply != null) {
             List var5 = (List)var3.getReturnValue();
             if (var5 != null && !var5.isEmpty()) {
                for (WheelShow.Ответ var7 : var5) {
@@ -41,11 +41,11 @@ public final class BoryaPetWheelMixin {
                }
 
                String var27 = null;
-               if (var1.method_5765() || var0.method_5765()) {
+               if (var1.isPassenger() || var0.isPassenger()) {
                   var27 = "Сначала вылезьте из транспорта";
-               } else if (var1.method_5799()) {
+               } else if (var1.isInWater()) {
                   var27 = "Боря сейчас в воде";
-               } else if (var1.method_6128() || var0.method_6128()) {
+               } else if (var1.isFallFlying() || var0.isFallFlying()) {
                   var27 = "Сначала приземлитесь";
                }
 
@@ -57,8 +57,8 @@ public final class BoryaPetWheelMixin {
                var5.add(var11, var10);
                String var12 = "Общение…";
                boolean var13 = AddonSkillsData.has(AddonSkill.FRIEND_PET_BORYA);
-               if (var13 && var1.method_37908() != null) {
-                  long var14 = var1.method_37908().method_8510();
+               if (var13 && var1.level() != null) {
+                  long var14 = var1.level().getGameTime();
                   boolean var16 = BoryaFriendAnimHelper.hasHugHighFiveUnlocked();
                   long var17 = var16 ? BoryaFriendAnimHelper.getRemainingCooldownTicks(var1, BoryaFriendAnimHelper.Kind.HIGH_FIVE, var14) : 0L;
                   boolean var19 = var16 && var17 <= 0L && var27 == null;
@@ -77,7 +77,7 @@ public final class BoryaPetWheelMixin {
                }
 
                var5.add(new WheelShow.Ответ("addon_borya_wardrobe", "3D Примерочная", true, "", var12));
-               if (var0.method_5682() != null && BoryaDiaryData.isBetaEnabled(var0.method_5682())) {
+               if (var0.getServer() != null && BoryaDiaryData.isBetaEnabled(var0.getServer())) {
                   var5.add(new WheelShow.Ответ("addon_borya_diary", "Дневник", true, "", var12));
                }
             }
@@ -86,17 +86,17 @@ public final class BoryaPetWheelMixin {
    }
 
    @Inject(
-      target = @Desc(value = "выбрал", args = {class_3222.class, WheelPick.class}, ret = boolean.class),
+      target = @Desc(value = "выбрал", args = {ServerPlayer.class, WheelPick.class}, ret = boolean.class),
       at = @At("HEAD"),
       cancellable = true,
       remap = false
    )
-   private static void boryaaddon$handlePetPick(class_3222 var0, WheelPick var1, CallbackInfoReturnable<Boolean> var2) {
+   private static void boryaaddon$handlePetPick(ServerPlayer var0, WheelPick var1, CallbackInfoReturnable<Boolean> var2) {
       if (var0 != null && var1 != null && var1.id() != null) {
          String var3 = var1.id();
          if (!"addon_borya_diary".equals(var3)) {
             if ("addon_borya_wardrobe".equals(var3)) {
-               if (var0.method_5682() != null) {
+               if (var0.getServer() != null) {
                   BoryaDiaryData.sendOutfitSyncTo(var0, true);
                   var2.setReturnValue(true);
                } else {
@@ -107,7 +107,7 @@ public final class BoryaPetWheelMixin {
                boolean var5 = "addon_high_five".equals(var3);
                boolean var6 = "addon_hug_borya".equals(var3);
                if (var4 || var5 || var6) {
-                  BoryaEntity var7 = BoryaMultiplayerHelper.findOwnedBorya(var0.method_51469(), var0, 32.0);
+                  BoryaEntity var7 = BoryaMultiplayerHelper.findOwnedBorya(var0.level(), var0, 32.0);
                   if (var7 == null) {
                      BoryaEntity var8 = Wheel.ближний(var0);
                      if (var8 != null && !BoryaMultiplayerHelper.isOwnedByOther(var8, var0)) {
@@ -115,7 +115,7 @@ public final class BoryaPetWheelMixin {
                      }
                   }
 
-                  if (var7 != null && var7.method_37908() instanceof class_3218 var10) {
+                  if (var7 != null && var7.level() instanceof ServerLevel var10) {
                      boolean var11;
                      if (var4) {
                         var11 = BoryaPetHelper.tryStartPet(var7, var10, var0, true);
@@ -132,7 +132,7 @@ public final class BoryaPetWheelMixin {
                }
             }
          } else {
-            if (var0.method_5682() != null && BoryaDiaryData.isBetaEnabled(var0.method_5682())) {
+            if (var0.getServer() != null && BoryaDiaryData.isBetaEnabled(var0.getServer())) {
                BoryaDiaryData.sendSyncTo(var0, true);
                var2.setReturnValue(true);
             } else {

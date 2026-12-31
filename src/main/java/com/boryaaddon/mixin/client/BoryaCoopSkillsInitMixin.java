@@ -5,7 +5,7 @@ import com.boryaaddon.network.BoryaUpdate28Network;
 import java.util.Map;
 import net.donila.friend.client.skills.SkillsScreen;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.class_310;
+import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -20,14 +20,14 @@ public abstract class BoryaCoopSkillsInitMixin {
    @Unique
    private boolean boryaaddon$coopSynced;
 
-   @Inject(method = "method_25426()V", at = @At("HEAD"), remap = false)
+   @Inject(method = "init()V", at = @At("HEAD"), remap = false)
    private void boryaaddon$syncCoopBranchBeforeInit(CallbackInfo var1) {
-      class_310 var2 = class_310.method_1551();
+      Minecraft var2 = Minecraft.getInstance();
 
       try {
          if (var2 != null
-            && var2.method_1576() == null
-            && var2.method_1562() != null
+            && var2.getSingleplayerServer() == null
+            && var2.getConnection() != null
             && ClientPlayNetworking.canSend(BoryaUpdate28Network.RequestSkillsSyncPayload.TYPE)) {
             ClientPlayNetworking.send(new BoryaUpdate28Network.RequestSkillsSyncPayload());
          }

@@ -5,8 +5,8 @@ import com.boryaaddon.ai.PiglinBarterHelper;
 import com.boryaaddon.ai.PortalAndDimensionHelper;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.task.Добывает;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -22,13 +22,13 @@ public abstract class NoRandomFarDiggingMixin {
                && !PortalAndDimensionHelper.isGuidingToPortal(var1)
                && !PortalAndDimensionHelper.isEnteringPortal(var1)
                && !PiglinBarterHelper.isBarteringActive(var1)) {
-               if (var1.method_37908() instanceof class_3218 var3) {
-                  class_3222 var11 = null;
+               if (var1.level() instanceof ServerLevel var3) {
+                  ServerPlayer var11 = null;
                   double var5 = Double.MAX_VALUE;
 
-                  for (class_3222 var8 : var3.method_18456()) {
-                     if (var8.method_5805() && !var8.method_7325()) {
-                        double var9 = var1.method_5858(var8);
+                  for (ServerPlayer var8 : var3.players()) {
+                     if (var8.isAlive() && !var8.isSpectator()) {
+                        double var9 = var1.distanceToSqr(var8);
                         if (var9 < var5) {
                            var5 = var9;
                            var11 = var8;

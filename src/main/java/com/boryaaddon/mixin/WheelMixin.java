@@ -18,9 +18,9 @@ import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.wheel.Wheel;
 import net.donila.friend.wheel.WheelPick;
 import net.donila.friend.wheel.WheelShow;
-import net.minecraft.class_2338;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Desc;
@@ -29,16 +29,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Wheel.class)
 public final class WheelMixin {
-   @Inject(target = @Desc(value = "ответы", args = {class_3222.class, BoryaEntity.class, class_2338.class}, ret = List.class), at = @At("RETURN"))
-   private static void boryaaddon$appendWheelOptions(class_3222 var0, BoryaEntity var1, class_2338 var2, CallbackInfoReturnable<List<WheelShow.Ответ>> var3) {
+   @Inject(target = @Desc(value = "ответы", args = {ServerPlayer.class, BoryaEntity.class, BlockPos.class}, ret = List.class), at = @At("RETURN"))
+   private static void boryaaddon$appendWheelOptions(ServerPlayer var0, BoryaEntity var1, BlockPos var2, CallbackInfoReturnable<List<WheelShow.Ответ>> var3) {
       List var4 = (List)var3.getReturnValue();
       if (var4 != null && var1 != null && !Wheel.ждётОтвета(var1)) {
-         boolean var5 = var1.погиб() || var1.method_6113() || var1.вОбмороке() || var1.замуровал() != null;
+         boolean var5 = var1.погиб() || var1.isSleeping() || var1.вОбмороке() || var1.замуровал() != null;
          String var6 = var1.погиб()
             ? "Боря без сознания"
-            : (var1.вОбмороке() ? "Боря без сил" : (var1.method_6113() ? "Боря спит" : (var1.замуровал() != null ? "Боря замурован" : "")));
+            : (var1.вОбмороке() ? "Боря без сил" : (var1.isSleeping() ? "Боря спит" : (var1.замуровал() != null ? "Боря замурован" : "")));
          AddonBoryaState.Data var7 = AddonBoryaState.of(var1);
-         if (var7.craftAskUntilTick > var1.method_37908().method_8510() && var7.craftAskReply == null) {
+         if (var7.craftAskUntilTick > var1.level().getGameTime() && var7.craftAskReply == null) {
             String var8 = var7.craftAskHasReadyChest ? "Можно, бери и крафти!" : "Можно, крафти!";
             var4.add(new WheelShow.Ответ("addon_craft_yes", var8, true, "", ""));
             var4.add(new WheelShow.Ответ("addon_craft_no", "Нет, не трогай", true, "", ""));
@@ -96,11 +96,11 @@ public final class WheelMixin {
       }
    }
 
-   @Inject(target = @Desc(value = "выбрал", args = {class_3222.class, WheelPick.class}, ret = boolean.class), at = @At("HEAD"), cancellable = true)
-   private static void boryaaddon$handleWheelPick(class_3222 var0, WheelPick var1, CallbackInfoReturnable<Boolean> var2) {
+   @Inject(target = @Desc(value = "выбрал", args = {ServerPlayer.class, WheelPick.class}, ret = boolean.class), at = @At("HEAD"), cancellable = true)
+   private static void boryaaddon$handleWheelPick(ServerPlayer var0, WheelPick var1, CallbackInfoReturnable<Boolean> var2) {
       if (var1 != null && var1.id() != null) {
          String var3 = var1.id();
-         BoryaEntity var4 = BoryaMultiplayerHelper.findOwnedBorya(var0.method_51469(), var0, 32.0);
+         BoryaEntity var4 = BoryaMultiplayerHelper.findOwnedBorya(var0.level(), var0, 32.0);
          if (var4 == null) {
             BoryaEntity var5 = Wheel.ближний(var0);
             if (var5 != null && !BoryaMultiplayerHelper.isOwnedByOther(var5, var0)) {
@@ -121,7 +121,7 @@ public final class WheelMixin {
                      || "addon_fish".equals(var3)
                      || "addon_sort_chests".equals(var3)
                      || "addon_mine_together".equals(var3);
-                  if (var22 && (var4.погиб() || var4.вОбмороке() || var4.method_6113() || var4.замуровал() != null)) {
+                  if (var22 && (var4.погиб() || var4.вОбмороке() || var4.isSleeping() || var4.замуровал() != null)) {
                      var2.setReturnValue(false);
                      return;
                   }
@@ -194,19 +194,19 @@ public final class WheelMixin {
                         CoreBugFixHooks.cancelAllPhase8Tasks(var4);
                         PortalAndDimensionHelper.cancelActiveOrders(var4);
                         CoreBugFixHooks.stopActiveTasksSafely(var4);
-                        if (var4.method_5765()) {
-                           var4.method_5848();
+                        if (var4.isPassenger()) {
+                           var4.stopRiding();
                         }
 
                         var4.flip("ходить за мной", false);
                         BoryaFollowHelper.onSentHome(var4);
                         BoryaFollowHelper.onClearedStayMode(var4);
                         AddonBoryaState.startOrder(var4, AddonBoryaState.Order.HERD, 4800L);
-                        AddonSpeech.speakExact(var4, "ладно, щас пойду гляну как там звери", "спокойно", 9, (String)null, var0.method_33571());
+                        AddonSpeech.speakExact(var4, "ладно, щас пойду гляну как там звери", "спокойно", 9, (String)null, var0.getEyePosition());
                         var2.setReturnValue(true);
                         return;
                      case "addon_toggle_auto_herd":
-                        AddonSkillsData var9 = AddonSkillsData.get(var0.method_5682());
+                        AddonSkillsData var9 = AddonSkillsData.get(var0.getServer());
                         if (var9 == null || !AddonSkillsData.has(AddonSkill.HERD_AUTO)) {
                            var2.setReturnValue(false);
                            return;
@@ -221,7 +221,7 @@ public final class WheelMixin {
                            "спокойно",
                            9,
                            (String)null,
-                           var0.method_33571()
+                           var0.getEyePosition()
                         );
                         var2.setReturnValue(true);
                         return;
@@ -234,15 +234,15 @@ public final class WheelMixin {
                         CoreBugFixHooks.cancelAllPhase8Tasks(var4);
                         PortalAndDimensionHelper.cancelActiveOrders(var4);
                         CoreBugFixHooks.stopActiveTasksSafely(var4);
-                        if (var4.method_5765()) {
-                           var4.method_5848();
+                        if (var4.isPassenger()) {
+                           var4.stopRiding();
                         }
 
                         var4.flip("ходить за мной", false);
                         BoryaFollowHelper.onSentHome(var4);
                         BoryaFollowHelper.onClearedStayMode(var4);
                         AddonBoryaState.startOrder(var4, AddonBoryaState.Order.GARDEN, 4800L);
-                        AddonSpeech.speakExact(var4, "окей, схожу на грядки", "спокойно", 9, (String)null, var0.method_33571());
+                        AddonSpeech.speakExact(var4, "окей, схожу на грядки", "спокойно", 9, (String)null, var0.getEyePosition());
                         var2.setReturnValue(true);
                         return;
                      case "addon_fish":
@@ -254,25 +254,25 @@ public final class WheelMixin {
                         CoreBugFixHooks.cancelAllPhase8Tasks(var4);
                         PortalAndDimensionHelper.cancelActiveOrders(var4);
                         CoreBugFixHooks.stopActiveTasksSafely(var4);
-                        if (var4.method_5765()) {
-                           var4.method_5848();
+                        if (var4.isPassenger()) {
+                           var4.stopRiding();
                         }
 
                         var4.flip("ходить за мной", false);
                         BoryaFollowHelper.onSentHome(var4);
                         BoryaFollowHelper.onClearedStayMode(var4);
                         AddonBoryaState.startOrder(var4, AddonBoryaState.Order.FISH, 9600L);
-                        AddonSpeech.speakExact(var4, "ура, рыбалка! щас найду бережок получше", "радость", 9, (String)null, var0.method_33571());
+                        AddonSpeech.speakExact(var4, "ура, рыбалка! щас найду бережок получше", "радость", 9, (String)null, var0.getEyePosition());
                         var2.setReturnValue(true);
                         return;
                      case "addon_stop_farm":
                         AddonBoryaState.stopOrder(var4);
                         FieldOrders.clearStaleCoreOrders(var4);
-                        AddonSpeech.speakExact(var4, "ага, всё, бросаю это дело", "спокойно", 9, (String)null, var0.method_33571());
+                        AddonSpeech.speakExact(var4, "ага, всё, бросаю это дело", "спокойно", 9, (String)null, var0.getEyePosition());
                         var2.setReturnValue(true);
                         return;
                      case "addon_ore_sense":
-                        if (AddonSkillsData.has(AddonSkill.FRIEND_ORE_SENSE) && var4.method_37908() instanceof class_3218 var12) {
+                        if (AddonSkillsData.has(AddonSkill.FRIEND_ORE_SENSE) && var4.level() instanceof ServerLevel var12) {
                            FriendshipPerks.scanAndAnnounceOre(var4, var12, true);
                            var2.setReturnValue(true);
                            return;
@@ -285,7 +285,7 @@ public final class WheelMixin {
                         var2.setReturnValue(true);
                         return;
                      case "addon_sort_chests":
-                        if (var4.method_37908() instanceof class_3218 var34) {
+                        if (var4.level() instanceof ServerLevel var34) {
                            BoryaSmartChestHelper.requestSmartStashOrder(var4, var34, var0, true);
                         }
 
@@ -314,21 +314,21 @@ public final class WheelMixin {
                         }
 
                         CoreBugFixHooks.cancelAllPhase8Tasks(var4);
-                        if (var4.method_5765()) {
-                           var4.method_5848();
+                        if (var4.isPassenger()) {
+                           var4.stopRiding();
                         }
 
                         AddonBoryaState.stopOrder(var4);
                         FieldOrders.clearStaleCoreOrders(var4);
                         if (var4.шахта() instanceof MineLockAccessor var19
-                           && var4.method_37908() instanceof class_3218 var21
-                           && var21.method_8311(var4.method_24515().method_10084())) {
+                           && var4.level() instanceof ServerLevel var21
+                           && var21.canSeeSky(var4.blockPosition().above())) {
                            var19.boryaaddon$clearStuckMineLock();
                         }
 
                         var4.flip("ходить за мной", true);
                         BoryaFollowHelper.onFollowStarted(var4);
-                        AddonSpeech.speakExact(var4, "ура, в шахту! кирку наготове держу, веди!", "радость", 9, "CELEBRATE_HOP", var0.method_33571());
+                        AddonSpeech.speakExact(var4, "ура, в шахту! кирку наготове держу, веди!", "радость", 9, "CELEBRATE_HOP", var0.getEyePosition());
                         var2.setReturnValue(true);
                         return;
                      default:

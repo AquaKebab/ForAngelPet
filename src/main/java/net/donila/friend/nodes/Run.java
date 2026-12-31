@@ -1,31 +1,31 @@
 package net.donila.friend.nodes;
 
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_1297;
-import net.minecraft.class_1657;
-import net.minecraft.class_1799;
-import net.minecraft.class_2338;
-import net.minecraft.class_3218;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 
 public final class Run {
    BoryaEntity who;
-   class_3218 level;
-   class_2338 chest;
-   class_1657 player;
-   class_1297 lookAt;
-   class_1799 gift = class_1799.field_8037;
-   class_1657 giver;
+   ServerLevel level;
+   BlockPos chest;
+   Player player;
+   Entity lookAt;
+   ItemStack gift = ItemStack.EMPTY;
+   Player giver;
 
    void bind(BoryaEntity who) {
       this.who = who;
-      this.level = who.method_37908() instanceof class_3218 server ? server : null;
+      this.level = who.level() instanceof ServerLevel server ? server : null;
    }
 
    void forget() {
       this.chest = null;
       this.player = null;
       this.lookAt = null;
-      this.gift = class_1799.field_8037;
+      this.gift = ItemStack.EMPTY;
       this.giver = null;
    }
 
@@ -33,32 +33,32 @@ public final class Run {
       return this.who;
    }
 
-   public class_3218 level() {
+   public ServerLevel level() {
       return this.level;
    }
 
-   public class_2338 chest() {
+   public BlockPos chest() {
       return this.chest;
    }
 
-   public class_1657 player() {
+   public Player player() {
       return this.player;
    }
 
-   public class_1799 gift() {
+   public ItemStack gift() {
       return this.gift;
    }
 
-   public class_1657 giver() {
+   public Player giver() {
       return this.giver;
    }
 
-   public void gift(class_1799 what) {
+   public void gift(ItemStack what) {
       this.gift(what, null);
    }
 
-   public void gift(class_1799 what, class_1657 from) {
-      this.gift = what == null ? class_1799.field_8037 : what;
+   public void gift(ItemStack what, Player from) {
+      this.gift = what == null ? ItemStack.EMPTY : what;
       this.giver = from;
    }
 }

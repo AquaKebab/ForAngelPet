@@ -4,15 +4,15 @@ import java.util.function.Predicate;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
-import net.minecraft.class_1277;
-import net.minecraft.class_1301;
-import net.minecraft.class_1542;
-import net.minecraft.class_1657;
-import net.minecraft.class_1799;
-import net.minecraft.class_2338;
-import net.minecraft.class_238;
-import net.minecraft.class_2487;
-import net.minecraft.class_3218;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 
 public final class Инвентарь {
    public static final double С_КНОПКОЙ = 32.0;
@@ -26,7 +26,7 @@ public final class Инвентарь {
    private long выкинулФразаВ = -4611686018427387904L;
    private long неДошёлДо = -4611686018427387904L;
    private long смотрелВ = -4611686018427387904L;
-   private class_1542 некудаПро;
+   private ItemEntity некудаПро;
    private long некудаДо;
    static final int НЕКУДА_ПЕРЕРЫВ = 100;
 
@@ -46,23 +46,23 @@ public final class Инвентарь {
       this.неДошёлДо = сейчас + 2400L;
    }
 
-   class_2338 сундук(BoryaEntity who, class_3218 мир, double даль) {
-      return мир.method_8510() < this.неДошёлДо ? null : Лишнее.сундук(who, мир, даль);
+   BlockPos сундук(BoryaEntity who, ServerLevel мир, double даль) {
+      return мир.getGameTime() < this.неДошёлДо ? null : Лишнее.сундук(who, мир, даль);
    }
 
-   public static class_1657 ты(BoryaEntity who) {
-      return who.method_37908()
-         .method_8604(who.method_23317(), who.method_23318(), who.method_23321(), 10.0, кто -> class_1301.field_6155.test(кто) && кто.method_5805());
+   public static Player ты(BoryaEntity who) {
+      return who.level()
+         .getNearestPlayer(who.getX(), who.getY(), who.getZ(), 10.0, кто -> EntitySelector.NO_SPECTATORS.test(кто) && кто.isAlive());
    }
 
-   public void подбор(BoryaEntity who, class_238 коробка, Predicate<class_1542> берёт) {
-      if (who.method_37908() instanceof class_3218 мир && who.bag() instanceof class_1277 мешок && Лишнее.забит(who)) {
-         long сейчас = мир.method_8510();
+   public void подбор(BoryaEntity who, AABB коробка, Predicate<ItemEntity> берёт) {
+      if (who.level() instanceof ServerLevel мир && who.bag() instanceof SimpleContainer мешок && Лишнее.забит(who)) {
+         long сейчас = мир.getGameTime();
          this.предупредить(who, мир, сейчас);
          if (this.запрос == null || сейчас - this.запрос.когда() > 40L) {
-            for (class_1542 e : мир.method_8390(class_1542.class, коробка, ex -> ex.method_5805() && берёт.test(ex) && !мешок.method_27070(ex.method_6983()))) {
+            for (ItemEntity e : мир.getEntitiesOfClass(ItemEntity.class, коробка, ex -> ex.isAlive() && берёт.test(ex) && !мешок.canAddItem(ex.getItem()))) {
                if (e != this.некудаПро || сейчас >= this.некудаДо) {
-                  boolean подарок = e.method_24921() instanceof class_1657;
+                  boolean подарок = e.getOwner() instanceof Player;
                   if (подарок || Лишнее.нужнаДелу(who, e)) {
                      this.неВлезло(who, мир, e, подарок, сейчас);
                      return;
@@ -73,18 +73,18 @@ public final class Инвентарь {
       }
    }
 
-   private void неВлезло(BoryaEntity who, class_3218 мир, class_1542 e, boolean подарок, long сейчас) {
+   private void неВлезло(BoryaEntity who, ServerLevel мир, ItemEntity e, boolean подарок, long сейчас) {
       boolean кнопка = who.switched("ходить за мной");
       double даль = кнопка ? 32.0 : 64.0;
-      class_2338 сундук = this.сундук(who, мир, даль);
-      String что = e.method_6983().method_7964().getString();
+      BlockPos сундук = this.сундук(who, мир, даль);
+      String что = e.getItem().getHoverName().getString();
       if (сундук == null || !кнопка && подарок) {
          if (сундук != null) {
             this.некудаПро = e;
             this.некудаДо = сейчас + 100L;
          } else {
-            class_1799 выкинул = Лишнее.выкинуть(who);
-            if (выкинул.method_7960()) {
+            ItemStack выкинул = Лишнее.выкинуть(who);
+            if (выкинул.isEmpty()) {
                McFriend.LOGGER.info("Боря: инвентарь забит, {} не влезает, выкинуть нечего — лежит", что);
                this.некудаПро = e;
                this.некудаДо = сейчас + 100L;
@@ -92,10 +92,10 @@ public final class Инвентарь {
                McFriend.LOGGER
                   .info(
                      "Боря: инвентарь забит, до сундука не дойти — выкинул {} ×{}, беру {}",
-                     new Object[]{выкинул.method_7964().getString(), выкинул.method_7947(), что}
+                     new Object[]{выкинул.getHoverName().getString(), выкинул.getCount(), что}
                   );
                who.притянуть(e);
-               class_1657 ты = ты(who);
+               Player ты = ты(who);
                if (ты != null && сейчас - this.выкинулФразаВ >= 1200L && !who.злится() && who.ответить(Lines.ИНВ_ВЫКИНУЛ, ты)) {
                   this.выкинулФразаВ = сейчас;
                }
@@ -106,17 +106,17 @@ public final class Инвентарь {
          McFriend.LOGGER
             .info(
                "Боря: инвентарь забит, {} не влезает — схожу разгрузиться в сундук {}{}",
-               new Object[]{что, сундук.method_23854(), кнопка ? " (с «Иди за мной», догоню)" : ""}
+               new Object[]{что, сундук.toShortString(), кнопка ? " (с «Иди за мной», догоню)" : ""}
             );
       }
    }
 
-   private void предупредить(BoryaEntity who, class_3218 мир, long сейчас) {
+   private void предупредить(BoryaEntity who, ServerLevel мир, long сейчас) {
       if (!this.предупредил && who.switched("ходить за мной") && сейчас - this.смотрелВ >= 40L && !who.злится()) {
          Task дело = who.tasks().current();
          if (дело == null || дело instanceof Follow) {
             this.смотрелВ = сейчас;
-            class_1657 ты = ты(who);
+            Player ты = ты(who);
             if (ты != null && Лишнее.мест(who) != 0 && this.сундук(who, мир, 32.0) == null) {
                if (who.ответить(Lines.ИНВ_ЗАБИТ, ты)) {
                   this.предупредил = true;
@@ -127,20 +127,20 @@ public final class Инвентарь {
       }
    }
 
-   public class_2487 save() {
-      class_2487 t = new class_2487();
-      t.method_10556("Предупредил", this.предупредил);
-      t.method_10544("ВыкинулФраза", this.выкинулФразаВ);
-      t.method_10544("НеДошёлДо", this.неДошёлДо);
+   public CompoundTag save() {
+      CompoundTag t = new CompoundTag();
+      t.putBoolean("Предупредил", this.предупредил);
+      t.putLong("ВыкинулФраза", this.выкинулФразаВ);
+      t.putLong("НеДошёлДо", this.неДошёлДо);
       return t;
    }
 
-   public void load(class_2487 t) {
-      this.предупредил = t.method_10577("Предупредил");
-      this.выкинулФразаВ = t.method_10545("ВыкинулФраза") ? t.method_10537("ВыкинулФраза") : -4611686018427387904L;
-      this.неДошёлДо = t.method_10545("НеДошёлДо") ? t.method_10537("НеДошёлДо") : -4611686018427387904L;
+   public void load(CompoundTag t) {
+      this.предупредил = t.getBoolean("Предупредил");
+      this.выкинулФразаВ = t.contains("ВыкинулФраза") ? t.getLong("ВыкинулФраза") : -4611686018427387904L;
+      this.неДошёлДо = t.contains("НеДошёлДо") ? t.getLong("НеДошёлДо") : -4611686018427387904L;
    }
 
-   public record Запрос(class_1542 вещь, long когда, double даль, boolean кнопка) {
+   public record Запрос(ItemEntity вещь, long когда, double даль, boolean кнопка) {
    }
 }

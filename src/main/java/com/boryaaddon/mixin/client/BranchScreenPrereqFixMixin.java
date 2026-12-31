@@ -2,8 +2,8 @@ package com.boryaaddon.mixin.client;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
-import net.minecraft.class_1041;
-import net.minecraft.class_310;
+import com.mojang.blaze3d.platform.Window;
+import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -34,14 +34,14 @@ public abstract class BranchScreenPrereqFixMixin {
       }
    }
 
-   @Inject(method = "method_25402(DDI)Z", at = @At("HEAD"), remap = false)
+   @Inject(method = "mouseClicked(DDI)Z", at = @At("HEAD"), remap = false)
    private void boryaaddon$refreshHoveredNodeOnClick(double var1, double var3, int var5, CallbackInfoReturnable<Boolean> var6) {
       if (var5 == 0) {
          boryaaddon$ensureInit();
          if (boryaaddon$fPod != null && boryaaddon$mScale != null && boryaaddon$mFind != null) {
             try {
-               class_310 var7 = class_310.method_1551();
-               if (var7 == null || var7.method_22683() == null) {
+               Minecraft var7 = Minecraft.getInstance();
+               if (var7 == null || var7.getWindow() == null) {
                   return;
                }
 
@@ -50,11 +50,11 @@ public abstract class BranchScreenPrereqFixMixin {
                   return;
                }
 
-               class_1041 var9 = var7.method_22683();
-               double var10 = var9.method_4495();
+               Window var9 = var7.getWindow();
+               double var10 = var9.getGuiScale();
                double var12 = var8 * var10;
-               float var14 = (float)(Math.floor((var9.method_4489() - 370.0 * var12) / 2.0) / var10);
-               float var15 = (float)(Math.floor((var9.method_4506() - 244.0 * var12) / 2.0 + 3.0 * var12) / var10);
+               float var14 = (float)(Math.floor((var9.getWidth() - 370.0 * var12) / 2.0) / var10);
+               float var15 = (float)(Math.floor((var9.getHeight() - 244.0 * var12) / 2.0 + 3.0 * var12) / var10);
                double var16 = (var1 - var14) / var8;
                double var18 = (var3 - var15) / var8;
                Object var20 = boryaaddon$mFind.invoke(this, var16, var18);

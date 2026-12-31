@@ -1,38 +1,38 @@
 package com.boryaaddon.ai;
 
-import net.minecraft.class_2246;
-import net.minecraft.class_2248;
-import net.minecraft.class_2356;
-import net.minecraft.class_2521;
-import net.minecraft.class_2563;
-import net.minecraft.class_2680;
-import net.minecraft.class_3481;
-import net.minecraft.class_8169;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.FlowerBlock;
+import net.minecraft.world.level.block.TallFlowerBlock;
+import net.minecraft.world.level.block.WitherRoseBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.PinkPetalsBlock;
 
 public final class BoryaFoliageHelper {
    private BoryaFoliageHelper() {
    }
 
-   public static boolean canReplaceForPillarOrWood(class_2680 var0) {
+   public static boolean canReplaceForPillarOrWood(BlockState var0) {
       if (var0 == null) {
          return false;
-      } else if (var0.method_45474()) {
+      } else if (var0.canBeReplaced()) {
          return true;
       } else {
-         class_2248 var1 = var0.method_26204();
-         if (var1 == class_2246.field_10606 || var1 instanceof class_2563) {
+         Block var1 = var0.getBlock();
+         if (var1 == Blocks.WITHER_ROSE || var1 instanceof WitherRoseBlock) {
             return false;
          } else {
-            return !var0.method_27852(class_2246.field_42750)
-                  && !var0.method_26164(class_3481.field_20339)
-                  && !var0.method_26164(class_3481.field_15480)
-                  && !var0.method_26164(class_3481.field_20338)
-                  && !var0.method_27852(class_2246.field_28680)
-                  && !var0.method_27852(class_2246.field_10428)
-                  && !var0.method_27852(class_2246.field_10251)
-                  && !var0.method_27852(class_2246.field_10559)
-                  && !var0.method_27852(class_2246.field_10477)
-               ? var1 instanceof class_2356 || var1 instanceof class_8169 || var1 instanceof class_2521
+            return !var0.is(Blocks.PINK_PETALS)
+                  && !var0.is(BlockTags.FLOWERS)
+                  && !var0.is(BlockTags.SMALL_FLOWERS)
+                  && !var0.is(BlockTags.TALL_FLOWERS)
+                  && !var0.is(Blocks.MOSS_CARPET)
+                  && !var0.is(Blocks.DEAD_BUSH)
+                  && !var0.is(Blocks.BROWN_MUSHROOM)
+                  && !var0.is(Blocks.RED_MUSHROOM)
+                  && !var0.is(Blocks.SNOW)
+               ? var1 instanceof FlowerBlock || var1 instanceof PinkPetalsBlock || var1 instanceof TallFlowerBlock
                : true;
          }
       }

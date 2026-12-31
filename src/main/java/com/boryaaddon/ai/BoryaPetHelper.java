@@ -8,19 +8,19 @@ import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_1293;
-import net.minecraft.class_1294;
-import net.minecraft.class_1309;
-import net.minecraft.class_1548;
-import net.minecraft.class_2398;
-import net.minecraft.class_243;
-import net.minecraft.class_2561;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3414;
-import net.minecraft.class_3417;
-import net.minecraft.class_3419;
-import net.minecraft.class_3532;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.server.MinecraftServer;
 
 public final class BoryaPetHelper {
@@ -59,7 +59,7 @@ public final class BoryaPetHelper {
       LAST_TOUCH_VOICE.clear();
    }
 
-   public static void pruneStaleSessions(class_3218 var0, long var1) {
+   public static void pruneStaleSessions(ServerLevel var0, long var1) {
       if (!SESSIONS.isEmpty() && var0 != null) {
          SESSIONS.entrySet().removeIf(var3 -> {
             BoryaPetHelper.PetSession var4 = var3.getValue();
@@ -68,17 +68,17 @@ public final class BoryaPetHelper {
             }
 
             boolean var5 = var1 > var4.startTick + 6000L + 40L || var1 < var4.startTick - 20L;
-            return var5 ? true : !(var0.method_14190(var3.getKey()) instanceof BoryaEntity var7 && var7.method_5805() && !var7.method_31481());
+            return var5 ? true : !(var0.getEntity(var3.getKey()) instanceof BoryaEntity var7 && var7.isAlive() && !var7.isRemoved());
          });
       }
    }
 
    public static boolean isPettingActive(BoryaEntity var0) {
-      return var0 != null && SESSIONS.containsKey(var0.method_5667());
+      return var0 != null && SESSIONS.containsKey(var0.getUUID());
    }
 
    public static boolean isAnyPetSessionActive(BoryaEntity var0) {
-      return var0 != null && SESSIONS.containsKey(var0.method_5667());
+      return var0 != null && SESSIONS.containsKey(var0.getUUID());
    }
 
    public static boolean hasSkillUnlocked() {
@@ -100,20 +100,20 @@ public final class BoryaPetHelper {
       }
    }
 
-   public static boolean tryStartPet(BoryaEntity var0, class_3218 var1, class_3222 var2, boolean var3) {
+   public static boolean tryStartPet(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, boolean var3) {
       if (var0 == null || var1 == null || var2 == null) {
          return false;
       }
 
-      if (!var0.method_5805() || var0.погиб() || var0.вОбмороке() || var0.method_6113()) {
+      if (!var0.isAlive() || var0.погиб() || var0.вОбмороке() || var0.isSleeping()) {
          return false;
       }
 
-      if (!var0.method_6128() && !var2.method_6128()) {
-         long var4 = var1.method_8510();
+      if (!var0.isFallFlying() && !var2.isFallFlying()) {
+         long var4 = var1.getGameTime();
          pruneStaleSessions(var1, var4);
-         BoryaPetHelper.PetSession var6 = SESSIONS.get(var0.method_5667());
-         if (var6 != null && var2.method_5667().equals(var6.playerUuid)) {
+         BoryaPetHelper.PetSession var6 = SESSIONS.get(var0.getUUID());
+         if (var6 != null && var2.getUUID().equals(var6.playerUuid)) {
             endSession(var0, var1, var6, var4, var6.strokeCount >= 3);
             return true;
          }
@@ -124,15 +124,15 @@ public final class BoryaPetHelper {
 
          if (hasImmediateDanger(var1, var0, var2)) {
             if (var3) {
-               AddonSpeech.speakExact(var0, "Сейчас тут опасно, давай сначала разберёмся с мобами!", "испуг", 5, null, var2.method_33571());
+               AddonSpeech.speakExact(var0, "Сейчас тут опасно, давай сначала разберёмся с мобами!", "испуг", 5, null, var2.getEyePosition());
             }
 
             return var3;
          } else {
-            double var7 = var0.method_5858(var2);
+            double var7 = var0.distanceToSqr(var2);
             if (var7 > 576.0) {
                if (var3) {
-                  AddonSpeech.speakExact(var0, "Я далековато! Подойди поближе, чтобы погладить меня!", "вопрос", 6, null, var2.method_33571());
+                  AddonSpeech.speakExact(var0, "Я далековато! Подойди поближе, чтобы погладить меня!", "вопрос", 6, null, var2.getEyePosition());
                }
 
                return var3;
@@ -144,18 +144,18 @@ public final class BoryaPetHelper {
                BoryaFriendAnimHelper.cancel(var0);
                BoryaAfkAnimHelper.cancel(var0);
                BoryaPetHelper.PetSession var9 = new BoryaPetHelper.PetSession();
-               var9.playerUuid = var2.method_5667();
+               var9.playerUuid = var2.getUUID();
                var9.startTick = var4;
                var9.strokeCount = 0;
                var9.gaveRewards = false;
-               SESSIONS.put(var0.method_5667(), var9);
+               SESSIONS.put(var0.getUUID(), var9);
                var0.stop();
-               var0.method_5942().method_6340();
-               var0.method_5980(null);
+               var0.getNavigation().stop();
+               var0.setTarget(null);
                facePlayerSmooth(var0, var2, 0.55F);
-               var0.eyes().смотреть(var2.method_33571(), true);
-               var1.method_8396(null, var0.method_24515(), class_3417.field_14589, class_3419.field_15248, 0.58F, 1.08F);
-               BoryaPetNetwork.broadcastScene(var1, var0.method_5628(), var2.method_5667(), true, 6000);
+               var0.eyes().смотреть(var2.getEyePosition(), true);
+               var1.playSound(null, var0.blockPosition(), SoundEvents.CAT_PURREOW, SoundSource.PLAYERS, 0.58F, 1.08F);
+               BoryaPetNetwork.broadcastScene(var1, var0.getId(), var2.getUUID(), true, 6000);
                return true;
             }
          }
@@ -164,30 +164,30 @@ public final class BoryaPetHelper {
       }
    }
 
-   public static void tick(BoryaEntity var0, class_3218 var1) {
+   public static void tick(BoryaEntity var0, ServerLevel var1) {
       if (var0 != null && var1 != null) {
-         BoryaPetHelper.PetSession var2 = SESSIONS.get(var0.method_5667());
+         BoryaPetHelper.PetSession var2 = SESSIONS.get(var0.getUUID());
          if (var2 != null) {
-            long var3 = var1.method_8510();
-            class_3222 var5 = var1.method_8503() != null ? var1.method_8503().method_3760().method_14602(var2.playerUuid) : null;
+            long var3 = var1.getGameTime();
+            ServerPlayer var5 = var1.getServer() != null ? var1.getServer().method_3760().getPlayer(var2.playerUuid) : null;
             if (var5 != null
-               && var5.method_5805()
-               && !var5.method_14239()
-               && var5.method_37908() == var1
-               && var0.method_5805()
+               && var5.isAlive()
+               && !var5.hasDisconnected()
+               && var5.level() == var1
+               && var0.isAlive()
                && !var0.погиб()
                && !var0.вОбмороке()) {
                long var6 = var3 - var2.startTick;
-               if (var5.method_5858(var0) > 144.0 || var6 >= 6000L || var3 % 12L == 0L && hasImmediateDanger(var1, var0, var5)) {
+               if (var5.distanceToSqr(var0) > 144.0 || var6 >= 6000L || var3 % 12L == 0L && hasImmediateDanger(var1, var0, var5)) {
                   endSession(var0, var1, var2, var3, var2.strokeCount >= 3);
                } else {
                   var0.stop();
-                  var0.method_5980(null);
-                  class_243 var8 = var0.method_18798();
-                  var0.method_18800(var8.field_1352 * 0.4, Math.min(0.0, var8.field_1351), var8.field_1350 * 0.4);
+                  var0.setTarget(null);
+                  Vec3 var8 = var0.getDeltaMovement();
+                  var0.setDeltaMovement(var8.x * 0.4, Math.min(0.0, var8.y), var8.z * 0.4);
                   facePlayerSmooth(var0, var5, 0.24F);
                   if (var6 % 16L == 0L) {
-                     var0.eyes().смотреть(var5.method_33571(), true);
+                     var0.eyes().смотреть(var5.getEyePosition(), true);
                   }
                }
             } else {
@@ -197,15 +197,15 @@ public final class BoryaPetHelper {
       }
    }
 
-   private static void grantPetRewards(BoryaEntity var0, class_3218 var1, class_3222 var2, long var3) {
-      long var5 = LAST_XP_TICK.getOrDefault(var0.method_5667(), -99999L);
+   private static void grantPetRewards(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, long var3) {
+      long var5 = LAST_XP_TICK.getOrDefault(var0.getUUID(), -99999L);
       boolean var7 = var3 - var5 >= 400L;
-      long var8 = LAST_BUFF_TICK.getOrDefault(var0.method_5667(), -99999L);
+      long var8 = LAST_BUFF_TICK.getOrDefault(var0.getUUID(), -99999L);
       boolean var10 = var3 - var8 >= 1800L;
       if (var7 || var10) {
          BoryaDiaryData.onPetInteraction(var1, var2);
          if (var10) {
-            LAST_BUFF_TICK.put(var0.method_5667(), var3);
+            LAST_BUFF_TICK.put(var0.getUUID(), var3);
 
             try {
                double var11 = var0.meters().value("отношения");
@@ -217,41 +217,41 @@ public final class BoryaPetHelper {
             } catch (Throwable var17) {
             }
 
-            var0.method_6025(2.0F);
-            var2.method_6092(new class_1293(class_1294.field_5924, 60, 0, false, true));
+            var0.heal(2.0F);
+            var2.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 60, 0, false, true));
          }
 
          if (var7) {
-            LAST_XP_TICK.put(var0.method_5667(), var3);
-            MinecraftServer var18 = var1.method_8503();
+            LAST_XP_TICK.put(var0.getUUID(), var3);
+            MinecraftServer var18 = var1.getServer();
             if (var18 != null) {
                AddonSkillsData var12 = AddonSkillsData.get(var18);
                AddonSkillsData.BranchState var19 = var12.state(AddonBranch.FRIEND);
                if (var19 != null && var19.discovered) {
                   var12.addXp(var18, AddonBranch.FRIEND, 20);
-                  var2.method_7353(class_2561.method_43470("§d❤ §fДружба §a+20 XP"), true);
+                  var2.displayClientMessage(Component.literal("§d❤ §fДружба §a+20 XP"), true);
                } else {
                   int var14 = var12.recordObservation(AddonBranch.FRIEND, 4, true);
                   if (var14 >= 8) {
                      var12.discoverBranch(var18, AddonBranch.FRIEND);
-                     var2.method_7353(class_2561.method_43470("§d❤ §aОткрыта ветка «Дружба»! Нажми K"), true);
+                     var2.displayClientMessage(Component.literal("§d❤ §aОткрыта ветка «Дружба»! Нажми K"), true);
                   } else {
-                     var2.method_7353(class_2561.method_43470("§d❤ §fБоря привязывается к тебе... §e(" + Math.min(8, var14) + "/8 до ветки Дружба)"), true);
+                     var2.displayClientMessage(Component.literal("§d❤ §fБоря привязывается к тебе... §e(" + Math.min(8, var14) + "/8 до ветки Дружба)"), true);
                   }
                }
             }
          }
 
-         var1.method_14199(class_2398.field_11201, var0.method_23317(), var0.method_23318() + 1.92, var0.method_23321(), 7, 0.34, 0.22, 0.34, 0.03);
+         var1.sendParticles(ParticleTypes.HEART, var0.getX(), var0.getY() + 1.92, var0.getZ(), 7, 0.34, 0.22, 0.34, 0.03);
       }
    }
 
-   private static void endSession(BoryaEntity var0, class_3218 var1, BoryaPetHelper.PetSession var2, long var3, boolean var5) {
-      SESSIONS.remove(var0.method_5667());
-      BoryaPetNetwork.broadcastScene(var1, var0.method_5628(), var2.playerUuid, false, 0);
-      if (var5 && var0.method_5805()) {
-         class_3222 var6 = var1.method_8503() != null ? var1.method_8503().method_3760().method_14602(var2.playerUuid) : null;
-         class_243 var7 = var6 != null ? var6.method_33571() : var0.method_33571();
+   private static void endSession(BoryaEntity var0, ServerLevel var1, BoryaPetHelper.PetSession var2, long var3, boolean var5) {
+      SESSIONS.remove(var0.getUUID());
+      BoryaPetNetwork.broadcastScene(var1, var0.getId(), var2.playerUuid, false, 0);
+      if (var5 && var0.isAlive()) {
+         ServerPlayer var6 = var1.getServer() != null ? var1.getServer().method_3760().getPlayer(var2.playerUuid) : null;
+         Vec3 var7 = var6 != null ? var6.getEyePosition() : var0.getEyePosition();
          AddonSpeech.speakExact(var0, FINISH_LINES[RNG.nextInt(FINISH_LINES.length)], "радость", 9, null, var7);
          BoryaHumanBehaviorHelper.onPositiveBond(var0, var1, var6);
       }
@@ -259,9 +259,9 @@ public final class BoryaPetHelper {
 
    public static void cancelForBorya(BoryaEntity var0) {
       if (var0 != null) {
-         BoryaPetHelper.PetSession var1 = SESSIONS.remove(var0.method_5667());
-         if (var1 != null && var0.method_37908() instanceof class_3218 var2) {
-            BoryaPetNetwork.broadcastScene(var2, var0.method_5628(), var1.playerUuid, false, 0);
+         BoryaPetHelper.PetSession var1 = SESSIONS.remove(var0.getUUID());
+         if (var1 != null && var0.level() instanceof ServerLevel var2) {
+            BoryaPetNetwork.broadcastScene(var2, var0.getId(), var1.playerUuid, false, 0);
          }
       }
    }
@@ -270,37 +270,37 @@ public final class BoryaPetHelper {
       cancelForBorya(var0);
    }
 
-   public static void onTouchInteraction(class_3222 var0, int var1, int var2) {
-      if (var0 != null && var0.method_37908() instanceof class_3218 var3) {
-         if (var3.method_8469(var1) instanceof BoryaEntity var14 && var14.method_5805()) {
-            BoryaPetHelper.PetSession var15 = SESSIONS.get(var14.method_5667());
-            if (var15 != null && var0.method_5667().equals(var15.playerUuid)) {
-               long var6 = var3.method_8510();
+   public static void onTouchInteraction(ServerPlayer var0, int var1, int var2) {
+      if (var0 != null && var0.level() instanceof ServerLevel var3) {
+         if (var3.getEntity(var1) instanceof BoryaEntity var14 && var14.isAlive()) {
+            BoryaPetHelper.PetSession var15 = SESSIONS.get(var14.getUUID());
+            if (var15 != null && var0.getUUID().equals(var15.playerUuid)) {
+               long var6 = var3.getGameTime();
                var15.strokeCount++;
                BoryaReactionAnimHelper.playEyeTrickSilent(var14, 9, 3.0F);
 
                double var8 = switch (var2) {
-                  case 7, 8 -> var14.method_23318() + (var14.method_5765() ? 0.8 : 1.12);
-                  case 9, 10 -> var14.method_23318() + (var14.method_5765() ? 0.4 : 0.48);
-                  default -> var14.method_23318() + (var14.method_5765() ? 1.45 : 1.92);
-                  case 12, 13 -> var14.method_23318() + (var14.method_5765() ? 0.92 : 1.24);
-                  case 14 -> var14.method_23318() + (var14.method_5765() ? 0.82 : 1.12);
-                  case 15 -> var14.method_23318() + (var14.method_5765() ? 0.56 : 0.86);
+                  case 7, 8 -> var14.getY() + (var14.isPassenger() ? 0.8 : 1.12);
+                  case 9, 10 -> var14.getY() + (var14.isPassenger() ? 0.4 : 0.48);
+                  default -> var14.getY() + (var14.isPassenger() ? 1.45 : 1.92);
+                  case 12, 13 -> var14.getY() + (var14.isPassenger() ? 0.92 : 1.24);
+                  case 14 -> var14.getY() + (var14.isPassenger() ? 0.82 : 1.12);
+                  case 15 -> var14.getY() + (var14.isPassenger() ? 0.56 : 0.86);
                };
-               var3.method_14199(
-                  var2 == 13 ? class_2398.field_11224 : class_2398.field_11201, var14.method_23317(), var8, var14.method_23321(), 2, 0.24, 0.14, 0.24, 0.02
+               var3.sendParticles(
+                  var2 == 13 ? ParticleTypes.NOTE : ParticleTypes.HEART, var14.getX(), var8, var14.getZ(), 2, 0.24, 0.14, 0.24, 0.02
                );
                if (var2 == 13) {
-                  var3.method_8396(
-                     null, var14.method_24515(), (class_3414)class_3417.field_14725.comp_349(), class_3419.field_15248, 0.78F, 1.48F + RNG.nextFloat() * 0.18F
+                  var3.playSound(
+                     null, var14.blockPosition(), (SoundEvent)SoundEvents.NOTE_BLOCK_CHIME.comp_349(), SoundSource.PLAYERS, 0.78F, 1.48F + RNG.nextFloat() * 0.18F
                   );
-                  var3.method_8396(null, var14.method_24515(), class_3417.field_14627, class_3419.field_15248, 0.4F, 1.65F);
+                  var3.playSound(null, var14.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.4F, 1.65F);
                } else if (var2 == 11 || var2 == 12) {
-                  var3.method_8396(null, var14.method_24515(), class_3417.field_15181, class_3419.field_15248, 0.75F, 1.12F + RNG.nextFloat() * 0.14F);
-                  var3.method_8396(null, var14.method_24515(), class_3417.field_14741, class_3419.field_15248, 0.55F, 1.05F);
+                  var3.playSound(null, var14.blockPosition(), SoundEvents.WOOL_STEP, SoundSource.PLAYERS, 0.75F, 1.12F + RNG.nextFloat() * 0.14F);
+                  var3.playSound(null, var14.blockPosition(), SoundEvents.CAT_PURR, SoundSource.PLAYERS, 0.55F, 1.05F);
                } else if (var2 == 14) {
-                  var3.method_8396(
-                     null, var14.method_24515(), (class_3414)class_3417.field_14581.comp_349(), class_3419.field_15248, 0.65F, 1.18F + RNG.nextFloat() * 0.1F
+                  var3.playSound(
+                     null, var14.blockPosition(), (SoundEvent)SoundEvents.ARMOR_EQUIP_LEATHER.comp_349(), SoundSource.PLAYERS, 0.65F, 1.18F + RNG.nextFloat() * 0.1F
                   );
                } else {
                   float var10 = switch (var2) {
@@ -309,11 +309,11 @@ public final class BoryaPetHelper {
                      case 7, 8 -> 1.12F;
                      case 9, 10 -> 1.32F;
                   };
-                  var3.method_8396(
+                  var3.playSound(
                      null,
-                     var14.method_24515(),
-                     var2 != 4 && var2 != 9 && var2 != 10 && var2 != 15 ? class_3417.field_14741 : class_3417.field_14589,
-                     class_3419.field_15248,
+                     var14.blockPosition(),
+                     var2 != 4 && var2 != 9 && var2 != 10 && var2 != 15 ? SoundEvents.CAT_PURR : SoundEvents.CAT_PURREOW,
+                     SoundSource.PLAYERS,
                      0.7F,
                      var10
                   );
@@ -324,9 +324,9 @@ public final class BoryaPetHelper {
                   grantPetRewards(var14, var3, var0, var6);
                }
 
-               long var16 = LAST_TOUCH_VOICE.getOrDefault(var14.method_5667(), -9999L);
+               long var16 = LAST_TOUCH_VOICE.getOrDefault(var14.getUUID(), -9999L);
                if (var6 - var16 >= 100L) {
-                  LAST_TOUCH_VOICE.put(var14.method_5667(), var6);
+                  LAST_TOUCH_VOICE.put(var14.getUUID(), var6);
 
                   String var12;
                   String var18 = var12 = switch (var2) {
@@ -357,19 +357,19 @@ public final class BoryaPetHelper {
                      default -> PURR_LINES[RNG.nextInt(PURR_LINES.length)];
                   };
                   String var13 = var12;
-                  CoreBugFixHooks.runWithAiSpeechAllowed(() -> AddonSpeech.speakExact(var14, var13, "радость", 9, null, var0.method_33571()));
+                  CoreBugFixHooks.runWithAiSpeechAllowed(() -> AddonSpeech.speakExact(var14, var13, "радость", 9, null, var0.getEyePosition()));
                }
             }
          }
       }
    }
 
-   public static void cancelByPlayer(class_3222 var0, int var1) {
-      if (var0 != null && var0.method_37908() instanceof class_3218 var2) {
-         if (var2.method_8469(var1) instanceof BoryaEntity var5) {
-            BoryaPetHelper.PetSession var6 = SESSIONS.get(var5.method_5667());
-            if (var6 != null && var0.method_5667().equals(var6.playerUuid)) {
-               endSession(var5, var2, var6, var2.method_8510(), var6.strokeCount >= 3);
+   public static void cancelByPlayer(ServerPlayer var0, int var1) {
+      if (var0 != null && var0.level() instanceof ServerLevel var2) {
+         if (var2.getEntity(var1) instanceof BoryaEntity var5) {
+            BoryaPetHelper.PetSession var6 = SESSIONS.get(var5.getUUID());
+            if (var6 != null && var0.getUUID().equals(var6.playerUuid)) {
+               endSession(var5, var2, var6, var2.getGameTime(), var6.strokeCount >= 3);
             }
          }
       }
@@ -387,12 +387,12 @@ public final class BoryaPetHelper {
          : false;
    }
 
-   public static boolean tryHandleChat(class_3218 var0, class_3222 var1, String var2) {
+   public static boolean tryHandleChat(ServerLevel var0, ServerPlayer var1, String var2) {
       return handleChatTrigger(var1, var2);
    }
 
-   public static boolean handleChatTrigger(class_3222 var0, String var1) {
-      if (var0 != null && var1 != null && var0.method_37908() instanceof class_3218 var2) {
+   public static boolean handleChatTrigger(ServerPlayer var0, String var1) {
+      if (var0 != null && var1 != null && var0.level() instanceof ServerLevel var2) {
          String var5 = var1.toLowerCase().trim();
          if (!isPetChatCommand(var5)) {
             return false;
@@ -409,26 +409,26 @@ public final class BoryaPetHelper {
       }
    }
 
-   private static void facePlayerSmooth(BoryaEntity var0, class_3222 var1, float var2) {
-      double var3 = var1.method_23317() - var0.method_23317();
-      double var5 = var1.method_23321() - var0.method_23321();
+   private static void facePlayerSmooth(BoryaEntity var0, ServerPlayer var1, float var2) {
+      double var3 = var1.getX() - var0.getX();
+      double var5 = var1.getZ() - var0.getZ();
       if (!(var3 * var3 + var5 * var5 < 0.01)) {
-         float var7 = (float)(class_3532.method_15349(var5, var3) * (180.0 / Math.PI)) - 90.0F;
-         float var8 = class_3532.method_17821(var2, var0.field_6283, var7);
-         var0.method_36456(var8);
-         var0.field_6283 = var8;
-         var0.field_6241 = class_3532.method_17821(Math.min(1.0F, var2 * 1.4F), var0.field_6241, var7);
+         float var7 = (float)(Mth.atan2(var5, var3) * (180.0 / Math.PI)) - 90.0F;
+         float var8 = Mth.rotLerp(var2, var0.yBodyRot, var7);
+         var0.setYRot(var8);
+         var0.yBodyRot = var8;
+         var0.yHeadRot = Mth.rotLerp(Math.min(1.0F, var2 * 1.4F), var0.yHeadRot, var7);
       }
    }
 
-   private static boolean hasImmediateDanger(class_3218 var0, BoryaEntity var1, class_3222 var2) {
-      for (class_1548 var4 : var0.method_8390(class_1548.class, var1.method_5829().method_1014(7.0), class_1309::method_5805)) {
-         if (var4.method_7007() > 0 || var4.method_5858(var1) < 25.0 || var4.method_5858(var2) < 25.0) {
+   private static boolean hasImmediateDanger(ServerLevel var0, BoryaEntity var1, ServerPlayer var2) {
+      for (Creeper var4 : var0.getEntitiesOfClass(Creeper.class, var1.getBoundingBox().inflate(7.0), LivingEntity::isAlive)) {
+         if (var4.getSwellDir() > 0 || var4.distanceToSqr(var1) < 25.0 || var4.distanceToSqr(var2) < 25.0) {
             return true;
          }
       }
 
-      return var1.method_5968() != null && var1.method_5968().method_5805() && var1.method_5858(var1.method_5968()) < 36.0;
+      return var1.getTarget() != null && var1.getTarget().isAlive() && var1.distanceToSqr(var1.getTarget()) < 36.0;
    }
 
    private static final class PetSession {

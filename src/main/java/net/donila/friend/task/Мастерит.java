@@ -1,7 +1,7 @@
 package net.donila.friend.task;
 
-import net.minecraft.class_1799;
+import net.minecraft.world.item.ItemStack;
 
 public interface Мастерит {
-   class_1799 мастерит();
+   ItemStack мастерит();
 }

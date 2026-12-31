@@ -34,34 +34,34 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.Load;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.ServerStopping;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.class_1268;
-import net.minecraft.class_1282;
-import net.minecraft.class_1297;
-import net.minecraft.class_1299;
-import net.minecraft.class_1304;
-import net.minecraft.class_1308;
-import net.minecraft.class_1531;
-import net.minecraft.class_1799;
-import net.minecraft.class_1935;
-import net.minecraft.class_2168;
-import net.minecraft.class_2170;
-import net.minecraft.class_2248;
-import net.minecraft.class_2259;
-import net.minecraft.class_2338;
-import net.minecraft.class_2390;
-import net.minecraft.class_2404;
-import net.minecraft.class_243;
-import net.minecraft.class_2498;
-import net.minecraft.class_2561;
-import net.minecraft.class_2680;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3419;
-import net.minecraft.class_3532;
-import net.minecraft.class_7923;
-import net.minecraft.class_8109;
-import net.minecraft.class_7225.class_7226;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.damagesource.DamageSources;
+import net.minecraft.core.HolderLookup.RegistryLookup;
 import net.minecraft.server.MinecraftServer;
 import org.joml.Vector3f;
 
@@ -79,7 +79,7 @@ public final class Replay {
 
    private static Replay.Запись прочитать(Path файл) throws IOException {
       Replay.Запись з = new Replay.Запись();
-      class_7226<class_2248> реестр = class_7923.field_41175.method_46771();
+      RegistryLookup<Block> реестр = BuiltInRegistries.BLOCK.asLookup();
 
       for (String строка : Files.readAllLines(файл, StandardCharsets.UTF_8)) {
          if (!строка.isEmpty() && !строка.startsWith("#")) {
@@ -95,7 +95,7 @@ public final class Replay {
                      з.сид = Long.parseLong(ч[1]);
                      continue;
                   case "цель":
-                     з.цель = new class_2338(Integer.parseInt(ч[1]), Integer.parseInt(ч[2]), Integer.parseInt(ч[3]));
+                     з.цель = new BlockPos(Integer.parseInt(ч[1]), Integer.parseInt(ч[2]), Integer.parseInt(ч[3]));
                      continue;
                   case "т":
                      тик = Integer.parseInt(ч[1]);
@@ -108,19 +108,19 @@ public final class Replay {
                         .add(
                            new Replay.Блок(
                               Integer.parseInt(ч[1]),
-                              new class_2338(Integer.parseInt(ч[2]), Integer.parseInt(ч[3]), Integer.parseInt(ч[4])),
-                              class_2259.method_41957(реестр, ч[5], false).comp_622(),
-                              class_2259.method_41957(реестр, ч[6], false).comp_622()
+                              new BlockPos(Integer.parseInt(ч[2]), Integer.parseInt(ч[3]), Integer.parseInt(ч[4])),
+                              BlockStateParser.parseForBlock(реестр, ч[5], false).comp_622(),
+                              BlockStateParser.parseForBlock(реестр, ч[6], false).comp_622()
                            )
                         );
                      continue;
                   case "п":
-                     List<class_2338> куда = new ArrayList<>();
+                     List<BlockPos> куда = new ArrayList<>();
                      List<String> виды = new ArrayList<>();
                      if (!"-".equals(ч[3])) {
                         for (String ход : ч[3].split(";")) {
                            String[] к = ход.split(",");
-                           куда.add(new class_2338(Integer.parseInt(к[0]), Integer.parseInt(к[1]), Integer.parseInt(к[2])));
+                           куда.add(new BlockPos(Integer.parseInt(к[0]), Integer.parseInt(к[1]), Integer.parseInt(к[2])));
                            виды.add(к[3]);
                         }
                      }
@@ -205,7 +205,7 @@ public final class Replay {
       return з;
    }
 
-   public static String начать(class_3218 мир, int номер, class_3222 кто) {
+   public static String начать(ServerLevel мир, int номер, ServerPlayer кто) {
       Path файл = ПАПКА.resolve("поход-" + номер + ".txt");
       if (!Files.exists(файл)) {
          return "Нет записи " + файл + ". Прогони походы на стенде.";
@@ -223,7 +223,7 @@ public final class Replay {
       }
 
       стоп();
-      идёт = new Replay.Показ(з, мир, кто == null ? null : кто.method_5667());
+      идёт = new Replay.Показ(з, мир, кто == null ? null : кто.getUUID());
       StringBuilder ответ = new StringBuilder(
          String.format(
             Locale.ROOT, "Повтор похода %d: %s%s, %.0f с.", з.номер, з.итог, "-".equals(з.почему) ? "" : " (" + з.почему + ")", з.кадры.size() / 20.0
@@ -235,10 +235,10 @@ public final class Replay {
             int поменяли = 0;
 
             for (Replay.Клетка к : вокруг(мирФайл)) {
-               class_2680 было = мир.method_8320(к.где());
+               BlockState было = мир.getBlockState(к.где());
                if (было != к.как()) {
                   идёт.стояло.add(new Replay.Клетка(к.где(), было));
-                  мир.method_8652(к.где(), к.как(), 50);
+                  мир.setBlock(к.где(), к.как(), 50);
                   поменяли++;
                }
             }
@@ -251,8 +251,8 @@ public final class Replay {
          ответ.append(" Мира вокруг пути в записи нет — деревья и корни могут не совпасть.");
       }
 
-      if (з.сид != Long.MIN_VALUE && мир.method_8412() != з.сид) {
-         ответ.append(" ВНИМАНИЕ: у этого мира сид ").append(мир.method_8412()).append(", а у записи ").append(з.сид).append(" — рельеф не совпадёт.");
+      if (з.сид != Long.MIN_VALUE && мир.getSeed() != з.сид) {
+         ответ.append(" ВНИМАНИЕ: у этого мира сид ").append(мир.getSeed()).append(", а у записи ").append(з.сид).append(" — рельеф не совпадёт.");
       }
 
       if (з.плохих > 0) {
@@ -261,7 +261,7 @@ public final class Replay {
 
       if (кто != null) {
          Replay.Кадр к = з.кадры.get(0);
-         кто.method_14251(мир, к.x() - 4.0, к.y() + 3.0, к.z(), -90.0F, 25.0F);
+         кто.teleportTo(мир, к.x() - 4.0, к.y() + 3.0, к.z(), -90.0F, 25.0F);
       }
 
       return ответ.toString();
@@ -275,24 +275,24 @@ public final class Replay {
 
          for (int i = п.стояло.size() - 1; i >= 0; i--) {
             Replay.Клетка к = п.стояло.get(i);
-            п.мир.method_8652(к.где(), к.как(), 50);
+            п.мир.setBlock(к.где(), к.как(), 50);
          }
 
-         if (п.актёр != null && !п.актёр.method_31481()) {
-            п.актёр.method_31472();
+         if (п.актёр != null && !п.актёр.isRemoved()) {
+            п.актёр.discard();
          }
 
-         п.куклы.values().forEach(class_1297::method_31472);
+         п.куклы.values().forEach(Entity::discard);
          п.куклы.clear();
          if (п.ты != null) {
-            п.ты.method_31472();
+            п.ты.discard();
          }
       }
    }
 
    private static List<Replay.Клетка> вокруг(Path файл) throws IOException, CommandSyntaxException {
-      class_7226<class_2248> реестр = class_7923.field_41175.method_46771();
-      List<class_2680> палитра = new ArrayList<>();
+      RegistryLookup<Block> реестр = BuiltInRegistries.BLOCK.asLookup();
+      List<BlockState> палитра = new ArrayList<>();
       List<Replay.Клетка> клетки = new ArrayList<>();
 
       String строка;
@@ -300,10 +300,10 @@ public final class Replay {
          while ((строка = чтение.readLine()) != null) {
             String[] ч = строка.split(" ");
             if ("з".equals(ч[0])) {
-               палитра.add(class_2259.method_41957(реестр, ч[2], false).comp_622());
+               палитра.add(BlockStateParser.parseForBlock(реестр, ч[2], false).comp_622());
             } else if ("в".equals(ч[0])) {
                клетки.add(
-                  new Replay.Клетка(new class_2338(Integer.parseInt(ч[1]), Integer.parseInt(ч[2]), Integer.parseInt(ч[3])), палитра.get(Integer.parseInt(ч[4])))
+                  new Replay.Клетка(new BlockPos(Integer.parseInt(ч[1]), Integer.parseInt(ч[2]), Integer.parseInt(ч[3])), палитра.get(Integer.parseInt(ч[4])))
                );
             }
          }
@@ -312,7 +312,7 @@ public final class Replay {
       return клетки;
    }
 
-   public static class_1297 актёр() {
+   public static Entity актёр() {
       Replay.Показ п = идёт;
       return п == null ? null : п.актёр;
    }
@@ -326,10 +326,10 @@ public final class Replay {
       Replay.Показ п = идёт;
       if (п != null) {
          п.тики++;
-         if (п.актёр == null || п.актёр.method_31481()) {
+         if (п.актёр == null || п.актёр.isRemoved()) {
             п.актёр = null;
             Replay.Кадр к = п.кадр();
-            if (!п.мир.method_37118(class_2338.method_49637(к.x(), к.y(), к.z()))) {
+            if (!п.мир.isPositionEntityTicking(BlockPos.containing(к.x(), к.y(), к.z()))) {
                return;
             }
 
@@ -347,12 +347,12 @@ public final class Replay {
 
          for (int т = п.показан + 1; т <= сейчас; т++) {
             if (п.запись.взмахи.contains(т)) {
-               п.актёр.method_6104(class_1268.field_5808);
+               п.актёр.swing(InteractionHand.MAIN_HAND);
             }
 
             String чем = п.запись.удары.get(т);
             if (чем != null) {
-               п.мир.method_48760(п.актёр, удар(п.актёр, чем));
+               п.мир.broadcastDamageEvent(п.актёр, удар(п.актёр, чем));
             }
 
             String сказал = п.запись.слова.get(т);
@@ -367,7 +367,7 @@ public final class Replay {
          вокруг(п);
          boolean конец = п.позиция >= п.всего();
          if (конец && "погиб".equals(п.запись.итог) && !п.умер) {
-            п.мир.method_8421(п.актёр, (byte)3);
+            п.мир.broadcastEntityEvent(п.актёр, (byte)3);
             п.умер = true;
          }
 
@@ -387,56 +387,56 @@ public final class Replay {
    }
 
    private static void завестиАктёра(Replay.Показ п) {
-      WalkerEntity актёр = (WalkerEntity)ModEntities.WALKER.method_5883(п.мир);
+      WalkerEntity актёр = (WalkerEntity)ModEntities.WALKER.create(п.мир);
       if (актёр != null) {
-         актёр.method_5780("mcfriend_povtor");
-         актёр.method_5977(true);
-         актёр.method_5875(true);
-         актёр.method_5684(true);
+         актёр.addTag("mcfriend_povtor");
+         актёр.setNoAi(true);
+         актёр.setNoGravity(true);
+         актёр.setInvulnerable(true);
          Replay.Кадр к = п.кадр();
-         актёр.method_5808(к.x(), к.y(), к.z(), к.поворот(), к.наклон());
-         актёр.method_5847(к.голова());
-         актёр.method_5636(к.тело());
+         актёр.snapTo(к.x(), к.y(), к.z(), к.поворот(), к.наклон());
+         актёр.setYHeadRot(к.голова());
+         актёр.setYBodyRot(к.тело());
          п.актёр = актёр;
          п.умер = false;
          п.надпись = "";
          рука(п, true);
-         п.мир.method_8649(актёр);
+         п.мир.addFreshEntity(актёр);
       }
    }
 
    private static void поставить(Replay.Показ п) {
       List<Replay.Кадр> кадры = п.запись.кадры;
-      int i = class_3532.method_15340((int)Math.floor(п.позиция), 0, кадры.size() - 1);
+      int i = Mth.clamp((int)Math.floor(п.позиция), 0, кадры.size() - 1);
       int j = Math.min(i + 1, кадры.size() - 1);
       float доля = (float)(п.позиция - Math.floor(п.позиция));
       Replay.Кадр а = кадры.get(i);
       Replay.Кадр б = кадры.get(j);
       п.актёр
-         .method_5814(class_3532.method_16436(доля, а.x(), б.x()), class_3532.method_16436(доля, а.y(), б.y()), class_3532.method_16436(доля, а.z(), б.z()));
-      п.актёр.method_36456(class_3532.method_17821(доля, а.поворот(), б.поворот()));
-      п.актёр.method_5636(class_3532.method_17821(доля, а.тело(), б.тело()));
-      п.актёр.method_5847(class_3532.method_17821(доля, а.голова(), б.голова()));
-      п.актёр.method_36457(class_3532.method_16439(доля, а.наклон(), б.наклон()));
-      п.актёр.method_18799(class_243.field_1353);
+         .setPos(Mth.lerp(доля, а.x(), б.x()), Mth.lerp(доля, а.y(), б.y()), Mth.lerp(доля, а.z(), б.z()));
+      п.актёр.setYRot(Mth.rotLerp(доля, а.поворот(), б.поворот()));
+      п.актёр.setYBodyRot(Mth.rotLerp(доля, а.тело(), б.тело()));
+      п.актёр.setYHeadRot(Mth.rotLerp(доля, а.голова(), б.голова()));
+      п.актёр.setXRot(Mth.lerp(доля, а.наклон(), б.наклон()));
+      п.актёр.setDeltaMovement(Vec3.ZERO);
    }
 
    private static void вокруг(Replay.Показ п) {
       Set<Integer> есть = new HashSet<>();
 
       for (Replay.Злой з : п.запись.злые.getOrDefault(п.тик(), List.of())) {
-         class_1308 кукла = п.куклы.get(з.id());
-         if (кукла == null || кукла.method_31481()) {
+         Mob кукла = п.куклы.get(з.id());
+         if (кукла == null || кукла.isRemoved()) {
             кукла = завестиКуклу(п, з);
          }
 
          if (кукла != null) {
             есть.add(з.id());
-            кукла.method_5814(з.x(), з.y(), з.z());
-            кукла.method_36456(з.поворот());
-            кукла.method_5636(з.тело());
-            кукла.method_5847(з.голова());
-            кукла.method_18799(class_243.field_1353);
+            кукла.setPos(з.x(), з.y(), з.z());
+            кукла.setYRot(з.поворот());
+            кукла.setYBodyRot(з.тело());
+            кукла.setYHeadRot(з.голова());
+            кукла.setDeltaMovement(Vec3.ZERO);
          }
       }
 
@@ -445,44 +445,44 @@ public final class Replay {
             return false;
          }
 
-         е.getValue().method_31472();
+         е.getValue().discard();
          return true;
       });
       Replay.Игрок ты = п.запись.ты.get(п.тик());
       if (ты != null) {
-         if (п.ты == null || п.ты.method_31481()) {
-            class_1531 стойка = (class_1531)class_1299.field_6131.method_5883(п.мир);
+         if (п.ты == null || п.ты.isRemoved()) {
+            ArmorStand стойка = (ArmorStand)EntityType.ARMOR_STAND.create(п.мир);
             if (стойка == null) {
                return;
             }
 
-            стойка.method_5780("mcfriend_povtor");
-            стойка.method_5875(true);
-            стойка.method_5684(true);
-            стойка.method_5808(ты.x(), ты.y(), ты.z(), ты.поворот(), 0.0F);
+            стойка.addTag("mcfriend_povtor");
+            стойка.setNoGravity(true);
+            стойка.setInvulnerable(true);
+            стойка.snapTo(ты.x(), ты.y(), ты.z(), ты.поворот(), 0.0F);
             п.ты = стойка;
-            п.мир.method_8649(стойка);
+            п.мир.addFreshEntity(стойка);
          }
 
-         п.ты.method_5814(ты.x(), ты.y(), ты.z());
-         п.ты.method_36456(ты.поворот());
-         п.ты.method_5665(п.надписи ? class_2561.method_43470(ты.наблюдатель() ? "ТЫ (наблюдатель)" : "ТЫ") : null);
-         п.ты.method_5880(п.надписи);
+         п.ты.setPos(ты.x(), ты.y(), ты.z());
+         п.ты.setYRot(ты.поворот());
+         п.ты.setCustomName(п.надписи ? Component.literal(ты.наблюдатель() ? "ТЫ (наблюдатель)" : "ТЫ") : null);
+         п.ты.setCustomNameVisible(п.надписи);
       }
    }
 
-   private static class_1308 завестиКуклу(Replay.Показ п, Replay.Злой з) {
-      if (class_1299.method_5898(з.тип()).map(т -> т.method_5883(п.мир)).orElse(null) instanceof class_1308 кукла) {
-         кукла.method_5780("mcfriend_povtor");
-         кукла.method_5977(true);
-         кукла.method_5875(true);
-         кукла.method_5684(true);
-         кукла.method_5803(true);
-         кукла.method_7217(з.ребёнок());
-         кукла.method_5673(class_1304.field_6173, new class_1799((class_1935)class_7923.field_41178.method_10223(class_2960.method_60654(з.рука()))));
-         кукла.method_5808(з.x(), з.y(), з.z(), з.поворот(), 0.0F);
+   private static Mob завестиКуклу(Replay.Показ п, Replay.Злой з) {
+      if (EntityType.byString(з.тип()).map(т -> т.create(п.мир)).orElse(null) instanceof Mob кукла) {
+         кукла.addTag("mcfriend_povtor");
+         кукла.setNoAi(true);
+         кукла.setNoGravity(true);
+         кукла.setInvulnerable(true);
+         кукла.setSilent(true);
+         кукла.setBaby(з.ребёнок());
+         кукла.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack((ItemLike)BuiltInRegistries.ITEM.get(Identifier.parse(з.рука()))));
+         кукла.snapTo(з.x(), з.y(), з.z(), з.поворот(), 0.0F);
          п.куклы.put(з.id(), кукла);
-         п.мир.method_8649(кукла);
+         п.мир.addFreshEntity(кукла);
          return кукла;
       } else {
          return null;
@@ -494,7 +494,7 @@ public final class Replay {
 
       while (п.применено < блоки.size() && блоки.get(п.применено).тик() <= тик) {
          Replay.Блок б = блоки.get(п.применено++);
-         п.мир.method_8652(б.где(), б.стало(), 50);
+         п.мир.setBlock(б.где(), б.стало(), 50);
          if (живьём) {
             эффект(п.мир, б);
          }
@@ -502,51 +502,51 @@ public final class Replay {
 
       while (п.применено > 0 && блоки.get(п.применено - 1).тик() > тик) {
          Replay.Блок б = блоки.get(--п.применено);
-         п.мир.method_8652(б.где(), б.было(), 50);
+         п.мир.setBlock(б.где(), б.было(), 50);
       }
    }
 
-   private static boolean пусто(class_2680 блок) {
-      return блок.method_26215() || блок.method_26204() instanceof class_2404;
+   private static boolean пусто(BlockState блок) {
+      return блок.isAir() || блок.getBlock() instanceof LiquidBlock;
    }
 
-   private static void эффект(class_3218 мир, Replay.Блок б) {
+   private static void эффект(ServerLevel мир, Replay.Блок б) {
       if (!пусто(б.было()) && пусто(б.стало())) {
-         мир.method_20290(2001, б.где(), class_2248.method_9507(б.было()));
+         мир.levelEvent(2001, б.где(), Block.getId(б.было()));
       } else if (пусто(б.было()) && !пусто(б.стало())) {
-         class_2498 звук = б.стало().method_26231();
-         мир.method_8396(null, б.где(), звук.method_10598(), class_3419.field_15245, (звук.method_10597() + 1.0F) / 2.0F, звук.method_10599() * 0.8F);
+         SoundType звук = б.стало().getSoundType();
+         мир.playSound(null, б.где(), звук.getPlaceSound(), SoundSource.BLOCKS, (звук.getVolume() + 1.0F) / 2.0F, звук.getPitch() * 0.8F);
       }
    }
 
    private static void рука(Replay.Показ п, boolean всегда) {
       Entry<Integer, String> было = п.запись.руки.floorEntry(п.тик());
       String надо = было == null ? "minecraft:air" : было.getValue();
-      String сейчас = class_7923.field_41178.method_10221(п.актёр.method_6047().method_7909()).toString();
+      String сейчас = BuiltInRegistries.ITEM.getKey(п.актёр.getMainHandItem().getItem()).toString();
       if (всегда || !сейчас.equals(надо)) {
-         п.актёр.method_6122(class_1268.field_5808, new class_1799((class_1935)class_7923.field_41178.method_10223(class_2960.method_60654(надо))));
+         п.актёр.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack((ItemLike)BuiltInRegistries.ITEM.get(Identifier.parse(надо))));
       }
    }
 
-   private static class_1282 удар(class_1297 кому, String чем) {
-      class_8109 источники = кому.method_48923();
+   private static DamageSource удар(Entity кому, String чем) {
+      DamageSources источники = кому.damageSources();
 
       return switch (чем) {
-         case "drown" -> источники.method_48824();
-         case "inWall" -> источники.method_48822();
-         case "lava" -> источники.method_48817();
-         case "inFire" -> источники.method_48794();
-         case "onFire" -> источники.method_48813();
-         case "fall" -> источники.method_48827();
-         default -> источники.method_48830();
+         case "drown" -> источники.drown();
+         case "inWall" -> источники.inWall();
+         case "lava" -> источники.lava();
+         case "inFire" -> источники.inFire();
+         case "onFire" -> источники.onFire();
+         case "fall" -> источники.fall();
+         default -> источники.generic();
       };
    }
 
    private static void перейти(Replay.Показ п, int тик) {
-      п.позиция = class_3532.method_15340(тик - п.запись.первый, 0, п.всего());
+      п.позиция = Mth.clamp(тик - п.запись.первый, 0, п.всего());
       п.сказалКонец = false;
       if (п.умер && п.актёр != null) {
-         п.актёр.method_31472();
+         п.актёр.discard();
          п.актёр = null;
       }
 
@@ -561,27 +561,27 @@ public final class Replay {
 
    private static void надписи(Replay.Показ п) {
       Replay.Кадр к = п.кадр();
-      int пузыри = class_3532.method_15340((int)Math.ceil(к.воздух() / 30.0), 0, 10);
+      int пузыри = Mth.clamp((int)Math.ceil(к.воздух() / 30.0), 0, 10);
       Entry<Integer, String> дело = п.запись.дела.floorEntry(п.тик());
       String надпись = (дело == null ? "" : дело.getValue() + " · ") + ход(п, к) + " · воздух " + пузыри + "/10 · хп " + Math.round(к.хп());
       if (п.надписи) {
          if (!надпись.equals(п.надпись)) {
-            п.актёр.method_5665(class_2561.method_43470(надпись));
+            п.актёр.setCustomName(Component.literal(надпись));
          }
 
-         п.актёр.method_5880(true);
+         п.актёр.setCustomNameVisible(true);
          п.надпись = надпись;
       } else if (!п.надпись.isEmpty()) {
-         п.актёр.method_5665(null);
-         п.актёр.method_5880(false);
+         п.актёр.setCustomName(null);
+         п.актёр.setCustomNameVisible(false);
          п.надпись = "";
       }
 
-      class_3222 кто = игрок(п);
+      ServerPlayer кто = игрок(п);
       if (кто != null) {
          if (п.тики % 4L == 0L) {
-            кто.method_7353(
-               class_2561.method_43470(
+            кто.displayClientMessage(
+               Component.literal(
                   String.format(
                      Locale.ROOT,
                      "повтор %d · %.1f с из %.1f · ×%s%s · %s",
@@ -603,14 +603,14 @@ public final class Replay {
       }
    }
 
-   private static void линия(Replay.Показ п, class_3222 кто, Replay.Кадр к) {
+   private static void линия(Replay.Показ п, ServerPlayer кто, Replay.Кадр к) {
       Entry<Integer, Replay.Путь> e = п.запись.пути.floorEntry(п.тик());
-      List<class_2338> шаги = new ArrayList<>();
+      List<BlockPos> шаги = new ArrayList<>();
       List<Integer> виды = new ArrayList<>();
       int шаг = -1;
       if (п.надписи && e != null && !e.getValue().куда().isEmpty()) {
          Replay.Путь путь = e.getValue();
-         шаги.add(п.актёр.method_24515());
+         шаги.add(п.актёр.blockPosition());
          шаги.addAll(путь.куда());
 
          for (String вид : путь.виды()) {
@@ -627,17 +627,17 @@ public final class Replay {
          шаг = Math.max(0, к.шаг());
       }
 
-      ServerPlayNetworking.send(кто, new RouteReport(п.актёр.method_5628(), шаги, виды, шаг, п.надписи ? п.запись.цель : null, 3));
+      ServerPlayNetworking.send(кто, new RouteReport(п.актёр.getId(), шаги, виды, шаг, п.надписи ? п.запись.цель : null, 3));
       if (п.надписи) {
          for (int h = 0; h < 4; h++) {
             п.мир
-               .method_14166(
+               .sendParticles(
                   кто,
-                  new class_2390(new Vector3f(0.6F, 0.3F, 1.0F), 2.0F),
+                  new DustParticleOptions(new Vector3f(0.6F, 0.3F, 1.0F), 2.0F),
                   true,
-                  п.запись.цель.method_10263() + 0.5,
-                  п.запись.цель.method_10264() + 0.5 + h,
-                  п.запись.цель.method_10260() + 0.5,
+                  п.запись.цель.getX() + 0.5,
+                  п.запись.цель.getY() + 0.5 + h,
+                  п.запись.цель.getZ() + 0.5,
                   2,
                   0.1,
                   0.1,
@@ -676,14 +676,14 @@ public final class Replay {
       return скорость == Math.rint(скорость) ? String.valueOf((int)скорость) : String.format(Locale.ROOT, "%.2f", скорость).replaceAll("0+$", "");
    }
 
-   private static class_3222 игрок(Replay.Показ п) {
-      return п.кто == null ? null : п.мир.method_8503().method_3760().method_14602(п.кто);
+   private static ServerPlayer игрок(Replay.Показ п) {
+      return п.кто == null ? null : п.мир.getServer().method_3760().getPlayer(п.кто);
    }
 
    private static void сказать(Replay.Показ п, String текст) {
-      class_3222 кто = игрок(п);
+      ServerPlayer кто = игрок(п);
       if (кто != null) {
-         кто.method_43496(class_2561.method_43470(текст));
+         кто.sendSystemMessage(Component.literal(текст));
       }
    }
 
@@ -692,50 +692,50 @@ public final class Replay {
          CommandRegistrationCallback.EVENT
             .register(
                (CommandRegistrationCallback)(dispatcher, registry, environment) -> dispatcher.register(
-                  (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)class_2170.method_9247(
+                  (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal(
                                                 "повтор"
                                              )
-                                             .requires(кто -> кто.method_9259(2)))
-                                          .executes(c -> список((class_2168)c.getSource())))
+                                             .requires(кто -> кто.hasPermission(2)))
+                                          .executes(c -> список((CommandSourceStack)c.getSource())))
                                        .then(
-                                          class_2170.method_9244("номер", IntegerArgumentType.integer(1))
-                                             .executes(c -> пуск((class_2168)c.getSource(), IntegerArgumentType.getInteger(c, "номер")))
+                                          Commands.argument("номер", IntegerArgumentType.integer(1))
+                                             .executes(c -> пуск((CommandSourceStack)c.getSource(), IntegerArgumentType.getInteger(c, "номер")))
                                        ))
-                                    .then(class_2170.method_9247("пауза").executes(c -> сПоказом((class_2168)c.getSource(), п -> {
+                                    .then(Commands.literal("пауза").executes(c -> сПоказом((CommandSourceStack)c.getSource(), п -> {
                                        п.пауза = !п.пауза;
                                        return п.пауза ? "Пауза. Ещё раз /повтор пауза — дальше." : "Дальше.";
                                     }))))
                                  .then(
-                                    class_2170.method_9247("скорость")
+                                    Commands.literal("скорость")
                                        .then(
-                                          class_2170.method_9244("во_сколько", DoubleArgumentType.doubleArg(0.05, 4.0))
-                                             .executes(c -> сПоказом((class_2168)c.getSource(), п -> {
+                                          Commands.argument("во_сколько", DoubleArgumentType.doubleArg(0.05, 4.0))
+                                             .executes(c -> сПоказом((CommandSourceStack)c.getSource(), п -> {
                                                 п.скорость = DoubleArgumentType.getDouble(c, "во_сколько");
                                                 return "Скорость ×" + скорость(п.скорость) + ".";
                                              }))
                                        )
                                  ))
-                              .then(class_2170.method_9247("беда").executes(c -> сПоказом((class_2168)c.getSource(), п -> {
+                              .then(Commands.literal("беда").executes(c -> сПоказом((CommandSourceStack)c.getSource(), п -> {
                                  перейти(п, п.запись.последний() - 400);
                                  п.пауза = false;
                                  return "За 20 секунд до конца записи.";
                               }))))
                            .then(
-                              class_2170.method_9247("тик")
-                                 .then(class_2170.method_9244("n", IntegerArgumentType.integer(0)).executes(c -> сПоказом((class_2168)c.getSource(), п -> {
+                              Commands.literal("тик")
+                                 .then(Commands.argument("n", IntegerArgumentType.integer(0)).executes(c -> сПоказом((CommandSourceStack)c.getSource(), п -> {
                                     перейти(п, IntegerArgumentType.getInteger(c, "n"));
                                     return "Тик " + п.тик() + " из " + п.запись.последний() + ".";
                                  })))
                            ))
-                        .then(class_2170.method_9247("надписи").executes(c -> сПоказом((class_2168)c.getSource(), п -> {
+                        .then(Commands.literal("надписи").executes(c -> сПоказом((CommandSourceStack)c.getSource(), п -> {
                            п.надписи = !п.надписи;
                            return п.надписи ? "Надписи и путь включены." : "Надписи и путь выключены — можно снимать.";
                         }))))
-                     .then(class_2170.method_9247("стоп").executes(c -> {
+                     .then(Commands.literal("стоп").executes(c -> {
                         boolean был = идёт != null;
                         стоп();
-                        ((class_2168)c.getSource())
-                           .method_9226(() -> class_2561.method_43470(был ? "Повтор убран, блоки вернул как было." : "Повтора нет."), false);
+                        ((CommandSourceStack)c.getSource())
+                           .sendSuccess(() -> Component.literal(был ? "Повтор убран, блоки вернул как было." : "Повтора нет."), false);
                         return 1;
                      }))
                )
@@ -746,34 +746,34 @@ public final class Replay {
             .register(
                (Load)(сущность, мир) -> {
                   Replay.Показ п = идёт;
-                  if (сущность.method_5752().contains("mcfriend_povtor")
+                  if (сущность.getTags().contains("mcfriend_povtor")
                      && (п == null || п.актёр != сущность && п.ты != сущность && !п.куклы.containsValue(сущность))) {
-                     сущность.method_31472();
+                     сущность.discard();
                   }
                }
             );
       }
    }
 
-   private static int пуск(class_2168 кто, int номер) {
-      String ответ = начать(кто.method_9211().method_30002(), номер, кто.method_44023());
-      кто.method_9226(() -> class_2561.method_43470(ответ), false);
+   private static int пуск(CommandSourceStack кто, int номер) {
+      String ответ = начать(кто.getServer().method_30002(), номер, кто.getPlayer());
+      кто.sendSuccess(() -> Component.literal(ответ), false);
       return 1;
    }
 
-   private static int сПоказом(class_2168 кто, Function<Replay.Показ, String> что) {
+   private static int сПоказом(CommandSourceStack кто, Function<Replay.Показ, String> что) {
       Replay.Показ п = идёт;
       if (п == null) {
-         кто.method_9213(class_2561.method_43470("Повтора нет. Начать: /повтор <номер>."));
+         кто.sendFailure(Component.literal("Повтора нет. Начать: /повтор <номер>."));
          return 0;
       } else {
          String ответ = что.apply(п);
-         кто.method_9226(() -> class_2561.method_43470(ответ), false);
+         кто.sendSuccess(() -> Component.literal(ответ), false);
          return 1;
       }
    }
 
-   private static int список(class_2168 кто) {
+   private static int список(CommandSourceStack кто) {
       TreeMap<Integer, String> всё = new TreeMap<>();
 
       try (DirectoryStream<Path> файлы = Files.newDirectoryStream(ПАПКА, "поход-*.txt")) {
@@ -794,12 +794,12 @@ public final class Replay {
             всё.put(номер, итог);
          }
       } catch (IOException | RuntimeException беда) {
-         кто.method_9213(class_2561.method_43470("Записи не читаются: " + ПАПКА + " — " + беда.getMessage()));
+         кто.sendFailure(Component.literal("Записи не читаются: " + ПАПКА + " — " + беда.getMessage()));
          return 0;
       }
 
       if (всё.isEmpty()) {
-         кто.method_9213(class_2561.method_43470("Записей нет в " + ПАПКА + ". Прогони походы на стенде."));
+         кто.sendFailure(Component.literal("Записей нет в " + ПАПКА + ". Прогони походы на стенде."));
          return 0;
       }
 
@@ -810,17 +810,17 @@ public final class Replay {
       }
 
       текст.append("\nПоказать: /повтор <номер>.");
-      кто.method_9226(() -> class_2561.method_43470(текст.toString()), false);
+      кто.sendSuccess(() -> Component.literal(текст.toString()), false);
       return 1;
    }
 
-   private record Блок(int тик, class_2338 где, class_2680 было, class_2680 стало) {
+   private record Блок(int тик, BlockPos где, BlockState было, BlockState стало) {
    }
 
    private static final class Запись {
       int номер;
       long сид = Long.MIN_VALUE;
-      class_2338 цель = class_2338.field_10980;
+      BlockPos цель = BlockPos.ZERO;
       String итог = "?";
       String почему = "-";
       int первый = -1;
@@ -850,16 +850,16 @@ public final class Replay {
    private record Кадр(double x, double y, double z, float поворот, float тело, float голова, float наклон, float хп, int воздух, String флаги, int шаг) {
    }
 
-   private record Клетка(class_2338 где, class_2680 как) {
+   private record Клетка(BlockPos где, BlockState как) {
    }
 
    private static final class Показ {
       final Replay.Запись запись;
-      final class_3218 мир;
+      final ServerLevel мир;
       final UUID кто;
       WalkerEntity актёр;
-      final Map<Integer, class_1308> куклы = new HashMap<>();
-      class_1531 ты;
+      final Map<Integer, Mob> куклы = new HashMap<>();
+      ArmorStand ты;
       double позиция;
       int применено;
       final List<Replay.Клетка> стояло = new ArrayList<>();
@@ -872,7 +872,7 @@ public final class Replay {
       String надпись = "";
       long тики;
 
-      Показ(Replay.Запись запись, class_3218 мир, UUID кто) {
+      Показ(Replay.Запись запись, ServerLevel мир, UUID кто) {
          this.запись = запись;
          this.мир = мир;
          this.кто = кто;
@@ -888,10 +888,10 @@ public final class Replay {
       }
 
       Replay.Кадр кадр() {
-         return this.запись.кадры.get(class_3532.method_15340((int)Math.floor(this.позиция), 0, this.всего()));
+         return this.запись.кадры.get(Mth.clamp((int)Math.floor(this.позиция), 0, this.всего()));
       }
    }
 
-   private record Путь(List<class_2338> куда, List<String> виды) {
+   private record Путь(List<BlockPos> куда, List<String> виды) {
    }
 }

@@ -11,20 +11,20 @@ import net.donila.friend.diary.Diary;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.perception.Weather;
 import net.donila.friend.talk.Lines;
-import net.minecraft.class_1301;
-import net.minecraft.class_1657;
-import net.minecraft.class_2338;
-import net.minecraft.class_239;
-import net.minecraft.class_243;
-import net.minecraft.class_2680;
-import net.minecraft.class_2741;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-import net.minecraft.class_3959;
-import net.minecraft.class_239.class_240;
-import net.minecraft.class_2902.class_2903;
-import net.minecraft.class_3959.class_242;
-import net.minecraft.class_3959.class_3960;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult.Type;
+import net.minecraft.world.level.levelgen.Heightmap.Types;
+import net.minecraft.world.level.ClipContext.Fluid;
+import net.minecraft.world.level.ClipContext.Block;
 
 public final class RainTalk {
    static final int МЕЖДУ = 80;
@@ -60,13 +60,13 @@ public final class RainTalk {
    private long снегБыл = -1L;
    private boolean снегЖдёт;
    private RainTalk.Сценка сценка;
-   private class_243 смотрелНаТочку;
-   private class_1657 смотрелНаТебя;
+   private Vec3 смотрелНаТочку;
+   private Player смотрелНаТебя;
    private long последняя = -1L;
    private Lines.Фраза говорит;
    private int кусок = -1;
    private int взгляд = Integer.MIN_VALUE;
-   private final List<class_2960> история = new ArrayList<>();
+   private final List<Identifier> история = new ArrayList<>();
    private Lines.Фраза последняяФраза;
 
    public static void сброс() {
@@ -74,8 +74,8 @@ public final class RainTalk {
    }
 
    public void tick(BoryaEntity who) {
-      if (who.method_37908() instanceof class_3218 мир) {
-         long var9 = мир.method_8510();
+      if (who.level() instanceof ServerLevel мир) {
+         long var9 = мир.getGameTime();
          if (this.сброшено != СБРОС.get()) {
             this.сброшено = СБРОС.get();
             this.сбросить(who, var9);
@@ -97,7 +97,7 @@ public final class RainTalk {
 
             this.дождь = true;
             this.дождьБыл = var9;
-         } else if (this.дождь && !мир.method_8419()) {
+         } else if (this.дождь && !мир.isRaining()) {
             this.дождь = false;
             this.кончился(who, var9);
          }
@@ -149,7 +149,7 @@ public final class RainTalk {
 
       if (прячется && !this.бегСказан && who.said().можно(Lines.ДОЖДЬ_БЕЖИТ, сейчас)) {
          Shelter.Место м = who.укрытие().место();
-         if (м != null && Math.sqrt(who.method_24515().method_10262(м.где())) > 5.0 && this.можно(who, сейчас)) {
+         if (м != null && Math.sqrt(who.blockPosition().distSqr(м.где())) > 5.0 && this.можно(who, сейчас)) {
             this.бегСказан = this.сразу(who, Lines.ДОЖДЬ_БЕЖИТ, "бежит в укрытие: " + м.словами(), сейчас);
          }
       }
@@ -157,7 +157,7 @@ public final class RainTalk {
 
    void спрятался(BoryaEntity who, Shelter.Вид вид) {
       this.добежалДо = вид;
-      this.добежалКогда = who.method_37908().method_8510();
+      this.добежалКогда = who.level().getGameTime();
    }
 
    private void добежал(BoryaEntity who, long сейчас) {
@@ -166,7 +166,7 @@ public final class RainTalk {
             this.добежалДо = null;
          } else if (this.можно(who, сейчас)) {
             boolean дом = this.добежалДо == Shelter.Вид.ДОМ || this.добежалДо == Shelter.Вид.ДОМ_У_ПЕЧКИ;
-            class_2960 вид = дом ? Lines.ДОЖДЬ_ДОМА : Lines.ДОЖДЬ_УКРЫЛСЯ;
+            Identifier вид = дом ? Lines.ДОЖДЬ_ДОМА : Lines.ДОЖДЬ_УКРЫЛСЯ;
             if (who.said().можно(вид, сейчас)) {
                this.глядя(who, вид, Set.of(), "спрятался: " + this.добежалДо.слово, false, сейчас);
             }
@@ -192,7 +192,7 @@ public final class RainTalk {
       if (this.высохЖдётС >= 0L) {
          if (сейчас - this.высохЖдётС <= 400L && who.погода().вСухомУДождя()) {
             if (this.можно(who, сейчас)) {
-               class_2960 вид = Shelter.дома(who) ? Lines.ДОЖДЬ_ДОМА : Lines.ДОЖДЬ_УКРЫЛСЯ;
+               Identifier вид = Shelter.дома(who) ? Lines.ДОЖДЬ_ДОМА : Lines.ДОЖДЬ_УКРЫЛСЯ;
                this.глядя(who, вид, Set.of("сухой"), "высох в укрытии", false, сейчас);
                this.высохСказано = true;
                this.высохЖдётС = -1L;
@@ -275,8 +275,8 @@ public final class RainTalk {
       }
    }
 
-   private boolean сразу(BoryaEntity who, class_2960 вид, String почему, long сейчас) {
-      Lines.Фраза ф = Lines.про(вид, who, who.met(), who.method_59922(), this.есть(who));
+   private boolean сразу(BoryaEntity who, Identifier вид, String почему, long сейчас) {
+      Lines.Фраза ф = Lines.про(вид, who, who.met(), who.getRandom(), this.есть(who));
       if (ф.пусто()) {
          return false;
       }
@@ -287,12 +287,12 @@ public final class RainTalk {
       return true;
    }
 
-   private void глядя(BoryaEntity who, class_2960 вид, Set<String> нужно, String почему, boolean поглядеть, long сейчас) {
-      Lines.Фраза ф = Lines.про(вид, who, who.met(), who.method_59922(), this.есть(who), нужно);
+   private void глядя(BoryaEntity who, Identifier вид, Set<String> нужно, String почему, boolean поглядеть, long сейчас) {
+      Lines.Фраза ф = Lines.про(вид, who, who.met(), who.getRandom(), this.есть(who), нужно);
       if (!ф.пусто()) {
          RainTalk.Сценка с = new RainTalk.Сценка(вид, ф, почему);
-         class_1657 ты = this.ты(who);
-         class_243 улица = улица(who);
+         Player ты = this.ты(who);
+         Vec3 улица = улица(who);
          if (поглядеть && улица != null) {
             с.шаг = RainTalk.Шаг.УЛИЦА;
             с.точка = улица;
@@ -461,22 +461,22 @@ public final class RainTalk {
       McFriend.LOGGER
          .info(
             "Боря: погода — «{}» ({}, {}; глядя {})",
-            new Object[]{ф.текст(), с.вид.method_12832(), с.почему, с.ты != null ? "на тебя" : (с.точка != null ? "на улицу" : "как есть")}
+            new Object[]{ф.текст(), с.вид.getPath(), с.почему, с.ты != null ? "на тебя" : (с.точка != null ? "на улицу" : "как есть")}
          );
    }
 
    private Set<String> есть(BoryaEntity who) {
       Set<String> есть = new HashSet<>();
-      class_3218 мир = (class_3218)who.method_37908();
+      ServerLevel мир = (ServerLevel)who.level();
       if (who.вода().уровень() == 0 && !who.вода().вВоде()) {
          есть.add("сухой");
       } else {
          есть.add("мокрый");
       }
 
-      class_1657 ты = this.ты(who);
+      Player ты = this.ты(who);
       if (ты != null
-         && (мир.method_8520(ты.method_24515()) || мир.method_8520(class_2338.method_49637(ты.method_23317(), ты.method_5829().field_1325, ты.method_23321())))
+         && (мир.isRainingAt(ты.blockPosition()) || мир.isRainingAt(BlockPos.containing(ты.getX(), ты.getBoundingBox().maxY, ты.getZ())))
          )
        {
          есть.add("ты под дождём");
@@ -486,11 +486,11 @@ public final class RainTalk {
          есть.add("не дома");
       }
 
-      class_2338 печка = Shelter.печкаДома(who);
+      BlockPos печка = Shelter.печкаДома(who);
       if (печка != null) {
          есть.add("есть печка");
-         class_2680 блок = мир.method_8320(печка);
-         if (блок.method_28498(class_2741.field_12548) && (Boolean)блок.method_11654(class_2741.field_12548)) {
+         BlockState блок = мир.getBlockState(печка);
+         if (блок.hasProperty(BlockStateProperties.LIT) && (Boolean)блок.getValue(BlockStateProperties.LIT)) {
             есть.add("печка горит");
          }
       }
@@ -505,44 +505,44 @@ public final class RainTalk {
       return есть;
    }
 
-   private class_1657 ты(BoryaEntity who) {
-      return who.method_37908()
-         .method_8604(who.method_23317(), who.method_23318(), who.method_23321(), 16.0, кто -> class_1301.field_6155.test(кто) && кто.method_5805());
+   private Player ты(BoryaEntity who) {
+      return who.level()
+         .getNearestPlayer(who.getX(), who.getY(), who.getZ(), 16.0, кто -> EntitySelector.NO_SPECTATORS.test(кто) && кто.isAlive());
    }
 
    private int через(BoryaEntity who) {
-      return 2400 + who.method_59922().method_43048(1201);
+      return 2400 + who.getRandom().nextInt(1201);
    }
 
-   static class_243 улица(BoryaEntity who) {
-      class_3218 мир = (class_3218)who.method_37908();
-      class_243 глаза = who.method_33571();
-      class_2338 ноги = who.method_24515();
+   static Vec3 улица(BoryaEntity who) {
+      ServerLevel мир = (ServerLevel)who.level();
+      Vec3 глаза = who.getEyePosition();
+      BlockPos ноги = who.blockPosition();
       if (!Shelter.подКрышей(мир, ноги)) {
-         return глаза.method_1019(class_243.method_1030(-45.0F, who.method_5791()).method_1021(6.0));
+         return глаза.add(Vec3.directionFromRotation(-45.0F, who.getYHeadRot()).scale(6.0));
       }
 
-      List<class_2338> открытые = new ArrayList<>();
+      List<BlockPos> открытые = new ArrayList<>();
 
       for (int dx = -8; dx <= 8; dx++) {
          for (int dz = -8; dz <= 8; dz++) {
             if (dx != 0 || dz != 0) {
-               int x = ноги.method_10263() + dx;
-               int z = ноги.method_10260() + dz;
-               if (мир.method_8624(class_2903.field_13197, x, z) <= ноги.method_10264() + 1) {
-                  открытые.add(new class_2338(x, ноги.method_10264(), z));
+               int x = ноги.getX() + dx;
+               int z = ноги.getZ() + dz;
+               if (мир.getHeight(Types.MOTION_BLOCKING, x, z) <= ноги.getY() + 1) {
+                  открытые.add(new BlockPos(x, ноги.getY(), z));
                }
             }
          }
       }
 
-      открытые.sort(Comparator.comparingDouble(кx -> кx.method_10262(ноги)));
+      открытые.sort(Comparator.comparingDouble(кx -> кx.distSqr(ноги)));
 
-      for (class_2338 к : открытые) {
-         class_243 цель = new class_243(к.method_10263() + 0.5, глаза.field_1351, к.method_10260() + 0.5);
-         class_239 удар = мир.method_17742(new class_3959(глаза, цель, class_3960.field_23142, class_242.field_1348, who));
-         if (удар.method_17783() == class_240.field_1333) {
-            return цель.method_1019(цель.method_1020(глаза).method_1029().method_1021(2.0));
+      for (BlockPos к : открытые) {
+         Vec3 цель = new Vec3(к.getX() + 0.5, глаза.y, к.getZ() + 0.5);
+         HitResult удар = мир.clip(new ClipContext(глаза, цель, Block.VISUAL, Fluid.NONE, who));
+         if (удар.getType() == Type.MISS) {
+            return цель.add(цель.subtract(глаза).normalize().scale(2.0));
          }
       }
 
@@ -591,11 +591,11 @@ public final class RainTalk {
       }
    }
 
-   public List<class_2960> история() {
+   public List<Identifier> история() {
       return this.история;
    }
 
-   public class_243 улицаСейчас() {
+   public Vec3 улицаСейчас() {
       RainTalk.Сценка с = this.сценка;
       if (с == null) {
          return null;
@@ -608,11 +608,11 @@ public final class RainTalk {
       return this.последняяФраза;
    }
 
-   public class_243 смотрелНаТочку() {
+   public Vec3 смотрелНаТочку() {
       return this.смотрелНаТочку;
    }
 
-   public class_1657 смотрелНаТебя() {
+   public Player смотрелНаТебя() {
       return this.смотрелНаТебя;
    }
 
@@ -621,15 +621,15 @@ public final class RainTalk {
    }
 
    private static final class Сценка {
-      final class_2960 вид;
+      final Identifier вид;
       final Lines.Фраза ф;
       final String почему;
       RainTalk.Шаг шаг;
       long с;
-      class_243 точка;
-      class_1657 ты;
+      Vec3 точка;
+      Player ты;
 
-      Сценка(class_2960 вид, Lines.Фраза ф, String почему) {
+      Сценка(Identifier вид, Lines.Фраза ф, String почему) {
          this.вид = вид;
          this.ф = ф;
          this.почему = почему;

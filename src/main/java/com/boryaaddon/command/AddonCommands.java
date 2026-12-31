@@ -17,10 +17,10 @@ import net.donila.friend.skills.MineProgress;
 import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.skills.SkillTiers;
 import net.donila.friend.skills.WorldSkills;
-import net.minecraft.class_2168;
-import net.minecraft.class_2170;
-import net.minecraft.class_2561;
-import net.minecraft.class_3222;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.MinecraftServer;
 
 public final class AddonCommands {
@@ -36,13 +36,13 @@ public final class AddonCommands {
    private AddonCommands() {
    }
 
-   public static void register(CommandDispatcher<class_2168> var0) {
+   public static void register(CommandDispatcher<CommandSourceStack> var0) {
       var0.register(buildRoot("boryaaddon"));
       var0.register(buildRoot("борядоп"));
 
       for (String var4 : new String[]{"боря", "гдеборя", "borya"}) {
-         var0.register((LiteralArgumentBuilder)class_2170.method_9247(var4).executes(var0x -> {
-            class_3222 var1 = ((class_2168)var0x.getSource()).method_9207();
+         var0.register((LiteralArgumentBuilder)Commands.literal(var4).executes(var0x -> {
+            ServerPlayer var1 = ((CommandSourceStack)var0x.getSource()).getPlayerOrException();
             return FriendshipPerks.pingAndHighlightBorya(var1, 100.0) ? 1 : 0;
          }));
       }
@@ -115,25 +115,25 @@ public final class AddonCommands {
       }
    }
 
-   private static LiteralArgumentBuilder<class_2168> buildRoot(String var0) {
-      return (LiteralArgumentBuilder<class_2168>)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)class_2170.method_9247(
+   private static LiteralArgumentBuilder<CommandSourceStack> buildRoot(String var0) {
+      return (LiteralArgumentBuilder<CommandSourceStack>)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal(
                            var0
                         )
-                        .then(class_2170.method_9247("find").executes(var0x -> {
-                           class_3222 var1 = ((class_2168)var0x.getSource()).method_9207();
+                        .then(Commands.literal("find").executes(var0x -> {
+                           ServerPlayer var1 = ((CommandSourceStack)var0x.getSource()).getPlayerOrException();
                            return FriendshipPerks.pingAndHighlightBorya(var1, 100.0) ? 1 : 0;
                         })))
                      .then(
-                        class_2170.method_9247("status")
+                        Commands.literal("status")
                            .executes(
                               var0x -> {
-                                 MinecraftServer var1 = ((class_2168)var0x.getSource()).method_9211();
+                                 MinecraftServer var1 = ((CommandSourceStack)var0x.getSource()).getServer();
                                  AddonSkillsData var2 = AddonSkillsData.get(var1);
                                  if (var2 == null) {
                                     return 0;
                                  }
 
-                                 ((class_2168)var0x.getSource()).method_9226(() -> class_2561.method_43470("§6=== Боря: 6 Веток (Дополнение) ==="), false);
+                                 ((CommandSourceStack)var0x.getSource()).sendSuccess(() -> Component.literal("§6=== Боря: 6 Веток (Дополнение) ==="), false);
 
                                  for (AddonBranch var6 : AddonBranch.values()) {
                                     AddonSkillsData.BranchState var7 = var2.state(var6);
@@ -141,9 +141,9 @@ public final class AddonCommands {
                                        String var8 = var6 == AddonBranch.GARDEN && OpenSkills.инструменты() < 1
                                           ? ", нужны деревянные инструменты в «Боре»"
                                           : "";
-                                       ((class_2168)var0x.getSource())
-                                          .method_9226(
-                                             () -> class_2561.method_43470(
+                                       ((CommandSourceStack)var0x.getSource())
+                                          .sendSuccess(
+                                             () -> Component.literal(
                                                 "§e" + var6.ruTitle + "§7: §8[закрыта — наблюдений " + var7.observations + "/14" + var8 + "]"
                                              ),
                                              false
@@ -152,9 +152,9 @@ public final class AddonCommands {
                                        int var12 = var7.xpNeededForNext(var6);
                                        int var9 = AddonSkillsData.maxLevelFor(var6);
                                        String var10 = var12 > 0 ? var7.xp + "/" + var12 : "МАКС";
-                                       ((class_2168)var0x.getSource())
-                                          .method_9226(
-                                             () -> class_2561.method_43470(
+                                       ((CommandSourceStack)var0x.getSource())
+                                          .sendSuccess(
+                                             () -> Component.literal(
                                                 "§e"
                                                    + var6.ruTitle
                                                    + "§7: ур. §f"
@@ -176,9 +176,9 @@ public final class AddonCommands {
                                  String var11 = var2.plantedCount >= 60
                                     ? "Мастер (сажает на бегу!)"
                                     : (var2.plantedCount >= 25 ? "Опытный" : (var2.plantedCount >= 8 ? "Ученик" : "Новичок (экспериментирует)"));
-                                 ((class_2168)var0x.getSource())
-                                    .method_9226(
-                                       () -> class_2561.method_43470(
+                                 ((CommandSourceStack)var0x.getSource())
+                                    .sendSuccess(
+                                       () -> Component.literal(
                                           "§aОпыт посадки Бори§7: §f"
                                              + var2.plantedCount
                                              + "§7 ("
@@ -197,8 +197,8 @@ public final class AddonCommands {
                            )
                      ))
                   .then(
-                     ((LiteralArgumentBuilder)class_2170.method_9247("open").requires(var0x -> var0x.method_9259(2)))
-                        .then(class_2170.method_9244("branch", StringArgumentType.word()).suggests((var0x, var1) -> {
+                     ((LiteralArgumentBuilder)Commands.literal("open").requires(var0x -> var0x.hasPermission(2)))
+                        .then(Commands.argument("branch", StringArgumentType.word()).suggests((var0x, var1) -> {
                            var1.suggest("herd");
                            var1.suggest("garden");
                            var1.suggest("friend");
@@ -209,23 +209,23 @@ public final class AddonCommands {
                         }).executes(var0x -> {
                            AddonBranch var1 = AddonBranch.byId(StringArgumentType.getString(var0x, "branch"));
                            if (var1 == null) {
-                              ((class_2168)var0x.getSource())
-                                 .method_9213(class_2561.method_43470("Неизвестная ветка (нужно: herd, garden, friend, fish, nether, end)"));
+                              ((CommandSourceStack)var0x.getSource())
+                                 .sendFailure(Component.literal("Неизвестная ветка (нужно: herd, garden, friend, fish, nether, end)"));
                               return 0;
                            }
 
-                           AddonSkillsData var2 = AddonSkillsData.get(((class_2168)var0x.getSource()).method_9211());
+                           AddonSkillsData var2 = AddonSkillsData.get(((CommandSourceStack)var0x.getSource()).getServer());
                            if (var2 != null) {
-                              var2.discoverBranch(((class_2168)var0x.getSource()).method_9211(), var1);
+                              var2.discoverBranch(((CommandSourceStack)var0x.getSource()).getServer(), var1);
                            }
 
                            return 1;
                         }))
                   ))
                .then(
-                  ((LiteralArgumentBuilder)class_2170.method_9247("xp").requires(var0x -> var0x.method_9259(2)))
+                  ((LiteralArgumentBuilder)Commands.literal("xp").requires(var0x -> var0x.hasPermission(2)))
                      .then(
-                        class_2170.method_9244("branch", StringArgumentType.word())
+                        Commands.argument("branch", StringArgumentType.word())
                            .suggests((var0x, var1) -> {
                               var1.suggest("herd");
                               var1.suggest("garden");
@@ -236,23 +236,23 @@ public final class AddonCommands {
                               return var1.buildFuture();
                            })
                            .then(
-                              class_2170.method_9244("amount", IntegerArgumentType.integer(1, 5000))
+                              Commands.argument("amount", IntegerArgumentType.integer(1, 5000))
                                  .executes(
                                     var0x -> {
                                        AddonBranch var1 = AddonBranch.byId(StringArgumentType.getString(var0x, "branch"));
                                        int var2 = IntegerArgumentType.getInteger(var0x, "amount");
                                        if (var1 == null) {
-                                          ((class_2168)var0x.getSource())
-                                             .method_9213(class_2561.method_43470("Неизвестная ветка (нужно: herd, garden, friend, fish, nether, end)"));
+                                          ((CommandSourceStack)var0x.getSource())
+                                             .sendFailure(Component.literal("Неизвестная ветка (нужно: herd, garden, friend, fish, nether, end)"));
                                           return 0;
                                        }
 
-                                       AddonSkillsData var3 = AddonSkillsData.get(((class_2168)var0x.getSource()).method_9211());
+                                       AddonSkillsData var3 = AddonSkillsData.get(((CommandSourceStack)var0x.getSource()).getServer());
                                        if (var3 != null) {
-                                          var3.addXp(((class_2168)var0x.getSource()).method_9211(), var1, var2);
-                                          ((class_2168)var0x.getSource())
-                                             .method_9226(
-                                                () -> class_2561.method_43470("§aДобавлено +" + var2 + " опыта в ветку «" + var1.ruTitle + "»."), true
+                                          var3.addXp(((CommandSourceStack)var0x.getSource()).getServer(), var1, var2);
+                                          ((CommandSourceStack)var0x.getSource())
+                                             .sendSuccess(
+                                                () -> Component.literal("§aДобавлено +" + var2 + " опыта в ветку «" + var1.ruTitle + "»."), true
                                              );
                                        }
 
@@ -263,14 +263,14 @@ public final class AddonCommands {
                      )
                ))
             .then(
-               ((LiteralArgumentBuilder)class_2170.method_9247("unlockall").requires(var0x -> var0x.method_9259(2)))
+               ((LiteralArgumentBuilder)Commands.literal("unlockall").requires(var0x -> var0x.hasPermission(2)))
                   .executes(
                      var0x -> {
-                        MinecraftServer var1 = ((class_2168)var0x.getSource()).method_9211();
+                        MinecraftServer var1 = ((CommandSourceStack)var0x.getSource()).getServer();
                         unlockEverything(var1);
-                        ((class_2168)var0x.getSource())
-                           .method_9226(
-                              () -> class_2561.method_43470(
+                        ((CommandSourceStack)var0x.getSource())
+                           .sendSuccess(
+                              () -> Component.literal(
                                  "§aОткрыты ВСЕ ветки и навыки Бори (Боря, Бой, Шахта, Животноводство, Садовничество, Дружба, Рыбалка, Ад, Энд)! Открой K."
                               ),
                               true
@@ -280,14 +280,14 @@ public final class AddonCommands {
                   )
             ))
          .then(
-            ((LiteralArgumentBuilder)class_2170.method_9247("reset").requires(var0x -> var0x.method_9259(2)))
+            ((LiteralArgumentBuilder)Commands.literal("reset").requires(var0x -> var0x.hasPermission(2)))
                .executes(
                   var0x -> {
-                     MinecraftServer var1 = ((class_2168)var0x.getSource()).method_9211();
+                     MinecraftServer var1 = ((CommandSourceStack)var0x.getSource()).getServer();
                      resetEverything(var1);
-                     ((class_2168)var0x.getSource())
-                        .method_9226(
-                           () -> class_2561.method_43470("§eВся прокачка Бори (все 9 веток: Боря, Бой, Шахта и 6 веток дополнения) сброшена до начала!"), true
+                     ((CommandSourceStack)var0x.getSource())
+                        .sendSuccess(
+                           () -> Component.literal("§eВся прокачка Бори (все 9 веток: Боря, Бой, Шахта и 6 веток дополнения) сброшена до начала!"), true
                         );
                      return 1;
                   }
@@ -351,7 +351,7 @@ public final class AddonCommands {
                var12.set(var2, null);
             }
 
-            var2.method_80();
+            var2.setDirty();
          }
       } catch (Throwable var14) {
       }

@@ -7,17 +7,17 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import net.donila.friend.skills.WorldSkills;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.Context;
-import net.minecraft.class_2487;
-import net.minecraft.class_2497;
-import net.minecraft.class_2499;
-import net.minecraft.class_2519;
-import net.minecraft.class_310;
-import net.minecraft.class_634;
-import net.minecraft.class_7225.class_7874;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.IntTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.core.HolderLookup.Provider;
 
 public final class SkillMirror {
    private static WorldSkills installed;
-   private static class_634 connection;
+   private static ClientPacketListener connection;
    private static long nextWarnMs = 0L;
 
    private SkillMirror() {
@@ -25,17 +25,17 @@ public final class SkillMirror {
 
    public static void receive(BoryaPetNetwork.WorldSkillsSyncPayload var0, Context var1) {
       if (var0 != null && var1 != null) {
-         class_310 var2 = var1.client();
+         Minecraft var2 = var1.client();
          if (var2 != null) {
-            class_2487 var3 = var0.nbt();
+            CompoundTag var3 = var0.nbt();
             if (var3 != null) {
-               class_2487 var4 = var3.method_10553();
+               CompoundTag var4 = var3.copy();
                var2.execute(() -> {
-                  class_634 var2x = var2.method_1562();
-                  if (var2x != null && var2.method_1576() == null && var2.field_1687 != null) {
+                  ClientPacketListener var2x = var2.getConnection();
+                  if (var2x != null && var2.getSingleplayerServer() == null && var2.level != null) {
                      try {
                         boolean var3x = var2x == connection;
-                        if (install(var4, var2.field_1687.method_30349(), var3x)) {
+                        if (install(var4, var2.level.registryAccess(), var3x)) {
                            connection = var2x;
                         }
                      } catch (Throwable var6) {
@@ -52,25 +52,25 @@ public final class SkillMirror {
       }
    }
 
-   static boolean install(class_2487 var0, class_7874 var1, boolean var2) {
-      if (var0 != null && var0.method_10573("прожито", 4) && var0.method_10573("открытые", 9)) {
-         class_2487 var3 = var0.method_10553();
+   static boolean install(CompoundTag var0, Provider var1, boolean var2) {
+      if (var0 != null && var0.contains("прожито", 4) && var0.contains("открытые", 9)) {
+         CompoundTag var3 = var0.copy();
          if (var2 && installed != null && WorldSkills.get() == installed) {
-            class_2487 var4 = installed.method_75(new class_2487(), var1);
-            boolean var5 = var3.method_10537("прожито") >= 0L;
-            boolean var6 = var3.method_10550("уровеньБоя") > 0 || hasBranchOpen(var3, "borya.бой");
-            boolean var7 = var3.method_10550("уровеньШахты") > 0 || hasBranchOpen(var3, "borya.шахта");
+            CompoundTag var4 = installed.save(new CompoundTag(), var1);
+            boolean var5 = var3.getLong("прожито") >= 0L;
+            boolean var6 = var3.getInt("уровеньБоя") > 0 || hasBranchOpen(var3, "borya.бой");
+            boolean var7 = var3.getInt("уровеньШахты") > 0 || hasBranchOpen(var3, "borya.шахта");
             if (var5) {
                preserveMaxIntIfPresent(var4, var3, "ступеньБориПоказана");
-               int var8 = var4.method_10550("очкиБориПоказано");
-               if (var8 > var3.method_10550("очкиБориПоказано")) {
-                  var3.method_10569("очкиБориПоказано", var8);
+               int var8 = var4.getInt("очкиБориПоказано");
+               if (var8 > var3.getInt("очкиБориПоказано")) {
+                  var3.putInt("очкиБориПоказано", var8);
                }
             }
 
             if (var6) {
-               if (var4.method_10577("замокБояСломан")) {
-                  var3.method_10556("замокБояСломан", true);
+               if (var4.getBoolean("замокБояСломан")) {
+                  var3.putBoolean("замокБояСломан", true);
                }
 
                preserveMaxIntIfPresent(var4, var3, "ступеньБояПоказана");
@@ -79,8 +79,8 @@ public final class SkillMirror {
             }
 
             if (var7) {
-               if (var4.method_10577("киркаШахтыПоказана")) {
-                  var3.method_10556("киркаШахтыПоказана", true);
+               if (var4.getBoolean("киркаШахтыПоказана")) {
+                  var3.putBoolean("киркаШахтыПоказана", true);
                }
 
                preserveMaxIntIfPresent(var4, var3, "ступеньШахтыПоказана");
@@ -98,11 +98,11 @@ public final class SkillMirror {
       }
    }
 
-   private static boolean hasBranchOpen(class_2487 var0, String var1) {
-      class_2499 var2 = var0.method_10554("открытые", 8);
+   private static boolean hasBranchOpen(CompoundTag var0, String var1) {
+      ListTag var2 = var0.getList("открытые", 8);
 
       for (int var3 = 0; var3 < var2.size(); var3++) {
-         if (var1.equals(var2.method_10608(var3))) {
+         if (var1.equals(var2.getString(var3))) {
             return true;
          }
       }
@@ -110,80 +110,80 @@ public final class SkillMirror {
       return false;
    }
 
-   private static void preserveMaxIntIfPresent(class_2487 var0, class_2487 var1, String var2) {
-      if (var0.method_10573(var2, 3)) {
-         int var3 = var0.method_10550(var2);
-         if (!var1.method_10573(var2, 3) || var3 > var1.method_10550(var2)) {
-            var1.method_10569(var2, var3);
+   private static void preserveMaxIntIfPresent(CompoundTag var0, CompoundTag var1, String var2) {
+      if (var0.contains(var2, 3)) {
+         int var3 = var0.getInt(var2);
+         if (!var1.contains(var2, 3) || var3 > var1.getInt(var2)) {
+            var1.putInt(var2, var3);
          }
       }
    }
 
-   private static void mergeIntList(class_2487 var0, class_2487 var1, String var2) {
-      boolean var3 = var0.method_10573(var2, 9);
-      boolean var4 = var1.method_10573(var2, 9);
+   private static void mergeIntList(CompoundTag var0, CompoundTag var1, String var2) {
+      boolean var3 = var0.contains(var2, 9);
+      boolean var4 = var1.contains(var2, 9);
       if (var3 || var4) {
          LinkedHashSet var5 = new LinkedHashSet();
          if (var4) {
-            class_2499 var6 = var1.method_10554(var2, 3);
+            ListTag var6 = var1.getList(var2, 3);
 
             for (int var7 = 0; var7 < var6.size(); var7++) {
-               var5.add(var6.method_10600(var7));
+               var5.add(var6.getInt(var7));
             }
          }
 
          if (var3) {
-            class_2499 var9 = var0.method_10554(var2, 3);
+            ListTag var9 = var0.getList(var2, 3);
 
             for (int var11 = 0; var11 < var9.size(); var11++) {
-               var5.add(var9.method_10600(var11));
+               var5.add(var9.getInt(var11));
             }
          }
 
-         class_2499 var10 = new class_2499();
+         ListTag var10 = new ListTag();
 
          for (Integer var8 : new ArrayList(var5)) {
-            var10.add(class_2497.method_23247(var8));
+            var10.add(IntTag.valueOf(var8));
          }
 
-         var1.method_10566(var2, var10);
+         var1.put(var2, var10);
       }
    }
 
-   private static void mergeStringList(class_2487 var0, class_2487 var1, String var2) {
-      boolean var3 = var0.method_10573(var2, 9);
-      boolean var4 = var1.method_10573(var2, 9);
+   private static void mergeStringList(CompoundTag var0, CompoundTag var1, String var2) {
+      boolean var3 = var0.contains(var2, 9);
+      boolean var4 = var1.contains(var2, 9);
       if (var3 || var4) {
          LinkedHashSet var5 = new LinkedHashSet();
          if (var4) {
-            class_2499 var6 = var1.method_10554(var2, 8);
+            ListTag var6 = var1.getList(var2, 8);
 
             for (int var7 = 0; var7 < var6.size(); var7++) {
-               var5.add(var6.method_10608(var7));
+               var5.add(var6.getString(var7));
             }
          }
 
          if (var3) {
-            class_2499 var9 = var0.method_10554(var2, 8);
+            ListTag var9 = var0.getList(var2, 8);
 
             for (int var11 = 0; var11 < var9.size(); var11++) {
-               var5.add(var9.method_10608(var11));
+               var5.add(var9.getString(var11));
             }
          }
 
-         class_2499 var10 = new class_2499();
+         ListTag var10 = new ListTag();
 
          for (String var8 : new ArrayList(var5)) {
-            var10.add(class_2519.method_23256(var8));
+            var10.add(StringTag.valueOf(var8));
          }
 
-         var1.method_10566(var2, var10);
+         var1.put(var2, var10);
       }
    }
 
-   public static void disconnect(class_634 var0, class_310 var1) {
+   public static void disconnect(ClientPacketListener var0, Minecraft var1) {
       if (var0 == connection || connection == null) {
-         boolean var2 = var1 == null || var1.method_1576() != null;
+         boolean var2 = var1 == null || var1.getSingleplayerServer() != null;
          clear(var2);
       }
    }
@@ -191,7 +191,7 @@ public final class SkillMirror {
    static void clear(boolean var0) {
       if (!var0 && installed != null && WorldSkills.get() == installed) {
          try {
-            WorldSkills var1 = WorldSkillsAccessor.boryaaddon$read(new class_2487(), null);
+            WorldSkills var1 = WorldSkillsAccessor.boryaaddon$read(new CompoundTag(), null);
             WorldSkillsAccessor.boryaaddon$install(var1);
          } catch (Throwable var2) {
          }

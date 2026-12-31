@@ -2,7 +2,7 @@ package com.boryaaddon.mixin;
 
 import com.boryaaddon.skills.BagArmorRules;
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_1799;
+import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -17,15 +17,15 @@ public abstract class BoryaBagArmorLockMixin {
    @Final
    private BoryaEntity боря;
 
-   @Inject(method = "method_5437(ILnet/minecraft/class_1799;)Z", at = @At("HEAD"), cancellable = true, remap = false)
-   private void boryaaddon$enforceArmorSkillLock(int slot, class_1799 stack, CallbackInfoReturnable<Boolean> cir) {
+   @Inject(method = "canPlaceItem(ILnet/minecraft/world/item/ItemStack;)Z", at = @At("HEAD"), cancellable = true, remap = false)
+   private void boryaaddon$enforceArmorSkillLock(int slot, ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
       if (!BagArmorRules.permits(slot, stack, this.боря == null, false)) {
          cir.setReturnValue(false);
       }
    }
 
-   @Inject(method = "method_5447(ILnet/minecraft/class_1799;)V", at = @At("HEAD"), cancellable = true, remap = false)
-   private void boryaaddon$guardArmorWrite(int slot, class_1799 stack, CallbackInfo ci) {
+   @Inject(method = "setItem(ILnet/minecraft/world/item/ItemStack;)V", at = @At("HEAD"), cancellable = true, remap = false)
+   private void boryaaddon$guardArmorWrite(int slot, ItemStack stack, CallbackInfo ci) {
       if (this.боря != null && !BagArmorRules.permits(slot, stack, false, true)) {
          ci.cancel();
       }

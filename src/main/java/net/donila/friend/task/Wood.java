@@ -26,50 +26,50 @@ import net.donila.friend.wood.Axes;
 import net.donila.friend.wood.Chops;
 import net.donila.friend.wood.Request;
 import net.donila.friend.wood.Trees;
-import net.minecraft.class_124;
-import net.minecraft.class_1263;
-import net.minecraft.class_1268;
-import net.minecraft.class_1297;
-import net.minecraft.class_1304;
-import net.minecraft.class_1308;
-import net.minecraft.class_1542;
-import net.minecraft.class_1628;
-import net.minecraft.class_1657;
-import net.minecraft.class_1747;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_1831;
-import net.minecraft.class_1959;
-import net.minecraft.class_2246;
-import net.minecraft.class_2248;
-import net.minecraft.class_2281;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_238;
-import net.minecraft.class_2382;
-import net.minecraft.class_2388;
-import net.minecraft.class_2397;
-import net.minecraft.class_2398;
-import net.minecraft.class_243;
-import net.minecraft.class_2498;
-import net.minecraft.class_2561;
-import net.minecraft.class_2680;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3419;
-import net.minecraft.class_3489;
-import net.minecraft.class_3959;
-import net.minecraft.class_3965;
-import net.minecraft.class_5712;
-import net.minecraft.class_6880;
-import net.minecraft.class_6908;
-import net.minecraft.class_1959.class_1963;
-import net.minecraft.class_2350.class_2353;
-import net.minecraft.class_239.class_240;
-import net.minecraft.class_3959.class_242;
-import net.minecraft.class_3959.class_3960;
-import net.minecraft.class_5712.class_7397;
+import net.minecraft.ChatFormatting;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.spider.Spider;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TieredItem;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.core.Vec3i;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.core.Holder;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.world.level.biome.Biome.Precipitation;
+import net.minecraft.core.Direction.Plane;
+import net.minecraft.world.phys.HitResult.Type;
+import net.minecraft.world.level.ClipContext.Fluid;
+import net.minecraft.world.level.ClipContext.Block;
+import net.minecraft.world.level.gameevent.GameEvent.Context;
 
 public final class Wood implements Task {
    static final int RANK = 2;
@@ -93,24 +93,24 @@ public final class Wood implements Task {
    private int наверхТрип = -1;
    private long наверхНеДо;
    static final long НАВЕРХ_СНОВА = 1200L;
-   private class_2338 послан;
+   private BlockPos послан;
    private long идтиДо;
-   private class_2338 стоять;
+   private BlockPos стоять;
    private Trees.Дерево дерево;
-   private class_2338 рублю;
-   private class_2338 бьёт;
+   private BlockPos рублю;
+   private BlockPos бьёт;
    private double сделано;
    private int взмах;
-   private class_2338 прыгнулС;
+   private BlockPos прыгнулС;
    private boolean сидит;
    private long прыгнулВ;
    private int неНаЗемле;
    private long паузаДо;
-   private class_243 шагОт;
-   private class_243 шагКуда;
+   private Vec3 шагОт;
+   private Vec3 шагКуда;
    private int шагТик;
    private int шагТиков;
-   private final List<class_1542> брошено = new ArrayList<>();
+   private final List<ItemEntity> брошено = new ArrayList<>();
    private long бросилВ = -1L;
    private long подбираюДо = -1L;
    private boolean отдатьСнова;
@@ -124,7 +124,7 @@ public final class Wood implements Task {
    static final double ДОСТАЁТ_ПАУК = 4.0;
    public static int кубикСтенда = 0;
    private Мастерская мастерская;
-   private class_2338 свойВерстак;
+   private BlockPos свойВерстак;
    private boolean крафтИдёт;
    private int брёвенДоКрафта;
    private int палокДоКрафта;
@@ -139,16 +139,16 @@ public final class Wood implements Task {
    private int виделПеремен;
    private final LongOpenHashSet плохиеМеста = new LongOpenHashSet();
    private int неДошёл;
-   private static final class_243[] МИМО = new class_243[]{
-      new class_243(0.35, 0.0, 0.0),
-      new class_243(-0.35, 0.0, 0.0),
-      new class_243(0.0, 0.0, 0.35),
-      new class_243(0.0, 0.0, -0.35),
-      new class_243(0.0, 0.35, 0.0),
-      new class_243(0.0, -0.35, 0.0)
+   private static final Vec3[] МИМО = new Vec3[]{
+      new Vec3(0.35, 0.0, 0.0),
+      new Vec3(-0.35, 0.0, 0.0),
+      new Vec3(0.0, 0.0, 0.35),
+      new Vec3(0.0, 0.0, -0.35),
+      new Vec3(0.0, 0.35, 0.0),
+      new Vec3(0.0, -0.35, 0.0)
    };
-   private final Set<class_2338> недостать = new HashSet<>();
-   private class_2338 недостатьОткуда;
+   private final Set<BlockPos> недостать = new HashSet<>();
+   private BlockPos недостатьОткуда;
    public static final String ЗА_МНОЙ = "за мной";
    static final int ПОМОЩЬ_БЕЗ_СЧЁТА = 100000;
    static final int РЯДОМ_С_ТОБОЙ = 16;
@@ -163,13 +163,13 @@ public final class Wood implements Task {
    private boolean поискДальше;
    private boolean подождуСказал;
    private long ждуИскатьВ;
-   private final List<class_2338> твоёБрёвна = new ArrayList<>();
+   private final List<BlockPos> твоёБрёвна = new ArrayList<>();
    static final int ТВОЁ_ВБОК = 2;
    static final int ТВОЁ_ВВЕРХ = 14;
    static final double ШАГ_СКОРОСТЬ = 0.216;
    static final int МОСТ_МАКС = 4;
    private long остатокДо = -1L;
-   private class_2338 уОстатка;
+   private BlockPos уОстатка;
    private Object взгляд;
    private Request.Шаг взглядШаг;
    static final double ГЛЯДИТ_НА_ПОДХОДЕ = 32.0;
@@ -181,7 +181,7 @@ public final class Wood implements Task {
    static final long ПОПРОБОВАТЬ_СНОВА = 400L;
    private boolean вверхБросал;
    private boolean сказалОтдаю;
-   private class_243 тыГдеБросил;
+   private Vec3 тыГдеБросил;
    static final double ТЫ_НЕ_УБЕЖАЛ = 3.0;
    static final long БРОСИТЬ_НЕ_РАНЬШЕ = 20L;
    static final long БРОСИТЬ_НЕ_ПОЗЖЕ = 40L;
@@ -196,16 +196,16 @@ public final class Wood implements Task {
    static final int КТЕБЕ_ИСКАТЬ = 6;
    static final int ДАЛЕКО_СТОИТ = 40;
    static final int КВЕРХУ_ЖДАТЬ = 600;
-   private class_2338 кТебеНиз;
+   private BlockPos кТебеНиз;
    private int кТебеВерх;
    private long кВерхуС = -1L;
    private long стоитС = -1L;
-   private class_243 стоитГде;
+   private Vec3 стоитГде;
    private long стоитТик = -1L;
    private boolean издали;
    private boolean мешокПолон;
    static final double МЕСТО_РЯДОМ = 16.0;
-   private class_2338 сундукКуда;
+   private BlockPos сундукКуда;
    private int сундукШаг;
    private boolean домойНекуда;
    private int домойТрип = -1;
@@ -222,7 +222,7 @@ public final class Wood implements Task {
    private static final double У_СУНДУКА = 5.0;
    private static final long ПУСТО_ИДТИ_ДОЛЬШЕ = 400L;
    private long пустоИдётС = -1L;
-   private class_2338 укрытие;
+   private BlockPos укрытие;
 
    @Override
    public String name() {
@@ -268,7 +268,7 @@ public final class Wood implements Task {
    @Override
    public boolean claims(BoryaEntity who) {
       Request р = who.дрова();
-      if (!(who.method_37908() instanceof class_3218 мир && !who.method_6113() && !who.вОбмороке())) {
+      if (!(who.level() instanceof ServerLevel мир && !who.isSleeping() && !who.вОбмороке())) {
          return false;
       } else {
          if (р == null) {
@@ -283,20 +283,20 @@ public final class Wood implements Task {
             return !Sleep.тыЛёг(мир, who) || наВысоте(р);
          }
 
-         class_3222 ты = кому(who, мир, р);
+         ServerPlayer ты = кому(who, мир, р);
          return р.шаг == Request.Шаг.МЕСТО
-            ? ты != null && ты.method_5739(who) <= 16.0 && мир.method_8510() >= р.ждётДо && влезетЧтоНесёт(who, ты)
-            : ты != null && ты.method_5739(who) <= 60.0 && мир.method_8510() >= р.неРаньше;
+            ? ты != null && ты.distanceTo(who) <= 16.0 && мир.getGameTime() >= р.ждётДо && влезетЧтоНесёт(who, ты)
+            : ты != null && ты.distanceTo(who) <= 60.0 && мир.getGameTime() >= р.неРаньше;
       }
    }
 
    static boolean отдастСейчас(BoryaEntity who) {
       Request р = who.дрова();
-      if (р != null && !р.идёт() && who.method_37908() instanceof class_3218 мир && !who.method_6113() && !who.вОбмороке() && !Tiredness.отдыхает(who)) {
-         class_3222 ты = кому(who, мир, р);
+      if (р != null && !р.идёт() && who.level() instanceof ServerLevel мир && !who.isSleeping() && !who.вОбмороке() && !Tiredness.отдыхает(who)) {
+         ServerPlayer ты = кому(who, мир, р);
          return р.шаг == Request.Шаг.МЕСТО
-            ? ты != null && ты.method_5739(who) <= 16.0 && мир.method_8510() >= р.ждётДо && влезетЧтоНесёт(who, ты)
-            : р.шаг == Request.Шаг.ПРИ_ВСТРЕЧЕ && ты != null && ты.method_5739(who) <= 60.0 && мир.method_8510() >= р.неРаньше;
+            ? ты != null && ты.distanceTo(who) <= 16.0 && мир.getGameTime() >= р.ждётДо && влезетЧтоНесёт(who, ты)
+            : р.шаг == Request.Шаг.ПРИ_ВСТРЕЧЕ && ты != null && ты.distanceTo(who) <= 60.0 && мир.getGameTime() >= р.неРаньше;
       } else {
          return false;
       }
@@ -378,11 +378,11 @@ public final class Wood implements Task {
 
    @Override
    public void end(BoryaEntity who) {
-      if (who.method_37908() instanceof class_3218 мир && this.рублю != null) {
-         мир.method_8517(who.method_5628(), this.рублю, -1);
+      if (who.level() instanceof ServerLevel мир && this.рублю != null) {
+         мир.destroyBlockProgress(who.getId(), this.рублю, -1);
       }
 
-      if (who.method_37908() instanceof class_3218 мир2) {
+      if (who.level() instanceof ServerLevel мир2) {
          this.бросьКрафт(who, мир2);
       }
 
@@ -414,7 +414,7 @@ public final class Wood implements Task {
    public boolean держит(BoryaEntity who) {
       Request р = who.дрова();
       if (р != null && наВысоте(р)) {
-         class_2338 под = who.method_24515().method_10074();
+         BlockPos под = who.blockPosition().below();
          boolean наСтолбе = this.прыгнулС != null || р.столб.contains(под) || р.мост.contains(под);
          return наСтолбе && (this.прыгнулС != null || достаёт(who) == null);
       } else {
@@ -422,46 +422,46 @@ public final class Wood implements Task {
       }
    }
 
-   static class_1308 достаёт(BoryaEntity who) {
+   static Mob достаёт(BoryaEntity who) {
       Enemies враги = who.враги();
-      class_1308 крипер = враги.шипит(who, 8.0);
+      Mob крипер = враги.шипит(who, 8.0);
       if (крипер != null) {
          return крипер;
       }
 
-      class_1308 стрелок = враги.стрелок(who);
+      Mob стрелок = враги.стрелок(who);
       if (стрелок != null) {
          return стрелок;
       }
 
-      class_1308 м = враги.нацелился(who);
+      Mob м = враги.нацелился(who);
       if (м == null) {
          return null;
       }
 
-      double поЗемле = Math.hypot(who.method_23317() - м.method_23317(), who.method_23321() - м.method_23321());
-      if (м instanceof class_1628 && поЗемле <= 4.0) {
+      double поЗемле = Math.hypot(who.getX() - м.getX(), who.getZ() - м.getZ());
+      if (м instanceof Spider && поЗемле <= 4.0) {
          return м;
       }
 
-      double рост = м.method_17682() > 0.0F ? м.method_17682() : 2.0;
-      return !(who.method_23318() - м.method_23318() >= рост) && !(поЗемле > 3.0) ? м : null;
+      double рост = м.getBbHeight() > 0.0F ? м.getBbHeight() : 2.0;
+      return !(who.getY() - м.getY() >= рост) && !(поЗемле > 3.0) ? м : null;
    }
 
    @Override
    public void tick(BoryaEntity who) {
       Request р = who.дрова();
-      if (р != null && who.method_37908() instanceof class_3218 мир) {
+      if (р != null && who.level() instanceof ServerLevel мир) {
          this.просьба = р;
-         if (who.field_6012 >= 200 || (р.себе ? !мир.method_18456().isEmpty() : игрок(мир, р) != null)) {
+         if (who.tickCount >= 200 || (р.себе ? !мир.players().isEmpty() : игрок(мир, р) != null)) {
             this.подобранное(who, р);
             if (!this.шагает(who)) {
                if (this.держит(who) && this.прыгнулС == null) {
-                  class_1308 внизу = who.враги().нацелился(who);
+                  Mob внизу = who.враги().нацелился(who);
                   if (внизу != null) {
                      if (!this.сидит) {
                         this.сидит = true;
-                        McFriend.LOGGER.info("Боря: на столбе, внизу {} — сижу", внизу.method_5864().method_5897().getString());
+                        McFriend.LOGGER.info("Боря: на столбе, внизу {} — сижу", внизу.getType().getDescription().getString());
                         Remark.сказать(who, Lines.БОЙ_НА_СТОЛБЕ, this, Enemies.про(внизу));
                      }
 
@@ -475,7 +475,7 @@ public final class Wood implements Task {
                   }
                }
 
-               if (мир.method_8510() >= this.паузаДо) {
+               if (мир.getGameTime() >= this.паузаДо) {
                   if (р.идёт()) {
                      this.бросить(who, мир, р);
                      if (this.уступил) {
@@ -546,7 +546,7 @@ public final class Wood implements Task {
       }
    }
 
-   private void бросить(BoryaEntity who, class_3218 мир, Request р) {
+   private void бросить(BoryaEntity who, ServerLevel мир, Request р) {
       if (р.шаг != Request.Шаг.ОТДАТЬ && р.шаг != Request.Шаг.СУНДУК && р.шаг != Request.Шаг.ПРЯТАТЬСЯ) {
          if (Sleep.тыЛёг(мир, who)) {
             if (наВысоте(р)) {
@@ -588,23 +588,23 @@ public final class Wood implements Task {
       }
    }
 
-   private int вернутьНеУмею(BoryaEntity who, class_3222 ты) {
-      class_1263 мешок = who.bag();
+   private int вернутьНеУмею(BoryaEntity who, ServerPlayer ты) {
+      Container мешок = who.bag();
       int вернул = 0;
 
-      for (int i = 0; i < мешок.method_5439(); i++) {
-         class_1799 s = мешок.method_5438(i);
+      for (int i = 0; i < мешок.getContainerSize(); i++) {
+         ItemStack s = мешок.getItem(i);
          if (Axes.ступень(s) > 0 && !Axes.годится(s)) {
-            мешок.method_5447(i, class_1799.field_8037);
-            Toss.подНоги(who, s, ты.method_19538());
+            мешок.setItem(i, ItemStack.EMPTY);
+            Toss.подНоги(who, s, ты.position());
             вернул++;
          }
       }
 
-      class_1799 вРуке = who.method_6047();
+      ItemStack вРуке = who.getMainHandItem();
       if (Axes.ступень(вРуке) > 0 && !Axes.годится(вРуке)) {
-         who.method_6122(class_1268.field_5808, class_1799.field_8037);
-         Toss.подНоги(who, вРуке, ты.method_19538());
+         who.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+         Toss.подНоги(who, вРуке, ты.position());
          вернул++;
       }
 
@@ -621,26 +621,26 @@ public final class Wood implements Task {
    }
 
    private static void убратьТопор(BoryaEntity who) {
-      class_1799 вРуке = who.method_6047();
+      ItemStack вРуке = who.getMainHandItem();
       if (Axes.ступень(вРуке) > 0) {
-         who.method_6122(class_1268.field_5808, who.stow(вРуке));
+         who.setItemInHand(InteractionHand.MAIN_HAND, who.stow(вРуке));
       }
    }
 
-   private void отпуститьРубку(BoryaEntity who, class_3218 мир) {
+   private void отпуститьРубку(BoryaEntity who, ServerLevel мир) {
       if (this.рублю != null) {
-         мир.method_8517(who.method_5628(), this.рублю, -1);
+         мир.destroyBlockProgress(who.getId(), this.рублю, -1);
          this.рублю = null;
       }
    }
 
-   public static boolean дождь(class_3218 мир, BoryaEntity who) {
-      class_2338 где = who.method_24515().method_10084();
-      return мир.method_8419() && ((class_1959)мир.method_23753(где).comp_349()).method_48162(где) == class_1963.field_9382;
+   public static boolean дождь(ServerLevel мир, BoryaEntity who) {
+      BlockPos где = who.blockPosition().above();
+      return мир.isRaining() && ((Biome)мир.getBiome(где).comp_349()).getPrecipitationAt(где) == Precipitation.RAIN;
    }
 
    public static boolean будетПроситьТопор(BoryaEntity who) {
-      if (Axes.лучший(who).method_7960() && Axes.умеет() > 0) {
+      if (Axes.лучший(who).isEmpty() && Axes.умеет() > 0) {
          Request р = who.дрова();
          if (добычаТопор(who, р)) {
             бросьКубик(who, р);
@@ -654,15 +654,15 @@ public final class Wood implements Task {
    }
 
    static boolean добычаТопор(BoryaEntity who, Request р) {
-      return р != null && !р.помощь && Axes.лучший(who).method_7960() && Axes.умеет() > 0 && ДеревянныеВещи.добыча();
+      return р != null && !р.помощь && Axes.лучший(who).isEmpty() && Axes.умеет() > 0 && ДеревянныеВещи.добыча();
    }
 
    static void бросьКубик(BoryaEntity who, Request р) {
       if (р.кубик == 0) {
-         if (р.себе || !(who.method_37908() instanceof class_3218 мир && игрок(мир, р) != null)) {
+         if (р.себе || !(who.level() instanceof ServerLevel мир && игрок(мир, р) != null)) {
             р.кубик = 2;
          } else if (кубикСтенда != 1 && кубикСтенда != 2) {
-            р.кубик = who.method_59922().method_43048(6) == 0 ? 1 : 2;
+            р.кубик = who.getRandom().nextInt(6) == 0 ? 1 : 2;
          } else {
             р.кубик = кубикСтенда;
          }
@@ -675,8 +675,8 @@ public final class Wood implements Task {
       return who.дрова() != null && who.дом().дом() == null;
    }
 
-   private void топор(BoryaEntity who, class_3218 мир, Request р) {
-      if (р.помощь && Axes.лучший(who).method_7960()) {
+   private void топор(BoryaEntity who, ServerLevel мир, Request р) {
+      if (р.помощь && Axes.лучший(who).isEmpty()) {
          р.руками = true;
       }
 
@@ -693,22 +693,22 @@ public final class Wood implements Task {
          }
       }
 
-      if (Axes.лучший(who).method_7960() && !р.руками && !р.делаетТопор && Axes.умеет() > 0) {
-         class_3222 ты = игрок(мир, р);
+      if (Axes.лучший(who).isEmpty() && !р.руками && !р.делаетТопор && Axes.умеет() > 0) {
+         ServerPlayer ты = игрок(мир, р);
          if (ты == null) {
             р.руками = true;
          } else if (!р.просилТопор) {
-            if (this.подойти(who, ты.method_24515(), 4.0) && this.видитТебя(who, ты)) {
+            if (this.подойти(who, ты.blockPosition(), 4.0) && this.видитТебя(who, ты)) {
                р.просилТопор = true;
                р.вопрос = "топор";
-               р.ждётДо = мир.method_8510() + 600L;
+               р.ждётДо = мир.getGameTime() + 600L;
                int вернул = this.вернутьНеУмею(who, ты);
                Remark.сказать(who, вернул > 0 ? Lines.ДРОВА_НЕ_УМЕЮ : Lines.ДРОВА_НЕТ_ТОПОРА, this);
                McFriend.LOGGER.info("Боря: дрова — топора нет{}, прошу", вернул > 0 ? " (таким не умею, вернул " + вернул + ")" : "");
             }
          } else {
-            this.смотреть(who, ты.method_33571());
-            if ("руками".equals(р.ответ) || мир.method_8510() > р.ждётДо) {
+            this.смотреть(who, ты.getEyePosition());
+            if ("руками".equals(р.ответ) || мир.getGameTime() > р.ждётДо) {
                р.ответ = "";
                р.вопрос = "";
                if (добычаТопор(who, р) && ДеревянныеВещи.топорСейчас(who, мир) != null) {
@@ -731,8 +731,8 @@ public final class Wood implements Task {
       }
    }
 
-   private static boolean полезное(class_1799 s) {
-      return s.method_7909() instanceof class_1831 || Food.edible(s);
+   private static boolean полезное(ItemStack s) {
+      return s.getItem() instanceof TieredItem || Food.edible(s);
    }
 
    private void решитьСколько(BoryaEntity who, Request р) {
@@ -753,12 +753,12 @@ public final class Wood implements Task {
       }
    }
 
-   private boolean кКрафту(BoryaEntity who, class_3218 мир, Request р, Request.Шаг после) {
+   private boolean кКрафту(BoryaEntity who, ServerLevel мир, Request р, Request.Шаг после) {
       if (р.делаетТопор
-         && Axes.лучший(who).method_7960()
+         && Axes.лучший(who).isEmpty()
          && !наВысоте(р)
          && this.прыгнулС == null
-         && мир.method_8510() >= this.крафтНеРаньше
+         && мир.getGameTime() >= this.крафтНеРаньше
          && ДеревянныеВещи.добыча()) {
          ДеревянныеВещи.Заказ какой = ДеревянныеВещи.топорСейчас(who, мир);
          if (какой == null) {
@@ -768,7 +768,7 @@ public final class Wood implements Task {
          List<ДеревянныеВещи.Заказ> топор = List.of(какой);
          ДеревянныеВещи.Дерево есть = ДеревянныеВещи.вМешке(who);
          if (ДеревянныеВещи.хватит(есть, топор, false)
-            && (ДеревянныеВещи.хватит(есть, топор, true) || ДеревянныеВещи.верстакРядом(мир, who.method_24515()) != null || ДеревянныеВещи.верстакВМешке(who))) {
+            && (ДеревянныеВещи.хватит(есть, топор, true) || ДеревянныеВещи.верстакРядом(мир, who.blockPosition()) != null || ДеревянныеВещи.верстакВМешке(who))) {
             this.отпуститьРубку(who, мир);
             if (this.trip >= 0 && who.trip() == this.trip) {
                who.stop();
@@ -787,9 +787,9 @@ public final class Wood implements Task {
       }
    }
 
-   private void крафт(BoryaEntity who, class_3218 мир, Request р) {
+   private void крафт(BoryaEntity who, ServerLevel мир, Request р) {
       if (this.мастерская == null) {
-         if (!Axes.лучший(who).method_7960()) {
+         if (!Axes.лучший(who).isEmpty()) {
             McFriend.LOGGER.info("Боря: дрова — топор уже есть");
             this.учестьКрафт(who, р);
             р.делаетТопор = false;
@@ -813,14 +813,14 @@ public final class Wood implements Task {
             this.палокДоКрафта = Box.count(who.bag(), ДеревянныеВещи::палка);
          }
 
-         class_2338 верстак = ДеревянныеВещи.верстакРядом(мир, who.method_24515());
+         BlockPos верстак = ДеревянныеВещи.верстакРядом(мир, who.blockPosition());
          if (верстак == null) {
             if (!ДеревянныеВещи.верстакВМешке(who) && !ДеревянныеВещи.сделатьВерстак(who, мир)) {
                this.крафтНеВышел(who, мир, р, "на верстак не хватило досок");
                return;
             }
 
-            верстак = ДеревянныеВещи.гдеПоставить(мир, who, who.method_24515());
+            верстак = ДеревянныеВещи.гдеПоставить(мир, who, who.blockPosition());
             if (верстак == null || !ДеревянныеВещи.поставитьВерстак(who, мир, верстак)) {
                this.крафтНеВышел(who, мир, р, "верстак поставить негде");
                return;
@@ -835,7 +835,7 @@ public final class Wood implements Task {
             Remark.сказать(who, Lines.ИНСТР_ТОПОР_В_ЛЕСУ, this);
          }
 
-         McFriend.LOGGER.info("Боря: дрова — делаю топор у верстака {}{}", верстак.method_23854(), this.свойВерстак != null ? " (свой, поставил)" : "");
+         McFriend.LOGGER.info("Боря: дрова — делаю топор у верстака {}{}", верстак.toShortString(), this.свойВерстак != null ? " (свой, поставил)" : "");
       }
 
       if (this.мастерская.тик(who, мир, this)) {
@@ -843,7 +843,7 @@ public final class Wood implements Task {
          String почему = this.мастерская.почему;
          this.мастерская = null;
          this.забратьСвойВерстак(who, мир);
-         if (сделал && !Axes.лучший(who).method_7960()) {
+         if (сделал && !Axes.лучший(who).isEmpty()) {
             this.учестьКрафт(who, р);
             р.делаетТопор = false;
             McFriend.LOGGER.info("Боря: дрова — сделал топор в лесу ({}/{})", р.нарублено, р.сколько);
@@ -869,11 +869,11 @@ public final class Wood implements Task {
       }
    }
 
-   private void крафтНеВышел(BoryaEntity who, class_3218 мир, Request р, String почему) {
+   private void крафтНеВышел(BoryaEntity who, ServerLevel мир, Request р, String почему) {
       this.забратьСвойВерстак(who, мир);
       this.учестьКрафт(who, р);
       this.крафтНеВышло++;
-      this.крафтНеРаньше = мир.method_8510() + 400L;
+      this.крафтНеРаньше = мир.getGameTime() + 400L;
       if (this.крафтНеВышло >= 2) {
          р.делаетТопор = false;
          р.руками = true;
@@ -890,20 +890,20 @@ public final class Wood implements Task {
       this.стоять = null;
    }
 
-   private void забратьСвойВерстак(BoryaEntity who, class_3218 мир) {
-      class_2338 где = this.свойВерстак;
+   private void забратьСвойВерстак(BoryaEntity who, ServerLevel мир) {
+      BlockPos где = this.свойВерстак;
       this.свойВерстак = null;
-      if (где != null && мир.method_8320(где).method_27852(class_2246.field_9980)) {
-         if (где.method_19770(who.method_19538()) <= 36.0 && ДеревянныеВещи.забратьВерстак(who, мир, где)) {
-            McFriend.LOGGER.info("Боря: дрова — забрал свой верстак {}", где.method_23854());
+      if (где != null && мир.getBlockState(где).is(Blocks.CRAFTING_TABLE)) {
+         if (где.distToCenterSqr(who.position()) <= 36.0 && ДеревянныеВещи.забратьВерстак(who, мир, где)) {
+            McFriend.LOGGER.info("Боря: дрова — забрал свой верстак {}", где.toShortString());
          } else {
             who.запасДерева().уличныйВерстак(где);
-            McFriend.LOGGER.info("Боря: дрова — свой верстак {} остался, заберу потом", где.method_23854());
+            McFriend.LOGGER.info("Боря: дрова — свой верстак {} остался, заберу потом", где.toShortString());
          }
       }
    }
 
-   private void бросьКрафт(BoryaEntity who, class_3218 мир) {
+   private void бросьКрафт(BoryaEntity who, ServerLevel мир) {
       if (this.мастерская != null) {
          this.мастерская.бросить(who);
          this.мастерская = null;
@@ -915,12 +915,12 @@ public final class Wood implements Task {
    private void идуСказать(BoryaEntity who, Request р) {
       if (р.идуОткуда != null) {
          if (р.себе && !бросил(р) && р.шаг != Request.Шаг.РУБИТЬ && топорВДеле(р.шаг)) {
-            if (р.шаг == Request.Шаг.ИДТИ && !(Math.hypot(who.method_23317() - р.идуОткуда.field_1352, who.method_23321() - р.идуОткуда.field_1350) < 1.5)) {
+            if (р.шаг == Request.Шаг.ИДТИ && !(Math.hypot(who.getX() - р.идуОткуда.x, who.getZ() - р.идуОткуда.z) < 1.5)) {
                р.идуОткуда = null;
                if (ДеревянныеВещи.тыРядом(who) != null) {
-                  class_243 куда = this.дерево != null
-                     ? class_243.method_24953(this.дерево.низ()).method_1031(0.0, 1.0, 0.0)
-                     : who.method_33571().method_1019(class_243.method_1030(0.0F, who.method_36454()).method_1021(8.0));
+                  Vec3 куда = this.дерево != null
+                     ? Vec3.atCenterOf(this.дерево.низ()).add(0.0, 1.0, 0.0)
+                     : who.getEyePosition().add(Vec3.directionFromRotation(0.0F, who.getYRot()).scale(8.0));
                   Object знак = new Object();
                   who.смотретьПокаГоворит(куда, знак);
                   Remark.сказать(who, Lines.ИНСТР_ИДУ, знак);
@@ -932,7 +932,7 @@ public final class Wood implements Task {
       }
    }
 
-   private boolean себе(BoryaEntity who, class_3218 мир, Request р) {
+   private boolean себе(BoryaEntity who, ServerLevel мир, Request р) {
       if (р.сменилась) {
          р.сменилась = false;
          this.поиск = null;
@@ -961,7 +961,7 @@ public final class Wood implements Task {
          return false;
       }
 
-      if (р.себе && who.дом().дом() == null && мир.method_18460(who, 48.0) == null) {
+      if (р.себе && who.дом().дом() == null && мир.getNearestPlayer(who, 48.0) == null) {
          McFriend.LOGGER.info("Боря: дрова себе — дома нет, а ты ушёл: бросаю ({}/{})", р.нарублено, р.сколько);
          р.бросил = "хватит";
          return false;
@@ -1012,7 +1012,7 @@ public final class Wood implements Task {
       }
    }
 
-   private void себеПослеТвоих(BoryaEntity who, class_3218 мир, Request р) {
+   private void себеПослеТвоих(BoryaEntity who, ServerLevel мир, Request р) {
       if (!р.себе && !р.помощь && р.тебе < 0 && ДеревянныеВещи.добыча() && ЗапасБлоков.днём(мир)) {
          List<ДеревянныеВещи.Заказ> нужны = ДеревянныеВещи.наДерево(who, мир);
          if (!нужны.isEmpty()) {
@@ -1028,7 +1028,7 @@ public final class Wood implements Task {
       }
    }
 
-   private void рубитьДальше(BoryaEntity who, class_3218 мир, Request р) {
+   private void рубитьДальше(BoryaEntity who, ServerLevel мир, Request р) {
       if (р.нарублено >= р.сколько && !бросил(р)) {
          this.себеПослеТвоих(who, мир, р);
       }
@@ -1042,12 +1042,12 @@ public final class Wood implements Task {
       }
    }
 
-   public static void себеВТвою(BoryaEntity who, Request р, class_3222 ты, int выбрано) {
+   public static void себеВТвою(BoryaEntity who, Request р, ServerPlayer ты, int выбрано) {
       boolean добыча = ДеревянныеВещи.добыча();
       р.себе = false;
       р.сменилась = true;
-      р.чей = ты.method_5667();
-      р.откуда = ты.method_24515();
+      р.чей = ты.getUUID();
+      р.откуда = ты.blockPosition();
       р.выбрано = выбрано;
       р.нарублено = 0;
       р.тебе = -1;
@@ -1079,7 +1079,7 @@ public final class Wood implements Task {
       }
    }
 
-   private void домойСебе(BoryaEntity who, class_3218 мир, Request р) {
+   private void домойСебе(BoryaEntity who, ServerLevel мир, Request р) {
       HomeMemory.Дом дом = who.дом().дом();
       if (дом == null || this.дошёлДомой(who, мир, дом) || this.домойПослал > 5) {
          McFriend.LOGGER.info("Боря: дрова себе — {}: брёвен в мешке {}", дом == null ? "дома нет, ношу с собой" : "дома", ДеревянныеВещи.брёвенВМешке(who));
@@ -1095,33 +1095,33 @@ public final class Wood implements Task {
       return р != null && ДеревянныеВещи.добыча() ? Math.max(0, р.своихПалок) : 0;
    }
 
-   private static List<class_1799> отложитьСвои(BoryaEntity who, Request р) {
-      List<class_1799> отложено = new ArrayList<>();
+   private static List<ItemStack> отложитьСвои(BoryaEntity who, Request р) {
+      List<ItemStack> отложено = new ArrayList<>();
       отложить(who.bag(), ДеревянныеВещи::бревно, своихБрёвен(р), отложено);
       отложить(who.bag(), ДеревянныеВещи::палка, своихПалок(р), отложено);
       return отложено;
    }
 
-   private static void отложить(class_1263 мешок, Predicate<class_1799> что, int сколько, List<class_1799> куда) {
+   private static void отложить(Container мешок, Predicate<ItemStack> что, int сколько, List<ItemStack> куда) {
       int осталось = сколько;
 
-      for (int i = мешок.method_5439() - 1; i >= 0 && осталось > 0; i--) {
-         class_1799 s = мешок.method_5438(i);
-         if (!s.method_7960() && что.test(s)) {
-            int взять = Math.min(осталось, s.method_7947());
-            куда.add(s.method_7971(взять));
+      for (int i = мешок.getContainerSize() - 1; i >= 0 && осталось > 0; i--) {
+         ItemStack s = мешок.getItem(i);
+         if (!s.isEmpty() && что.test(s)) {
+            int взять = Math.min(осталось, s.getCount());
+            куда.add(s.split(взять));
             осталось -= взять;
          }
       }
 
-      мешок.method_5431();
+      мешок.setChanged();
    }
 
-   private static void вернутьСвои(BoryaEntity who, List<class_1799> отложено) {
-      for (class_1799 s : отложено) {
-         class_1799 остаток = who.stow(s);
-         if (!остаток.method_7960()) {
-            who.method_5775(остаток);
+   private static void вернутьСвои(BoryaEntity who, List<ItemStack> отложено) {
+      for (ItemStack s : отложено) {
+         ItemStack остаток = who.stow(s);
+         if (!остаток.isEmpty()) {
+            who.spawnAtLocation(остаток);
          }
       }
    }
@@ -1130,17 +1130,17 @@ public final class Wood implements Task {
       int брёвен = 0;
       int палок = 0;
       int прочего = 0;
-      class_1263 мешок = who.bag();
+      Container мешок = who.bag();
 
-      for (int i = 0; i < мешок.method_5439(); i++) {
-         class_1799 s = мешок.method_5438(i);
-         if (!s.method_7960() && упавшееСДерева(s)) {
+      for (int i = 0; i < мешок.getContainerSize(); i++) {
+         ItemStack s = мешок.getItem(i);
+         if (!s.isEmpty() && упавшееСДерева(s)) {
             if (ДеревянныеВещи.бревно(s)) {
-               брёвен += s.method_7947();
+               брёвен += s.getCount();
             } else if (ДеревянныеВещи.палка(s)) {
-               палок += s.method_7947();
+               палок += s.getCount();
             } else {
-               прочего += s.method_7947();
+               прочего += s.getCount();
             }
          }
       }
@@ -1152,7 +1152,7 @@ public final class Wood implements Task {
       BoryaEntity.Подобрал п = who.подобрал();
       if (п != null && п != this.виделПодобранное) {
          this.виделПодобранное = п;
-         if (п.что().method_31574(class_1802.field_8279)) {
+         if (п.что().is(Items.APPLE)) {
             Remark.сказать(who, Lines.ДРОВА_ЯБЛОКО, this);
          } else if (р.шаг == Request.Шаг.ТОПОР && "топор".equals(р.вопрос) && п.от() != null) {
             if (Axes.годится(п.что())) {
@@ -1160,33 +1160,33 @@ public final class Wood implements Task {
                   Remark.сказать(who, Lines.ДРОВА_ВЗЯЛ_ТОПОР, this);
                }
 
-               McFriend.LOGGER.info("Боря: дрова — ты дал топор: {}", п.что().method_7909());
+               McFriend.LOGGER.info("Боря: дрова — ты дал топор: {}", п.что().getItem());
             } else if (Axes.ступень(п.что()) > 0) {
                boolean подержит = false;
-               if (who.method_37908() instanceof class_3218 мир && игрок(мир, р) instanceof class_3222 ты) {
+               if (who.level() instanceof ServerLevel мир && игрок(мир, р) instanceof ServerPlayer ты) {
                   подержит = who.снаряжение().подержатьИВернуть(who, п.что(), ты);
                   if (!подержит) {
                      this.вернутьНеУмею(who, ты);
                   }
 
-                  ты.method_7353(class_2561.method_43471("mcfriend.gear.no_axe").method_27692(class_124.field_1080), false);
+                  ты.displayClientMessage(Component.translatable("mcfriend.gear.no_axe").withStyle(ChatFormatting.GRAY), false);
                }
 
-               р.ждётДо = who.method_37908().method_8510() + 600L;
+               р.ждётДо = who.level().getGameTime() + 600L;
                if (!подержит) {
                   Remark.сказать(who, Lines.ДРОВА_НЕ_УМЕЮ, this);
                }
 
-               McFriend.LOGGER.info("Боря: дрова — ты дал топор {}, таким не умею — {}", п.что().method_7909(), подержит ? "подержу, скажу и верну" : "вернул");
+               McFriend.LOGGER.info("Боря: дрова — ты дал топор {}, таким не умею — {}", п.что().getItem(), подержит ? "подержу, скажу и верну" : "вернул");
             } else if (полезное(п.что())) {
-               р.ждётДо = who.method_37908().method_8510() + 600L;
+               р.ждётДо = who.level().getGameTime() + 600L;
                Remark.сказать(who, Lines.ДРОВА_СПАСИБО_А_ТОПОР, this);
             }
          }
       }
    }
 
-   private void искать(BoryaEntity who, class_3218 мир, Request р) {
+   private void искать(BoryaEntity who, ServerLevel мир, Request р) {
       if (this.поиск != null || !this.наверх(who, мир, р)) {
          if (р.помощь && this.поиск == null) {
             if (this.сессияКончилась(who, мир, р)) {
@@ -1199,12 +1199,12 @@ public final class Wood implements Task {
             this.поиск = new Trees.Поиск(ты.где(), this.поискДальше ? 64 : 16);
          }
 
-         if (р.помощь && this.подождуСказал && игрок(мир, р) instanceof class_3222 тыЖдал) {
+         if (р.помощь && this.подождуСказал && игрок(мир, р) instanceof ServerPlayer тыЖдал) {
             this.смотретьНа(who, тыЖдал);
          }
 
          if (this.поиск == null) {
-            class_2338 где = р.далеко ? who.method_24515() : р.откуда;
+            BlockPos где = р.далеко ? who.blockPosition() : р.откуда;
             this.поиск = new Trees.Поиск(где, радиусПоиска(who, р));
          }
 
@@ -1216,7 +1216,7 @@ public final class Wood implements Task {
                   new Object[]{
                      this.поиск.найдено().size(),
                      this.поиск.негодные(),
-                     д == null ? "никакое" : д.порода() + " у " + д.низ().method_23854() + (д.гигант() ? " (гигант)" : "") + (д.твоё() ? " (твоё)" : "")
+                     д == null ? "никакое" : д.порода() + " у " + д.низ().toShortString() + (д.гигант() ? " (гигант)" : "") + (д.твоё() ? " (твоё)" : "")
                   }
                );
             this.поиск = null;
@@ -1245,7 +1245,7 @@ public final class Wood implements Task {
                this.поискДальше = false;
                if (!this.сессияКончилась(who, мир, р) && this.твоёСтоит(мир)) {
                   р.шаг = Request.Шаг.ЖДАТЬ;
-                  this.ждуИскатьВ = мир.method_8510() + 40L;
+                  this.ждуИскатьВ = мир.getGameTime() + 40L;
                } else {
                   р.шаг = Request.Шаг.ОТДАТЬ;
                }
@@ -1254,28 +1254,28 @@ public final class Wood implements Task {
       }
    }
 
-   private boolean наверх(BoryaEntity who, class_3218 мир, Request р) {
+   private boolean наверх(BoryaEntity who, ServerLevel мир, Request р) {
       if (this.наверхТрип >= 0 && who.trip() == this.наверхТрип) {
          return true;
       }
 
-      class_2338 ноги = who.method_24515();
+      BlockPos ноги = who.blockPosition();
       if (WalkerEntity.выбрался(мир, ноги)) {
          if (this.наверхТрип >= 0) {
             who.строить(false);
             this.наверхТрип = -1;
-            р.откуда = who.method_24515();
-            McFriend.LOGGER.info("Боря: дрова — выбрался наверх в {}, ищу дерево отсюда", р.откуда.method_23854());
+            р.откуда = who.blockPosition();
+            McFriend.LOGGER.info("Боря: дрова — выбрался наверх в {}, ищу дерево отсюда", р.откуда.toShortString());
          }
 
          return false;
       } else if (this.наверхТрип >= 0) {
          who.строить(false);
          this.наверхТрип = -1;
-         this.наверхНеДо = мир.method_8510() + 1200L;
-         McFriend.LOGGER.info("Боря: дрова — наверх не выбрался ({}), ищу дерево, как было", who.method_24515().method_23854());
+         this.наверхНеДо = мир.getGameTime() + 1200L;
+         McFriend.LOGGER.info("Боря: дрова — наверх не выбрался ({}), ищу дерево, как было", who.blockPosition().toShortString());
          return false;
-      } else if (мир.method_8510() < this.наверхНеДо) {
+      } else if (мир.getGameTime() < this.наверхНеДо) {
          return false;
       } else {
          who.вплавь(true);
@@ -1283,21 +1283,21 @@ public final class Wood implements Task {
          who.строить(true);
          if (!who.выбратьсяНаверх()) {
             who.строить(false);
-            this.наверхНеДо = мир.method_8510() + 1200L;
+            this.наверхНеДо = мир.getGameTime() + 1200L;
             return false;
          } else {
             this.наверхТрип = who.trip();
-            McFriend.LOGGER.info("Боря: дрова — под землёй ({}), сперва наверх", who.method_24515().method_23854());
+            McFriend.LOGGER.info("Боря: дрова — под землёй ({}), сперва наверх", who.blockPosition().toShortString());
             return true;
          }
       }
    }
 
-   private Trees.Дерево выбрать(BoryaEntity who, class_3218 мир, Request р, List<Trees.Дерево> найдено) {
+   private Trees.Дерево выбрать(BoryaEntity who, ServerLevel мир, Request р, List<Trees.Дерево> найдено) {
       List<Trees.Дерево> годные = new ArrayList<>();
 
       for (Trees.Дерево д : найдено) {
-         if (!р.нельзя.contains(д.низ().method_10063()) && д.брёвна().stream().noneMatch(б -> р.нельзя.contains(б.method_10063()))) {
+         if (!р.нельзя.contains(д.низ().asLong()) && д.брёвна().stream().noneMatch(б -> р.нельзя.contains(б.asLong()))) {
             годные.add(д);
          }
       }
@@ -1316,7 +1316,7 @@ public final class Wood implements Task {
          return null;
       }
 
-      Set<class_2248> твоя = Chops.породы(мир, р.чей);
+      Set<Block> твоя = Chops.породы(мир, р.чей);
       List<Trees.Дерево> твоейПороды = выбор.stream().filter(д -> твоя.contains(д.порода())).toList();
       if (!твоейПороды.isEmpty()) {
          выбор = твоейПороды;
@@ -1325,7 +1325,7 @@ public final class Wood implements Task {
          Remark.сказать(who, Lines.ДРОВА_ДРУГАЯ_ПОРОДА, this);
       }
 
-      return выбор.stream().min(Comparator.comparingDouble(д -> д.низ().method_10262(who.method_24515()))).orElse(null);
+      return выбор.stream().min(Comparator.comparingDouble(д -> д.низ().distSqr(who.blockPosition()))).orElse(null);
    }
 
    private static int радиусПоиска(BoryaEntity who, Request р) {
@@ -1336,24 +1336,24 @@ public final class Wood implements Task {
       }
    }
 
-   private void нетДеревьев(BoryaEntity who, class_3218 мир, Request р) {
+   private void нетДеревьев(BoryaEntity who, ServerLevel мир, Request р) {
       boolean себеБезДома = р.себе && who.дом().дом() == null;
       if (!р.далеко && !себеБезДома) {
-         class_2338 лес = лесПоКарте(мир, р.откуда);
+         BlockPos лес = лесПоКарте(мир, р.откуда);
          if (лес != null) {
             р.далеко = true;
             Remark.сказать(who, Lines.ДРОВА_ИЩУ_ДАЛЬШЕ, this);
-            McFriend.LOGGER.info("Боря: дрова — рядом нет, иду к лесу у {}", лес.method_23854());
+            McFriend.LOGGER.info("Боря: дрова — рядом нет, иду к лесу у {}", лес.toShortString());
             if (this.послать(who, лес)) {
-               this.идтиДо = мир.method_8510() + 2400L;
+               this.идтиДо = мир.getGameTime() + 2400L;
             }
 
             return;
          }
       }
 
-      if (р.далеко && this.trip >= 0 && who.trip() == this.trip && мир.method_8510() < this.идтиДо) {
-         this.паузаДо = мир.method_8510() + 40L;
+      if (р.далеко && this.trip >= 0 && who.trip() == this.trip && мир.getGameTime() < this.идтиДо) {
+         this.паузаДо = мир.getGameTime() + 40L;
       } else {
          McFriend.LOGGER.info("Боря: дрова — деревьев нет и в {} блоках", себеБезДома ? 32 : 256);
          р.бросил = "нет деревьев";
@@ -1366,20 +1366,20 @@ public final class Wood implements Task {
       }
    }
 
-   static class_2338 лесПоКарте(class_3218 мир, class_2338 откуда) {
-      class_2338 лучший = null;
+   static BlockPos лесПоКарте(ServerLevel мир, BlockPos откуда) {
+      BlockPos лучший = null;
       double ближе = Double.MAX_VALUE;
 
       for (int dx = -256; dx <= 256; dx += 16) {
          for (int dz = -256; dz <= 256; dz += 16) {
             double d = Math.hypot(dx, dz);
             if (!(d > 256.0) && !(d < 32.0) && !(d >= ближе)) {
-               class_2338 где = new class_2338(откуда.method_10263() + dx, откуда.method_10264(), откуда.method_10260() + dz);
-               class_6880<class_1959> местность = мир.method_23753(где);
-               if (местность.method_40220(class_6908.field_36517)
-                  || местность.method_40220(class_6908.field_36515)
-                  || местность.method_40220(class_6908.field_36516)
-                  || местность.method_40220(class_6908.field_37392)) {
+               BlockPos где = new BlockPos(откуда.getX() + dx, откуда.getY(), откуда.getZ() + dz);
+               Holder<Biome> местность = мир.getBiome(где);
+               if (местность.is(BiomeTags.IS_FOREST)
+                  || местность.is(BiomeTags.IS_TAIGA)
+                  || местность.is(BiomeTags.IS_JUNGLE)
+                  || местность.is(BiomeTags.IS_SAVANNA)) {
                   лучший = где;
                   ближе = d;
                }
@@ -1390,20 +1390,20 @@ public final class Wood implements Task {
       return лучший;
    }
 
-   private void спросить(BoryaEntity who, class_3218 мир, Request р) {
-      class_3222 ты = игрок(мир, р);
+   private void спросить(BoryaEntity who, ServerLevel мир, Request р) {
+      ServerPlayer ты = игрок(мир, р);
       if (ты == null) {
          this.нельзяЭто(р);
       } else if (!"твоё".equals(р.вопрос)) {
-         if (this.подойти(who, ты.method_24515(), 4.0) && this.видитТебя(who, ты)) {
+         if (this.подойти(who, ты.blockPosition(), 4.0) && this.видитТебя(who, ты)) {
             р.вопрос = "твоё";
             р.ответ = "";
-            р.ждётДо = мир.method_8510() + 1200L;
+            р.ждётДо = мир.getGameTime() + 1200L;
             Remark.сказать(who, Lines.ДРОВА_МОЖНО_ТВОЁ, this);
-            McFriend.LOGGER.info("Боря: дрова — спрашиваю про твоё дерево у {}", р.дерево == null ? "?" : р.дерево.method_23854());
+            McFriend.LOGGER.info("Боря: дрова — спрашиваю про твоё дерево у {}", р.дерево == null ? "?" : р.дерево.toShortString());
          }
       } else {
-         this.смотреть(who, ты.method_33571());
+         this.смотреть(who, ты.getEyePosition());
          if ("можно".equals(р.ответ)) {
             р.можноТвоё = true;
             р.вопрос = "";
@@ -1411,7 +1411,7 @@ public final class Wood implements Task {
             Remark.сказать(who, Lines.ДРОВА_МОЖНО, this);
             р.шаг = Request.Шаг.ИДТИ;
          } else {
-            if ("нельзя".equals(р.ответ) || мир.method_8510() > р.ждётДо) {
+            if ("нельзя".equals(р.ответ) || мир.getGameTime() > р.ждётДо) {
                Remark.сказать(who, Lines.ДРОВА_НЕЛЬЗЯ, this);
                this.нельзяЭто(р);
             }
@@ -1421,7 +1421,7 @@ public final class Wood implements Task {
 
    private void нельзяЭто(Request р) {
       if (р.дерево != null) {
-         р.нельзя.add(р.дерево.method_10063());
+         р.нельзя.add(р.дерево.asLong());
       }
 
       р.дерево = null;
@@ -1432,7 +1432,7 @@ public final class Wood implements Task {
       р.шаг = Request.Шаг.ИСКАТЬ;
    }
 
-   private void идти(BoryaEntity who, class_3218 мир, Request р) {
+   private void идти(BoryaEntity who, ServerLevel мир, Request р) {
       if (this.дерево == null) {
          this.дерево = this.изПамяти(мир, р);
          if (this.дерево == null || this.дерево.осталось(мир) == 0) {
@@ -1442,18 +1442,18 @@ public final class Wood implements Task {
       }
 
       if (this.стоять != null) {
-         double доМеста = Math.hypot(who.method_23317() - (this.стоять.method_10263() + 0.5), who.method_23321() - (this.стоять.method_10260() + 0.5));
+         double доМеста = Math.hypot(who.getX() - (this.стоять.getX() + 0.5), who.getZ() - (this.стоять.getZ() + 0.5));
          boolean идёт = this.trip >= 0 && who.trip() == this.trip;
-         boolean дошёл = доМеста < 0.6 && Math.abs(who.method_23318() - this.стоять.method_10264()) < 1.0
-            || !идёт && доМеста < 1.6 && who.method_24828() && this.следующееБревно(who, мир) != null;
+         boolean дошёл = доМеста < 0.6 && Math.abs(who.getY() - this.стоять.getY()) < 1.0
+            || !идёт && доМеста < 1.6 && who.onGround() && this.следующееБревно(who, мир) != null;
          if (дошёл) {
             who.stop();
             this.trip = -1;
             who.вплавь(false);
             р.шаг = Request.Шаг.РУБИТЬ;
             this.хочуУпавшее(who, мир);
-         } else if (this.trip >= 0 && who.trip() == this.trip && мир.method_8510() < this.идтиДо) {
-            class_243 ствол = class_243.method_24953(this.дерево.низ()).method_1031(0.0, 1.0, 0.0);
+         } else if (this.trip >= 0 && who.trip() == this.trip && мир.getGameTime() < this.идтиДо) {
+            Vec3 ствол = Vec3.atCenterOf(this.дерево.низ()).add(0.0, 1.0, 0.0);
             if (доМеста < 5.0 && Gaze.вбокДо(who, ствол) < 60.0) {
                this.смотреть(who, ствол);
             } else {
@@ -1462,10 +1462,10 @@ public final class Wood implements Task {
          } else {
             who.stop();
             this.trip = -1;
-            this.плохиеМеста.add(this.стоять.method_10063());
+            this.плохиеМеста.add(this.стоять.asLong());
             this.стоять = null;
             if (++this.неДошёл >= 2) {
-               McFriend.LOGGER.info("Боря: дрова — до дерева {} не дошёл", this.дерево.низ().method_23854());
+               McFriend.LOGGER.info("Боря: дрова — до дерева {} не дошёл", this.дерево.низ().toShortString());
                this.неДошёл = 0;
                this.плохиеМеста.clear();
                this.нельзяЭто(р);
@@ -1474,51 +1474,51 @@ public final class Wood implements Task {
       } else if (!who.отвечает()) {
          this.стоять = гдеСтоять(мир, this.дерево, who, this.плохиеМеста);
          if (this.стоять == null) {
-            McFriend.LOGGER.info("Боря: дрова — встать у дерева {} негде", this.дерево.низ().method_23854());
+            McFriend.LOGGER.info("Боря: дрова — встать у дерева {} негде", this.дерево.низ().toShortString());
             this.нельзяЭто(р);
          } else {
             this.отпуститьВзгляд(who);
             if (!this.послать(who, this.стоять)) {
                this.нельзяЭто(р);
             } else {
-               this.идтиДо = мир.method_8510() + 400L + (long)(Math.sqrt(this.стоять.method_10262(who.method_24515())) * 10.0);
+               this.идтиДо = мир.getGameTime() + 400L + (long)(Math.sqrt(this.стоять.distSqr(who.blockPosition())) * 10.0);
             }
          }
       }
    }
 
-   static class_2338 гдеСтоять(class_3218 мир, Trees.Дерево д, BoryaEntity who, LongOpenHashSet плохие) {
-      class_2338 низ = д.низ();
+   static BlockPos гдеСтоять(ServerLevel мир, Trees.Дерево д, BoryaEntity who, LongOpenHashSet плохие) {
+      BlockPos низ = д.низ();
 
-      while (низ.method_10264() > мир.method_31607() && мир.method_8320(низ.method_10074()).method_26220(мир, низ.method_10074()).method_1110()) {
-         низ = низ.method_10074();
+      while (низ.getY() > мир.getMinY() && мир.getBlockState(низ.below()).getCollisionShape(мир, низ.below()).isEmpty()) {
+         низ = низ.below();
       }
 
-      List<class_2338> ствол = new ArrayList<>();
+      List<BlockPos> ствол = new ArrayList<>();
       ствол.add(низ);
       if (д.гигант()) {
-         ствол.add(низ.method_10078());
-         ствол.add(низ.method_10072());
-         ствол.add(низ.method_10078().method_10072());
+         ствол.add(низ.east());
+         ствол.add(низ.south());
+         ствол.add(низ.east().south());
       }
 
-      int рост = (int)Math.ceil(who.method_17682());
-      class_2338 лучшее = null;
+      int рост = (int)Math.ceil(who.getBbHeight());
+      BlockPos лучшее = null;
       double лучше = Double.MAX_VALUE;
 
-      for (class_2338 б : ствол) {
+      for (BlockPos б : ствол) {
          for (int dx = -3; dx <= 3; dx++) {
             for (int dz = -3; dz <= 3; dz++) {
                for (int dy = -1; dy <= 1; dy++) {
-                  class_2338 ноги = б.method_10069(dx, dy, dz);
-                  if (!ствол.contains(ноги.method_33096(б.method_10264())) && !плохие.contains(ноги.method_10063()) && можноСтоять(мир, ноги, рост)) {
+                  BlockPos ноги = б.offset(dx, dy, dz);
+                  if (!ствол.contains(ноги.atY(б.getY())) && !плохие.contains(ноги.asLong()) && можноСтоять(мир, ноги, рост)) {
                      double доСтвола = Double.MAX_VALUE;
 
-                     for (class_2338 с : ствол) {
-                        доСтвола = Math.min(доСтвола, Math.hypot(ноги.method_10263() - с.method_10263(), ноги.method_10260() - с.method_10260()));
+                     for (BlockPos с : ствол) {
+                        доСтвола = Math.min(доСтвола, Math.hypot(ноги.getX() - с.getX(), ноги.getZ() - с.getZ()));
                      }
 
-                     double оценка = доСтвола * 100.0 + Math.sqrt(ноги.method_10262(who.method_24515()));
+                     double оценка = доСтвола * 100.0 + Math.sqrt(ноги.distSqr(who.blockPosition()));
                      if (оценка < лучше) {
                         лучшее = ноги;
                         лучше = оценка;
@@ -1541,19 +1541,19 @@ public final class Wood implements Task {
       return лучшее;
    }
 
-   static String почемуНеВплотную(class_3218 мир, List<class_2338> ствол, int рост) {
-      class_2338 б = ствол.get(0);
+   static String почемуНеВплотную(ServerLevel мир, List<BlockPos> ствол, int рост) {
+      BlockPos б = ствол.get(0);
 
-      for (class_2350 к : class_2353.field_11062) {
-         class_2338 ноги = б.method_10093(к);
+      for (Direction к : Plane.HORIZONTAL) {
+         BlockPos ноги = б.relative(к);
          if (!ствол.contains(ноги)) {
             return к
                + ": под ногами "
-               + мир.method_8320(ноги.method_10074()).method_26204()
+               + мир.getBlockState(ноги.below()).getBlock()
                + ", в ногах "
-               + мир.method_8320(ноги).method_26204()
+               + мир.getBlockState(ноги).getBlock()
                + ", выше "
-               + мир.method_8320(ноги.method_10084()).method_26204()
+               + мир.getBlockState(ноги.above()).getBlock()
                + ", рост "
                + рост;
          }
@@ -1562,14 +1562,14 @@ public final class Wood implements Task {
       return "?";
    }
 
-   static boolean можноСтоять(class_3218 мир, class_2338 ноги, int рост) {
-      if (!мир.method_8320(ноги.method_10074()).method_26206(мир, ноги.method_10074(), class_2350.field_11036)) {
+   static boolean можноСтоять(ServerLevel мир, BlockPos ноги, int рост) {
+      if (!мир.getBlockState(ноги.below()).isFaceSturdy(мир, ноги.below(), Direction.UP)) {
          return false;
       }
 
       for (int i = 0; i < рост; i++) {
-         class_2680 s = мир.method_8320(ноги.method_10086(i));
-         if (!s.method_26220(мир, ноги.method_10086(i)).method_1110() || !s.method_26227().method_15769()) {
+         BlockState s = мир.getBlockState(ноги.above(i));
+         if (!s.getCollisionShape(мир, ноги.above(i)).isEmpty() || !s.getFluidState().isEmpty()) {
             return false;
          }
       }
@@ -1577,31 +1577,31 @@ public final class Wood implements Task {
       return true;
    }
 
-   private void хочуУпавшее(BoryaEntity who, class_3218 мир) {
+   private void хочуУпавшее(BoryaEntity who, ServerLevel мир) {
       if (this.дерево != null) {
-         class_238 рамка = this.дерево.рамка();
-         who.хочу("дерево", лежит -> рамка.method_1006(лежит.method_19538()) && упавшееСДерева(лежит.method_6983()), мир.method_8510() + 6000L);
+         AABB рамка = this.дерево.рамка();
+         who.хочу("дерево", лежит -> рамка.contains(лежит.position()) && упавшееСДерева(лежит.getItem()), мир.getGameTime() + 6000L);
       }
    }
 
-   static boolean упавшееСДерева(class_1799 s) {
-      return s.method_31573(class_3489.field_15539)
-         || s.method_31573(class_3489.field_15528)
-         || s.method_31574(class_1802.field_8279)
-         || s.method_31574(class_1802.field_8600);
+   static boolean упавшееСДерева(ItemStack s) {
+      return s.is(ItemTags.LOGS)
+         || s.is(ItemTags.SAPLINGS)
+         || s.is(Items.APPLE)
+         || s.is(Items.STICK);
    }
 
-   private void рубить(BoryaEntity who, class_3218 мир, Request р) {
-      if (who.field_6012 % 200 == 0 && this.дерево != null) {
+   private void рубить(BoryaEntity who, ServerLevel мир, Request р) {
+      if (who.tickCount % 200 == 0 && this.дерево != null) {
          McFriend.LOGGER
             .info(
                "Боря: дрова — рублю {}/{}: бревно {}, прыжок {}, на земле {}, столб {}, осталось {}, выше есть {}",
                new Object[]{
                   р.нарублено,
                   р.сколько,
-                  this.рублю == null ? "—" : this.рублю.method_23854(),
+                  this.рублю == null ? "—" : this.рублю.toShortString(),
                   this.прыгнулС != null,
-                  who.method_24828(),
+                  who.onGround(),
                   р.столб.size(),
                   this.дерево.осталось(мир),
                   this.вышеЕсть(who, мир)
@@ -1620,7 +1620,7 @@ public final class Wood implements Task {
       this.искатьЗаранее(who, мир, р);
       if (this.прыгнулС != null) {
          this.прыжок(who, мир, р);
-      } else if (!р.делаетТопор || who.field_6012 % 10 != 0 || !this.кКрафту(who, мир, р, Request.Шаг.ИДТИ)) {
+      } else if (!р.делаетТопор || who.tickCount % 10 != 0 || !this.кКрафту(who, мир, р, Request.Шаг.ИДТИ)) {
          if (!who.отвечает()) {
             if (who.роща().гигант(this.дерево) && р.нарублено >= р.сколько) {
                this.деревоКончилось(who, мир, р);
@@ -1634,7 +1634,7 @@ public final class Wood implements Task {
                      if (р.столб.isEmpty() || !this.мостик(who, мир, р)) {
                         if (!this.наСвоём(who, р) && this.дерево.осталось(мир) > 0 && this.неДошёл < 2) {
                            this.неДошёл++;
-                           this.плохиеМеста.add(who.method_24515().method_10063());
+                           this.плохиеМеста.add(who.blockPosition().asLong());
                            this.стоять = null;
                            р.шаг = Request.Шаг.ИДТИ;
                         } else {
@@ -1645,19 +1645,19 @@ public final class Wood implements Task {
                      }
                   }
                } else {
-                  class_2680 s = мир.method_8320(this.рублю);
-                  if (!s.method_27852(this.дерево.порода())) {
-                     мир.method_8517(who.method_5628(), this.рублю, -1);
+                  BlockState s = мир.getBlockState(this.рублю);
+                  if (!s.is(this.дерево.порода())) {
+                     мир.destroyBlockProgress(who.getId(), this.рублю, -1);
                      this.рублю = null;
                   } else {
-                     class_2338 мешает = this.наПути(who, мир, this.рублю);
+                     BlockPos мешает = this.наПути(who, мир, this.рублю);
                      if (мешает != null) {
-                        class_2680 м = мир.method_8320(мешает);
+                        BlockState м = мир.getBlockState(мешает);
                         if (мягкое(мир, мешает, м)) {
                            this.удар(who, мир, мешает, м);
                         } else {
-                           мир.method_8517(who.method_5628(), this.рублю, -1);
-                           if (м.method_27852(this.дерево.порода()) && this.дерево.брёвна().contains(мешает) && !this.недостать.contains(мешает)) {
+                           мир.destroyBlockProgress(who.getId(), this.рублю, -1);
+                           if (м.is(this.дерево.порода()) && this.дерево.брёвна().contains(мешает) && !this.недостать.contains(мешает)) {
                               this.рублю = мешает;
                            } else {
                               this.недостать.add(this.рублю);
@@ -1677,19 +1677,19 @@ public final class Wood implements Task {
       }
    }
 
-   private class_2338 следующееБревно(BoryaEntity who, class_3218 мир) {
-      class_243 глаза = who.method_33571();
-      class_2338 лучшее = null;
+   private BlockPos следующееБревно(BoryaEntity who, ServerLevel мир) {
+      Vec3 глаза = who.getEyePosition();
+      BlockPos лучшее = null;
       double лучше = Double.MAX_VALUE;
-      if (!who.method_24515().equals(this.недостатьОткуда)) {
+      if (!who.blockPosition().equals(this.недостатьОткуда)) {
          this.недостать.clear();
-         this.недостатьОткуда = who.method_24515().method_10062();
+         this.недостатьОткуда = who.blockPosition().immutable();
       }
 
-      for (class_2338 б : this.дерево.брёвна()) {
-         if (мир.method_8320(б).method_27852(this.дерево.порода()) && !this.недостать.contains(б)) {
-            double d = глаза.method_1022(class_243.method_24953(б));
-            double оценка = б.method_10264() * 100.0 + d;
+      for (BlockPos б : this.дерево.брёвна()) {
+         if (мир.getBlockState(б).is(this.дерево.порода()) && !this.недостать.contains(б)) {
+            double d = глаза.distanceTo(Vec3.atCenterOf(б));
+            double оценка = б.getY() * 100.0 + d;
             if (d <= 4.5 && оценка < лучше && this.можноДостать(who, мир, б)) {
                лучшее = б;
                лучше = оценка;
@@ -1700,17 +1700,17 @@ public final class Wood implements Task {
       return лучшее;
    }
 
-   private class_2338 наПути(BoryaEntity who, class_3218 мир, class_2338 цель) {
-      class_2338 мешает = this.луч(who, мир, цель, class_243.method_24953(цель));
+   private BlockPos наПути(BoryaEntity who, ServerLevel мир, BlockPos цель) {
+      BlockPos мешает = this.луч(who, мир, цель, Vec3.atCenterOf(цель));
       if (мешает == null) {
          return null;
       }
 
-      class_2680 м = мир.method_8320(мешает);
-      boolean своё = this.дерево != null && м.method_27852(this.дерево.порода()) && this.дерево.брёвна().contains(мешает);
+      BlockState м = мир.getBlockState(мешает);
+      boolean своё = this.дерево != null && м.is(this.дерево.порода()) && this.дерево.брёвна().contains(мешает);
       if (!мягкое(мир, мешает, м) && !своё) {
-         for (class_243 сдвиг : МИМО) {
-            if (this.луч(who, мир, цель, class_243.method_24953(цель).method_1019(сдвиг)) == null) {
+         for (Vec3 сдвиг : МИМО) {
+            if (this.луч(who, мир, цель, Vec3.atCenterOf(цель).add(сдвиг)) == null) {
                return null;
             }
          }
@@ -1719,46 +1719,46 @@ public final class Wood implements Task {
       return мешает;
    }
 
-   private class_2338 луч(BoryaEntity who, class_3218 мир, class_2338 цель, class_243 куда) {
-      class_3965 луч = мир.method_17742(new class_3959(who.method_33571(), куда, class_3960.field_17559, class_242.field_1348, who));
-      return луч.method_17783() != class_240.field_1333 && !луч.method_17777().equals(цель) ? луч.method_17777().method_10062() : null;
+   private BlockPos луч(BoryaEntity who, ServerLevel мир, BlockPos цель, Vec3 куда) {
+      BlockHitResult луч = мир.clip(new ClipContext(who.getEyePosition(), куда, Block.OUTLINE, Fluid.NONE, who));
+      return луч.getType() != Type.MISS && !луч.getBlockPos().equals(цель) ? луч.getBlockPos().immutable() : null;
    }
 
-   private boolean можноДостать(BoryaEntity who, class_3218 мир, class_2338 бревно) {
-      class_2338 мешает = this.наПути(who, мир, бревно);
+   private boolean можноДостать(BoryaEntity who, ServerLevel мир, BlockPos бревно) {
+      BlockPos мешает = this.наПути(who, мир, бревно);
       if (мешает == null) {
          return true;
       }
 
-      class_2680 s = мир.method_8320(мешает);
-      return мягкое(мир, мешает, s) || s.method_27852(this.дерево.порода()) && this.дерево.брёвна().contains(мешает);
+      BlockState s = мир.getBlockState(мешает);
+      return мягкое(мир, мешает, s) || s.is(this.дерево.порода()) && this.дерево.брёвна().contains(мешает);
    }
 
-   static boolean мягкое(class_3218 мир, class_2338 где, class_2680 s) {
+   static boolean мягкое(ServerLevel мир, BlockPos где, BlockState s) {
       return Placed.of(мир).есть(где)
          ? false
-         : s.method_26204() instanceof class_2397
-            || s.method_45474()
-            || s.method_27852(class_2246.field_10302)
-            || s.method_27852(class_2246.field_37544)
-            || s.method_27852(class_2246.field_37546)
-            || s.method_27852(class_2246.field_37547)
-            || s.method_27852(class_2246.field_28680)
-            || s.method_27852(class_2246.field_10477);
+         : s.getBlock() instanceof LeavesBlock
+            || s.canBeReplaced()
+            || s.is(Blocks.COCOA)
+            || s.is(Blocks.MANGROVE_PROPAGULE)
+            || s.is(Blocks.MANGROVE_ROOTS)
+            || s.is(Blocks.MUDDY_MANGROVE_ROOTS)
+            || s.is(Blocks.MOSS_CARPET)
+            || s.is(Blocks.SNOW);
    }
 
    private void запомнить(Request р, Trees.Дерево д) {
       р.брёвнаДерева.clear();
 
-      for (class_2338 б : д.брёвна()) {
-         р.брёвнаДерева.add(б.method_10063());
+      for (BlockPos б : д.брёвна()) {
+         р.брёвнаДерева.add(б.asLong());
       }
 
       р.деревоГигант = д.гигант();
       р.деревоТвоё = д.твоё();
    }
 
-   private Trees.Дерево изПамяти(class_3218 мир, Request р) {
+   private Trees.Дерево изПамяти(ServerLevel мир, Request р) {
       if (р.брёвнаДерева.isEmpty()) {
          Trees.Дерево д = р.дерево == null ? null : Trees.разглядеть(мир, р.дерево, null, р.нарублено > 0);
          if (д != null) {
@@ -1767,16 +1767,16 @@ public final class Wood implements Task {
 
          return д;
       } else {
-         List<class_2338> стоят = new ArrayList<>();
-         class_2248 порода = null;
+         List<BlockPos> стоят = new ArrayList<>();
+         Block порода = null;
          LongListIterator var5 = р.брёвнаДерева.iterator();
 
          while (var5.hasNext()) {
             long к = (Long)var5.next();
-            class_2338 б = class_2338.method_10092(к);
-            class_2680 s = мир.method_8320(б);
-            if (Trees.бревно(s) && (порода == null || s.method_27852(порода))) {
-               порода = s.method_26204();
+            BlockPos б = BlockPos.of(к);
+            BlockState s = мир.getBlockState(б);
+            if (Trees.бревно(s) && (порода == null || s.is(порода))) {
+               порода = s.getBlock();
                стоят.add(б);
             }
          }
@@ -1786,19 +1786,19 @@ public final class Wood implements Task {
          }
 
          стоят.sort(
-            Comparator.<class_2338>comparingInt(бx -> бx.method_10264()).thenComparingInt(бx -> бx.method_10263()).thenComparingInt(бx -> бx.method_10260())
+            Comparator.<BlockPos>comparingInt(бx -> бx.getY()).thenComparingInt(бx -> бx.getX()).thenComparingInt(бx -> бx.getZ())
          );
          return new Trees.Дерево(стоят.get(0), порода, List.copyOf(стоят), р.деревоГигант, р.деревоТвоё);
       }
    }
 
-   private boolean вышеЕсть(BoryaEntity who, class_3218 мир) {
-      double голова = who.method_23320();
+   private boolean вышеЕсть(BoryaEntity who, ServerLevel мир) {
+      double голова = who.getEyeY();
 
-      for (class_2338 б : this.дерево.брёвна()) {
-         if (мир.method_8320(б).method_27852(this.дерево.порода())
-            && б.method_10264() + 0.5 > голова
-            && Math.hypot(б.method_10263() + 0.5 - who.method_23317(), б.method_10260() + 0.5 - who.method_23321()) <= 4.5) {
+      for (BlockPos б : this.дерево.брёвна()) {
+         if (мир.getBlockState(б).is(this.дерево.порода())
+            && б.getY() + 0.5 > голова
+            && Math.hypot(б.getX() + 0.5 - who.getX(), б.getZ() + 0.5 - who.getZ()) <= 4.5) {
             return true;
          }
       }
@@ -1807,86 +1807,86 @@ public final class Wood implements Task {
    }
 
    private void взятьТопор(BoryaEntity who) {
-      class_1799 вРуке = who.method_6047();
+      ItemStack вРуке = who.getMainHandItem();
       if (Axes.ступень(вРуке) > 0 && !Axes.годится(вРуке)) {
-         class_1263 мешок = who.bag();
+         Container мешок = who.bag();
 
-         for (int i = 0; i < мешок.method_5439(); i++) {
-            if (мешок.method_5438(i).method_7960()) {
-               мешок.method_5447(i, вРуке);
-               who.method_6122(class_1268.field_5808, class_1799.field_8037);
+         for (int i = 0; i < мешок.getContainerSize(); i++) {
+            if (мешок.getItem(i).isEmpty()) {
+               мешок.setItem(i, вРуке);
+               who.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                break;
             }
          }
       }
 
-      class_1799 лучший = Axes.лучший(who);
-      if (!лучший.method_7960() && лучший != who.method_6047()) {
-         class_1263 мешок = who.bag();
+      ItemStack лучший = Axes.лучший(who);
+      if (!лучший.isEmpty() && лучший != who.getMainHandItem()) {
+         Container мешок = who.bag();
 
-         for (int i = 0; i < мешок.method_5439(); i++) {
-            if (мешок.method_5438(i) == лучший) {
-               class_1799 в_руке = who.method_6047();
-               who.method_6122(class_1268.field_5808, лучший);
-               мешок.method_5447(i, в_руке);
+         for (int i = 0; i < мешок.getContainerSize(); i++) {
+            if (мешок.getItem(i) == лучший) {
+               ItemStack в_руке = who.getMainHandItem();
+               who.setItemInHand(InteractionHand.MAIN_HAND, лучший);
+               мешок.setItem(i, в_руке);
                return;
             }
          }
       }
    }
 
-   private boolean удар(BoryaEntity who, class_3218 мир, class_2338 где, class_2680 s) {
+   private boolean удар(BoryaEntity who, ServerLevel мир, BlockPos где, BlockState s) {
       if (!где.equals(this.бьёт)) {
-         this.бьёт = где.method_10062();
+         this.бьёт = где.immutable();
          this.сделано = 0.0;
          this.взмах = 0;
       }
 
-      class_243 середина = class_243.method_24953(где);
-      class_243 куда = середина;
-      if (Math.hypot(середина.field_1352 - who.method_23317(), середина.field_1350 - who.method_23321()) < 0.3) {
-         double поворот = Math.toRadians(who.method_5791());
-         куда = new class_243(середина.field_1352 - Math.sin(поворот) * 0.35, где.method_10264() + 1.0, середина.field_1350 + Math.cos(поворот) * 0.35);
+      Vec3 середина = Vec3.atCenterOf(где);
+      Vec3 куда = середина;
+      if (Math.hypot(середина.x - who.getX(), середина.z - who.getZ()) < 0.3) {
+         double поворот = Math.toRadians(who.getYHeadRot());
+         куда = new Vec3(середина.x - Math.sin(поворот) * 0.35, где.getY() + 1.0, середина.z + Math.cos(поворот) * 0.35);
       }
 
       this.смотреть(who, куда);
       who.eyes().ноги(куда, true);
       if (this.взмах++ % 5 == 0) {
-         who.method_6104(class_1268.field_5808);
-         class_2498 звук = s.method_26231();
-         мир.method_8396(null, где, звук.method_10596(), class_3419.field_15245, (звук.method_10597() + 1.0F) / 8.0F, звук.method_10599() * 0.5F);
-         мир.method_14199(new class_2388(class_2398.field_11217, s), середина.field_1352, середина.field_1351, середина.field_1350, 6, 0.3, 0.3, 0.3, 0.02);
+         who.swing(InteractionHand.MAIN_HAND);
+         SoundType звук = s.getSoundType();
+         мир.playSound(null, где, звук.getHitSound(), SoundSource.BLOCKS, (звук.getVolume() + 1.0F) / 8.0F, звук.getPitch() * 0.5F);
+         мир.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, s), середина.x, середина.y, середина.z, 6, 0.3, 0.3, 0.3, 0.02);
       }
 
       double тиков = Math.max(1.0, Breaking.ticks(мир, где, s, who));
       this.сделано += 1.0 / тиков;
-      мир.method_8517(who.method_5628(), где, Math.min(9, (int)(this.сделано * 10.0)));
+      мир.destroyBlockProgress(who.getId(), где, Math.min(9, (int)(this.сделано * 10.0)));
       if (this.сделано < 1.0) {
          return false;
       }
 
-      мир.method_8517(who.method_5628(), где, -1);
-      мир.method_8651(где, true, who);
+      мир.destroyBlockProgress(who.getId(), где, -1);
+      мир.destroyBlock(где, true, who);
       who.подобрать(где);
       this.бьёт = null;
       return true;
    }
 
-   private void срубил(BoryaEntity who, class_3218 мир, Request р) {
+   private void срубил(BoryaEntity who, ServerLevel мир, Request р) {
       this.рублю = null;
       р.нарублено++;
 
-      for (class_2338 б : this.дерево.брёвна()) {
-         if (мир.method_8320(б).method_27852(this.дерево.порода())) {
+      for (BlockPos б : this.дерево.брёвна()) {
+         if (мир.getBlockState(б).is(this.дерево.порода())) {
             р.дерево = б;
             break;
          }
       }
 
-      class_1799 топор = who.method_6047();
+      ItemStack топор = who.getMainHandItem();
       if (Axes.ступень(топор) > 0) {
-         топор.method_7970(1, who, class_1304.field_6173);
-         if (who.method_6047().method_7960() && Axes.лучший(who).method_7960()) {
+         топор.hurtAndBreak(1, who, EquipmentSlot.MAINHAND);
+         if (who.getMainHandItem().isEmpty() && Axes.лучший(who).isEmpty()) {
             р.сколько = Math.min(р.сколько, 16);
             р.бросил = "топор";
             McFriend.LOGGER.info("Боря: дрова — топор сломался, запасного нет ({}/{})", р.нарублено, р.сколько);
@@ -1894,12 +1894,12 @@ public final class Wood implements Task {
       }
    }
 
-   private void деревоКончилось(BoryaEntity who, class_3218 мир, Request р) {
+   private void деревоКончилось(BoryaEntity who, ServerLevel мир, Request р) {
       McFriend.LOGGER
          .info(
             "Боря: дрова — дерево у {} всё ({}/{}), осталось брёвен {}{}",
             new Object[]{
-               this.дерево.низ().method_23854(),
+               this.дерево.низ().toShortString(),
                р.нарублено,
                р.сколько,
                this.дерево.осталось(мир),
@@ -1909,16 +1909,16 @@ public final class Wood implements Task {
                      + this.дерево
                         .брёвна()
                         .stream()
-                        .filter(б -> мир.method_8320(б).method_27852(this.дерево.порода()))
+                        .filter(б -> мир.getBlockState(б).is(this.дерево.порода()))
                         .limit(4L)
-                        .map(class_2382::method_23854)
+                        .map(Vec3i::toShortString)
                         .toList()
                      + ", стою "
-                     + who.method_24515().method_23854()
+                     + who.blockPosition().toShortString()
             }
          );
       who.роща().срубил(мир, this.дерево);
-      р.нельзя.add(this.дерево.низ().method_10063());
+      р.нельзя.add(this.дерево.низ().asLong());
       LongListIterator var4 = р.брёвнаДерева.iterator();
 
       while (var4.hasNext()) {
@@ -1943,8 +1943,8 @@ public final class Wood implements Task {
       return !р.бросил.isEmpty() && !"топор".equals(р.бросил);
    }
 
-   private static boolean помочь(BoryaEntity who, class_3218 мир) {
-      if (who.field_6012 % 20 != 0) {
+   private static boolean помочь(BoryaEntity who, ServerLevel мир) {
+      if (who.tickCount % 20 != 0) {
          return false;
       }
 
@@ -1954,14 +1954,14 @@ public final class Wood implements Task {
          && !Tiredness.устал(who)
          && !дождь(мир, who)
          && !who.ordered()) {
-         for (class_3222 ты : мир.method_18456()) {
-            Chops.Рубка р = Chops.последняя(ты.method_5667());
+         for (ServerPlayer ты : мир.players()) {
+            Chops.Рубка р = Chops.последняя(ты.getUUID());
             if (р != null
-               && мир.method_8510() - р.когда() <= 100L
+               && мир.getGameTime() - р.когда() <= 100L
                && р.топор() <= 2
-               && !(who.method_5707(class_243.method_24953(р.где())) > 576.0)
-               && Chops.серия(ты.method_5667()) != who.помощьНеНадо()) {
-               Request помощь = new Request(ты.method_5667(), р.где());
+               && !(who.distanceToSqr(Vec3.atCenterOf(р.где())) > 576.0)
+               && Chops.серия(ты.getUUID()) != who.помощьНеНадо()) {
+               Request помощь = new Request(ты.getUUID(), р.где());
                помощь.помощь = true;
                помощь.сколько = 100000;
                помощь.заМной = who.switched("ходить за мной");
@@ -1982,12 +1982,12 @@ public final class Wood implements Task {
    }
 
    public static boolean помочьПоКнопке(BoryaEntity who) {
-      return who.method_37908() instanceof class_3218 мир && who.дрова() == null && !who.шахта().заперта() && помочь(who, мир);
+      return who.level() instanceof ServerLevel мир && who.дрова() == null && !who.шахта().заперта() && помочь(who, мир);
    }
 
-   private void сказатьПроДерево(BoryaEntity who, class_3218 мир, Request р, Trees.Дерево д) {
-      class_3222 ты = игрок(мир, р);
-      boolean далеко = ты != null && Math.hypot(ты.method_23317() - д.низ().method_10263(), ты.method_23321() - д.низ().method_10260()) > 20.0;
+   private void сказатьПроДерево(BoryaEntity who, ServerLevel мир, Request р, Trees.Дерево д) {
+      ServerPlayer ты = игрок(мир, р);
+      boolean далеко = ты != null && Math.hypot(ты.getX() - д.низ().getX(), ты.getZ() - д.низ().getZ()) > 20.0;
       if (далеко && !р.далекоСказал) {
          р.далекоСказал = true;
          р.взялсяРядом = true;
@@ -2001,9 +2001,9 @@ public final class Wood implements Task {
       }
    }
 
-   private boolean твоёСтоит(class_3218 мир) {
-      for (class_2338 б : this.твоёБрёвна) {
-         if (Trees.бревно(мир.method_8320(б))) {
+   private boolean твоёСтоит(ServerLevel мир) {
+      for (BlockPos б : this.твоёБрёвна) {
+         if (Trees.бревно(мир.getBlockState(б))) {
             return true;
          }
       }
@@ -2011,8 +2011,8 @@ public final class Wood implements Task {
       return false;
    }
 
-   private void ждать(BoryaEntity who, class_3218 мир, Request р) {
-      class_3222 ты = игрок(мир, р);
+   private void ждать(BoryaEntity who, ServerLevel мир, Request р) {
+      ServerPlayer ты = игрок(мир, р);
       if (ты != null && !this.сессияКончилась(who, мир, р) && this.твоёСтоит(мир)) {
          if (!this.подождуСказал) {
             this.подождуСказал = true;
@@ -2028,11 +2028,11 @@ public final class Wood implements Task {
          }
 
          this.смотретьНа(who, ты);
-         if (мир.method_8510() >= this.ждуИскатьВ) {
-            this.ждуИскатьВ = мир.method_8510() + 40L;
+         if (мир.getGameTime() >= this.ждуИскатьВ) {
+            this.ждуИскатьВ = мир.getGameTime() + 40L;
             р.шаг = Request.Шаг.ИСКАТЬ;
          } else {
-            if (this.подойти(who, ты.method_24515(), 3.0) && this.trip >= 0 && who.trip() == this.trip) {
+            if (this.подойти(who, ты.blockPosition(), 3.0) && this.trip >= 0 && who.trip() == this.trip) {
                who.stop();
                this.trip = -1;
             }
@@ -2042,147 +2042,147 @@ public final class Wood implements Task {
       }
    }
 
-   private boolean сессияКончилась(BoryaEntity who, class_3218 мир, Request р) {
+   private boolean сессияКончилась(BoryaEntity who, ServerLevel мир, Request р) {
       Chops.Рубка ты = Chops.последняя(р.чей);
-      class_3222 игрок = игрок(мир, р);
-      return ты == null || игрок == null || мир.method_8510() - ты.когда() > 600L || игрок.method_5707(class_243.method_24953(ты.где())) > 1024.0;
+      ServerPlayer игрок = игрок(мир, р);
+      return ты == null || игрок == null || мир.getGameTime() - ты.когда() > 600L || игрок.distanceToSqr(Vec3.atCenterOf(ты.где())) > 1024.0;
    }
 
-   private static boolean ушёлОтРубки(class_3218 мир, Request р) {
+   private static boolean ушёлОтРубки(ServerLevel мир, Request р) {
       Chops.Рубка рубка = Chops.последняя(р.чей);
-      class_3222 игрок = игрок(мир, р);
-      return рубка != null && игрок != null && игрок.method_5707(class_243.method_24953(рубка.где())) > 1024.0;
+      ServerPlayer игрок = игрок(мир, р);
+      return рубка != null && игрок != null && игрок.distanceToSqr(Vec3.atCenterOf(рубка.где())) > 1024.0;
    }
 
-   private void твоёСейчас(class_3218 мир, Request р, class_2338 гдеРубишь) {
+   private void твоёСейчас(ServerLevel мир, Request р, BlockPos гдеРубишь) {
       this.твоёБрёвна.clear();
 
-      for (class_2338 p : class_2338.method_10097(гдеРубишь.method_10069(-2, -2, -2), гдеРубишь.method_10069(2, 14, 2))) {
-         if (Trees.бревно(мир.method_8320(p)) && !this.твоёБрёвна.contains(p)) {
-            Trees.Дерево твоё = Trees.разглядеть(мир, p.method_10062(), null, true);
+      for (BlockPos p : BlockPos.betweenClosed(гдеРубишь.offset(-2, -2, -2), гдеРубишь.offset(2, 14, 2))) {
+         if (Trees.бревно(мир.getBlockState(p)) && !this.твоёБрёвна.contains(p)) {
+            Trees.Дерево твоё = Trees.разглядеть(мир, p.immutable(), null, true);
             if (твоё == null) {
-               р.нельзя.add(p.method_10063());
+               р.нельзя.add(p.asLong());
             } else {
                this.твоёБрёвна.addAll(твоё.брёвна());
-               р.нельзя.add(твоё.низ().method_10063());
+               р.нельзя.add(твоё.низ().asLong());
 
-               for (class_2338 б : твоё.брёвна()) {
-                  р.нельзя.add(б.method_10063());
+               for (BlockPos б : твоё.брёвна()) {
+                  р.нельзя.add(б.asLong());
                }
             }
          }
       }
    }
 
-   private boolean начатьПрыжок(BoryaEntity who, class_3218 мир, Request р) {
-      if (!who.method_24828() && this.неНаЗемле++ < 20) {
+   private boolean начатьПрыжок(BoryaEntity who, ServerLevel мир, Request р) {
+      if (!who.onGround() && this.неНаЗемле++ < 20) {
          return true;
       }
 
       this.неНаЗемле = 0;
-      class_2338 ноги = who.method_24515();
-      int рост = (int)Math.ceil(who.method_17682());
+      BlockPos ноги = who.blockPosition();
+      int рост = (int)Math.ceil(who.getBbHeight());
 
       for (int i = 1; i <= рост; i++) {
-         class_2338 над = ноги.method_10086(i);
-         class_2680 s = мир.method_8320(над);
-         if (s.method_26204() instanceof class_2397) {
+         BlockPos над = ноги.above(i);
+         BlockState s = мир.getBlockState(над);
+         if (s.getBlock() instanceof LeavesBlock) {
             this.удар(who, мир, над, s);
             return true;
          }
 
-         if (!s.method_26220(мир, над).method_1110()) {
+         if (!s.getCollisionShape(мир, над).isEmpty()) {
             return false;
          }
       }
 
-      if (чемСтавить(who, !р.столбКТебе).method_7960()) {
+      if (чемСтавить(who, !р.столбКТебе).isEmpty()) {
          McFriend.LOGGER.info("Боря: дрова — столб ставить нечем");
          return false;
       } else {
          who.stop();
-         class_243 середина = new class_243(ноги.method_10263() + 0.5, who.method_23318(), ноги.method_10260() + 0.5);
-         if (who.method_19538().method_1022(середина) > 0.05) {
+         Vec3 середина = new Vec3(ноги.getX() + 0.5, who.getY(), ноги.getZ() + 0.5);
+         if (who.position().distanceTo(середина) > 0.05) {
             this.шагнуть(who, мир, середина, false);
             return true;
          } else {
-            who.method_5808(середина.field_1352, середина.field_1351, середина.field_1350, who.method_36454(), who.method_36455());
-            who.method_5993().method_6233();
-            this.прыгнулС = ноги.method_10062();
-            this.прыгнулВ = мир.method_8510();
+            who.snapTo(середина.x, середина.y, середина.z, who.getYRot(), who.getXRot());
+            who.getJumpControl().jump();
+            this.прыгнулС = ноги.immutable();
+            this.прыгнулВ = мир.getGameTime();
             return true;
          }
       }
    }
 
-   private void прыжок(BoryaEntity who, class_3218 мир, Request р) {
-      class_2338 клетка = this.прыгнулС;
-      class_243 v = who.method_18798();
-      who.method_18800(0.0, v.field_1351, 0.0);
-      who.method_5808(клетка.method_10263() + 0.5, who.method_23318(), клетка.method_10260() + 0.5, who.method_36454(), who.method_36455());
-      boolean выше = who.method_23318() >= клетка.method_10264() + 1.0;
-      boolean долго = мир.method_8510() - this.прыгнулВ > 12L;
+   private void прыжок(BoryaEntity who, ServerLevel мир, Request р) {
+      BlockPos клетка = this.прыгнулС;
+      Vec3 v = who.getDeltaMovement();
+      who.setDeltaMovement(0.0, v.y, 0.0);
+      who.snapTo(клетка.getX() + 0.5, who.getY(), клетка.getZ() + 0.5, who.getYRot(), who.getXRot());
+      boolean выше = who.getY() >= клетка.getY() + 1.0;
+      boolean долго = мир.getGameTime() - this.прыгнулВ > 12L;
       if (выше || долго) {
-         class_2680 вНогах = мир.method_8320(клетка);
-         if (!вНогах.method_26215() && вНогах.method_45474()) {
-            мир.method_8651(клетка, false, who);
+         BlockState вНогах = мир.getBlockState(клетка);
+         if (!вНогах.isAir() && вНогах.canBeReplaced()) {
+            мир.destroyBlock(клетка, false, who);
          }
 
-         if (мир.method_8320(клетка).method_26215() && this.поставить(who, мир, клетка, р.столб)) {
+         if (мир.getBlockState(клетка).isAir() && this.поставить(who, мир, клетка, р.столб)) {
             McFriend.LOGGER
                .info(
                   "Боря: дрова — столб: блок {} в {} ({}, тиков {})",
-                  new Object[]{р.столб.size(), клетка.method_23854(), выше ? "в прыжке" : "подставил", мир.method_8510() - this.прыгнулВ}
+                  new Object[]{р.столб.size(), клетка.toShortString(), выше ? "в прыжке" : "подставил", мир.getGameTime() - this.прыгнулВ}
                );
             if (!выше) {
-               who.method_5808(клетка.method_10263() + 0.5, клетка.method_10264() + 1.0, клетка.method_10260() + 0.5, who.method_36454(), who.method_36455());
+               who.snapTo(клетка.getX() + 0.5, клетка.getY() + 1.0, клетка.getZ() + 0.5, who.getYRot(), who.getXRot());
             }
 
             this.прыгнулС = null;
-            this.паузаДо = мир.method_8510() + 4L;
+            this.паузаДо = мир.getGameTime() + 4L;
          } else {
             McFriend.LOGGER
                .info(
                   "Боря: дрова — столб: не поставил в {} ({}), выше {}, тиков {}",
-                  new Object[]{клетка.method_23854(), мир.method_8320(клетка).method_26204(), выше, мир.method_8510() - this.прыгнулВ}
+                  new Object[]{клетка.toShortString(), мир.getBlockState(клетка).getBlock(), выше, мир.getGameTime() - this.прыгнулВ}
                );
             this.прыгнулС = null;
          }
       }
    }
 
-   static class_1799 чемСтавить(BoryaEntity who) {
+   static ItemStack чемСтавить(BoryaEntity who) {
       return чемСтавить(who, true);
    }
 
-   static class_1799 чемСтавить(BoryaEntity who, boolean брёвна) {
-      class_1263 мешок = who.bag();
+   static ItemStack чемСтавить(BoryaEntity who, boolean брёвна) {
+      Container мешок = who.bag();
       if (брёвна) {
-         for (int i = 0; i < мешок.method_5439(); i++) {
-            if (мешок.method_5438(i).method_31573(class_3489.field_15539)) {
-               return мешок.method_5438(i);
+         for (int i = 0; i < мешок.getContainerSize(); i++) {
+            if (мешок.getItem(i).is(ItemTags.LOGS)) {
+               return мешок.getItem(i);
             }
          }
       }
 
-      for (int i = 0; i < мешок.method_5439(); i++) {
-         class_1799 s = мешок.method_5438(i);
-         if (Moves.canLayWith(s) && (брёвна || !s.method_31573(class_3489.field_15539))) {
+      for (int i = 0; i < мешок.getContainerSize(); i++) {
+         ItemStack s = мешок.getItem(i);
+         if (Moves.canLayWith(s) && (брёвна || !s.is(ItemTags.LOGS))) {
             return s;
          }
       }
 
-      return class_1799.field_8037;
+      return ItemStack.EMPTY;
    }
 
    static int сколькоНеБрёвен(BoryaEntity who) {
-      class_1263 мешок = who.bag();
+      Container мешок = who.bag();
       int n = 0;
 
-      for (int i = 0; i < мешок.method_5439(); i++) {
-         class_1799 s = мешок.method_5438(i);
-         if (Moves.canLayWith(s) && !s.method_31573(class_3489.field_15539)) {
-            n += s.method_7947();
+      for (int i = 0; i < мешок.getContainerSize(); i++) {
+         ItemStack s = мешок.getItem(i);
+         if (Moves.canLayWith(s) && !s.is(ItemTags.LOGS)) {
+            n += s.getCount();
          }
       }
 
@@ -2194,30 +2194,30 @@ public final class Wood implements Task {
    }
 
    private boolean наСвоём(BoryaEntity who, Request р) {
-      class_2338 под = who.method_24515().method_10074();
+      BlockPos под = who.blockPosition().below();
       return р.столб.contains(под) || р.мост.contains(под);
    }
 
-   private void неДерево(Request р, class_2338 где) {
+   private void неДерево(Request р, BlockPos где) {
       if (this.дерево != null && this.дерево.брёвна().contains(где)) {
-         List<class_2338> без = new ArrayList<>(this.дерево.брёвна());
+         List<BlockPos> без = new ArrayList<>(this.дерево.брёвна());
          без.remove(где);
          this.дерево = new Trees.Дерево(this.дерево.низ(), this.дерево.порода(), List.copyOf(без), this.дерево.гигант(), this.дерево.твоё());
       }
 
-      р.брёвнаДерева.rem(где.method_10063());
+      р.брёвнаДерева.rem(где.asLong());
    }
 
-   private boolean поставить(BoryaEntity who, class_3218 мир, class_2338 где, List<class_2338> куда) {
-      class_1799 чем = чемСтавить(who, !this.безБрёвен());
-      if (!чем.method_7960() && чем.method_7909() instanceof class_1747 блок) {
-         class_2680 var8 = блок.method_7711().method_9564();
-         мир.method_8652(где, var8, 3);
-         мир.method_8396(null, где, var8.method_26231().method_10598(), class_3419.field_15245, 1.0F, 0.8F);
-         мир.method_43276(class_5712.field_28164, где, class_7397.method_43286(who, var8));
-         who.method_6104(class_1268.field_5808);
-         чем.method_7934(1);
-         куда.add(где.method_10062());
+   private boolean поставить(BoryaEntity who, ServerLevel мир, BlockPos где, List<BlockPos> куда) {
+      ItemStack чем = чемСтавить(who, !this.безБрёвен());
+      if (!чем.isEmpty() && чем.getItem() instanceof BlockItem блок) {
+         BlockState var8 = блок.getBlock().defaultBlockState();
+         мир.setBlock(где, var8, 3);
+         мир.playSound(null, где, var8.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 0.8F);
+         мир.gameEvent(GameEvent.BLOCK_PLACE, где, Context.of(who, var8));
+         who.swing(InteractionHand.MAIN_HAND);
+         чем.shrink(1);
+         куда.add(где.immutable());
          if (this.просьба != null) {
             this.неДерево(this.просьба, где);
          }
@@ -2228,7 +2228,7 @@ public final class Wood implements Task {
       }
    }
 
-   private void спуск(BoryaEntity who, class_3218 мир, Request р) {
+   private void спуск(BoryaEntity who, ServerLevel мир, Request р) {
       if (this.поиск != null && !this.поиск.готов()) {
          this.поиск.шаг(мир);
       }
@@ -2237,27 +2237,27 @@ public final class Wood implements Task {
          this.назадПоМосту(who, мир, р);
       } else if (р.столб.isEmpty()) {
          this.слез(who, мир, р);
-      } else if (who.method_24828()) {
-         class_2338 под = who.method_24515().method_10074();
+      } else if (who.onGround()) {
+         BlockPos под = who.blockPosition().below();
          int i = р.столб.indexOf(под);
          if (i < 0 && р.столбКТебе) {
-            class_2338 наВерх = р.столб.get(р.столб.size() - 1).method_10084();
+            BlockPos наВерх = р.столб.get(р.столб.size() - 1).above();
             if (this.кВерхуС < 0L) {
-               this.кВерхуС = мир.method_8510();
+               this.кВерхуС = мир.getGameTime();
             }
 
-            if (Math.hypot(who.method_23317() - наВерх.method_10263() - 0.5, who.method_23321() - наВерх.method_10260() - 0.5) <= 1.5
-               && Math.abs(who.method_23318() - наВерх.method_10264()) < 0.6) {
-               this.шагнуть(who, мир, new class_243(наВерх.method_10263() + 0.5, наВерх.method_10264(), наВерх.method_10260() + 0.5), true);
+            if (Math.hypot(who.getX() - наВерх.getX() - 0.5, who.getZ() - наВерх.getZ() - 0.5) <= 1.5
+               && Math.abs(who.getY() - наВерх.getY()) < 0.6) {
+               this.шагнуть(who, мир, new Vec3(наВерх.getX() + 0.5, наВерх.getY(), наВерх.getZ() + 0.5), true);
                return;
             }
 
-            if (мир.method_8510() - this.кВерхуС < 600L) {
+            if (мир.getGameTime() - this.кВерхуС < 600L) {
                this.подойти(who, наВерх, 0.45);
                return;
             }
 
-            if (мир.method_8510() - this.кВерхуС == 600L) {
+            if (мир.getGameTime() - this.кВерхуС == 600L) {
                McFriend.LOGGER.info("Боря: дрова — к верху столба не вернуться: разбираю, что достану");
             }
          } else if (i >= 0) {
@@ -2273,8 +2273,8 @@ public final class Wood implements Task {
                this.рублю = под;
             }
 
-            class_2680 s = мир.method_8320(под);
-            if (s.method_26215() || this.удар(who, мир, под, s)) {
+            BlockState s = мир.getBlockState(под);
+            if (s.isAir() || this.удар(who, мир, под, s)) {
                р.столб.remove(i);
                this.рублю = null;
             }
@@ -2282,22 +2282,22 @@ public final class Wood implements Task {
       }
    }
 
-   private void шагнуть(BoryaEntity who, class_3218 мир, class_243 куда, boolean лицом) {
+   private void шагнуть(BoryaEntity who, ServerLevel мир, Vec3 куда, boolean лицом) {
       who.stop();
       this.trip = -1;
-      class_243 от = who.method_19538();
-      double вбок = Math.hypot(куда.field_1352 - от.field_1352, куда.field_1350 - от.field_1350);
-      double даль = вбок + Math.abs(куда.field_1351 - от.field_1351);
+      Vec3 от = who.position();
+      double вбок = Math.hypot(куда.x - от.x, куда.z - от.z);
+      double даль = вбок + Math.abs(куда.y - от.y);
       this.шагОт = от;
       this.шагКуда = куда;
       this.шагТик = 0;
       this.шагТиков = Math.max(2, (int)Math.ceil(даль / 0.144));
-      this.паузаДо = мир.method_8510() + this.шагТиков + 2L;
+      this.паузаДо = мир.getGameTime() + this.шагТиков + 2L;
       if (лицом && вбок > 0.3) {
-         float угол = (float)(Math.atan2(куда.field_1350 - от.field_1350, куда.field_1352 - от.field_1352) * (180.0 / Math.PI)) - 90.0F;
-         who.method_36456(угол);
-         who.method_5636(угол);
-         who.method_5847(угол);
+         float угол = (float)(Math.atan2(куда.z - от.z, куда.x - от.x) * (180.0 / Math.PI)) - 90.0F;
+         who.setYRot(угол);
+         who.setYBodyRot(угол);
+         who.setYHeadRot(угол);
       }
    }
 
@@ -2309,12 +2309,12 @@ public final class Wood implements Task {
       this.шагТик++;
       double t = Math.min(1.0, (double)this.шагТик / this.шагТиков);
       double вбок = плавно(t);
-      double вверх = this.шагКуда.field_1351 >= this.шагОт.field_1351 ? плавно(Math.min(1.0, 2.0 * t)) : плавно(Math.max(0.0, 2.0 * t - 1.0));
-      double x = this.шагОт.field_1352 + (this.шагКуда.field_1352 - this.шагОт.field_1352) * вбок;
-      double y = this.шагОт.field_1351 + (this.шагКуда.field_1351 - this.шагОт.field_1351) * вверх;
-      double z = this.шагОт.field_1350 + (this.шагКуда.field_1350 - this.шагОт.field_1350) * вбок;
-      who.method_18799(class_243.field_1353);
-      who.method_5814(x, y, z);
+      double вверх = this.шагКуда.y >= this.шагОт.y ? плавно(Math.min(1.0, 2.0 * t)) : плавно(Math.max(0.0, 2.0 * t - 1.0));
+      double x = this.шагОт.x + (this.шагКуда.x - this.шагОт.x) * вбок;
+      double y = this.шагОт.y + (this.шагКуда.y - this.шагОт.y) * вверх;
+      double z = this.шагОт.z + (this.шагКуда.z - this.шагОт.z) * вбок;
+      who.setDeltaMovement(Vec3.ZERO);
+      who.setPos(x, y, z);
       if (t < 1.0) {
          return true;
       }
@@ -2328,26 +2328,26 @@ public final class Wood implements Task {
       return t * t * (3.0 - 2.0 * t);
    }
 
-   private boolean мостик(BoryaEntity who, class_3218 мир, Request р) {
+   private boolean мостик(BoryaEntity who, ServerLevel мир, Request р) {
       if (р.мост.size() >= 4 || this.дерево == null) {
          return false;
       }
 
-      if (!who.method_24828()) {
+      if (!who.onGround()) {
          if (this.неНаЗемле >= 20) {
-            McFriend.LOGGER.info("Боря: дрова — мостик: секунду не на земле, стою в {}", who.method_19538());
+            McFriend.LOGGER.info("Боря: дрова — мостик: секунду не на земле, стою в {}", who.position());
          }
 
          return this.неНаЗемле++ < 20;
       } else {
          this.неНаЗемле = 0;
-         class_2338 ноги = who.method_24515();
-         class_2338 цель = null;
+         BlockPos ноги = who.blockPosition();
+         BlockPos цель = null;
          double ближе = Double.MAX_VALUE;
 
-         for (class_2338 б : this.дерево.брёвна()) {
-            if (мир.method_8320(б).method_27852(this.дерево.порода()) && Math.abs(б.method_10264() - ноги.method_10264()) <= 3) {
-               double d = Math.hypot(б.method_10263() - ноги.method_10263(), б.method_10260() - ноги.method_10260());
+         for (BlockPos б : this.дерево.брёвна()) {
+            if (мир.getBlockState(б).is(this.дерево.порода()) && Math.abs(б.getY() - ноги.getY()) <= 3) {
+               double d = Math.hypot(б.getX() - ноги.getX(), б.getZ() - ноги.getZ());
                if (d < ближе) {
                   цель = б;
                   ближе = d;
@@ -2356,43 +2356,43 @@ public final class Wood implements Task {
          }
 
          if (цель != null && !(ближе < 1.5)) {
-            int dx = цель.method_10263() - ноги.method_10263();
-            int dz = цель.method_10260() - ноги.method_10260();
-            class_2350 к = Math.abs(dx) >= Math.abs(dz)
-               ? (dx > 0 ? class_2350.field_11034 : class_2350.field_11039)
-               : (dz > 0 ? class_2350.field_11035 : class_2350.field_11043);
-            class_2338 куда = ноги.method_10093(к);
-            int рост = (int)Math.ceil(who.method_17682());
+            int dx = цель.getX() - ноги.getX();
+            int dz = цель.getZ() - ноги.getZ();
+            Direction к = Math.abs(dx) >= Math.abs(dz)
+               ? (dx > 0 ? Direction.EAST : Direction.WEST)
+               : (dz > 0 ? Direction.SOUTH : Direction.NORTH);
+            BlockPos куда = ноги.relative(к);
+            int рост = (int)Math.ceil(who.getBbHeight());
 
             for (int k = 0; k < рост; k++) {
-               class_2338 c = куда.method_10086(k);
-               class_2680 s = мир.method_8320(c);
-               if (s.method_26204() instanceof class_2397) {
+               BlockPos c = куда.above(k);
+               BlockState s = мир.getBlockState(c);
+               if (s.getBlock() instanceof LeavesBlock) {
                   this.удар(who, мир, c, s);
                   return true;
                }
 
-               if (!s.method_26220(мир, c).method_1110()) {
-                  McFriend.LOGGER.info("Боря: дрова — мостик: дальше {} ({})", c.method_23854(), s.method_26204());
+               if (!s.getCollisionShape(мир, c).isEmpty()) {
+                  McFriend.LOGGER.info("Боря: дрова — мостик: дальше {} ({})", c.toShortString(), s.getBlock());
                   return false;
                }
             }
 
-            class_2338 опора = куда.method_10074();
-            class_2680 под = мир.method_8320(опора);
-            if (под.method_26204() instanceof class_2397) {
+            BlockPos опора = куда.below();
+            BlockState под = мир.getBlockState(опора);
+            if (под.getBlock() instanceof LeavesBlock) {
                this.удар(who, мир, опора, под);
                return true;
             }
 
-            if (!под.method_26215() && !под.method_45474()) {
-               if (!под.method_26206(мир, опора, class_2350.field_11036)) {
-                  McFriend.LOGGER.info("Боря: дрова — мостик: не на что встать у {} ({})", опора.method_23854(), под.method_26204());
+            if (!под.isAir() && !под.canBeReplaced()) {
+               if (!под.isFaceSturdy(мир, опора, Direction.UP)) {
+                  McFriend.LOGGER.info("Боря: дрова — мостик: не на что встать у {} ({})", опора.toShortString(), под.getBlock());
                   return false;
                }
             } else {
-               if (!под.method_26215()) {
-                  мир.method_8651(опора, false, who);
+               if (!под.isAir()) {
+                  мир.destroyBlock(опора, false, who);
                }
 
                if (!this.поставить(who, мир, опора, р.мост)) {
@@ -2400,14 +2400,14 @@ public final class Wood implements Task {
                }
             }
 
-            this.шагнуть(who, мир, new class_243(куда.method_10263() + 0.5, куда.method_10264(), куда.method_10260() + 0.5), true);
-            McFriend.LOGGER.info("Боря: дрова — мостик: блок {} к ветке у {}, шагаю {} тиков", new Object[]{р.мост.size(), цель.method_23854(), this.шагТиков});
+            this.шагнуть(who, мир, new Vec3(куда.getX() + 0.5, куда.getY(), куда.getZ() + 0.5), true);
+            McFriend.LOGGER.info("Боря: дрова — мостик: блок {} к ветке у {}, шагаю {} тиков", new Object[]{р.мост.size(), цель.toShortString(), this.шагТиков});
             return true;
          } else {
             if (цель == null && this.дерево.осталось(мир) > 0) {
-               McFriend.LOGGER.info("Боря: дрова — мостик: веток на высоте ног ±3 нет (ноги {})", ноги.method_23854());
+               McFriend.LOGGER.info("Боря: дрова — мостик: веток на высоте ног ±3 нет (ноги {})", ноги.toShortString());
             } else if (цель != null) {
-               McFriend.LOGGER.info("Боря: дрова — мостик: ветка у {} рядом, а не достать", цель.method_23854());
+               McFriend.LOGGER.info("Боря: дрова — мостик: ветка у {} рядом, а не достать", цель.toShortString());
             }
 
             return false;
@@ -2415,24 +2415,24 @@ public final class Wood implements Task {
       }
    }
 
-   private void назадПоМосту(BoryaEntity who, class_3218 мир, Request р) {
-      if (who.method_24828()) {
-         class_2338 под = who.method_24515().method_10074();
-         class_2338 последний = р.мост.get(р.мост.size() - 1);
+   private void назадПоМосту(BoryaEntity who, ServerLevel мир, Request р) {
+      if (who.onGround()) {
+         BlockPos под = who.blockPosition().below();
+         BlockPos последний = р.мост.get(р.мост.size() - 1);
          if (!р.мост.contains(под) && !р.столб.contains(под)) {
             р.столб.addAll(р.мост);
             р.мост.clear();
          } else if (под.equals(последний)) {
-            class_2338 назад = р.мост.size() >= 2 ? р.мост.get(р.мост.size() - 2) : (р.столб.isEmpty() ? null : р.столб.get(р.столб.size() - 1));
+            BlockPos назад = р.мост.size() >= 2 ? р.мост.get(р.мост.size() - 2) : (р.столб.isEmpty() ? null : р.столб.get(р.столб.size() - 1));
             if (назад == null) {
                р.столб.addAll(р.мост);
                р.мост.clear();
             } else {
-               this.шагнуть(who, мир, new class_243(назад.method_10263() + 0.5, назад.method_10264() + 1.0, назад.method_10260() + 0.5), true);
+               this.шагнуть(who, мир, new Vec3(назад.getX() + 0.5, назад.getY() + 1.0, назад.getZ() + 0.5), true);
             }
          } else {
-            class_2680 s = мир.method_8320(последний);
-            if (s.method_26215() || this.удар(who, мир, последний, s)) {
+            BlockState s = мир.getBlockState(последний);
+            if (s.isAir() || this.удар(who, мир, последний, s)) {
                р.мост.remove(р.мост.size() - 1);
                this.рублю = null;
             }
@@ -2440,8 +2440,8 @@ public final class Wood implements Task {
       }
    }
 
-   private boolean разобратьСЗемли(BoryaEntity who, class_3218 мир, Request р) {
-      р.столб.removeIf(б -> мир.method_8320(б).method_26215());
+   private boolean разобратьСЗемли(BoryaEntity who, ServerLevel мир, Request р) {
+      р.столб.removeIf(б -> мир.getBlockState(б).isAir());
       if (р.столб.isEmpty()) {
          this.остатокДо = -1L;
          this.уОстатка = null;
@@ -2449,18 +2449,18 @@ public final class Wood implements Task {
       }
 
       if (this.остатокДо < 0L) {
-         this.остатокДо = мир.method_8510() + 400L;
+         this.остатокДо = мир.getGameTime() + 400L;
          McFriend.LOGGER.info("Боря: дрова — сбили со столба, разберу остаток с земли ({} бл)", р.столб.size());
       }
 
-      class_2338 цель = this.достать(who, р.столб);
+      BlockPos цель = this.достать(who, р.столб);
       if (цель != null) {
          if (this.trip >= 0 && who.trip() == this.trip) {
             who.stop();
             this.trip = -1;
          }
 
-         class_2680 s = мир.method_8320(цель);
+         BlockState s = мир.getBlockState(цель);
          if (this.удар(who, мир, цель, s)) {
             р.столб.remove(цель);
          }
@@ -2468,12 +2468,12 @@ public final class Wood implements Task {
          return false;
       } else {
          if (this.уОстатка == null) {
-            class_2338 низ = р.столб.stream().min(Comparator.comparingInt(class_2382::method_10264)).orElseThrow();
+            BlockPos низ = р.столб.stream().min(Comparator.comparingInt(Vec3i::getY)).orElseThrow();
             this.уОстатка = рядомСНизом(мир, низ, who);
          }
 
          boolean дошёл = this.уОстатка != null && this.подойти(who, this.уОстатка, 0.6);
-         if (this.уОстатка != null && мир.method_8510() <= this.остатокДо && !дошёл) {
+         if (this.уОстатка != null && мир.getGameTime() <= this.остатокДо && !дошёл) {
             return false;
          }
 
@@ -2485,23 +2485,23 @@ public final class Wood implements Task {
       }
    }
 
-   private class_2338 достать(BoryaEntity who, List<class_2338> что) {
-      class_243 глаза = who.method_33571();
-      return что.stream().filter(б -> глаза.method_1022(class_243.method_24953(б)) <= 4.5).min(Comparator.comparingInt(class_2382::method_10264)).orElse(null);
+   private BlockPos достать(BoryaEntity who, List<BlockPos> что) {
+      Vec3 глаза = who.getEyePosition();
+      return что.stream().filter(б -> глаза.distanceTo(Vec3.atCenterOf(б)) <= 4.5).min(Comparator.comparingInt(Vec3i::getY)).orElse(null);
    }
 
-   private static class_2338 рядомСНизом(class_3218 мир, class_2338 низ, BoryaEntity who) {
-      int рост = (int)Math.ceil(who.method_17682());
-      class_2338 лучшее = null;
+   private static BlockPos рядомСНизом(ServerLevel мир, BlockPos низ, BoryaEntity who) {
+      int рост = (int)Math.ceil(who.getBbHeight());
+      BlockPos лучшее = null;
       double ближе = Double.MAX_VALUE;
 
-      for (class_2350 к : class_2353.field_11062) {
+      for (Direction к : Plane.HORIZONTAL) {
          for (int dy = -1; dy <= 1; dy++) {
-            class_2338 ноги = низ.method_10093(к).method_10086(dy);
+            BlockPos ноги = низ.relative(к).above(dy);
             if (можноСтоять(мир, ноги, рост)) {
-               double d = ноги.method_10262(who.method_24515());
+               double d = ноги.distSqr(who.blockPosition());
                if (d < ближе) {
-                  лучшее = ноги.method_10062();
+                  лучшее = ноги.immutable();
                   ближе = d;
                }
             }
@@ -2511,12 +2511,12 @@ public final class Wood implements Task {
       return лучшее;
    }
 
-   private void смотреть(BoryaEntity who, class_243 куда) {
+   private void смотреть(BoryaEntity who, Vec3 куда) {
       Gaze.глазами(who, куда);
       this.взгляд = куда;
    }
 
-   private void смотретьНа(BoryaEntity who, class_1297 кто) {
+   private void смотретьНа(BoryaEntity who, Entity кто) {
       Gaze.глазами(who, кто);
       this.взгляд = кто;
    }
@@ -2528,15 +2528,15 @@ public final class Wood implements Task {
       }
    }
 
-   private void глядетьНаПодходе(BoryaEntity who, class_3222 ты) {
-      if (ты.method_5739(who) <= 32.0 && who.method_6057(ты) && Gaze.вбокДо(who, ты.method_33571()) < 60.0) {
+   private void глядетьНаПодходе(BoryaEntity who, ServerPlayer ты) {
+      if (ты.distanceTo(who) <= 32.0 && who.hasLineOfSight(ты) && Gaze.вбокДо(who, ты.getEyePosition()) < 60.0) {
          this.смотретьНа(who, ты);
       } else {
          this.отпуститьВзгляд(who);
       }
    }
 
-   private void искатьЗаранее(BoryaEntity who, class_3218 мир, Request р) {
+   private void искатьЗаранее(BoryaEntity who, ServerLevel мир, Request р) {
       if (!р.помощь && this.дерево != null && !who.роща().гигант(this.дерево)) {
          if (this.поиск == null) {
             int осталось = this.дерево.осталось(мир);
@@ -2544,7 +2544,7 @@ public final class Wood implements Task {
                return;
             }
 
-            class_2338 где = р.далеко ? who.method_24515() : р.откуда;
+            BlockPos где = р.далеко ? who.blockPosition() : р.откуда;
             this.поиск = new Trees.Поиск(где, радиусПоиска(who, р));
          }
 
@@ -2554,7 +2554,7 @@ public final class Wood implements Task {
       }
    }
 
-   private void слез(BoryaEntity who, class_3218 мир, Request р) {
+   private void слез(BoryaEntity who, ServerLevel мир, Request р) {
       if (р.столбКТебе) {
          р.столбКТебе = false;
          this.кВерхуС = -1L;
@@ -2575,40 +2575,40 @@ public final class Wood implements Task {
       }
    }
 
-   private Request.Шаг кудаНести(BoryaEntity who, class_3218 мир, Request р) {
-      class_3222 ты = кому(who, мир, р);
+   private Request.Шаг кудаНести(BoryaEntity who, ServerLevel мир, Request р) {
+      ServerPlayer ты = кому(who, мир, р);
       HomeMemory.Дом дом = who.дом().дом();
       if (р.себе) {
-         return "дождь".equals(р.бросил) && дом != null && Math.hypot(дом.x() - who.method_23317(), дом.z() - who.method_23321()) > 100.0
+         return "дождь".equals(р.бросил) && дом != null && Math.hypot(дом.x() - who.getX(), дом.z() - who.getZ()) > 100.0
             ? Request.Шаг.ПРЯТАТЬСЯ
             : Request.Шаг.СУНДУК;
       }
 
       if ("дождь".equals(р.бросил)) {
-         if (ты != null && ты.method_5739(who) <= 16.0) {
+         if (ты != null && ты.distanceTo(who) <= 16.0) {
             return Request.Шаг.ОТДАТЬ;
-         } else if (дом != null && Math.hypot(дом.x() - who.method_23317(), дом.z() - who.method_23321()) <= 100.0) {
-            return ты != null && BoryaBed.вДоме(дом, ты.method_24515()) ? Request.Шаг.ОТДАТЬ : Request.Шаг.СУНДУК;
+         } else if (дом != null && Math.hypot(дом.x() - who.getX(), дом.z() - who.getZ()) <= 100.0) {
+            return ты != null && BoryaBed.вДоме(дом, ты.blockPosition()) ? Request.Шаг.ОТДАТЬ : Request.Шаг.СУНДУК;
          } else {
             return Request.Шаг.ПРЯТАТЬСЯ;
          }
-      } else if (ты == null || !р.помощь && !(ты.method_5739(who) <= 60.0)) {
+      } else if (ты == null || !р.помощь && !(ты.distanceTo(who) <= 60.0)) {
          return дом != null ? Request.Шаг.СУНДУК : Request.Шаг.ПРИ_ВСТРЕЧЕ;
       } else {
          return Request.Шаг.ОТДАТЬ;
       }
    }
 
-   private void отдать(BoryaEntity who, class_3218 мир, Request р) {
-      class_3222 ты = кому(who, мир, р);
-      if (р.шаг == Request.Шаг.ОТДАТЬ && who.method_5799() && !Tiredness.устал(who)) {
-         who.вплавьДо(мир.method_8510() + 40L);
+   private void отдать(BoryaEntity who, ServerLevel мир, Request р) {
+      ServerPlayer ты = кому(who, мир, р);
+      if (р.шаг == Request.Шаг.ОТДАТЬ && who.isInWater() && !Tiredness.устал(who)) {
+         who.вплавьДо(мир.getGameTime() + 40L);
       }
 
       if (this.бросилВ >= 0L) {
-         if (мир.method_8510() - this.бросилВ < 60L) {
+         if (мир.getGameTime() - this.бросилВ < 60L) {
             if (ты != null) {
-               this.смотреть(who, ты.method_33571());
+               this.смотреть(who, ты.getEyePosition());
             }
          } else {
             if (this.подбираюДо < 0L) {
@@ -2616,26 +2616,26 @@ public final class Wood implements Task {
                   .info(
                      "Боря: дрова — брошено {}: {}",
                      this.брошено.size(),
-                     this.брошено.stream().map(e -> e.method_6983() + (e.method_5805() ? " лежит у " + e.method_24515().method_23854() : " поднято")).toList()
+                     this.брошено.stream().map(e -> e.getItem() + (e.isAlive() ? " лежит у " + e.blockPosition().toShortString() : " поднято")).toList()
                   );
             }
 
-            this.брошено.removeIf(e -> !e.method_5805());
+            this.брошено.removeIf(e -> !e.isAlive());
             boolean подбирал = this.подбираюДо >= 0L;
-            if (!this.брошено.isEmpty() && (!подбирал || мир.method_8510() < this.подбираюДо)) {
+            if (!this.брошено.isEmpty() && (!подбирал || мир.getGameTime() < this.подбираюДо)) {
                if (!подбирал) {
-                  List<class_1542> лежат = new ArrayList<>(this.брошено);
-                  who.хочу("обратно", лежит -> лежат.contains(лежит), мир.method_8510() + 600L);
-                  this.подбираюДо = мир.method_8510() + 200L;
-                  this.отдатьСнова = ты != null && this.снова < 2 && лежат.stream().anyMatch(e -> влезет(ты, e.method_6983()));
-                  this.мешокПолон = ты != null && лежат.stream().noneMatch(e -> влезет(ты, e.method_6983()));
+                  List<ItemEntity> лежат = new ArrayList<>(this.брошено);
+                  who.хочу("обратно", лежит -> лежат.contains(лежит), мир.getGameTime() + 600L);
+                  this.подбираюДо = мир.getGameTime() + 200L;
+                  this.отдатьСнова = ты != null && this.снова < 2 && лежат.stream().anyMatch(e -> влезет(ты, e.getItem()));
+                  this.мешокПолон = ты != null && лежат.stream().noneMatch(e -> влезет(ты, e.getItem()));
                   if (this.вверхБросал && ты != null) {
                      this.отдатьСнова = false;
                      this.мешокПолон = false;
                      this.спускайся(who, мир, р, ты);
                   } else if (this.отдатьСнова) {
                      this.снова++;
-                     if (this.тыГдеБросил == null || ты.method_19538().method_1022(this.тыГдеБросил) < 3.0) {
+                     if (this.тыГдеБросил == null || ты.position().distanceTo(this.тыГдеБросил) < 3.0) {
                         Remark.сказать(who, Lines.ДРОВА_ОТДАМ_СНОВА, this);
                      }
 
@@ -2646,7 +2646,7 @@ public final class Wood implements Task {
                   }
                }
 
-               this.подойти(who, this.брошено.get(0).method_24515(), 0.6);
+               this.подойти(who, this.брошено.get(0).blockPosition(), 0.6);
             } else {
                boolean снова = this.отдатьСнова;
                this.брошено.clear();
@@ -2667,7 +2667,7 @@ public final class Wood implements Task {
 
                         this.мешокПолон = false;
                         р.шаг = Request.Шаг.МЕСТО;
-                        р.ждётДо = мир.method_8510() + 200L;
+                        р.ждётДо = мир.getGameTime() + 200L;
                         this.кончил = true;
                         McFriend.LOGGER.info("Боря: дрова — держу у себя, отдам, когда у тебя будет место");
                      } else {
@@ -2677,18 +2677,18 @@ public final class Wood implements Task {
                }
             }
          }
-      } else if (р.шаг != Request.Шаг.МЕСТО || ты != null && !(ты.method_5739(who) > 16.0) && влезетЧтоНесёт(who, ты)) {
-         if (р.шаг != Request.Шаг.ПРИ_ВСТРЕЧЕ || ты != null && !(ты.method_5739(who) > 60.0)) {
-            if (р.помощь && ты != null && р.шаг == Request.Шаг.ОТДАТЬ && ты.method_5739(who) > 60.0 && who.field_6012 % 20 == 0 && Teleport.поближе(who, ты)) {
+      } else if (р.шаг != Request.Шаг.МЕСТО || ты != null && !(ты.distanceTo(who) > 16.0) && влезетЧтоНесёт(who, ты)) {
+         if (р.шаг != Request.Шаг.ПРИ_ВСТРЕЧЕ || ты != null && !(ты.distanceTo(who) > 60.0)) {
+            if (р.помощь && ты != null && р.шаг == Request.Шаг.ОТДАТЬ && ты.distanceTo(who) > 60.0 && who.tickCount % 20 == 0 && Teleport.поближе(who, ты)) {
                this.trip = -1;
                this.послан = null;
                р.убежал = true;
             }
 
-            if (ты != null && (р.помощь || !(ты.method_5739(who) > 60.0) || р.шаг != Request.Шаг.ОТДАТЬ)) {
+            if (ты != null && (р.помощь || !(ты.distanceTo(who) > 60.0) || р.шаг != Request.Шаг.ОТДАТЬ)) {
                if (this.кТебеНиз == null || this.столбКТебе(who, мир, р, ты)) {
                   if (р.ждуСпускаДо >= 0L) {
-                     if (мир.method_8510() > р.ждуСпускаДо) {
+                     if (мир.getGameTime() > р.ждуСпускаДо) {
                         р.ждуСпускаДо = -1L;
                         р.шаг = who.дом().дом() != null ? Request.Шаг.СУНДУК : Request.Шаг.ПРИ_ВСТРЕЧЕ;
                         this.отпуститьВзгляд(who);
@@ -2701,18 +2701,18 @@ public final class Wood implements Task {
                      }
 
                      this.смотретьНа(who, ты);
-                     if (!this.подойтиРаз(who, мир, ты.method_24515(), 2.5)) {
+                     if (!this.подойтиРаз(who, мир, ты.blockPosition(), 2.5)) {
                         return;
                      }
 
                      р.ждуСпускаДо = -1L;
-                  } else if (!this.подойти(who, ты.method_24515(), 2.5)) {
+                  } else if (!this.подойти(who, ты.blockPosition(), 2.5)) {
                      this.глядетьНаПодходе(who, ты);
                      if (р.ждалСпуска) {
                         if (this.неПодойти(who, мир, ты)) {
                            this.рядомС = -1L;
                            р.шаг = Request.Шаг.ПРИ_ВСТРЕЧЕ;
-                           р.неРаньше = мир.method_8510() + 400L;
+                           р.неРаньше = мир.getGameTime() + 400L;
                            this.кончил = true;
                            McFriend.LOGGER.info("Боря: дрова — до тебя не дойти, ношу с собой, попробую позже");
                         }
@@ -2721,7 +2721,7 @@ public final class Wood implements Task {
                      }
 
                      if (!this.неПодойти(who, мир, ты)) {
-                        if (Math.hypot(ты.method_23317() - who.method_23317(), ты.method_23321() - who.method_23321()) > 5.0
+                        if (Math.hypot(ты.getX() - who.getX(), ты.getZ() - who.getZ()) > 5.0
                            && this.стоитНаМесте(who, мир, 40)
                            && тупик(who)) {
                            this.кТебеИлиСундук(who, мир, р, ты);
@@ -2739,8 +2739,8 @@ public final class Wood implements Task {
                      this.trip = -1;
                   }
 
-                  this.смотреть(who, ты.method_33571());
-                  long сейчас = мир.method_8510();
+                  this.смотреть(who, ты.getEyePosition());
+                  long сейчас = мир.getGameTime();
                   if (this.броситьНеПозже > 0L) {
                      if (сейчас < this.броситьНеРаньше || сейчас < this.броситьНеПозже && who.bubble().говорит()) {
                         return;
@@ -2751,14 +2751,14 @@ public final class Wood implements Task {
                      return;
                   }
 
-                  boolean вверх = ты.method_23318() - who.method_23318() > 1.0;
-                  if (вверх && this.несётДрова(who) && !Toss.можноВверх(who, ты.method_19538())) {
+                  boolean вверх = ты.getY() - who.getY() > 1.0;
+                  if (вверх && this.несётДрова(who) && !Toss.можноВверх(who, ты.position())) {
                      this.издали = false;
                      this.спускайся(who, мир, р, ты);
                   } else {
                      if (!this.сказалОтдаю) {
                         this.сказалОтдаю = true;
-                        class_2960 что = this.чтоСказать(who, р, вверх);
+                        Identifier что = this.чтоСказать(who, р, вверх);
                         this.издали = false;
                         if (что != null && Remark.сказать(who, что, this)) {
                            this.броситьНеРаньше = сейчас + 20L;
@@ -2767,7 +2767,7 @@ public final class Wood implements Task {
                         }
                      }
 
-                     List<class_1799> свои = отложитьСвои(who, р);
+                     List<ItemStack> свои = отложитьСвои(who, р);
                      int бросил = вверх ? this.бросьВверх(who, ты) : this.бросьТебе(who, ты);
                      вернутьСвои(who, свои);
                      if (вверх && бросил == 0 && this.несётДрова(who)) {
@@ -2780,8 +2780,8 @@ public final class Wood implements Task {
                               new Object[]{бросил, р.нарублено, р.сколько, р.бросил.isEmpty() ? "всё" : р.бросил}
                            );
                         if (бросил != 0) {
-                           this.бросилВ = мир.method_8510();
-                           this.тыГдеБросил = ты.method_19538();
+                           this.бросилВ = мир.getGameTime();
+                           this.тыГдеБросил = ты.position();
                         } else if (р.столбКТебе && !р.столб.isEmpty()) {
                            р.шаг = Request.Шаг.СПУСК;
                         } else {
@@ -2808,7 +2808,7 @@ public final class Wood implements Task {
       }
    }
 
-   private class_2960 чтоСказать(BoryaEntity who, Request р, boolean тыВыше) {
+   private Identifier чтоСказать(BoryaEntity who, Request р, boolean тыВыше) {
       if (р.шаг == Request.Шаг.МЕСТО) {
          return Lines.ДРОВА_МЕСТО_ЕСТЬ;
       }
@@ -2861,20 +2861,20 @@ public final class Wood implements Task {
       };
    }
 
-   private int бросьВверх(BoryaEntity who, class_3222 ты) {
-      class_1263 мешок = who.bag();
+   private int бросьВверх(BoryaEntity who, ServerPlayer ты) {
+      Container мешок = who.bag();
       int всего = 0;
 
-      for (int i = 0; i < мешок.method_5439(); i++) {
-         class_1799 s = мешок.method_5438(i);
-         if (!s.method_7960() && упавшееСДерева(s)) {
-            class_1542 e = Toss.вверх(who, s, ты.method_19538());
+      for (int i = 0; i < мешок.getContainerSize(); i++) {
+         ItemStack s = мешок.getItem(i);
+         if (!s.isEmpty() && упавшееСДерева(s)) {
+            ItemEntity e = Toss.вверх(who, s, ты.position());
             if (e == null) {
                break;
             }
 
-            мешок.method_5447(i, class_1799.field_8037);
-            всего += s.method_7947();
+            мешок.setItem(i, ItemStack.EMPTY);
+            всего += s.getCount();
             this.брошено.add(e);
          }
       }
@@ -2882,39 +2882,39 @@ public final class Wood implements Task {
       return всего;
    }
 
-   private void спускайся(BoryaEntity who, class_3218 мир, Request р, class_3222 ты) {
+   private void спускайся(BoryaEntity who, ServerLevel мир, Request р, ServerPlayer ты) {
       р.ждалСпуска = true;
-      р.ждуСпускаДо = мир.method_8510() + 1200L;
-      this.дойтиВ = мир.method_8510() + 40L;
+      р.ждуСпускаДо = мир.getGameTime() + 1200L;
+      this.дойтиВ = мир.getGameTime() + 40L;
       this.смотретьНа(who, ты);
       Remark.сказать(who, Lines.ДРОВА_СПУСКАЙСЯ, this);
       McFriend.LOGGER.info("Боря: дрова — тебе наверх не докинуть: «спускайся», жду минуту");
    }
 
-   private boolean подойтиРаз(BoryaEntity who, class_3218 мир, class_2338 куда, double близко) {
-      double dx = who.method_23317() - (куда.method_10263() + 0.5);
-      double dz = who.method_23321() - (куда.method_10260() + 0.5);
-      if (Math.hypot(dx, dz) <= близко && Math.abs(who.method_23318() - куда.method_10264()) < 2.5) {
+   private boolean подойтиРаз(BoryaEntity who, ServerLevel мир, BlockPos куда, double близко) {
+      double dx = who.getX() - (куда.getX() + 0.5);
+      double dz = who.getZ() - (куда.getZ() + 0.5);
+      if (Math.hypot(dx, dz) <= близко && Math.abs(who.getY() - куда.getY()) < 2.5) {
          return true;
       }
 
       boolean идёт = this.trip >= 0 && who.trip() == this.trip;
-      if (!идёт && мир.method_8510() >= this.дойтиВ) {
-         this.дойтиВ = мир.method_8510() + 40L;
+      if (!идёт && мир.getGameTime() >= this.дойтиВ) {
+         this.дойтиВ = мир.getGameTime() + 40L;
          this.послать(who, куда);
       }
 
       return false;
    }
 
-   private boolean неПодойти(BoryaEntity who, class_3218 мир, class_3222 ты) {
-      double даль = Math.hypot(ты.method_23317() - who.method_23317(), ты.method_23321() - who.method_23321());
-      if (!(даль > 5.0) && who.method_24828() && !who.вода().мнётся() && "НЕТ".equals(who.вода().наБерегу())) {
+   private boolean неПодойти(BoryaEntity who, ServerLevel мир, ServerPlayer ты) {
+      double даль = Math.hypot(ты.getX() - who.getX(), ты.getZ() - who.getZ());
+      if (!(даль > 5.0) && who.onGround() && !who.вода().мнётся() && "НЕТ".equals(who.вода().наБерегу())) {
          if (this.рядомС < 0L) {
-            this.рядомС = мир.method_8510();
+            this.рядомС = мир.getGameTime();
          }
 
-         long рядом = мир.method_8510() - this.рядомС;
+         long рядом = мир.getGameTime() - this.рядомС;
          boolean стоит = this.стоитНаМесте(who, мир, 20);
          if (рядом >= 20L && (стоит || рядом >= 100L)) {
             McFriend.LOGGER.info("Боря: дрова — ближе к тебе не подойти, бросаю отсюда ({} бл)", String.format("%.1f", даль));
@@ -2928,16 +2928,16 @@ public final class Wood implements Task {
       }
    }
 
-   private boolean стоитНаМесте(BoryaEntity who, class_3218 мир, int тиков) {
-      long сейчас = мир.method_8510();
+   private boolean стоитНаМесте(BoryaEntity who, ServerLevel мир, int тиков) {
+      long сейчас = мир.getGameTime();
       boolean подряд = this.стоитТик == сейчас - 1L;
       this.стоитТик = сейчас;
-      if (!who.вода().мнётся() && подряд && who.method_24828() && this.стоитГде != null && !(who.method_19538().method_1022(this.стоитГде) > 0.5)) {
+      if (!who.вода().мнётся() && подряд && who.onGround() && this.стоитГде != null && !(who.position().distanceTo(this.стоитГде) > 0.5)) {
          return сейчас - this.стоитС >= тиков;
       }
 
       this.стоитС = сейчас;
-      this.стоитГде = who.method_19538();
+      this.стоитГде = who.position();
       return false;
    }
 
@@ -2945,7 +2945,7 @@ public final class Wood implements Task {
       return true;
    }
 
-   private void кТебеИлиСундук(BoryaEntity who, class_3218 мир, Request р, class_3222 ты) {
+   private void кТебеИлиСундук(BoryaEntity who, ServerLevel мир, Request р, ServerPlayer ты) {
       this.стоитТик = -1L;
       if (р.мимоТебя) {
          McFriend.LOGGER.info("Боря: дрова — до тебя всё ещё не дойти: ношу с собой, попробую позже");
@@ -2953,24 +2953,24 @@ public final class Wood implements Task {
       } else if (р.столбКТебе) {
          this.неВышлоСтолбом(who, мир, р, "с крыши к тебе не дойти");
       } else {
-         class_2338 низ = местоДляСтолба(мир, who, ты);
-         int высота = низ == null ? 0 : ты.method_24515().method_10264() - низ.method_10264();
+         BlockPos низ = местоДляСтолба(мир, who, ты);
+         int высота = низ == null ? 0 : ты.blockPosition().getY() - низ.getY();
          int блоков = сколькоНеБрёвен(who);
          if (низ != null && блоков >= высота) {
             McFriend.LOGGER
                .info(
                   "Боря: дрова — до тебя не дойти ({} бл): ставлю столб к тебе у {}, высота {}, блоков {}",
-                  new Object[]{Math.round(ты.method_5739(who)), низ.method_23854(), высота, блоков}
+                  new Object[]{Math.round(ты.distanceTo(who)), низ.toShortString(), высота, блоков}
                );
             р.столбКТебе = true;
             this.кТебеНиз = низ;
-            this.кТебеВерх = ты.method_24515().method_10264();
+            this.кТебеВерх = ты.blockPosition().getY();
          } else {
             McFriend.LOGGER
                .info(
                   "Боря: дрова — до тебя не дойти ({} бл), столб не поставить ({}): {}",
                   new Object[]{
-                     Math.round(ты.method_5739(who)),
+                     Math.round(ты.distanceTo(who)),
                      низ == null ? "негде" : "блоков " + блоков + " из " + высота,
                      who.дом().дом() != null ? "несу в сундук" : "ношу с собой"
                   }
@@ -2981,8 +2981,8 @@ public final class Wood implements Task {
       }
    }
 
-   private boolean столбКТебе(BoryaEntity who, class_3218 мир, Request р, class_3222 ты) {
-      if (ты.method_24515().method_10264() < this.кТебеВерх) {
+   private boolean столбКТебе(BoryaEntity who, ServerLevel мир, Request р, ServerPlayer ты) {
+      if (ты.blockPosition().getY() < this.кТебеВерх) {
          McFriend.LOGGER.info("Боря: дрова — ты спустился: столб к тебе не нужен");
          this.кТебеНиз = null;
          if (р.столб.isEmpty()) {
@@ -2998,20 +2998,20 @@ public final class Wood implements Task {
             return false;
          }
 
-         class_2338 ноги = who.method_24515();
-         boolean наСтолбе = р.столб.contains(ноги.method_10074());
-         if (наСтолбе && ноги.method_10264() >= this.кТебеВерх) {
+         BlockPos ноги = who.blockPosition();
+         boolean наСтолбе = р.столб.contains(ноги.below());
+         if (наСтолбе && ноги.getY() >= this.кТебеВерх) {
             McFriend.LOGGER.info("Боря: дрова — столб к тебе: поднялся ({} бл), иду к тебе", р.столб.size());
             this.кТебеНиз = null;
             this.стоитТик = -1L;
             return true;
          }
 
-         if (наСтолбе || ноги.method_10263() == this.кТебеНиз.method_10263() && ноги.method_10260() == this.кТебеНиз.method_10260()) {
+         if (наСтолбе || ноги.getX() == this.кТебеНиз.getX() && ноги.getZ() == this.кТебеНиз.getZ()) {
             who.stop();
             this.trip = -1;
             if (!this.начатьПрыжок(who, мир, р)) {
-               this.неВышлоСтолбом(who, мир, р, чемСтавить(who, false).method_7960() ? "блоки кончились" : "выше не подняться");
+               this.неВышлоСтолбом(who, мир, р, чемСтавить(who, false).isEmpty() ? "блоки кончились" : "выше не подняться");
             }
 
             return false;
@@ -3025,7 +3025,7 @@ public final class Wood implements Task {
       }
    }
 
-   private void неВышлоСтолбом(BoryaEntity who, class_3218 мир, Request р, String почему) {
+   private void неВышлоСтолбом(BoryaEntity who, ServerLevel мир, Request р, String почему) {
       McFriend.LOGGER
          .info(
             "Боря: дрова — столб к тебе не вышел ({}): {}",
@@ -3042,7 +3042,7 @@ public final class Wood implements Task {
       }
    }
 
-   private void вСундукИлиССобой(BoryaEntity who, class_3218 мир, Request р) {
+   private void вСундукИлиССобой(BoryaEntity who, ServerLevel мир, Request р) {
       if (who.дом().дом() != null) {
          р.шаг = Request.Шаг.СУНДУК;
       } else {
@@ -3050,31 +3050,31 @@ public final class Wood implements Task {
       }
    }
 
-   private void ношуССобой(class_3218 мир, Request р) {
+   private void ношуССобой(ServerLevel мир, Request р) {
       р.шаг = Request.Шаг.ПРИ_ВСТРЕЧЕ;
-      р.неРаньше = мир.method_8510() + 400L;
+      р.неРаньше = мир.getGameTime() + 400L;
       this.кончил = true;
    }
 
-   static class_2338 местоДляСтолба(class_3218 мир, BoryaEntity who, class_3222 ты) {
-      class_2338 б = who.method_24515();
-      int верх = ты.method_24515().method_10264();
-      class_2338 лучшее = null;
+   static BlockPos местоДляСтолба(ServerLevel мир, BoryaEntity who, ServerPlayer ты) {
+      BlockPos б = who.blockPosition();
+      int верх = ты.blockPosition().getY();
+      BlockPos лучшее = null;
       double дешевле = Double.MAX_VALUE;
 
       for (int dx = -6; dx <= 6; dx++) {
          for (int dz = -6; dz <= 6; dz++) {
             for (int dy = 2; dy >= -2; dy--) {
-               class_2338 низ = б.method_10069(dx, dy, dz);
+               BlockPos низ = б.offset(dx, dy, dz);
                if (встать(мир, низ)) {
-                  int высота = верх - низ.method_10264();
-                  if (высота >= 1 && высота <= 16 && пусто(мир, низ, верх + 1) && естьКрыша(мир, низ.method_33096(верх))) {
+                  int высота = верх - низ.getY();
+                  if (высота >= 1 && высота <= 16 && пусто(мир, низ, верх + 1) && естьКрыша(мир, низ.atY(верх))) {
                      double цена = высота * 2.0
                         + Math.hypot(dx, dz)
-                        + 0.5 * Math.hypot(ты.method_23317() - низ.method_10263() - 0.5, ты.method_23321() - низ.method_10260() - 0.5);
+                        + 0.5 * Math.hypot(ты.getX() - низ.getX() - 0.5, ты.getZ() - низ.getZ() - 0.5);
                      if (цена < дешевле) {
                         дешевле = цена;
-                        лучшее = низ.method_10062();
+                        лучшее = низ.immutable();
                      }
                   }
                   break;
@@ -3086,19 +3086,19 @@ public final class Wood implements Task {
       return лучшее;
    }
 
-   private static boolean встать(class_3218 мир, class_2338 ноги) {
-      class_2338 под = ноги.method_10074();
-      return мир.method_8320(под).method_26206(мир, под, class_2350.field_11036) && проходимо(мир, ноги) && проходимо(мир, ноги.method_10084());
+   private static boolean встать(ServerLevel мир, BlockPos ноги) {
+      BlockPos под = ноги.below();
+      return мир.getBlockState(под).isFaceSturdy(мир, под, Direction.UP) && проходимо(мир, ноги) && проходимо(мир, ноги.above());
    }
 
-   private static boolean проходимо(class_3218 мир, class_2338 p) {
-      class_2680 s = мир.method_8320(p);
-      return s.method_26220(мир, p).method_1110() && s.method_26227().method_15769();
+   private static boolean проходимо(ServerLevel мир, BlockPos p) {
+      BlockState s = мир.getBlockState(p);
+      return s.getCollisionShape(мир, p).isEmpty() && s.getFluidState().isEmpty();
    }
 
-   private static boolean пусто(class_3218 мир, class_2338 низ, int доY) {
-      for (int y = низ.method_10264(); y <= доY; y++) {
-         if (!проходимо(мир, низ.method_33096(y))) {
+   private static boolean пусто(ServerLevel мир, BlockPos низ, int доY) {
+      for (int y = низ.getY(); y <= доY; y++) {
+         if (!проходимо(мир, низ.atY(y))) {
             return false;
          }
       }
@@ -3106,9 +3106,9 @@ public final class Wood implements Task {
       return true;
    }
 
-   private static boolean естьКрыша(class_3218 мир, class_2338 верх) {
-      for (class_2350 к : class_2353.field_11062) {
-         if (встать(мир, верх.method_10093(к))) {
+   private static boolean естьКрыша(ServerLevel мир, BlockPos верх) {
+      for (Direction к : Plane.HORIZONTAL) {
+         if (встать(мир, верх.relative(к))) {
             return true;
          }
       }
@@ -3120,14 +3120,14 @@ public final class Wood implements Task {
       return несётТвоего(who, who.дрова()) > 0;
    }
 
-   private static boolean влезетЧтоНесёт(BoryaEntity who, class_3222 ты) {
+   private static boolean влезетЧтоНесёт(BoryaEntity who, ServerPlayer ты) {
       if (несётТвоего(who, who.дрова()) <= 0) {
          return false;
       }
 
-      for (int i = 0; i < who.bag().method_5439(); i++) {
-         class_1799 s = who.bag().method_5438(i);
-         if (!s.method_7960() && упавшееСДерева(s) && влезет(ты, s)) {
+      for (int i = 0; i < who.bag().getContainerSize(); i++) {
+         ItemStack s = who.bag().getItem(i);
+         if (!s.isEmpty() && упавшееСДерева(s) && влезет(ты, s)) {
             return true;
          }
       }
@@ -3135,21 +3135,21 @@ public final class Wood implements Task {
       return false;
    }
 
-   private static boolean влезет(class_3222 ты, class_1799 s) {
-      return ты.method_31548().method_7376() >= 0 || ты.method_31548().method_7390(s) >= 0;
+   private static boolean влезет(ServerPlayer ты, ItemStack s) {
+      return ты.getInventory().getFreeSlot() >= 0 || ты.getInventory().getSlotWithRemainingSpace(s) >= 0;
    }
 
-   private int бросьТебе(BoryaEntity who, class_3222 ты) {
-      class_1263 мешок = who.bag();
+   private int бросьТебе(BoryaEntity who, ServerPlayer ты) {
+      Container мешок = who.bag();
       int всего = 0;
 
-      for (int i = 0; i < мешок.method_5439(); i++) {
-         class_1799 s = мешок.method_5438(i);
-         if (!s.method_7960() && упавшееСДерева(s)) {
-            class_1799 вРуку = s.method_7972();
-            мешок.method_5447(i, class_1799.field_8037);
-            всего += вРуку.method_7947();
-            class_1542 e = Toss.подНоги(who, вРуку, ты.method_19538());
+      for (int i = 0; i < мешок.getContainerSize(); i++) {
+         ItemStack s = мешок.getItem(i);
+         if (!s.isEmpty() && упавшееСДерева(s)) {
+            ItemStack вРуку = s.copy();
+            мешок.setItem(i, ItemStack.EMPTY);
+            всего += вРуку.getCount();
+            ItemEntity e = Toss.подНоги(who, вРуку, ты.position());
             if (e != null) {
                this.брошено.add(e);
             }
@@ -3169,9 +3169,9 @@ public final class Wood implements Task {
       McFriend.LOGGER.info("Боря: дрова — просьба кончилась{}", чисто ? "" : " (не всё ты поднял)");
    }
 
-   private boolean дошёлДомой(BoryaEntity who, class_3218 мир, HomeMemory.Дом дом) {
-      double отДома = Math.hypot(who.method_23317() - дом.x(), who.method_23321() - дом.z());
-      if (!(отДома <= 4.0) && !BoryaBed.вДоме(дом, who.method_24515())) {
+   private boolean дошёлДомой(BoryaEntity who, ServerLevel мир, HomeMemory.Дом дом) {
+      double отДома = Math.hypot(who.getX() - дом.x(), who.getZ() - дом.z());
+      if (!(отДома <= 4.0) && !BoryaBed.вДоме(дом, who.blockPosition())) {
          if (this.домойТрип >= 0 && who.trip() == this.домойТрип) {
             return false;
          }
@@ -3181,10 +3181,10 @@ public final class Wood implements Task {
             return true;
          }
 
-         if (мир.method_8510() >= this.домойНеРаньше) {
+         if (мир.getGameTime() >= this.домойНеРаньше) {
             this.домойПослал++;
-            this.домойНеРаньше = мир.method_8510() + 40L;
-            this.домойТрип = this.послать(who, class_2338.method_49637(дом.x(), дом.низ(), дом.z())) ? who.trip() : -1;
+            this.домойНеРаньше = мир.getGameTime() + 40L;
+            this.домойТрип = this.послать(who, BlockPos.containing(дом.x(), дом.низ(), дом.z())) ? who.trip() : -1;
          }
 
          return false;
@@ -3194,19 +3194,19 @@ public final class Wood implements Task {
       }
    }
 
-   private void вСундук(BoryaEntity who, class_3218 мир, Request р) {
+   private void вСундук(BoryaEntity who, ServerLevel мир, Request р) {
       HomeMemory.Дом дом = who.дом().дом();
       if (р.себе) {
          this.домойСебе(who, мир, р);
       } else if (дом == null) {
          р.шаг = Request.Шаг.ПРИ_ВСТРЕЧЕ;
       } else {
-         class_3222 ты = кому(who, мир, р);
-         if (!р.мимоТебя && !"дождь".equals(р.бросил) && (this.сундукКуда == null || this.сундукШаг == 0) && ты != null && ты.method_5739(who) <= 60.0) {
-            McFriend.LOGGER.info("Боря: дрова — нёс в сундук, а ты в {} бл: несу тебе", Math.round(ты.method_5739(who)));
+         ServerPlayer ты = кому(who, мир, р);
+         if (!р.мимоТебя && !"дождь".equals(р.бросил) && (this.сундукКуда == null || this.сундукШаг == 0) && ты != null && ты.distanceTo(who) <= 60.0) {
+            McFriend.LOGGER.info("Боря: дрова — нёс в сундук, а ты в {} бл: несу тебе", Math.round(ты.distanceTo(who)));
             this.сундукКуда = null;
             р.шаг = Request.Шаг.ОТДАТЬ;
-         } else if (!р.мимоТебя && ты != null && BoryaBed.вДоме(дом, ты.method_24515()) && ты.method_5739(who) <= 60.0) {
+         } else if (!р.мимоТебя && ты != null && BoryaBed.вДоме(дом, ты.blockPosition()) && ты.distanceTo(who) <= 60.0) {
             р.шаг = Request.Шаг.ОТДАТЬ;
          } else {
             if (this.сундукКуда == null) {
@@ -3246,32 +3246,32 @@ public final class Wood implements Task {
             if (this.сундукШаг == 0) {
                if (!this.подойти(who, this.сундукКуда, 1.8)) {
                   if (this.стоитНаМесте(who, мир, 80) && тупик(who)) {
-                     McFriend.LOGGER.info("Боря: дрова — до сундука у {} не дойти: ношу с собой", this.сундукКуда.method_23854());
+                     McFriend.LOGGER.info("Боря: дрова — до сундука у {} не дойти: ношу с собой", this.сундукКуда.toShortString());
                      this.сундукКуда = null;
                      this.ношуССобой(мир, р);
                   }
                } else {
                   who.stop();
-                  this.смотреть(who, class_243.method_24953(this.сундукКуда));
+                  this.смотреть(who, Vec3.atCenterOf(this.сундукКуда));
                   Box.open(мир, this.сундукКуда);
                   this.сундукШаг = 1;
-                  this.паузаДо = мир.method_8510() + 10L;
+                  this.паузаДо = мир.getGameTime() + 10L;
                }
             } else if (this.сундукШаг == 1) {
-               class_1263 ящик = Box.at(мир, this.сундукКуда);
-               List<class_1799> свои = отложитьСвои(who, р);
-               int брёвен = ящик == null ? 0 : Box.move(who.bag(), ящик, s -> s.method_31573(class_3489.field_15539), Integer.MAX_VALUE);
+               Container ящик = Box.at(мир, this.сундукКуда);
+               List<ItemStack> свои = отложитьСвои(who, р);
+               int брёвен = ящик == null ? 0 : Box.move(who.bag(), ящик, s -> s.is(ItemTags.LOGS), Integer.MAX_VALUE);
                if (ящик != null) {
                   Box.move(who.bag(), ящик, Wood::упавшееСДерева, Integer.MAX_VALUE);
                }
 
                вернутьСвои(who, свои);
-               who.method_6104(class_1268.field_5808);
+               who.swing(InteractionHand.MAIN_HAND);
                р.сундук = this.сундукКуда;
                р.вСундуке += брёвен;
                this.сундукШаг = 2;
-               this.паузаДо = мир.method_8510() + 10L;
-               McFriend.LOGGER.info("Боря: дрова — положил в сундук {} брёвен у {}", брёвен, this.сундукКуда.method_23854());
+               this.паузаДо = мир.getGameTime() + 10L;
+               McFriend.LOGGER.info("Боря: дрова — положил в сундук {} брёвен у {}", брёвен, this.сундукКуда.toShortString());
             } else {
                Box.close(мир, this.сундукКуда);
                this.сундукКуда = null;
@@ -3288,26 +3288,26 @@ public final class Wood implements Task {
       }
    }
 
-   static class_2338 сундукВДоме(class_3218 мир, HomeMemory.Дом дом, BoryaEntity who) {
-      class_2338 лучший = null;
+   static BlockPos сундукВДоме(ServerLevel мир, HomeMemory.Дом дом, BoryaEntity who) {
+      BlockPos лучший = null;
       double ближе = Double.MAX_VALUE;
       int cx = (int)Math.floor(дом.x());
       int cz = (int)Math.floor(дом.z());
       int видел = 0;
       int вне = 0;
 
-      for (class_2338 p : class_2338.method_10094(cx - 24, дом.низ() - 1, cz - 24, cx + 24, дом.верх() + 1, cz + 24)) {
-         class_2680 s = мир.method_8320(p);
-         if (s.method_26204() instanceof class_2281 && !Box.trapped(мир, p)) {
+      for (BlockPos p : BlockPos.betweenClosed(cx - 24, дом.низ() - 1, cz - 24, cx + 24, дом.верх() + 1, cz + 24)) {
+         BlockState s = мир.getBlockState(p);
+         if (s.getBlock() instanceof ChestBlock && !Box.trapped(мир, p)) {
             видел++;
             if (!BoryaBed.вДоме(дом, p)) {
                вне++;
             } else {
-               class_1263 ящик = Box.at(мир, p);
+               Container ящик = Box.at(мир, p);
                if (ящик != null && естьМесто(ящик, who.bag())) {
-                  double d = p.method_10262(who.method_24515());
+                  double d = p.distSqr(who.blockPosition());
                   if (d < ближе) {
-                     лучший = p.method_10062();
+                     лучший = p.immutable();
                      ближе = d;
                   }
                }
@@ -3326,13 +3326,13 @@ public final class Wood implements Task {
       return лучший;
    }
 
-   static boolean естьМесто(class_1263 ящик, class_1263 мешок) {
-      for (int j = 0; j < мешок.method_5439(); j++) {
-         class_1799 бревно = мешок.method_5438(j);
-         if (!бревно.method_7960() && бревно.method_31573(class_3489.field_15539)) {
-            for (int i = 0; i < ящик.method_5439(); i++) {
-               class_1799 s = ящик.method_5438(i);
-               if (s.method_7960() || class_1799.method_31577(s, бревно) && s.method_7947() < s.method_7914()) {
+   static boolean естьМесто(Container ящик, Container мешок) {
+      for (int j = 0; j < мешок.getContainerSize(); j++) {
+         ItemStack бревно = мешок.getItem(j);
+         if (!бревно.isEmpty() && бревно.is(ItemTags.LOGS)) {
+            for (int i = 0; i < ящик.getContainerSize(); i++) {
+               ItemStack s = ящик.getItem(i);
+               if (s.isEmpty() || ItemStack.isSameItemSameComponents(s, бревно) && s.getCount() < s.getMaxStackSize()) {
                   return true;
                }
             }
@@ -3342,8 +3342,8 @@ public final class Wood implements Task {
       return false;
    }
 
-   private void доложить(BoryaEntity who, class_3218 мир, Request р) {
-      class_3222 ты = кому(who, мир, р);
+   private void доложить(BoryaEntity who, ServerLevel мир, Request р) {
+      ServerPlayer ты = кому(who, мир, р);
       if (ты == null) {
          this.кончил = true;
       } else if ("отдай".equals(р.ответ)) {
@@ -3357,31 +3357,31 @@ public final class Wood implements Task {
          who.дрова(null);
          this.кончил = true;
       } else if (!"сундук".equals(р.вопрос)) {
-         if (ты.method_5739(who) > 60.0) {
+         if (ты.distanceTo(who) > 60.0) {
             this.кончил = true;
-         } else if (!this.подойти(who, ты.method_24515(), 3.5)) {
+         } else if (!this.подойти(who, ты.blockPosition(), 3.5)) {
             if (this.стоитНаМесте(who, мир, 40) && тупик(who)) {
                McFriend.LOGGER.info("Боря: дрова — сказать про сундук: до тебя не дойти, скажу позже");
-               р.неРаньше = мир.method_8510() + 400L;
+               р.неРаньше = мир.getGameTime() + 400L;
                this.кончил = true;
             }
          } else if (this.видитТебя(who, ты)) {
             who.stop();
             this.лежалоПриВопросе = брёвенВСундуке(мир, р);
             р.вопрос = "сундук";
-            р.ждётДо = мир.method_8510() + 1200L;
+            р.ждётДо = мир.getGameTime() + 1200L;
             Remark.сказать(who, Lines.ДРОВА_В_СУНДУКЕ, this);
          }
       } else if (this.заглянуть != 0) {
          this.заглянуть(who, мир, р, ты);
       } else {
-         this.смотреть(who, ты.method_33571());
-         if (мир.method_8510() % 10L == 0L && this.тыБрал(мир, р, ты)) {
+         this.смотреть(who, ты.getEyePosition());
+         if (мир.getGameTime() % 10L == 0L && this.тыБрал(мир, р, ты)) {
             McFriend.LOGGER.info("Боря: дрова — ты брал из сундука, пока я спрашивал: загляну");
             this.отпуститьВзгляд(who);
             this.заглянуть = 1;
          } else {
-            if (мир.method_8510() > р.ждётДо) {
+            if (мир.getGameTime() > р.ждётДо) {
                who.дрова(null);
                this.кончил = true;
             }
@@ -3389,25 +3389,25 @@ public final class Wood implements Task {
       }
    }
 
-   private static int брёвенВСундуке(class_3218 мир, Request р) {
-      class_1263 ящик = р.сундук == null ? null : Box.at(мир, р.сундук);
+   private static int брёвенВСундуке(ServerLevel мир, Request р) {
+      Container ящик = р.сундук == null ? null : Box.at(мир, р.сундук);
       if (ящик == null) {
          return -1;
       }
 
       int всего = 0;
 
-      for (int i = 0; i < ящик.method_5439(); i++) {
-         if (ящик.method_5438(i).method_31573(class_3489.field_15539)) {
-            всего += ящик.method_5438(i).method_7947();
+      for (int i = 0; i < ящик.getContainerSize(); i++) {
+         if (ящик.getItem(i).is(ItemTags.LOGS)) {
+            всего += ящик.getItem(i).getCount();
          }
       }
 
       return всего;
    }
 
-   private boolean тыБрал(class_3218 мир, Request р, class_3222 ты) {
-      if (р.сундук != null && this.лежалоПриВопросе >= 0 && !(ты.method_5707(class_243.method_24953(р.сундук)) > 25.0)) {
+   private boolean тыБрал(ServerLevel мир, Request р, ServerPlayer ты) {
+      if (р.сундук != null && this.лежалоПриВопросе >= 0 && !(ты.distanceToSqr(Vec3.atCenterOf(р.сундук)) > 25.0)) {
          int сейчас = брёвенВСундуке(мир, р);
          return сейчас >= 0 && сейчас < this.лежалоПриВопросе;
       } else {
@@ -3415,7 +3415,7 @@ public final class Wood implements Task {
       }
    }
 
-   private void заглянуть(BoryaEntity who, class_3218 мир, Request р, class_3222 ты) {
+   private void заглянуть(BoryaEntity who, ServerLevel мир, Request р, ServerPlayer ты) {
       switch (this.заглянуть) {
          case 1:
             if (р.сундук == null || Box.at(мир, р.сундук) == null) {
@@ -3429,9 +3429,9 @@ public final class Wood implements Task {
 
             who.stop();
             Box.open(мир, р.сундук);
-            this.смотреть(who, class_243.method_24953(р.сундук));
+            this.смотреть(who, Vec3.atCenterOf(р.сундук));
             this.заглянуть = 2;
-            this.паузаДо = мир.method_8510() + 10L;
+            this.паузаДо = мир.getGameTime() + 10L;
             break;
          case 2:
             Box.close(мир, р.сундук);
@@ -3455,16 +3455,16 @@ public final class Wood implements Task {
       }
    }
 
-   private void пустоКТебе(BoryaEntity who, class_3218 мир, class_3222 ты) {
-      long сейчас = мир.method_8510();
+   private void пустоКТебе(BoryaEntity who, ServerLevel мир, ServerPlayer ты) {
+      long сейчас = мир.getGameTime();
       if (this.пустоИдётС < 0L) {
          this.пустоИдётС = сейчас;
       }
 
-      if (ты == null || !(ты.method_5739(who) > 3.5) || сейчас - this.пустоИдётС >= 400L || this.подойти(who, ты.method_24515(), 3.5)) {
+      if (ты == null || !(ты.distanceTo(who) > 3.5) || сейчас - this.пустоИдётС >= 400L || this.подойти(who, ты.blockPosition(), 3.5)) {
          who.stop();
          if (ты != null) {
-            this.смотреть(who, ты.method_33571());
+            this.смотреть(who, ты.getEyePosition());
          }
 
          McFriend.LOGGER.info("Боря: дрова — сундук пуст, сказал тебе");
@@ -3476,7 +3476,7 @@ public final class Wood implements Task {
       }
    }
 
-   private void изСундука(BoryaEntity who, class_3218 мир, Request р) {
+   private void изСундука(BoryaEntity who, ServerLevel мир, Request р) {
       if (this.сундукШаг == 13) {
          this.пустоКТебе(who, мир, кому(who, мир, р));
          if (this.кончил) {
@@ -3494,14 +3494,14 @@ public final class Wood implements Task {
             if (this.подойти(who, р.сундук, 1.8)) {
                who.stop();
                Box.open(мир, р.сундук);
-               this.смотреть(who, class_243.method_24953(р.сундук));
+               this.смотреть(who, Vec3.atCenterOf(р.сундук));
                this.сундукШаг = 11;
-               this.паузаДо = мир.method_8510() + 10L;
+               this.паузаДо = мир.getGameTime() + 10L;
             }
          } else if (this.сундукШаг == 11) {
-            class_1263 ящик = Box.at(мир, р.сундук);
-            int взял = ящик == null ? 0 : Box.move(ящик, who.bag(), s -> s.method_31573(class_3489.field_15539), р.вСундуке);
-            who.method_6104(class_1268.field_5808);
+            Container ящик = Box.at(мир, р.сундук);
+            int взял = ящик == null ? 0 : Box.move(ящик, who.bag(), s -> s.is(ItemTags.LOGS), р.вСундуке);
+            who.swing(InteractionHand.MAIN_HAND);
             McFriend.LOGGER.info("Боря: дрова — взял из сундука {} брёвен", взял);
             if (взял == 0) {
                Box.close(мир, р.сундук);
@@ -3510,7 +3510,7 @@ public final class Wood implements Task {
                McFriend.LOGGER.info("Боря: дрова — пришёл к сундуку, а там пусто: иду сказать тебе");
             } else {
                this.сундукШаг = 12;
-               this.паузаДо = мир.method_8510() + 10L;
+               this.паузаДо = мир.getGameTime() + 10L;
             }
          } else {
             Box.close(мир, р.сундук);
@@ -3525,12 +3525,12 @@ public final class Wood implements Task {
       }
    }
 
-   private void прятаться(BoryaEntity who, class_3218 мир, Request р) {
-      class_3222 ты = кому(who, мир, р);
-      if (ты != null && ты.method_5739(who) <= 6.0) {
+   private void прятаться(BoryaEntity who, ServerLevel мир, Request р) {
+      ServerPlayer ты = кому(who, мир, р);
+      if (ты != null && ты.distanceTo(who) <= 6.0) {
          р.бросил = "укрытие";
          р.шаг = Request.Шаг.ОТДАТЬ;
-      } else if (!дождь(мир, who) && !мир.method_8419()) {
+      } else if (!дождь(мир, who) && !мир.isRaining()) {
          р.бросил = "дождь";
          р.шаг = this.кудаНести(who, мир, р) == Request.Шаг.ПРЯТАТЬСЯ ? Request.Шаг.ОТДАТЬ : this.кудаНести(who, мир, р);
          this.укрытие = null;
@@ -3548,16 +3548,16 @@ public final class Wood implements Task {
       }
    }
 
-   static class_2338 гдеСухо(class_3218 мир, BoryaEntity who) {
-      class_2338 лучший = null;
+   static BlockPos гдеСухо(ServerLevel мир, BoryaEntity who) {
+      BlockPos лучший = null;
       double ближе = Double.MAX_VALUE;
-      int рост = (int)Math.ceil(who.method_17682());
+      int рост = (int)Math.ceil(who.getBbHeight());
 
-      for (class_2338 p : class_2338.method_10097(who.method_24515().method_10069(-12, -3, -12), who.method_24515().method_10069(12, 3, 12))) {
-         if (!мир.method_8520(p.method_10086(рост)) && !мир.method_8311(p.method_10086(рост)) && можноСтоять(мир, p, рост)) {
-            double d = p.method_10262(who.method_24515());
+      for (BlockPos p : BlockPos.betweenClosed(who.blockPosition().offset(-12, -3, -12), who.blockPosition().offset(12, 3, 12))) {
+         if (!мир.isRainingAt(p.above(рост)) && !мир.canSeeSky(p.above(рост)) && можноСтоять(мир, p, рост)) {
+            double d = p.distSqr(who.blockPosition());
             if (d < ближе) {
-               лучший = p.method_10062();
+               лучший = p.immutable();
                ближе = d;
             }
          }
@@ -3566,12 +3566,12 @@ public final class Wood implements Task {
       return лучший;
    }
 
-   private boolean видитТебя(BoryaEntity who, class_1657 ты) {
+   private boolean видитТебя(BoryaEntity who, Player ты) {
       if (Sights.видитТебя(who, ты)) {
          return true;
       }
 
-      class_2338 откуда = Sights.откудаВидно(who, ты);
+      BlockPos откуда = Sights.откудаВидно(who, ты);
       if (откуда != null) {
          this.подойти(who, откуда, 1.0);
       }
@@ -3579,15 +3579,15 @@ public final class Wood implements Task {
       return false;
    }
 
-   private boolean подойти(BoryaEntity who, class_2338 куда, double близко) {
-      double dx = who.method_23317() - (куда.method_10263() + 0.5);
-      double dz = who.method_23321() - (куда.method_10260() + 0.5);
-      if (Math.hypot(dx, dz) <= близко && Math.abs(who.method_23318() - куда.method_10264()) < 2.5) {
+   private boolean подойти(BoryaEntity who, BlockPos куда, double близко) {
+      double dx = who.getX() - (куда.getX() + 0.5);
+      double dz = who.getZ() - (куда.getZ() + 0.5);
+      if (Math.hypot(dx, dz) <= близко && Math.abs(who.getY() - куда.getY()) < 2.5) {
          return true;
       }
 
       boolean идёт = this.trip >= 0 && who.trip() == this.trip;
-      boolean ушла = this.послан == null || this.послан.method_10262(куда) > 9.0;
+      boolean ушла = this.послан == null || this.послан.distSqr(куда) > 9.0;
       if (!идёт || ушла) {
          this.послать(who, куда);
       }
@@ -3595,7 +3595,7 @@ public final class Wood implements Task {
       return false;
    }
 
-   private boolean послать(BoryaEntity who, class_2338 куда) {
+   private boolean послать(BoryaEntity who, BlockPos куда) {
       who.вплавь(true);
       who.hurry(true);
       if (!who.sendTo(куда)) {
@@ -3603,15 +3603,15 @@ public final class Wood implements Task {
       }
 
       this.trip = who.trip();
-      this.послан = куда.method_10062();
+      this.послан = куда.immutable();
       return true;
    }
 
-   static class_3222 игрок(class_3218 мир, Request р) {
-      return р.чей != null && мир.method_18470(р.чей) instanceof class_3222 п && п.method_5805() ? п : null;
+   static ServerPlayer игрок(ServerLevel мир, Request р) {
+      return р.чей != null && мир.getPlayerByUUID(р.чей) instanceof ServerPlayer п && п.isAlive() ? п : null;
    }
 
-   private static class_3222 кому(BoryaEntity who, class_3218 мир, Request р) {
+   private static ServerPlayer кому(BoryaEntity who, ServerLevel мир, Request р) {
       return who.шахта().тыНедоступен() ? null : игрок(мир, р);
    }
 }

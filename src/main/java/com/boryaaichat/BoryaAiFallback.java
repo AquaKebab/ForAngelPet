@@ -4,9 +4,9 @@ import com.boryaaichat.voice.BoryaVoiceNetwork;
 import java.util.Locale;
 import java.util.concurrent.ThreadLocalRandom;
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_1937;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
+import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 
 public final class BoryaAiFallback {
    private BoryaAiFallback() {
@@ -164,7 +164,7 @@ public final class BoryaAiFallback {
    }
 
    public static void handleOfflineFallback(
-      BoryaEntity var0, class_3218 var1, class_3222 var2, String var3, BoryaActionBridge.AimSnapshot var4, BoryaAiConfig var5
+      BoryaEntity var0, ServerLevel var1, ServerPlayer var2, String var3, BoryaActionBridge.AimSnapshot var4, BoryaAiConfig var5
    ) {
       if (var0 != null && var1 != null && var2 != null && var3 != null) {
          if (var5.allowActions) {
@@ -175,22 +175,22 @@ public final class BoryaAiFallback {
                if ("look_sky".equals(var7)) {
                   BoryaVoiceNetwork.holdSkyGaze(var0, var1, 38);
                   BoryaAiFallback.LocalLine var12;
-                  if (!var1.method_27983().equals(class_1937.field_25179)) {
+                  if (!var1.dimension().equals(Level.OVERWORLD)) {
                      var12 = new BoryaAiFallback.LocalLine("Глянул наверх — тут вообще не обычный мир, дождя точно нет!", "вопрос");
-                  } else if (!var1.method_8311(var0.method_24515().method_10084())) {
+                  } else if (!var1.canSeeSky(var0.blockPosition().above())) {
                      var12 = new BoryaAiFallback.LocalLine(
-                        var1.method_8419() ? "Мы под крышей, но слышно — снаружи вроде капает!" : "Мы под крышей, неба не видно, но снаружи вроде сухо!",
+                        var1.isRaining() ? "Мы под крышей, но слышно — снаружи вроде капает!" : "Мы под крышей, неба не видно, но снаружи вроде сухо!",
                         "вопрос"
                      );
-                  } else if (var1.method_8546()) {
+                  } else if (var1.isThundering()) {
                      var12 = new BoryaAiFallback.LocalLine("Гляжу на небо — оёй, там прямо гроза и ливень!", "испуг");
-                  } else if (var1.method_8419()) {
+                  } else if (var1.isRaining()) {
                      var12 = new BoryaAiFallback.LocalLine("Смотрю на небо — ага, идёт дождь! Вся шерсть мокрая!", "ворчит");
                   } else {
                      var12 = new BoryaAiFallback.LocalLine("Дождь? Глянул на небо — не, чисто всё, никакого дождя!", "спокойно");
                   }
 
-                  BoryaActionBridge.setAddonSuppression(var0, var1.method_8510(), 20L);
+                  BoryaActionBridge.setAddonSuppression(var0, var1.getGameTime(), 20L);
                   BoryaActionBridge.speak(var0, var2, var12.text(), var12.mood());
                   return;
                }
@@ -198,14 +198,14 @@ public final class BoryaAiFallback {
                if ("look_around".equals(var7)) {
                   BoryaActionBridge.executeAction(var0, var1, var2, "emote", "look", var4);
                   BoryaAiFallback.LocalLine var11 = new BoryaAiFallback.LocalLine("Осмотрелся вокруг — вроде всё спокойно!", "вопрос");
-                  BoryaActionBridge.setAddonSuppression(var0, var1.method_8510(), 20L);
+                  BoryaActionBridge.setAddonSuppression(var0, var1.getGameTime(), 20L);
                   BoryaActionBridge.speak(var0, var2, var11.text(), var11.mood());
                   return;
                }
 
                BoryaActionBridge.executeAction(var0, var1, var2, var7, var8, var4);
                BoryaAiFallback.LocalLine var9 = pickActionReply(var7, var5);
-               BoryaActionBridge.setAddonSuppression(var0, var1.method_8510(), 20L);
+               BoryaActionBridge.setAddonSuppression(var0, var1.getGameTime(), 20L);
                BoryaActionBridge.speak(var0, var2, var9.text(), var9.mood());
                BoryaActionBridge.playMoodEmote(var0, var1, var9.mood(), var7, var3);
                return;
@@ -213,7 +213,7 @@ public final class BoryaAiFallback {
          }
 
          BoryaAiFallback.LocalLine var10 = pickConversationalReply(var0, var1, var3, var5);
-         BoryaActionBridge.setAddonSuppression(var0, var1.method_8510(), 20L);
+         BoryaActionBridge.setAddonSuppression(var0, var1.getGameTime(), 20L);
          BoryaActionBridge.speak(var0, var2, var10.text(), var10.mood());
          BoryaActionBridge.playMoodEmote(var0, var1, var10.mood(), null, var3);
       }
@@ -274,12 +274,12 @@ public final class BoryaAiFallback {
       };
    }
 
-   private static BoryaAiFallback.LocalLine pickConversationalReply(BoryaEntity var0, class_3218 var1, String var2, BoryaAiConfig var3) {
+   private static BoryaAiFallback.LocalLine pickConversationalReply(BoryaEntity var0, ServerLevel var1, String var2, BoryaAiConfig var3) {
       String var4 = var2.toLowerCase(Locale.ROOT).replace('ё', 'е').trim();
       String var5 = preset(var3);
       if (var4.contains("сколько хп") || var4.contains("здоров") || var4.contains("как самочувств")) {
-         int var11 = Math.round(var0.method_6032());
-         int var15 = Math.round(var0.method_6063());
+         int var11 = Math.round(var0.getHealth());
+         int var15 = Math.round(var0.getMaxHealth());
          return new BoryaAiFallback.LocalLine("У меня " + var11 + " из " + var15 + " сердечек, держусь бодрячком!", var11 < var15 / 2 ? "испуг" : "радость");
       }
 
@@ -312,7 +312,7 @@ public final class BoryaAiFallback {
 
       if (var4.contains("дожд") || var4.contains("гроз") || var4.contains("погод")) {
          return new BoryaAiFallback.LocalLine(
-            var1 != null && var1.method_8419() ? "Брр, терпеть не могу мокрую шерсть… пойдём под крышу?" : "Погода отличная, самое время побродить по миру!",
+            var1 != null && var1.isRaining() ? "Брр, терпеть не могу мокрую шерсть… пойдём под крышу?" : "Погода отличная, самое время побродить по миру!",
             "спокойно"
          );
       }

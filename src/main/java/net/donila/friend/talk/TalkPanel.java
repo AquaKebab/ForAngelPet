@@ -23,7 +23,7 @@ import net.donila.friend.debug.SkillsPanel;
 import net.donila.friend.debug.WeatherPanel;
 import net.donila.friend.entity.BoryaEntity;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.class_2960;
+import net.minecraft.resources.Identifier;
 
 public final class TalkPanel {
    private static final int PORT = 7670;
@@ -32,11 +32,11 @@ public final class TalkPanel {
    private static int port;
    private static final AtomicReference<String[]> СКАЗАТЬ = new AtomicReference<>();
    private static final AtomicReference<Boolean> ЗА_МНОЙ = new AtomicReference<>();
-   private static final AtomicReference<class_2960> ВНИМАНИЕ = new AtomicReference<>();
+   private static final AtomicReference<Identifier> ВНИМАНИЕ = new AtomicReference<>();
    private static final AtomicReference<String> ЗАБЫТЬ = new AtomicReference<>();
    private static final AtomicReference<String> СБРОСИТЬ = new AtomicReference<>();
-   private static volatile Map<class_2960, Integer> ВСТРЕЧИ = Map.of();
-   private static volatile Map<class_2960, Long> МОЛЧИТ = Map.of();
+   private static volatile Map<Identifier, Integer> ВСТРЕЧИ = Map.of();
+   private static volatile Map<Identifier, Long> МОЛЧИТ = Map.of();
 
    private TalkPanel() {
    }
@@ -52,7 +52,7 @@ public final class TalkPanel {
          if ("всех".equals(забыть)) {
             who.said().забыть();
          } else {
-            class_2960 вид = class_2960.method_12829(забыть);
+            Identifier вид = Identifier.tryParse(забыть);
             if (вид != null) {
                who.said().забыть(вид);
             }
@@ -61,7 +61,7 @@ public final class TalkPanel {
 
       String сбросить = СБРОСИТЬ.getAndSet(null);
       if (сбросить != null) {
-         class_2960 вид = class_2960.method_12829(сбросить);
+         Identifier вид = Identifier.tryParse(сбросить);
          if (вид != null) {
             who.met().забыть(вид);
             who.said().забыть(вид);
@@ -69,12 +69,12 @@ public final class TalkPanel {
          }
       }
 
-      if (who.field_6012 % 20 == 0) {
+      if (who.tickCount % 20 == 0) {
          ВСТРЕЧИ = who.met().снимок();
          МОЛЧИТ = молчание(who);
       }
 
-      class_2960 кого = ВНИМАНИЕ.getAndSet(null);
+      Identifier кого = ВНИМАНИЕ.getAndSet(null);
       if (кого != null) {
          who.велеть(кого);
          McFriend.LOGGER.info("Внимание: велено посмотреть на «{}»", кого);
@@ -83,7 +83,7 @@ public final class TalkPanel {
       String[] фраза = СКАЗАТЬ.getAndSet(null);
       if (фраза != null) {
          who.bubble().сказать(фраза[0], фраза[1]);
-         McFriend.LOGGER.info("Речь: Боря {} говорит «{}» голосом «{}»", new Object[]{who.method_5628(), фраза[0], фраза[1]});
+         McFriend.LOGGER.info("Речь: Боря {} говорит «{}» голосом «{}»", new Object[]{who.getId(), фраза[0], фраза[1]});
       }
    }
 
@@ -185,11 +185,11 @@ public final class TalkPanel {
       страница(exchange, "assets/mcfriend/alive.html");
    }
 
-   private static Map<class_2960, Long> молчание(BoryaEntity who) {
-      Map<class_2960, Long> снимок = new HashMap<>();
-      long сейчас = who.method_37908().method_8510();
+   private static Map<Identifier, Long> молчание(BoryaEntity who) {
+      Map<Identifier, Long> снимок = new HashMap<>();
+      long сейчас = who.level().getGameTime();
 
-      for (class_2960 вид : Lines.звери().keySet()) {
+      for (Identifier вид : Lines.звери().keySet()) {
          long тиков = who.said().ждать(вид, сейчас);
          if (тиков > 0L) {
             снимок.put(вид, (тиков + 19L) / 20L);
@@ -203,8 +203,8 @@ public final class TalkPanel {
       StringBuilder json = new StringBuilder("[");
       boolean первый = true;
 
-      for (Entry<class_2960, String> зверь : Lines.звери().entrySet()) {
-         class_2960 вид = зверь.getKey();
+      for (Entry<Identifier, String> зверь : Lines.звери().entrySet()) {
+         Identifier вид = зверь.getKey();
          if (!Lines.ПЛЮХ.equals(вид) && !Lines.ВЫЛЕЗ.equals(вид)) {
             boolean вода = Lines.ПЕРЕД_ВОДОЙ.equals(вид);
             boolean живой = !Lines.незверь(вид);
@@ -246,7 +246,7 @@ public final class TalkPanel {
 
    private static void notice(HttpExchange exchange) throws IOException {
       String вид = query(exchange).getOrDefault("вид", "").trim();
-      class_2960 кто = class_2960.method_12829(вид);
+      Identifier кто = Identifier.tryParse(вид);
       if (кто == null) {
          send(exchange, 400, "text/plain; charset=utf-8", "не тот вид".getBytes(StandardCharsets.UTF_8));
       } else {

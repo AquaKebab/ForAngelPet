@@ -4,19 +4,19 @@ import java.util.Iterator;
 import net.donila.friend.client.mixin.ModelHeads;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_1297;
-import net.minecraft.class_1309;
-import net.minecraft.class_243;
-import net.minecraft.class_310;
-import net.minecraft.class_3532;
-import net.minecraft.class_3882;
-import net.minecraft.class_4587;
-import net.minecraft.class_4592;
-import net.minecraft.class_5597;
-import net.minecraft.class_583;
-import net.minecraft.class_630;
-import net.minecraft.class_7833;
-import net.minecraft.class_922;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.client.Minecraft;
+import net.minecraft.util.Mth;
+import net.minecraft.client.model.HeadedModel;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.model.AgeableListModel;
+import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.geom.ModelPart;
+import com.mojang.math.Axis;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
@@ -26,71 +26,71 @@ public final class Heads {
    private Heads() {
    }
 
-   public static class_243 где(class_1297 кто, float доля) {
-      if (!(кто instanceof class_1309 живой && !живой.method_6109())) {
+   public static Vec3 где(Entity кто, float доля) {
+      if (!(кто instanceof LivingEntity живой && !живой.isBaby())) {
          return null;
-      } else if (!(class_310.method_1551().method_1561().method_3953(кто) instanceof class_922<?, ?> живойРисует)) {
+      } else if (!(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(кто) instanceof LivingEntityRenderer<?, ?> живойРисует)) {
          return null;
       } else {
-         class_583 модель = живойРисует.method_4038();
-         float тело = class_3532.method_17821(доля, живой.field_6220, живой.field_6283);
-         float голова = class_3532.method_17821(доля, живой.field_6259, живой.field_6241);
-         float наклон = class_3532.method_16439(доля, живой.field_6004, живой.method_36455());
-         поставить(модель, живой, доля, class_3532.method_15393(голова - тело), наклон);
-         class_4587 стек = new class_4587();
-         стек.method_22904(
-            class_3532.method_16436(доля, живой.field_6014, живой.method_23317()),
-            class_3532.method_16436(доля, живой.field_6036, живой.method_23318()),
-            class_3532.method_16436(доля, живой.field_5969, живой.method_23321())
+         EntityModel модель = живойРисует.getModel();
+         float тело = Mth.rotLerp(доля, живой.yBodyRotO, живой.yBodyRot);
+         float голова = Mth.rotLerp(доля, живой.yHeadRotO, живой.yHeadRot);
+         float наклон = Mth.lerp(доля, живой.xRotO, живой.getXRot());
+         поставить(модель, живой, доля, Mth.wrapDegrees(голова - тело), наклон);
+         PoseStack стек = new PoseStack();
+         стек.translate(
+            Mth.lerp(доля, живой.xo, живой.getX()),
+            Mth.lerp(доля, живой.yo, живой.getY()),
+            Mth.lerp(доля, живой.zo, живой.getZ())
          );
-         стек.method_22907(class_7833.field_40716.rotationDegrees(180.0F - тело));
-         стек.method_22905(-1.0F, -1.0F, 1.0F);
-         стек.method_22905(живой.method_55693(), живой.method_55693(), живой.method_55693());
-         стек.method_46416(0.0F, -1.501F, 0.0F);
+         стек.mulPose(Axis.YP.rotationDegrees(180.0F - тело));
+         стек.scale(-1.0F, -1.0F, 1.0F);
+         стек.scale(живой.getScale(), живой.getScale(), живой.getScale());
+         стек.translate(0.0F, -1.501F, 0.0F);
          Heads.Лучший лучший = new Heads.Лучший();
-         if (модель instanceof class_3882 сГоловой) {
-            обойти(сГоловой.method_2838(), стек, лучший, false);
-         } else if (модель instanceof class_5597<?> дерево) {
-            обойти(дерево.method_32008(), стек, лучший, true);
-         } else if (модель instanceof class_4592<?> список) {
-            Iterator<class_630> головы = ((ModelHeads)список).mcfriend$headParts().iterator();
+         if (модель instanceof HeadedModel сГоловой) {
+            обойти(сГоловой.getHead(), стек, лучший, false);
+         } else if (модель instanceof HierarchicalModel<?> дерево) {
+            обойти(дерево.root(), стек, лучший, true);
+         } else if (модель instanceof AgeableListModel<?> список) {
+            Iterator<ModelPart> головы = ((ModelHeads)список).mcfriend$headParts().iterator();
 
             while (головы.hasNext()) {
                обойти(головы.next(), стек, лучший, false);
             }
          }
 
-         return лучший.объём < 0.0F ? null : new class_243(лучший.середина.x(), лучший.середина.y(), лучший.середина.z());
+         return лучший.объём < 0.0F ? null : new Vec3(лучший.середина.x(), лучший.середина.y(), лучший.середина.z());
       }
    }
 
-   private static void обойти(class_630 деталь, class_4587 стек, Heads.Лучший лучший, boolean толькоГолова) {
-      деталь.method_35745(
+   private static void обойти(ModelPart деталь, PoseStack стек, Heads.Лучший лучший, boolean толькоГолова) {
+      деталь.visit(
          стек,
          (поза, путь, номер, кубик) -> {
             if (!толькоГолова || путь.contains("head")) {
-               float объём = (кубик.field_3648 - кубик.field_3645) * (кубик.field_3647 - кубик.field_3644) * (кубик.field_3646 - кубик.field_3643);
+               float объём = (кубик.maxX - кубик.minX) * (кубик.maxY - кубик.minY) * (кубик.maxZ - кубик.minZ);
                if (!(объём <= лучший.объём)) {
                   лучший.объём = объём;
                   лучший.середина
                      .set(
-                        (кубик.field_3645 + кубик.field_3648) / 32.0F,
-                        (кубик.field_3644 + кубик.field_3647) / 32.0F,
-                        (кубик.field_3643 + кубик.field_3646) / 32.0F
+                        (кубик.minX + кубик.maxX) / 32.0F,
+                        (кубик.minY + кубик.maxY) / 32.0F,
+                        (кубик.minZ + кубик.maxZ) / 32.0F
                      );
-                  поза.method_23761().transformPosition(лучший.середина);
+                  поза.pose().transformPosition(лучший.середина);
                }
             }
          }
       );
    }
 
-   private static void поставить(class_583 модель, class_1309 живой, float доля, float головаВбок, float наклон) {
-      float шаг = живой.field_42108.method_48572(доля);
-      float размах = Math.min(1.0F, живой.field_42108.method_48570(доля));
-      float возраст = живой.field_6012 + доля;
-      модель.method_2816(живой, шаг, размах, доля);
-      модель.method_2819(живой, шаг, размах, возраст, головаВбок, наклон);
+   private static void поставить(EntityModel модель, LivingEntity живой, float доля, float головаВбок, float наклон) {
+      float шаг = живой.walkAnimation.position(доля);
+      float размах = Math.min(1.0F, живой.walkAnimation.speed(доля));
+      float возраст = живой.tickCount + доля;
+      модель.prepareMobModel(живой, шаг, размах, доля);
+      модель.setupAnim(живой, шаг, размах, возраст, головаВбок, наклон);
    }
 
    @Environment(EnvType.CLIENT)

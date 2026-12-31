@@ -1,16 +1,16 @@
 package net.donila.friend.mixin;
 
 import net.donila.friend.entity.ЗлыеВокругБори;
-import net.minecraft.class_1297;
-import net.minecraft.class_1308;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-@Mixin(class_1308.class)
+@Mixin(Mob.class)
 public abstract class DespawnNearBorya {
-   @Redirect(method = "method_5982", at = @At(value = "INVOKE", target = "Lnet/minecraft/class_1297;method_5858(Lnet/minecraft/class_1297;)D"))
-   private double mcfriend$иДоБори(class_1297 игрок, class_1297 я) {
-      return ЗлыеВокругБори.ближе(игрок.method_5858(я), я.method_37908(), я.method_23317(), я.method_23318(), я.method_23321());
+   @Redirect(method = "checkDespawn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;distanceToSqr(Lnet/minecraft/world/entity/Entity;)D"))
+   private double mcfriend$иДоБори(Entity игрок, Entity я) {
+      return ЗлыеВокругБори.ближе(игрок.distanceToSqr(я), я.level(), я.getX(), я.getY(), я.getZ());
    }
 }

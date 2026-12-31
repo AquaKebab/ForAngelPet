@@ -5,11 +5,11 @@ import net.donila.friend.McFriend;
 import net.donila.friend.diary.Diary;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.perception.Weather;
-import net.minecraft.class_1301;
-import net.minecraft.class_1657;
-import net.minecraft.class_1937;
-import net.minecraft.class_2338;
-import net.minecraft.class_3218;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 
 public final class Hide implements Task {
    static final int RANK = 2;
@@ -43,33 +43,33 @@ public final class Hide implements Task {
 
    public static boolean сТобойПрячется(BoryaEntity who) {
       if (who.switched("ходить за мной") && who.погода().снаружиДождь() && who.тыОстановился()) {
-         class_1657 ты = who.method_37908()
-            .method_8604(who.method_23317(), who.method_23318(), who.method_23321(), -1.0, кто -> class_1301.field_6155.test(кто) && кто.method_5805());
+         Player ты = who.level()
+            .getNearestPlayer(who.getX(), who.getY(), who.getZ(), -1.0, кто -> EntitySelector.NO_SPECTATORS.test(кто) && кто.isAlive());
          if (ты != null && сухоУТебя(who, ты)) {
             return false;
          }
 
          if (who.погода().вУкрытии()) {
-            return ты == null || Math.hypot(who.method_23317() - ты.method_23317(), who.method_23321() - ты.method_23321()) <= 24.0;
+            return ты == null || Math.hypot(who.getX() - ты.getX(), who.getZ() - ты.getZ()) <= 24.0;
          }
 
          Shelter.Место м = who.укрытие().место();
          return м != null
             && ты != null
             && м.вид() != Shelter.Вид.ТУТ
-            && Math.hypot(м.где().method_10263() + 0.5 - ты.method_23317(), м.где().method_10260() + 0.5 - ты.method_23321()) <= 24.0;
+            && Math.hypot(м.где().getX() + 0.5 - ты.getX(), м.где().getZ() + 0.5 - ты.getZ()) <= 24.0;
       } else {
          return false;
       }
    }
 
-   static boolean сухоУТебя(BoryaEntity who, class_1657 ты) {
-      class_1937 мир = who.method_37908();
-      class_2338 тут = ты.method_24515().method_10084();
+   static boolean сухоУТебя(BoryaEntity who, Player ты) {
+      Level мир = who.level();
+      BlockPos тут = ты.blockPosition().above();
 
       for (int dx = -4; dx <= 4; dx++) {
          for (int dz = -4; dz <= 4; dz++) {
-            if (dx * dx + dz * dz <= 16 && мир.method_8520(тут.method_10069(dx, 0, dz))) {
+            if (dx * dx + dz * dz <= 16 && мир.isRainingAt(тут.offset(dx, 0, dz))) {
                return false;
             }
          }
@@ -91,9 +91,9 @@ public final class Hide implements Task {
          Shelter.Место м = who.укрытие().место();
          if (м != null && м.вид() != Shelter.Вид.ТУТ && !дошёл(who, м.где())) {
             boolean дом = м.вид() == Shelter.Вид.ДОМ || м.вид() == Shelter.Вид.ДОМ_У_ПЕЧКИ;
-            class_2338 спрятался = who.укрытие().спрятался();
-            boolean неТам = спрятался == null || Math.sqrt(спрятался.method_10262(м.где())) > 1.5;
-            return !сухо(who) || дом && (неТам || Math.sqrt(who.method_24515().method_10262(м.где())) > 4.5);
+            BlockPos спрятался = who.укрытие().спрятался();
+            boolean неТам = спрятался == null || Math.sqrt(спрятался.distSqr(м.где())) > 1.5;
+            return !сухо(who) || дом && (неТам || Math.sqrt(who.blockPosition().distSqr(м.где())) > 4.5);
          } else {
             return false;
          }
@@ -116,7 +116,7 @@ public final class Hide implements Task {
             this.неДошёл(who, "ноги не взяли цель");
          } else {
             this.trip = who.trip();
-            McFriend.LOGGER.info("Боря: иду в укрытие — {} ({})", this.место.словами(), this.место.где().method_23854());
+            McFriend.LOGGER.info("Боря: иду в укрытие — {} ({})", this.место.словами(), this.место.где().toShortString());
          }
       }
    }
@@ -124,7 +124,7 @@ public final class Hide implements Task {
    @Override
    public void tick(BoryaEntity who) {
       if (!this.кончил && this.место != null) {
-         if (!who.method_37908().method_8419()) {
+         if (!who.level().isRaining()) {
             if (this.идёт(who)) {
                who.stop();
             }
@@ -138,7 +138,7 @@ public final class Hide implements Task {
 
             this.дошёлСюда(who);
          } else if (!this.идёт(who)) {
-            double даль = Math.sqrt(who.method_24515().method_10262(this.место.где()));
+            double даль = Math.sqrt(who.blockPosition().distSqr(this.место.где()));
             if (даль <= 2.0 && this.дошагивал < 2 && who.sendTo(this.место.где())) {
                this.дошагивал++;
                this.trip = who.trip();
@@ -160,7 +160,7 @@ public final class Hide implements Task {
       this.кончил = true;
       who.укрытие().спрятался(this.место.где());
       who.оДожде().спрятался(who, this.место.вид());
-      who.diary().write(who.method_37908().method_8510(), "спрятался от дождя", this.место.вид().слово, "", 1, "укрыться", who.погода().сейчас().что().слово);
+      who.diary().write(who.level().getGameTime(), "спрятался от дождя", this.место.вид().слово, "", 1, "укрыться", who.погода().сейчас().что().слово);
       McFriend.LOGGER.info("Боря: спрятался от дождя — {}", this.место.вид().слово);
    }
 
@@ -191,12 +191,12 @@ public final class Hide implements Task {
       return this.trip >= 0 && who.trip() == this.trip;
    }
 
-   static boolean дошёл(BoryaEntity who, class_2338 где) {
-      return who.method_24515().equals(где);
+   static boolean дошёл(BoryaEntity who, BlockPos где) {
+      return who.blockPosition().equals(где);
    }
 
    static boolean сухо(BoryaEntity who) {
-      return who.method_37908() instanceof class_3218 мир && Shelter.сухо(мир, who.method_24515());
+      return who.level() instanceof ServerLevel мир && Shelter.сухо(мир, who.blockPosition());
    }
 
    static {

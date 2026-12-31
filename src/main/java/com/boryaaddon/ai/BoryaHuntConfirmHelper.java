@@ -7,20 +7,20 @@ import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentHashMap;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.wheel.Wheel;
-import net.minecraft.class_1297;
-import net.minecraft.class_1309;
-import net.minecraft.class_1429;
-import net.minecraft.class_2338;
-import net.minecraft.class_2680;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3417;
-import net.minecraft.class_3419;
-import net.minecraft.class_3481;
-import net.minecraft.class_7923;
-import net.minecraft.class_9817;
-import net.minecraft.class_2338.class_2339;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.Leashable;
+import net.minecraft.core.BlockPos.MutableBlockPos;
 
 public final class BoryaHuntConfirmHelper {
    public static final String WHEEL_YES_ID = "addon_hunt_yes";
@@ -46,10 +46,10 @@ public final class BoryaHuntConfirmHelper {
       LAST_LINE_IDX.clear();
    }
 
-   private static String pickVaried(class_3218 var0, String var1, String[] var2) {
+   private static String pickVaried(ServerLevel var0, String var1, String[] var2) {
       if (var2 != null && var2.length != 0) {
          int var3 = LAST_LINE_IDX.getOrDefault(var1, -1);
-         int var4 = var0.method_8409().method_43048(var2.length);
+         int var4 = var0.getRandom().nextInt(var2.length);
          if (var2.length > 1 && var4 == var3) {
             var4 = (var4 + 1) % var2.length;
          }
@@ -61,32 +61,32 @@ public final class BoryaHuntConfirmHelper {
       }
    }
 
-   private static boolean isFarmContext(class_3218 var0, BoryaEntity var1, class_1309 var2) {
+   private static boolean isFarmContext(ServerLevel var0, BoryaEntity var1, LivingEntity var2) {
       if (var0 != null && var2 != null) {
-         if (var2.method_16914()) {
+         if (var2.hasCustomName()) {
             return true;
-         } else if (var2 instanceof class_9817 var3 && var3.method_60953()) {
+         } else if (var2 instanceof Leashable var3 && var3.isLeashed()) {
             return true;
          } else {
-            class_2338 var10 = var2.method_24515();
+            BlockPos var10 = var2.blockPosition();
             if (var1 != null && TargetedMineLogic.isNearHome(var1, var10)) {
                return true;
             }
 
             int var4 = 0;
-            class_2339 var5 = new class_2339();
+            MutableBlockPos var5 = new MutableBlockPos();
 
             for (int var6 = -4; var6 <= 4; var6++) {
                for (int var7 = -1; var7 <= 2; var7++) {
                   for (int var8 = -4; var8 <= 4; var8++) {
-                     var5.method_10103(var10.method_10263() + var6, var10.method_10264() + var7, var10.method_10260() + var8);
-                     if (var0.method_8477(var5)) {
-                        class_2680 var9 = var0.method_8320(var5);
-                        if (var9.method_26164(class_3481.field_25147)) {
+                     var5.set(var10.getX() + var6, var10.getY() + var7, var10.getZ() + var8);
+                     if (var0.isLoaded(var5)) {
+                        BlockState var9 = var0.getBlockState(var5);
+                        if (var9.is(BlockTags.FENCE_GATES)) {
                            return true;
                         }
 
-                        if (var9.method_26164(class_3481.field_16584) || var9.method_26164(class_3481.field_15504)) {
+                        if (var9.is(BlockTags.FENCES) || var9.is(BlockTags.WALLS)) {
                            if (++var4 >= 4) {
                               return true;
                            }
@@ -96,7 +96,7 @@ public final class BoryaHuntConfirmHelper {
                }
             }
 
-            List var11 = var0.method_8390(class_1429.class, var2.method_5829().method_1014(6.0), var0x -> var0x != null && var0x.method_5805());
+            List var11 = var0.getEntitiesOfClass(Animal.class, var2.getBoundingBox().inflate(6.0), var0x -> var0x != null && var0x.isAlive());
             return var11.size() >= 4;
          }
       } else {
@@ -108,8 +108,8 @@ public final class BoryaHuntConfirmHelper {
       return "addon_hunt_yes".equals(var0) || "addon_hunt_no".equals(var0);
    }
 
-   public static boolean shouldAllowPeacefulHuntNow(class_3218 var0, class_3222 var1, class_1309 var2) {
-      if (var0 == null || var1 == null || var2 == null || var1.method_7325() || !CoreBugFixHooks.canBoryaFight()) {
+   public static boolean shouldAllowPeacefulHuntNow(ServerLevel var0, ServerPlayer var1, LivingEntity var2) {
+      if (var0 == null || var1 == null || var2 == null || var1.isSpectator() || !CoreBugFixHooks.canBoryaFight()) {
          return false;
       }
 
@@ -117,8 +117,8 @@ public final class BoryaHuntConfirmHelper {
          return false;
       }
 
-      long var3 = var0.method_8510();
-      UUID var5 = var1.method_5667();
+      long var3 = var0.getGameTime();
+      UUID var5 = var1.getUUID();
       if (var3 < APPROVED_UNTIL.getOrDefault(var5, 0L)) {
          return true;
       }
@@ -132,13 +132,13 @@ public final class BoryaHuntConfirmHelper {
          return false;
       }
 
-      BoryaHuntConfirmHelper.PendingHuntAsk var7 = PENDING_BY_BORYA.get(var6.method_5667());
+      BoryaHuntConfirmHelper.PendingHuntAsk var7 = PENDING_BY_BORYA.get(var6.getUUID());
       if (var7 != null && var3 < var7.expiresAtTick) {
          return false;
       }
 
       if (var7 != null) {
-         PENDING_BY_BORYA.remove(var6.method_5667());
+         PENDING_BY_BORYA.remove(var6.getUUID());
       }
 
       if (var3 < ASK_COOLDOWN_UNTIL.getOrDefault(var5, 0L)) {
@@ -153,19 +153,19 @@ public final class BoryaHuntConfirmHelper {
          String var10 = russianPluralForMob(var9);
          boolean var11 = isFarmContext(var0, var6, var2);
          BoryaHuntConfirmHelper.PendingHuntAsk var12 = new BoryaHuntConfirmHelper.PendingHuntAsk(
-            var6.method_5667(), var5, var2.method_5667(), var9, var10, var11, var3 + 500L
+            var6.getUUID(), var5, var2.getUUID(), var9, var10, var11, var3 + 500L
          );
-         PENDING_BY_BORYA.put(var6.method_5667(), var12);
+         PENDING_BY_BORYA.put(var6.getUUID(), var12);
          ASK_COOLDOWN_UNTIL.put(var5, var3 + 500L + 600L);
 
          try {
             if (var6.eyes() != null) {
-               var6.eyes().смотреть(var1.method_33571(), false);
+               var6.eyes().смотреть(var1.getEyePosition(), false);
             }
          } catch (Throwable var14) {
          }
 
-         var0.method_8396(null, var6.method_24515(), class_3417.field_15051, class_3419.field_15254, 0.45F, 1.12F);
+         var0.playSound(null, var6.blockPosition(), SoundEvents.CAT_AMBIENT, SoundSource.NEUTRAL, 0.45F, 1.12F);
          String[] var13 = var11
             ? new String[]{
                "О, это же животные рядом с базой — помочь с ними или не трогать? (R: Да/Нет)",
@@ -179,23 +179,23 @@ public final class BoryaHuntConfirmHelper {
                "Добываем " + var10 + " вместе или мне постоять в сторонке?",
                "Нужна помощь с охотой на " + var10 + "?"
             };
-         AddonSpeech.speakExact(var6, pickVaried(var0, var11 ? "hunt_ask_farm" : "hunt_ask_wild", var13), "вопрос", 8, null, var1.method_33571());
+         AddonSpeech.speakExact(var6, pickVaried(var0, var11 ? "hunt_ask_farm" : "hunt_ask_wild", var13), "вопрос", 8, null, var1.getEyePosition());
          return false;
       } else {
          return false;
       }
    }
 
-   public static boolean hasPendingAsk(BoryaEntity var0, class_3222 var1) {
-      if (var0 != null && var1 != null && var0.method_37908() instanceof class_3218 var2) {
-         BoryaHuntConfirmHelper.PendingHuntAsk var4 = PENDING_BY_BORYA.get(var0.method_5667());
+   public static boolean hasPendingAsk(BoryaEntity var0, ServerPlayer var1) {
+      if (var0 != null && var1 != null && var0.level() instanceof ServerLevel var2) {
+         BoryaHuntConfirmHelper.PendingHuntAsk var4 = PENDING_BY_BORYA.get(var0.getUUID());
          if (var4 == null) {
             return false;
-         } else if (var2.method_8510() >= var4.expiresAtTick) {
-            PENDING_BY_BORYA.remove(var0.method_5667());
+         } else if (var2.getGameTime() >= var4.expiresAtTick) {
+            PENDING_BY_BORYA.remove(var0.getUUID());
             return false;
          } else {
-            return var1.method_5667().equals(var4.playerUuid);
+            return var1.getUUID().equals(var4.playerUuid);
          }
       } else {
          return false;
@@ -207,7 +207,7 @@ public final class BoryaHuntConfirmHelper {
          return "животных";
       }
 
-      BoryaHuntConfirmHelper.PendingHuntAsk var1 = PENDING_BY_BORYA.get(var0.method_5667());
+      BoryaHuntConfirmHelper.PendingHuntAsk var1 = PENDING_BY_BORYA.get(var0.getUUID());
       return var1 != null ? var1.ruPluralName : "животных";
    }
 
@@ -216,12 +216,12 @@ public final class BoryaHuntConfirmHelper {
          return false;
       }
 
-      BoryaHuntConfirmHelper.PendingHuntAsk var1 = PENDING_BY_BORYA.get(var0.method_5667());
+      BoryaHuntConfirmHelper.PendingHuntAsk var1 = PENDING_BY_BORYA.get(var0.getUUID());
       return var1 != null && var1.nearFarm;
    }
 
-   public static boolean handleWheelAnswer(class_3222 var0, boolean var1) {
-      if (var0 != null && var0.method_37908() instanceof class_3218 var2) {
+   public static boolean handleWheelAnswer(ServerPlayer var0, boolean var1) {
+      if (var0 != null && var0.level() instanceof ServerLevel var2) {
          BoryaEntity var4 = findPendingBoryaForPlayer(var2, var0);
          if (var4 == null) {
             var4 = BoryaMultiplayerHelper.findOwnedBorya(var2, var0, 32.0);
@@ -233,7 +233,7 @@ public final class BoryaHuntConfirmHelper {
       }
    }
 
-   public static boolean isPendingChatReply(class_3218 var0, class_3222 var1, String var2) {
+   public static boolean isPendingChatReply(ServerLevel var0, ServerPlayer var1, String var2) {
       if (var0 == null || var1 == null || var2 == null || var2.isBlank()) {
          return false;
       } else {
@@ -241,7 +241,7 @@ public final class BoryaHuntConfirmHelper {
       }
    }
 
-   public static boolean tryHandleChatReply(class_3218 var0, class_3222 var1, String var2) {
+   public static boolean tryHandleChatReply(ServerLevel var0, ServerPlayer var1, String var2) {
       if (var0 != null && var1 != null && var2 != null) {
          BoryaEntity var3 = findPendingBoryaForPlayer(var0, var1);
          if (var3 == null) {
@@ -276,10 +276,10 @@ public final class BoryaHuntConfirmHelper {
          || var0.contains("сам разберусь");
    }
 
-   private static boolean resolveAnswer(class_3218 var0, class_3222 var1, BoryaEntity var2, boolean var3) {
-      BoryaHuntConfirmHelper.PendingHuntAsk var4 = PENDING_BY_BORYA.remove(var2.method_5667());
-      long var5 = var0.method_8510();
-      UUID var7 = var1.method_5667();
+   private static boolean resolveAnswer(ServerLevel var0, ServerPlayer var1, BoryaEntity var2, boolean var3) {
+      BoryaHuntConfirmHelper.PendingHuntAsk var4 = PENDING_BY_BORYA.remove(var2.getUUID());
+      long var5 = var0.getGameTime();
+      UUID var7 = var1.getUUID();
       boolean var8 = var4 != null && var4.nearFarm;
       if (!var3) {
          APPROVED_UNTIL.remove(var7);
@@ -288,7 +288,7 @@ public final class BoryaHuntConfirmHelper {
 
          try {
             if (var2.eyes() != null) {
-               var2.eyes().смотреть(var1.method_33571(), false);
+               var2.eyes().смотреть(var1.getEyePosition(), false);
             }
          } catch (Throwable var14) {
          }
@@ -307,7 +307,7 @@ public final class BoryaHuntConfirmHelper {
                "Окей, сам разберёшься, а я пока погляжу вокруг!",
                "Договорились, не мешаю тебе!"
             };
-         AddonSpeech.speakExact(var2, pickVaried(var0, var8 ? "hunt_no_farm" : "hunt_no_wild", var16), "спокойно", 3, null, var1.method_33571());
+         AddonSpeech.speakExact(var2, pickVaried(var0, var8 ? "hunt_no_farm" : "hunt_no_wild", var16), "спокойно", 3, null, var1.getEyePosition());
          return true;
       } else {
          DECLINED_UNTIL.remove(var7);
@@ -315,12 +315,12 @@ public final class BoryaHuntConfirmHelper {
 
          try {
             if (var2.eyes() != null) {
-               var2.eyes().смотреть(var1.method_33571(), false);
+               var2.eyes().смотреть(var1.getEyePosition(), false);
             }
          } catch (Throwable var15) {
          }
 
-         var0.method_8396(null, var2.method_24515(), class_3417.field_14589, class_3419.field_15254, 0.55F, 1.15F);
+         var0.playSound(null, var2.blockPosition(), SoundEvents.CAT_PURREOW, SoundSource.NEUTRAL, 0.55F, 1.15F);
          String var9 = var4 != null ? var4.ruPluralName : "животных";
          String[] var10 = new String[]{
             "Погнали! Помогу добыть " + var9 + "!",
@@ -329,23 +329,23 @@ public final class BoryaHuntConfirmHelper {
             "Ага, сейчас загоню " + var9 + " рядом!",
             "Принято, охотимся вместе!"
          };
-         AddonSpeech.speakExact(var2, pickVaried(var0, "hunt_yes", var10), "радость", 9, null, var1.method_33571());
-         class_1309 var11 = null;
+         AddonSpeech.speakExact(var2, pickVaried(var0, "hunt_yes", var10), "радость", 9, null, var1.getEyePosition());
+         LivingEntity var11 = null;
          if (var4 != null && var4.targetUuid != null) {
-            class_1297 var12 = var0.method_14190(var4.targetUuid);
-            if (var12 instanceof class_1309 var13 && var13.method_5805() && !var12.method_31481()) {
+            Entity var12 = var0.getEntity(var4.targetUuid);
+            if (var12 instanceof LivingEntity var13 && var13.isAlive() && !var12.isRemoved()) {
                var11 = var13;
             }
          }
 
          if (var11 == null && var4 != null && var4.targetEntityPath != null && !var4.targetEntityPath.isEmpty()) {
-            List var17 = var0.method_8390(
-               class_1429.class,
-               var1.method_5829().method_1014(18.0),
-               var1x -> var1x != null && var1x.method_5805() && !var1x.method_6109() && var4.targetEntityPath.equals(entityPath(var1x))
+            List var17 = var0.getEntitiesOfClass(
+               Animal.class,
+               var1.getBoundingBox().inflate(18.0),
+               var1x -> var1x != null && var1x.isAlive() && !var1x.isBaby() && var4.targetEntityPath.equals(entityPath(var1x))
             );
             if (!var17.isEmpty()) {
-               var11 = (class_1309)var17.get(0);
+               var11 = (LivingEntity)var17.get(0);
             }
          }
 
@@ -357,17 +357,17 @@ public final class BoryaHuntConfirmHelper {
       }
    }
 
-   private static BoryaEntity findPendingBoryaForPlayer(class_3218 var0, class_3222 var1) {
-      long var2 = var0.method_8510();
-      UUID var4 = var1.method_5667();
+   private static BoryaEntity findPendingBoryaForPlayer(ServerLevel var0, ServerPlayer var1) {
+      long var2 = var0.getGameTime();
+      UUID var4 = var1.getUUID();
 
       for (Entry var6 : PENDING_BY_BORYA.entrySet()) {
          BoryaHuntConfirmHelper.PendingHuntAsk var7 = (BoryaHuntConfirmHelper.PendingHuntAsk)var6.getValue();
          if (var2 >= var7.expiresAtTick) {
             PENDING_BY_BORYA.remove(var6.getKey());
          } else if (var4.equals(var7.playerUuid)
-            && var0.method_14190(var7.boryaUuid) instanceof BoryaEntity var9
-            && var9.method_5805()
+            && var0.getEntity(var7.boryaUuid) instanceof BoryaEntity var9
+            && var9.isAlive()
             && !var9.погиб()
             && !var9.вОбмороке()) {
             return var9;
@@ -377,15 +377,15 @@ public final class BoryaHuntConfirmHelper {
       return null;
    }
 
-   private static BoryaEntity findAvailableBoryaForPlayer(class_3218 var0, class_3222 var1, double var2) {
-      List var4 = var0.method_8390(
+   private static BoryaEntity findAvailableBoryaForPlayer(ServerLevel var0, ServerPlayer var1, double var2) {
+      List var4 = var0.getEntitiesOfClass(
          BoryaEntity.class,
-         var1.method_5829().method_1014(var2),
+         var1.getBoundingBox().inflate(var2),
          var1x -> var1x != null
-            && var1x.method_5805()
+            && var1x.isAlive()
             && !BoryaCombatHelper.isUnavailable(var1x)
-            && !var1x.method_5765()
-            && !var1x.method_6113()
+            && !var1x.isPassenger()
+            && !var1x.isSleeping()
             && !BoryaFollowHelper.isStayMode(var1x)
             && !BoryaSmartBrain.isExplicitStayMode(var1x)
             && !CoreBugFixHooks.isPhase8ExclusiveActive(var1x)
@@ -399,7 +399,7 @@ public final class BoryaHuntConfirmHelper {
       double var6 = Double.MAX_VALUE;
 
       for (BoryaEntity var9 : var4) {
-         double var10 = var9.method_5858(var1);
+         double var10 = var9.distanceToSqr(var1);
          if (var10 < var6) {
             var6 = var10;
             var5 = var9;
@@ -409,13 +409,13 @@ public final class BoryaHuntConfirmHelper {
       return var5;
    }
 
-   private static String entityPath(class_1297 var0) {
+   private static String entityPath(Entity var0) {
       if (var0 == null) {
          return "";
       }
 
-      class_2960 var1 = class_7923.field_41177.method_10221(var0.method_5864());
-      return var1 != null ? var1.method_12832() : "";
+      Identifier var1 = BuiltInRegistries.ENTITY_TYPE.getKey(var0.getType());
+      return var1 != null ? var1.getPath() : "";
    }
 
    private static String russianPluralForMob(String var0) {

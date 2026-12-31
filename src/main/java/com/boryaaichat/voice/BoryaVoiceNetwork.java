@@ -16,14 +16,14 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.EndTick;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.class_2561;
-import net.minecraft.class_2960;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_8710;
-import net.minecraft.class_9129;
-import net.minecraft.class_9139;
-import net.minecraft.class_8710.class_9154;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
 import net.minecraft.server.MinecraftServer;
 
 public final class BoryaVoiceNetwork {
@@ -34,18 +34,18 @@ public final class BoryaVoiceNetwork {
    private BoryaVoiceNetwork() {
    }
 
-   public static void holdSkyGaze(BoryaEntity var0, class_3218 var1, int var2) {
-      if (var0 != null && var1 != null && var0.method_5805() && !var0.method_6113()) {
-         long var3 = var1.method_8510() + Math.max(10, Math.min(80, var2));
-         SKY_LOOK_HOLDS.put(var0.method_5667(), new BoryaVoiceNetwork.SkyLookHold(var1, var3));
+   public static void holdSkyGaze(BoryaEntity var0, ServerLevel var1, int var2) {
+      if (var0 != null && var1 != null && var0.isAlive() && !var0.isSleeping()) {
+         long var3 = var1.getGameTime() + Math.max(10, Math.min(80, var2));
+         SKY_LOOK_HOLDS.put(var0.getUUID(), new BoryaVoiceNetwork.SkyLookHold(var1, var3));
          tiltUpAtSky(var0);
       }
    }
 
    private static void tiltUpAtSky(BoryaEntity var0) {
       try {
-         var0.method_5988().method_6230(var0.method_23317(), var0.method_23320() + 18.0, var0.method_23321(), 70.0F, 85.0F);
-         var0.method_36457(-65.0F);
+         var0.getLookControl().setLookAt(var0.getX(), var0.getEyeY() + 18.0, var0.getZ(), 70.0F, 85.0F);
+         var0.setXRot(-65.0F);
       } catch (Throwable var2) {
       }
    }
@@ -57,11 +57,11 @@ public final class BoryaVoiceNetwork {
          while (var1.hasNext()) {
             Entry var2 = (Entry)var1.next();
             BoryaVoiceNetwork.SkyLookHold var3 = (BoryaVoiceNetwork.SkyLookHold)var2.getValue();
-            if (var3 != null && var3.level() != null && var3.level().method_8510() < var3.untilTick()) {
-               if (var3.level().method_14190((UUID)var2.getKey()) instanceof BoryaEntity var5
-                  && var5.method_5805()
-                  && !var5.method_6113()
-                  && var5.method_5968() == null) {
+            if (var3 != null && var3.level() != null && var3.level().getGameTime() < var3.untilTick()) {
+               if (var3.level().getEntity((UUID)var2.getKey()) instanceof BoryaEntity var5
+                  && var5.isAlive()
+                  && !var5.isSleeping()
+                  && var5.getTarget() == null) {
                   tiltUpAtSky(var5);
                } else {
                   var1.remove();
@@ -84,19 +84,19 @@ public final class BoryaVoiceNetwork {
             BoryaTaskQueue.tickAll(var0);
          });
          ServerPlayNetworking.registerGlobalReceiver(BoryaVoiceNetwork.VoiceListenStatePayload.TYPE, (var0, var1) -> {
-            class_3222 var2 = var1.player();
+            ServerPlayer var2 = var1.player();
             if (var2 != null && var1.server() != null) {
                boolean var3 = var0.listening();
                var1.server().execute(() -> {
-                  if (!var2.method_14239() && var2.method_5805()) {
+                  if (!var2.hasDisconnected() && var2.isAlive()) {
                      BoryaAiConfig var2x = BoryaAiConfig.get();
                      if (var2x.enabled && var2x.voiceEnabled) {
-                        class_3218 var3x = var2.method_51469();
+                        ServerLevel var3x = var2.level();
                         if (var3x != null) {
                            BoryaEntity var4 = BoryaActionBridge.findBoryaForPlayer(var3x, var2, Math.max(32.0, var2x.hearRadius), true);
                            if (var4 != null && var3) {
                               try {
-                                 var4.method_5988().method_6230(var2.method_23317(), var2.method_23320(), var2.method_23321(), 50.0F, 50.0F);
+                                 var4.getLookControl().setLookAt(var2.getX(), var2.getEyeY(), var2.getZ(), 50.0F, 50.0F);
                               } catch (Throwable var6) {
                               }
 
@@ -111,39 +111,39 @@ public final class BoryaVoiceNetwork {
          ServerPlayNetworking.registerGlobalReceiver(
             BoryaVoiceNetwork.VoiceTranscriptPayload.TYPE,
             (var0, var1) -> {
-               class_3222 var2 = var1.player();
+               ServerPlayer var2 = var1.player();
                if (var2 != null && var1.server() != null) {
                   String var3 = var0.text();
                   var1.server()
                      .execute(
                         () -> {
-                           if (!var2.method_14239() && var2.method_5805()) {
+                           if (!var2.hasDisconnected() && var2.isAlive()) {
                               BoryaAiConfig var2x = BoryaAiConfig.get();
                               if (!var2x.enabled) {
-                                 var2.method_43496(class_2561.method_43470("§e[Боря ИИ] §7ИИ-чат сейчас выключен. Включить: §f/boryaai on"));
+                                 var2.sendSystemMessage(Component.literal("§e[Боря ИИ] §7ИИ-чат сейчас выключен. Включить: §f/boryaai on"));
                               } else if (!var2x.voiceEnabled) {
-                                 var2.method_43496(class_2561.method_43470("§e[Боря ИИ] §7Голосовой ввод выключен. Включить: §f/boryavoice on"));
+                                 var2.sendSystemMessage(Component.literal("§e[Боря ИИ] §7Голосовой ввод выключен. Включить: §f/boryavoice on"));
                               } else {
                                  String var3x = sanitizeTranscript(var3);
                                  if (!var3x.isEmpty()) {
                                     long var4 = System.currentTimeMillis();
-                                    Long var6 = LAST_VOICE_MS.get(var2.method_5667());
+                                    Long var6 = LAST_VOICE_MS.get(var2.getUUID());
                                     if (var6 == null || var4 - var6 >= 500L) {
-                                       LAST_VOICE_MS.put(var2.method_5667(), var4);
+                                       LAST_VOICE_MS.put(var2.getUUID(), var4);
                                        if (var2x.voiceShowEcho) {
-                                          var2.method_43496(class_2561.method_43470("§6[Голос] §fТы §8» §7«" + var3x + "»"));
+                                          var2.sendSystemMessage(Component.literal("§6[Голос] §fТы §8» §7«" + var3x + "»"));
                                        }
 
-                                       BoryaAiConfig.LOGGER.info("[BoryaAI-Voice] {} spoke: {}", var2.method_5477().getString(), var3x);
+                                       BoryaAiConfig.LOGGER.info("[BoryaAI-Voice] {} spoke: {}", var2.getName().getString(), var3x);
                                        if (isLikelyGarbledStt(var3x)) {
-                                          class_3218 var7 = var2.method_51469();
+                                          ServerLevel var7 = var2.level();
                                           BoryaEntity var8 = var7 != null
                                              ? BoryaActionBridge.findBoryaForPlayer(var7, var2, Math.max(32.0, var2x.hearRadius), true)
                                              : null;
                                           if (var8 != null) {
-                                             BoryaSmartOrders.reportToPlayer(var8, var7, var2.method_5667(), "Чёт тебя плохо расслышал — повтори ещё раз?");
+                                             BoryaSmartOrders.reportToPlayer(var8, var7, var2.getUUID(), "Чёт тебя плохо расслышал — повтори ещё раз?");
                                           } else {
-                                             var2.method_43496(class_2561.method_43470("§6✦ Боря §8» §fЧёт тебя плохо расслышал — повтори ещё раз?"));
+                                             var2.sendSystemMessage(Component.literal("§6✦ Боря §8» §fЧёт тебя плохо расслышал — повтори ещё раз?"));
                                           }
                                        } else {
                                           BoryaAiChatManager.handleChat(var2, var3x, true);
@@ -249,28 +249,28 @@ public final class BoryaVoiceNetwork {
       return var1;
    }
 
-   private record SkyLookHold(class_3218 level, long untilTick) {
+   private record SkyLookHold(ServerLevel level, long untilTick) {
    }
 
-   public record VoiceListenStatePayload(boolean listening) implements class_8710 {
-      public static final class_9154<BoryaVoiceNetwork.VoiceListenStatePayload> TYPE = new class_9154(class_2960.method_60655("boryaaichat", "voice_listen"));
-      public static final class_9139<class_9129, BoryaVoiceNetwork.VoiceListenStatePayload> CODEC = class_8710.method_56484(
-         (var0, var1) -> var1.method_52964(var0.listening()), var0 -> new BoryaVoiceNetwork.VoiceListenStatePayload(var0.readBoolean())
+   public record VoiceListenStatePayload(boolean listening) implements CustomPacketPayload {
+      public static final Type<BoryaVoiceNetwork.VoiceListenStatePayload> TYPE = new Type(Identifier.fromNamespaceAndPath("boryaaichat", "voice_listen"));
+      public static final StreamCodec<RegistryFriendlyByteBuf, BoryaVoiceNetwork.VoiceListenStatePayload> CODEC = CustomPacketPayload.codec(
+         (var0, var1) -> var1.writeBoolean(var0.listening()), var0 -> new BoryaVoiceNetwork.VoiceListenStatePayload(var0.readBoolean())
       );
 
-      public class_9154<? extends class_8710> method_56479() {
+      public Type<? extends CustomPacketPayload> type() {
          return TYPE;
       }
    }
 
-   public record VoiceTranscriptPayload(String text) implements class_8710 {
-      public static final class_9154<BoryaVoiceNetwork.VoiceTranscriptPayload> TYPE = new class_9154(class_2960.method_60655("boryaaichat", "voice_transcript"));
-      public static final class_9139<class_9129, BoryaVoiceNetwork.VoiceTranscriptPayload> CODEC = class_8710.method_56484(
-         (var0, var1) -> var1.method_10788(var0.text() == null ? "" : var0.text(), 320),
-         var0 -> new BoryaVoiceNetwork.VoiceTranscriptPayload(var0.method_10800(320))
+   public record VoiceTranscriptPayload(String text) implements CustomPacketPayload {
+      public static final Type<BoryaVoiceNetwork.VoiceTranscriptPayload> TYPE = new Type(Identifier.fromNamespaceAndPath("boryaaichat", "voice_transcript"));
+      public static final StreamCodec<RegistryFriendlyByteBuf, BoryaVoiceNetwork.VoiceTranscriptPayload> CODEC = CustomPacketPayload.codec(
+         (var0, var1) -> var1.writeUtf(var0.text() == null ? "" : var0.text(), 320),
+         var0 -> new BoryaVoiceNetwork.VoiceTranscriptPayload(var0.readUtf(320))
       );
 
-      public class_9154<? extends class_8710> method_56479() {
+      public Type<? extends CustomPacketPayload> type() {
          return TYPE;
       }
    }

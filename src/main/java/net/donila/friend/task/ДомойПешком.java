@@ -3,7 +3,7 @@ package net.donila.friend.task;
 import java.util.Locale;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_2338;
+import net.minecraft.core.BlockPos;
 
 final class ДомойПешком implements Task {
    static final int RANK = 12;
@@ -28,7 +28,7 @@ final class ДомойПешком implements Task {
 
    @Override
    public boolean claims(BoryaEntity who) {
-      return who.другойМир().домойПешком() && who.другойМир().куда() != null && !who.method_6113() && !who.вОбмороке() && !who.ordered();
+      return who.другойМир().домойПешком() && who.другойМир().куда() != null && !who.isSleeping() && !who.вОбмороке() && !who.ordered();
    }
 
    @Override
@@ -39,7 +39,7 @@ final class ДомойПешком implements Task {
    }
 
    private void пойти(BoryaEntity who) {
-      class_2338 куда = who.другойМир().куда();
+      BlockPos куда = who.другойМир().куда();
       if (куда != null) {
          who.hurry(true);
          who.вплавь(true);
@@ -48,7 +48,7 @@ final class ДомойПешком implements Task {
          this.trip = who.trip();
          McFriend.LOGGER
             .info(
-               "Боря: иду домой пешком — {}, {} бл", куда.method_23854(), String.format(Locale.ROOT, "%.0f", Math.sqrt(куда.method_19770(who.method_19538())))
+               "Боря: иду домой пешком — {}, {} бл", куда.toShortString(), String.format(Locale.ROOT, "%.0f", Math.sqrt(куда.distToCenterSqr(who.position())))
             );
       }
    }

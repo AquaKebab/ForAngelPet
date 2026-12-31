@@ -2,8 +2,8 @@ package com.boryaaddon.mixin;
 
 import com.boryaaddon.ai.BoryaMultiplayerHelper;
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_1657;
-import net.minecraft.class_3218;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerLevel;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,13 +14,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(targets = "net.donila.friend.task.Follow", priority = 1250, remap = false)
 public abstract class BoryaFollowOwnerMixin {
    @Shadow(remap = false)
-   private class_1657 player;
+   private Player player;
 
    @Inject(target = @Desc(value = "look", args = BoryaEntity.class), at = @At("TAIL"), remap = false)
    private void boryaaddon$restrictFollowToOwner(BoryaEntity var1, CallbackInfo var2) {
       if (var1 != null
-         && var1.method_37908() instanceof class_3218 var3
-         && !BoryaMultiplayerHelper.isSharedSingleMode(var3.method_8503())
+         && var1.level() instanceof ServerLevel var3
+         && !BoryaMultiplayerHelper.isSharedSingleMode(var3.getServer())
          && BoryaMultiplayerHelper.getOwnerUuid(var1) != null) {
          double var6 = var1.былРядом() ? 64.0 : -1.0;
          this.player = BoryaMultiplayerHelper.resolveTargetPlayerForBorya(var3, var1, var6);

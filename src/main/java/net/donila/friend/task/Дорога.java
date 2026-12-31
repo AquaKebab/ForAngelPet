@@ -7,10 +7,10 @@ import java.util.Set;
 import java.util.function.Predicate;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.move.Terrain;
-import net.minecraft.class_1657;
-import net.minecraft.class_1937;
-import net.minecraft.class_2338;
-import net.minecraft.class_2680;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
 
 final class Дорога {
    private static final int[] К_ТЕБЕ = new int[]{0, -1, 1, 2, 3};
@@ -21,11 +21,11 @@ final class Дорога {
    private Дорога() {
    }
 
-   static Дорога.Ответ спросить(BoryaEntity who, class_1657 ты) {
-      class_1937 мир = who.method_37908();
-      double рост = who.method_17682();
-      class_2338 твои = Terrain.footing(мир, ты.method_24515(), рост);
-      class_2338 его = Terrain.footing(мир, who.method_24515(), рост);
+   static Дорога.Ответ спросить(BoryaEntity who, Player ты) {
+      Level мир = who.level();
+      double рост = who.getBbHeight();
+      BlockPos твои = Terrain.footing(мир, ты.blockPosition(), рост);
+      BlockPos его = Terrain.footing(мир, who.blockPosition(), рост);
       if (Terrain.standable(мир, твои, рост) && Terrain.standable(мир, его, рост)) {
          Дорога.Итог оттуда = обойти(мир, твои, рост, К_ТЕБЕ, 512, true, клетка -> true, клетка -> рядом(клетка, его));
          if (оттуда == Дорога.Итог.ЗАКРЫТО) {
@@ -42,32 +42,32 @@ final class Дорога {
       }
    }
 
-   private static boolean рядом(class_2338 клетка, class_2338 цель) {
-      return клетка.method_10263() == цель.method_10263()
-         && клетка.method_10260() == цель.method_10260()
-         && Math.abs(клетка.method_10264() - цель.method_10264()) <= 1;
+   private static boolean рядом(BlockPos клетка, BlockPos цель) {
+      return клетка.getX() == цель.getX()
+         && клетка.getZ() == цель.getZ()
+         && Math.abs(клетка.getY() - цель.getY()) <= 1;
    }
 
    static Дорога.Итог обойти(
-      class_1937 мир, class_2338 от, double рост, int[] шаги, int предел, boolean вода, Predicate<class_2338> можно, Predicate<class_2338> цель
+      Level мир, BlockPos от, double рост, int[] шаги, int предел, boolean вода, Predicate<BlockPos> можно, Predicate<BlockPos> цель
    ) {
       Spots.Columns колонны = Spots.of(мир);
-      ArrayDeque<class_2338> очередь = new ArrayDeque<>(List.of(от));
-      Set<class_2338> были = new HashSet<>(List.of(от));
+      ArrayDeque<BlockPos> очередь = new ArrayDeque<>(List.of(от));
+      Set<BlockPos> были = new HashSet<>(List.of(от));
 
       while (!очередь.isEmpty()) {
-         class_2338 здесь = очередь.poll();
+         BlockPos здесь = очередь.poll();
 
          for (int[] с : СТОРОНЫ) {
-            int x = здесь.method_10263() + с[0];
-            int z = здесь.method_10260() + с[1];
-            if (можно.test(new class_2338(x, здесь.method_10264(), z))) {
+            int x = здесь.getX() + с[0];
+            int z = здесь.getZ() + с[1];
+            if (можно.test(new BlockPos(x, здесь.getY(), z))) {
                if (!колонны.loaded(x, z)) {
                   return Дорога.Итог.ОТКРЫТО;
                }
 
                for (int dy : шаги) {
-                  class_2338 туда = new class_2338(x, здесь.method_10264() + dy, z);
+                  BlockPos туда = new BlockPos(x, здесь.getY() + dy, z);
                   if (годится(мир, туда, рост, вода) && были.add(туда)) {
                      if (цель.test(туда)) {
                         return Дорога.Итог.ДОШЁЛ;
@@ -79,7 +79,7 @@ final class Дорога {
             }
          }
 
-         for (class_2338 туда : List.of(здесь.method_10084(), здесь.method_10074())) {
+         for (BlockPos туда : List.of(здесь.above(), здесь.below())) {
             if ((Terrain.climbable(мир, здесь) || Terrain.climbable(мир, туда)) && годится(мир, туда, рост, вода) && были.add(туда)) {
                if (цель.test(туда)) {
                   return Дорога.Итог.ДОШЁЛ;
@@ -97,8 +97,8 @@ final class Дорога {
       return Дорога.Итог.ЗАКРЫТО;
    }
 
-   private static boolean годится(class_1937 мир, class_2338 где, double рост, boolean вода) {
-      class_2680 там = мир.method_8320(где);
+   private static boolean годится(Level мир, BlockPos где, double рост, boolean вода) {
+      BlockState там = мир.getBlockState(где);
       return !вода && Terrain.wet(там) ? false : Terrain.standable(мир, где, рост, там) || Terrain.shutGate(мир, где);
    }
 

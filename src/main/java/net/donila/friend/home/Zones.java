@@ -6,7 +6,7 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import net.minecraft.class_2338;
+import net.minecraft.core.BlockPos;
 
 public final class Zones {
    public static final double ПОЛЕ = 1.0;
@@ -55,14 +55,14 @@ public final class Zones {
 
          for (int i = 0; i < группа.size(); i++) {
             long к = группа.getLong(i);
-            int x = class_2338.method_10061(к);
-            int y = class_2338.method_10071(к);
-            int z = class_2338.method_10083(к);
+            int x = BlockPos.getX(к);
+            int y = BlockPos.getY(к);
+            int z = BlockPos.getZ(к);
 
             for (int dx = -1; dx <= 1; dx++) {
                for (int dy = -1; dy <= 1; dy++) {
                   for (int dz = -1; dz <= 1; dz++) {
-                     long сосед = class_2338.method_10064(x + dx, y + dy, z + dz);
+                     long сосед = BlockPos.asLong(x + dx, y + dy, z + dz);
                      if (осталось.remove(сосед)) {
                         группа.add(сосед);
                      }
@@ -84,9 +84,9 @@ public final class Zones {
 
       for (int i = 0; i < группа.size(); i++) {
          long к = группа.getLong(i);
-         низ = Math.min(низ, class_2338.method_10071(к));
-         верх = Math.max(верх, class_2338.method_10071(к) + 1);
-         колонки.add(class_2338.method_10064(class_2338.method_10061(к), 0, class_2338.method_10083(к)));
+         низ = Math.min(низ, BlockPos.getY(к));
+         верх = Math.max(верх, BlockPos.getY(к) + 1);
+         колонки.add(BlockPos.asLong(BlockPos.getX(к), 0, BlockPos.getZ(к)));
       }
 
       double[][] точки = new double[колонки.size() * 4][];
@@ -95,8 +95,8 @@ public final class Zones {
 
       while (var6.hasNext()) {
          long к = (Long)var6.next();
-         double x = class_2338.method_10061(к);
-         double z = class_2338.method_10083(к);
+         double x = BlockPos.getX(к);
+         double z = BlockPos.getZ(к);
          точки[n++] = new double[]{x - 1.0, z - 1.0};
          точки[n++] = new double[]{x + 1.0 + 1.0, z - 1.0};
          точки[n++] = new double[]{x + 1.0 + 1.0, z + 1.0 + 1.0};

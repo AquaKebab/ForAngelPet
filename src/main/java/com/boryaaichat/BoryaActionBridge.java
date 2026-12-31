@@ -4,24 +4,24 @@ import java.util.Comparator;
 import java.util.List;
 import net.donila.friend.entity.BoryaEntity;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.class_1309;
-import net.minecraft.class_1560;
-import net.minecraft.class_1569;
-import net.minecraft.class_1590;
-import net.minecraft.class_1628;
-import net.minecraft.class_2338;
-import net.minecraft.class_2350;
-import net.minecraft.class_238;
-import net.minecraft.class_239;
-import net.minecraft.class_243;
-import net.minecraft.class_2561;
-import net.minecraft.class_2680;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3965;
-import net.minecraft.class_4836;
-import net.minecraft.class_7260;
-import net.minecraft.class_239.class_240;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.zombie.ZombifiedPiglin;
+import net.minecraft.world.entity.monster.spider.Spider;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.entity.monster.piglin.Piglin;
+import net.minecraft.world.entity.monster.warden.Warden;
+import net.minecraft.world.phys.HitResult.Type;
 
 public final class BoryaActionBridge {
    private static final boolean HAS_ADDON = FabricLoader.getInstance().isModLoaded("boryaaddon");
@@ -42,20 +42,20 @@ public final class BoryaActionBridge {
       }
    }
 
-   public static BoryaActionBridge.AimSnapshot capturePlayerAim(class_3218 var0, class_3222 var1) {
+   public static BoryaActionBridge.AimSnapshot capturePlayerAim(ServerLevel var0, ServerPlayer var1) {
       if (var0 != null && var1 != null) {
-         class_2350 var2 = var1.method_5735();
-         float var3 = var1.method_36455();
+         Direction var2 = var1.getDirection();
+         float var3 = var1.getXRot();
 
          try {
-            class_239 var4 = var1.method_5745(7.5, 0.0F, false);
-            if (var4 instanceof class_3965 var5 && var4.method_17783() == class_240.field_1332) {
-               class_2338 var6 = var5.method_17777();
-               class_2680 var7 = var0.method_8320(var6);
-               if (!var7.method_26215()) {
-                  String var8 = var7.method_26204().method_9518().getString();
-                  int var9 = (int)Math.max(1L, Math.round(Math.sqrt(var6.method_19770(var1.method_33571()))));
-                  return new BoryaActionBridge.AimSnapshot(var6.method_10062(), var5.method_17780(), var8, var9, var2, var3);
+            HitResult var4 = var1.pick(7.5, 0.0F, false);
+            if (var4 instanceof BlockHitResult var5 && var4.getType() == Type.BLOCK) {
+               BlockPos var6 = var5.getBlockPos();
+               BlockState var7 = var0.getBlockState(var6);
+               if (!var7.isAir()) {
+                  String var8 = var7.getBlock().getName().getString();
+                  int var9 = (int)Math.max(1L, Math.round(Math.sqrt(var6.distToCenterSqr(var1.getEyePosition()))));
+                  return new BoryaActionBridge.AimSnapshot(var6.immutable(), var5.getDirection(), var8, var9, var2, var3);
                }
             }
          } catch (Throwable var10) {
@@ -67,11 +67,11 @@ public final class BoryaActionBridge {
       }
    }
 
-   public static BoryaEntity findBoryaForPlayer(class_3218 var0, class_3222 var1, double var2) {
+   public static BoryaEntity findBoryaForPlayer(ServerLevel var0, ServerPlayer var1, double var2) {
       return findBoryaForPlayer(var0, var1, var2, false);
    }
 
-   public static BoryaEntity findBoryaForPlayer(class_3218 var0, class_3222 var1, double var2, boolean var4) {
+   public static BoryaEntity findBoryaForPlayer(ServerLevel var0, ServerPlayer var1, double var2, boolean var4) {
       if (var0 != null && var1 != null) {
          BoryaEntity var5 = null;
          if (HAS_ADDON) {
@@ -82,12 +82,12 @@ public final class BoryaActionBridge {
          }
 
          if (var5 == null) {
-            class_238 var6 = var1.method_5829().method_1014(var2);
-            List var7 = var0.method_8390(BoryaEntity.class, var6, var0x -> var0x != null && var0x.method_5805() && !var0x.погиб() && !var0x.вОбмороке());
-            var5 = var7.stream().min(Comparator.comparingDouble(var1x -> var1x.method_5858(var1))).orElse(null);
+            AABB var6 = var1.getBoundingBox().inflate(var2);
+            List var7 = var0.getEntitiesOfClass(BoryaEntity.class, var6, var0x -> var0x != null && var0x.isAlive() && !var0x.погиб() && !var0x.вОбмороке());
+            var5 = var7.stream().min(Comparator.comparingDouble(var1x -> var1x.distanceToSqr(var1))).orElse(null);
          }
 
-         return var5 == null || var5.method_5805() && !var5.погиб() && !var5.вОбмороке() && (var4 || !var5.method_6113()) ? var5 : null;
+         return var5 == null || var5.isAlive() && !var5.погиб() && !var5.вОбмороке() && (var4 || !var5.isSleeping()) ? var5 : null;
       } else {
          return null;
       }
@@ -105,7 +105,7 @@ public final class BoryaActionBridge {
       }
    }
 
-   public static boolean isPendingHuntConfirm(class_3218 var0, class_3222 var1, String var2) {
+   public static boolean isPendingHuntConfirm(ServerLevel var0, ServerPlayer var1, String var2) {
       if (HAS_ADDON && var0 != null && var1 != null && var2 != null) {
          try {
             return BoryaAddonBridge.isPendingHuntConfirm(var0, var1, var2);
@@ -144,7 +144,7 @@ public final class BoryaActionBridge {
       }
    }
 
-   public static void fallbackToOfflineChat(class_3222 var0, String var1) {
+   public static void fallbackToOfflineChat(ServerPlayer var0, String var1) {
       if (HAS_ADDON && var0 != null && var1 != null) {
          try {
             BoryaAddonBridge.fallbackToAddonChat(var0, var1);
@@ -162,7 +162,7 @@ public final class BoryaActionBridge {
       }
    }
 
-   public static void playMoodEmote(BoryaEntity var0, class_3218 var1, String var2, String var3, String var4) {
+   public static void playMoodEmote(BoryaEntity var0, ServerLevel var1, String var2, String var3, String var4) {
       if (HAS_ADDON && var0 != null && var1 != null) {
          try {
             BoryaAddonBridge.playMoodEmote(var0, var1, var2, var3, var4);
@@ -219,7 +219,7 @@ public final class BoryaActionBridge {
       }
    }
 
-   public static String describeNearbyHazardsAndStations(class_3218 var0, BoryaEntity var1) {
+   public static String describeNearbyHazardsAndStations(ServerLevel var0, BoryaEntity var1) {
       if (HAS_ADDON && var0 != null && var1 != null) {
          try {
             return BoryaAddonBridge.describeNearbyHazardsAndStations(var0, var1);
@@ -274,13 +274,13 @@ public final class BoryaActionBridge {
       };
    }
 
-   public static void speak(BoryaEntity var0, class_3222 var1, String var2, String var3) {
+   public static void speak(BoryaEntity var0, ServerPlayer var1, String var2, String var3) {
       if (var0 != null && var2 != null && !var2.isBlank()) {
          String var4 = var3 != null && !var3.isBlank() ? var3 : "спокойно";
-         class_243 var5 = var1 != null ? var1.method_33571() : null;
+         Vec3 var5 = var1 != null ? var1.getEyePosition() : null;
          if (var5 != null) {
             try {
-               var0.method_5988().method_6230(var5.field_1352, var5.field_1351, var5.field_1350, 45.0F, 45.0F);
+               var0.getLookControl().setLookAt(var5.x, var5.y, var5.z, 45.0F, 45.0F);
             } catch (Throwable var10) {
             }
          }
@@ -305,33 +305,33 @@ public final class BoryaActionBridge {
          }
 
          if (var1 != null && (!var6 || BoryaAiConfig.get().showChatEcho)) {
-            String var7 = var0.method_16914() && var0.method_5797() != null ? var0.method_5797().getString() : "Боря";
-            var1.method_43496(class_2561.method_43470("§6✦ §e" + var7 + " §8» §f" + var2));
+            String var7 = var0.hasCustomName() && var0.getCustomName() != null ? var0.getCustomName().getString() : "Боря";
+            var1.sendSystemMessage(Component.literal("§6✦ §e" + var7 + " §8» §f" + var2));
          }
       }
    }
 
-   public static void executeAction(BoryaEntity var0, class_3218 var1, class_3222 var2, String var3, String var4, BoryaActionBridge.AimSnapshot var5) {
+   public static void executeAction(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, String var3, String var4, BoryaActionBridge.AimSnapshot var5) {
       if (var0 != null && var1 != null && var2 != null && var3 != null && !var3.isBlank() && !"none".equals(var3)) {
          if ("attack".equals(var3)) {
-            class_238 var9 = var2.method_5829().method_1014(18.0);
-            class_1309 var10 = var1.method_8390(class_1309.class, var9, var2x -> {
-               if (var2x == null || !var2x.method_5805() || !(var2x instanceof class_1569) || var2x == var0) {
+            AABB var9 = var2.getBoundingBox().inflate(18.0);
+            LivingEntity var10 = var1.getEntitiesOfClass(LivingEntity.class, var9, var2x -> {
+               if (var2x == null || !var2x.isAlive() || !(var2x instanceof Enemy) || var2x == var0) {
                   return false;
-               } else if (var2x instanceof class_7260) {
+               } else if (var2x instanceof Warden) {
                   return false;
-               } else if (var2x instanceof class_1590 var6x) {
-                  return var6x.method_5968() == var2 || var6x.method_5968() == var0;
-               } else if (var2x instanceof class_4836 var5x) {
-                  return var5x.method_5968() == var2 || var5x.method_5968() == var0;
-               } else if (var2x instanceof class_1560 var4x) {
-                  return var4x.method_7028() || var4x.method_5968() == var2 || var4x.method_5968() == var0;
+               } else if (var2x instanceof ZombifiedPiglin var6x) {
+                  return var6x.getTarget() == var2 || var6x.getTarget() == var0;
+               } else if (var2x instanceof Piglin var5x) {
+                  return var5x.getTarget() == var2 || var5x.getTarget() == var0;
+               } else if (var2x instanceof EnderMan var4x) {
+                  return var4x.isCreepy() || var4x.getTarget() == var2 || var4x.getTarget() == var0;
                } else {
-                  return var2x instanceof class_1628 var3x && var3x.method_5718() >= 0.5F ? var3x.method_5968() == var2 || var3x.method_5968() == var0 : true;
+                  return var2x instanceof Spider var3x && var3x.getLightLevelDependentMagicValue() >= 0.5F ? var3x.getTarget() == var2 || var3x.getTarget() == var0 : true;
                }
-            }).stream().min(Comparator.comparingDouble(var1x -> var1x.method_5858(var2))).orElse(null);
+            }).stream().min(Comparator.comparingDouble(var1x -> var1x.distanceToSqr(var2))).orElse(null);
             if (var10 != null) {
-               var0.method_5980(var10);
+               var0.setTarget(var10);
             }
          } else {
             if (HAS_ADDON) {
@@ -348,7 +348,7 @@ public final class BoryaActionBridge {
                   var0.flip("ходить за мной", true);
                   break;
                case "come":
-                  var0.sendTo(var2.method_24515());
+                  var0.sendTo(var2.blockPosition());
                   break;
                case "stay":
                case "home":
@@ -359,44 +359,44 @@ public final class BoryaActionBridge {
                   var0.stop();
                   break;
                case "jump":
-                  if (var0.method_24828()) {
-                     var0.method_5993().method_6233();
+                  if (var0.onGround()) {
+                     var0.getJumpControl().jump();
                   }
                   break;
                case "dismount":
-                  if (var0.method_5765()) {
-                     var0.method_5848();
+                  if (var0.isPassenger()) {
+                     var0.stopRiding();
                   }
             }
          }
       }
    }
 
-   public static boolean tryAttackTarget(BoryaEntity var0, class_3218 var1, class_3222 var2) {
-      class_238 var6 = var2.method_5829().method_1014(18.0);
-      class_1309 var7 = var1.method_8390(class_1309.class, var6, var2x -> {
-         if (var2x == null || !var2x.method_5805() || !(var2x instanceof class_1569) || var2x == var0) {
+   public static boolean tryAttackTarget(BoryaEntity var0, ServerLevel var1, ServerPlayer var2) {
+      AABB var6 = var2.getBoundingBox().inflate(18.0);
+      LivingEntity var7 = var1.getEntitiesOfClass(LivingEntity.class, var6, var2x -> {
+         if (var2x == null || !var2x.isAlive() || !(var2x instanceof Enemy) || var2x == var0) {
             return false;
-         } else if (var2x instanceof class_7260) {
+         } else if (var2x instanceof Warden) {
             return false;
-         } else if (var2x instanceof class_1590 var6x) {
-            return var6x.method_5968() == var2 || var6x.method_5968() == var0;
-         } else if (var2x instanceof class_4836 var5x) {
-            return var5x.method_5968() == var2 || var5x.method_5968() == var0;
-         } else if (var2x instanceof class_1560 var4x) {
-            return var4x.method_7028() || var4x.method_5968() == var2 || var4x.method_5968() == var0;
+         } else if (var2x instanceof ZombifiedPiglin var6x) {
+            return var6x.getTarget() == var2 || var6x.getTarget() == var0;
+         } else if (var2x instanceof Piglin var5x) {
+            return var5x.getTarget() == var2 || var5x.getTarget() == var0;
+         } else if (var2x instanceof EnderMan var4x) {
+            return var4x.isCreepy() || var4x.getTarget() == var2 || var4x.getTarget() == var0;
          } else {
-            return var2x instanceof class_1628 var3x && var3x.method_5718() >= 0.5F ? var3x.method_5968() == var2 || var3x.method_5968() == var0 : true;
+            return var2x instanceof Spider var3x && var3x.getLightLevelDependentMagicValue() >= 0.5F ? var3x.getTarget() == var2 || var3x.getTarget() == var0 : true;
          }
-      }).stream().min(Comparator.comparingDouble(var1x -> var1x.method_5858(var2))).orElse(null);
+      }).stream().min(Comparator.comparingDouble(var1x -> var1x.distanceToSqr(var2))).orElse(null);
       if (var7 != null) {
-         var0.method_5980(var7);
+         var0.setTarget(var7);
          return true;
       } else {
          return false;
       }
    }
 
-   public record AimSnapshot(class_2338 hitPos, class_2350 hitFace, String blockName, int distanceMeters, class_2350 lookDir, float lookPitch) {
+   public record AimSnapshot(BlockPos hitPos, Direction hitFace, String blockName, int distanceMeters, Direction lookDir, float lookPitch) {
    }
 }

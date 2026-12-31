@@ -2,27 +2,27 @@ package net.donila.friend.entity;
 
 import net.donila.friend.McFriend;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
-import net.minecraft.class_1299;
-import net.minecraft.class_1311;
-import net.minecraft.class_2378;
-import net.minecraft.class_7923;
-import net.minecraft.class_1299.class_1300;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.EntityType.Builder;
 
 public class ModEntities {
-   public static final class_1299<FriendEntity> FRIEND = (class_1299<FriendEntity>)class_2378.method_10230(
-      class_7923.field_41177,
+   public static final EntityType<FriendEntity> FRIEND = (EntityType<FriendEntity>)Registry.register(
+      BuiltInRegistries.ENTITY_TYPE,
       McFriend.id("friend"),
-      class_1300.method_5903(FriendEntity::new, class_1311.field_6294).method_17687(0.6F, 1.8F).method_5905("friend")
+      Builder.of(FriendEntity::new, MobCategory.CREATURE).sized(0.6F, 1.8F).build("friend")
    );
-   public static final class_1299<WalkerEntity> WALKER = (class_1299<WalkerEntity>)class_2378.method_10230(
-      class_7923.field_41177,
+   public static final EntityType<WalkerEntity> WALKER = (EntityType<WalkerEntity>)Registry.register(
+      BuiltInRegistries.ENTITY_TYPE,
       McFriend.id("walker"),
-      class_1300.method_5903(WalkerEntity::new, class_1311.field_6294).method_17687(0.6F, 1.8F).method_5905("walker")
+      Builder.of(WalkerEntity::new, MobCategory.CREATURE).sized(0.6F, 1.8F).build("walker")
    );
-   public static final class_1299<BoryaEntity> BORYA = (class_1299<BoryaEntity>)class_2378.method_10230(
-      class_7923.field_41177,
+   public static final EntityType<BoryaEntity> BORYA = (EntityType<BoryaEntity>)Registry.register(
+      BuiltInRegistries.ENTITY_TYPE,
       McFriend.id("borya"),
-      class_1300.method_5903(BoryaEntity::new, class_1311.field_6294).method_17687(0.6F, 1.8F).method_27299(10).method_5905("borya")
+      Builder.of(BoryaEntity::new, MobCategory.CREATURE).sized(0.6F, 1.8F).clientTrackingRange(10).build("borya")
    );
 
    public static void register() {

@@ -10,10 +10,10 @@ import com.boryaaichat.voice.BoryaVoiceNetwork;
 import java.util.List;
 import java.util.Locale;
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_2338;
-import net.minecraft.class_2561;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 
 public final class ChatOrders {
    private static final boolean FIELD_ORDERS = present();
@@ -57,9 +57,9 @@ public final class ChatOrders {
       };
    }
 
-   private static boolean run(BoryaEntity var0, class_3218 var1, class_3222 var2, String var3, String var4, BoryaActionBridge.AimSnapshot var5) {
+   private static boolean run(BoryaEntity var0, ServerLevel var1, ServerPlayer var2, String var3, String var4, BoryaActionBridge.AimSnapshot var5) {
       CUSTOM_FAILURE.remove();
-      if (var0 != null && var0.method_5805() && var0.method_37908() == var1 && var2.method_51469() == var1) {
+      if (var0 != null && var0.isAlive() && var0.level() == var1 && var2.level() == var1) {
          if (!BoryaActionBridge.hasAddon() || !BoryaCombatHelper.isUnavailable(var0) && BoryaMultiplayerHelper.isOwnedByOrUnowned(var0, var2)) {
             if (var3.equals("stop") || var3.equals("stay") || var3.equals("come") || var3.equals("follow") || var3.equals("home") || var3.equals("portal")) {
                BoryaSmartBuildTask.cancel(var0);
@@ -109,7 +109,7 @@ public final class ChatOrders {
                   }
 
                   if (var6 != null && var6.startsWith("PARTIAL:")) {
-                     BoryaSmartOrders.reportToPlayer(var0, var1, var2.method_5667(), "Было только " + var6.substring(8) + " шт. — скинул всё, что было!");
+                     BoryaSmartOrders.reportToPlayer(var0, var1, var2.getUUID(), "Было только " + var6.substring(8) + " шт. — скинул всё, что было!");
                      return true;
                   }
 
@@ -127,8 +127,8 @@ public final class ChatOrders {
                      return var12 == BoryaSmartBuildTask.StartStatus.STARTED;
                   }
                } else if (var3.equals("portal")) {
-                  class_2338 var11 = BoryaSmartBuildTask.findNearbyPortal(var1, var0.method_24515(), var2.method_24515(), 34);
-                  if (var11 != null && var11.method_10264() >= var0.method_24515().method_10264() + 2) {
+                  BlockPos var11 = BoryaSmartBuildTask.findNearbyPortal(var1, var0.blockPosition(), var2.blockPosition(), 34);
+                  if (var11 != null && var11.getY() >= var0.blockPosition().getY() + 2) {
                      BoryaSmartBuildTask.StartStatus var14 = BoryaSmartBuildTask.startToPos(var0, var1, var2, var11, true);
                      if (var14 == BoryaSmartBuildTask.StartStatus.STARTED) {
                         return true;
@@ -175,7 +175,7 @@ public final class ChatOrders {
                            List.of(new BoryaTaskQueue.Step("mine", var4 == null ? "" : var4)),
                            (var0x, var1x, var2x, var3x, var4x) -> run(var0x, var1x, var2x, var3x, var4x, null)
                         );
-                        BoryaSmartOrders.reportToPlayer(var0, var1, var2.method_5667(), "Кирки не было, но ресы есть — крафчу кирку и сразу в шахту!");
+                        BoryaSmartOrders.reportToPlayer(var0, var1, var2.getUUID(), "Кирки не было, но ресы есть — крафчу кирку и сразу в шахту!");
                         return true;
                      }
                   }
@@ -190,14 +190,14 @@ public final class ChatOrders {
                      } else {
                         return BoryaActionBridge.tryAttackTarget(var0, var1, var2) ? true : BoryaSmartOrders.trySmartAttack(var0, var1, var2, var4);
                      }
-                  } else if ((!var3.equals("jump") || var0.method_24828()) && (!var3.equals("dismount") || var0.method_5765())) {
+                  } else if ((!var3.equals("jump") || var0.onGround()) && (!var3.equals("dismount") || var0.isPassenger())) {
                      if (BoryaActionBridge.hasAddon()) {
                         return BoryaAddonBridge.executeAction(var0, var1, var2, var3, var4, var5);
                      }
 
                      switch (var3) {
                         case "come":
-                           return var0.sendTo(var2.method_24515());
+                           return var0.sendTo(var2.blockPosition());
                         case "jump":
                         case "follow":
                         case "stay":
@@ -228,7 +228,7 @@ public final class ChatOrders {
       }
    }
 
-   public static boolean direct(class_3222 var0, class_3218 var1, BoryaEntity var2, String var3, BoryaAiConfig var4) {
+   public static boolean direct(ServerPlayer var0, ServerLevel var1, BoryaEntity var2, String var3, BoryaAiConfig var4) {
       if (!FIELD_ORDERS) {
          return false;
       }
@@ -257,14 +257,14 @@ public final class ChatOrders {
       }
 
       if (var6 != null) {
-         var0.method_43496(class_2561.method_43470("Боря » " + var6));
+         var0.sendSystemMessage(Component.literal("Боря » " + var6));
       }
 
       return true;
    }
 
    public static String perform(
-      BoryaEntity var0, class_3218 var1, class_3222 var2, BoryaAiClient.AiReply var3, BoryaActionBridge.AimSnapshot var4, boolean var5, String var6
+      BoryaEntity var0, ServerLevel var1, ServerPlayer var2, BoryaAiClient.AiReply var3, BoryaActionBridge.AimSnapshot var4, boolean var5, String var6
    ) {
       String var7 = var3.action();
       String var8 = var3.secondAction();
@@ -317,7 +317,7 @@ public final class ChatOrders {
       }
    }
 
-   public static void cooldown(class_3222 var0) {
-      var0.method_43496(class_2561.method_43470("Боря » Секунду, я ещё не готов к новому запросу. Повтори команду чуть позже."));
+   public static void cooldown(ServerPlayer var0) {
+      var0.sendSystemMessage(Component.literal("Боря » Секунду, я ещё не готов к новому запросу. Повтори команду чуть позже."));
    }
 }

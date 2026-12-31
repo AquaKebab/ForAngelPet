@@ -7,52 +7,52 @@ import com.boryaaddon.skills.AddonSkillsData;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.Optional;
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_1263;
-import net.minecraft.class_1268;
-import net.minecraft.class_1657;
-import net.minecraft.class_173;
-import net.minecraft.class_1787;
-import net.minecraft.class_1792;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_181;
-import net.minecraft.class_1887;
-import net.minecraft.class_1890;
-import net.minecraft.class_1893;
-import net.minecraft.class_1937;
-import net.minecraft.class_2246;
-import net.minecraft.class_2338;
-import net.minecraft.class_2392;
-import net.minecraft.class_2398;
-import net.minecraft.class_243;
-import net.minecraft.class_2680;
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
-import net.minecraft.class_3417;
-import net.minecraft.class_3419;
-import net.minecraft.class_3481;
-import net.minecraft.class_3486;
-import net.minecraft.class_3532;
-import net.minecraft.class_3708;
-import net.minecraft.class_39;
-import net.minecraft.class_3922;
-import net.minecraft.class_52;
-import net.minecraft.class_5321;
-import net.minecraft.class_5819;
-import net.minecraft.class_7924;
-import net.minecraft.class_8567;
-import net.minecraft.class_8567.class_8568;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.item.FishingRodItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.BarrelBlock;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.RandomSource;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootParams.Builder;
 
 public final class FishWorkLogic {
    private FishWorkLogic.Phase phase = FishWorkLogic.Phase.FIND_SPOT;
    private FishWorkLogic.StorageAction storageAction = FishWorkLogic.StorageAction.NONE;
-   private class_2338 shorePos = null;
-   private class_2338 waterPos = null;
-   private class_2338 storagePos = null;
-   private class_1799 savedMainHand = class_1799.field_8037;
-   private class_1799 savedOffHand = class_1799.field_8037;
+   private BlockPos shorePos = null;
+   private BlockPos waterPos = null;
+   private BlockPos storagePos = null;
+   private ItemStack savedMainHand = ItemStack.EMPTY;
+   private ItemStack savedOffHand = ItemStack.EMPTY;
    private boolean holdingRodProp = false;
-   private class_1792 heldOffCatch = null;
+   private Item heldOffCatch = null;
    private int phaseTimer = 0;
    private int waitTicksLeft = 0;
    private int wakeAngleTicks = 0;
@@ -71,11 +71,11 @@ public final class FishWorkLogic {
    private boolean warnedNoWater = false;
 
    public boolean canRun(BoryaEntity var1, boolean var2) {
-      if (!(var1.method_37908() instanceof class_3218 var4)) {
+      if (!(var1.level() instanceof ServerLevel var4)) {
          return false;
       } else if (!var1.погиб()
          && !var1.вОбмороке()
-         && !var1.method_6113()
+         && !var1.isSleeping()
          && !var1.неДоРазговоров()
          && !ElytraFlightHelper.isFlying(var1)
          && !BoryaPetHelper.isAnyPetSessionActive(var1)
@@ -85,7 +85,7 @@ public final class FishWorkLogic {
             return AddonSkillsData.has(AddonSkill.FISH_CAST) && AddonBoryaState.isOrderActive(var1, AddonBoryaState.Order.FISH);
          }
 
-         if (var4.method_27983() != class_1937.field_25179
+         if (var4.dimension() != Level.OVERWORLD
             || BoryaFollowHelper.isStayMode(var1)
             || BoryaCookingHelper.isCookingActive(var1)
             || BoryaSmartChestHelper.isActive(var1)) {
@@ -104,15 +104,15 @@ public final class FishWorkLogic {
             return false;
          }
 
-         if (var4.method_8510() < AddonBoryaState.of(var1).nextCoopFishRetryTick) {
+         if (var4.getGameTime() < AddonBoryaState.of(var1).nextCoopFishRetryTick) {
             return false;
          }
 
-         if (findRodInBag(var1).method_7960()) {
+         if (findRodInBag(var1).isEmpty()) {
             return false;
          }
 
-         class_3222 var5 = findNearbyFishingPlayer(var4, var1, 14.0);
+         ServerPlayer var5 = findNearbyFishingPlayer(var4, var1, 14.0);
          return var5 != null;
       } else {
          return false;
@@ -137,27 +137,27 @@ public final class FishWorkLogic {
       this.finished = false;
       this.warnedNoRod = false;
       this.warnedNoWater = false;
-      this.savedMainHand = var1.method_6047().method_7972();
-      this.savedOffHand = var1.method_6079().method_7972();
+      this.savedMainHand = var1.getMainHandItem().copy();
+      this.savedOffHand = var1.getOffhandItem().copy();
       this.holdingRodProp = false;
       this.heldOffCatch = null;
-      AddonBoryaState.setStatus(var1, this.coopMode ? "Рыбачит вместе с тобой" : "Рыбачит у воды", class_1802.field_8378);
-      if (this.coopMode && var1.method_37908() instanceof class_3218 var4) {
-         class_3222 var5 = findNearbyFishingPlayer(var4, var1, 14.0);
-         AddonSpeech.speak(var1, AddonSpeech.Group.FISH_COOP_JOIN, var5 != null ? var5.method_33571() : null, true, 160L);
+      AddonBoryaState.setStatus(var1, this.coopMode ? "Рыбачит вместе с тобой" : "Рыбачит у воды", Items.FISHING_ROD);
+      if (this.coopMode && var1.level() instanceof ServerLevel var4) {
+         ServerPlayer var5 = findNearbyFishingPlayer(var4, var1, 14.0);
+         AddonSpeech.speak(var1, AddonSpeech.Group.FISH_COOP_JOIN, var5 != null ? var5.getEyePosition() : null, true, 160L);
       }
    }
 
    public void end(BoryaEntity var1) {
-      if (var1.method_37908() instanceof class_3218 var3) {
-         AddonNetworking.broadcastBobber(var3, var1.method_5628(), false, 0.0, 0.0, 0.0, false);
+      if (var1.level() instanceof ServerLevel var3) {
+         AddonNetworking.broadcastBobber(var3, var1.getId(), false, 0.0, 0.0, 0.0, false);
       }
 
       this.restoreHands(var1);
       var1.присесть(false);
       var1.показывать(false);
       var1.stop();
-      var1.method_5942().method_6340();
+      var1.getNavigation().stop();
       this.phase = FishWorkLogic.Phase.FIND_SPOT;
       this.shorePos = null;
       this.waterPos = null;
@@ -172,17 +172,17 @@ public final class FishWorkLogic {
          return true;
       }
 
-      if (!var1.method_5805()
+      if (!var1.isAlive()
          || var1.погиб()
          || var1.вОбмороке()
-         || var1.method_6113()
-         || var1.method_5765()
+         || var1.isSleeping()
+         || var1.isPassenger()
          || var1.неДоРазговоров()
          || ElytraFlightHelper.isFlying(var1)
          || BoryaPetHelper.isAnyPetSessionActive(var1)
          || CoreBugFixHooks.isPhase8ExclusiveActive(var1)
          || !var2 && PortalAndDimensionHelper.hasActivePlayerCommand(var1)) {
-         if (var2 && (!var1.method_5805() || var1.погиб() || var1.method_6113() || var1.вОбмороке() || var1.method_5765() || ElytraFlightHelper.isFlying(var1))
+         if (var2 && (!var1.isAlive() || var1.погиб() || var1.isSleeping() || var1.вОбмороке() || var1.isPassenger() || ElytraFlightHelper.isFlying(var1))
             )
           {
             AddonBoryaState.stopOrder(var1);
@@ -209,26 +209,26 @@ public final class FishWorkLogic {
             }
          } else {
             AddonBoryaState.stopOrder(var1);
-            AddonSpeech.speakExact(var1, "фух, славно порыбачили! весь мешок рыбой пахнет", "радость", 9, (String)null, (class_243)null);
+            AddonSpeech.speakExact(var1, "фух, славно порыбачили! весь мешок рыбой пахнет", "радость", 9, (String)null, (Vec3)null);
             return true;
          }
       }
    }
 
    public void tick(BoryaEntity var1, boolean var2) {
-      if (var1.method_37908() instanceof class_3218 var4) {
+      if (var1.level() instanceof ServerLevel var4) {
          this.sessionTicks++;
          if (this.repathCooldown > 0) {
             this.repathCooldown--;
          }
 
          if (this.coopMode) {
-            class_3222 var5 = findNearbyFishingPlayer(var4, var1, 18.0);
+            ServerPlayer var5 = findNearbyFishingPlayer(var4, var1, 18.0);
             if (var5 == null) {
                this.coopMissingPlayerTicks++;
                if (this.coopMissingPlayerTicks > 140) {
                   if (this.phase == FishWorkLogic.Phase.WAIT_BITE || this.phase == FishWorkLogic.Phase.BITE_SPLASH) {
-                     var4.method_8396((class_1657)null, var1.method_24515(), class_3417.field_15093, class_3419.field_15254, 0.7F, 1.0F);
+                     var4.playSound((Player)null, var1.blockPosition(), SoundEvents.FISHING_BOBBER_RETRIEVE, SoundSource.NEUTRAL, 0.7F, 1.0F);
                   }
 
                   this.finished = true;
@@ -267,36 +267,36 @@ public final class FishWorkLogic {
       }
    }
 
-   private void tickFindSpot(BoryaEntity var1, class_3218 var2, boolean var3) {
-      if (var2.method_27983() == class_1937.field_25180) {
+   private void tickFindSpot(BoryaEntity var1, ServerLevel var2, boolean var3) {
+      if (var2.dimension() == Level.NETHER) {
          if (var3) {
-            AddonSpeech.speakExact(var1, "в Аду воды нет, тут не порыбачишь!", "вопрос", 8, (String)null, (class_243)null);
+            AddonSpeech.speakExact(var1, "в Аду воды нет, тут не порыбачишь!", "вопрос", 8, (String)null, (Vec3)null);
             AddonBoryaState.stopOrder(var1);
          }
 
          this.finished = true;
       } else {
          if (AddonSkillsData.has(AddonSkill.FISH_STASH) && AddonBoryaState.countOccupiedSlots(var1.bag()) >= 14 && hasMainBagFishLoot(var1)) {
-            class_2338 var4 = AddonBoryaState.findNearestStorageWithSpace(var1, var2, var1.method_24515(), 16);
+            BlockPos var4 = AddonBoryaState.findNearestStorageWithSpace(var1, var2, var1.blockPosition(), 16);
             if (var4 != null) {
                this.storageAction = FishWorkLogic.StorageAction.STASH_LOOT;
                this.storagePos = var4;
                this.approachTicks = 0;
                this.repathCooldown = 0;
                this.phase = FishWorkLogic.Phase.WALK_STORAGE;
-               boolean var9 = var2.method_8320(var4).method_26204() instanceof class_3708;
+               boolean var9 = var2.getBlockState(var4).getBlock() instanceof BarrelBlock;
                AddonBoryaState.setStatus(
-                  var1, var9 ? "Складывает улов в бочку" : "Складывает улов в сундук", var9 ? class_1802.field_16307 : class_1802.field_8106
+                  var1, var9 ? "Складывает улов в бочку" : "Складывает улов в сундук", var9 ? Items.BARREL : Items.CHEST
                );
                return;
             }
          }
 
-         class_1799 var7 = findRodInBag(var1);
-         if (var7.method_7960()) {
-            if (AddonSkillsData.has(AddonSkill.FISH_STASH) && AddonBoryaState.canAddToMainBag(var1.bag(), new class_1799(class_1802.field_8378))) {
-               class_2338 var5 = AddonBoryaState.findNearestStoragePosContaining(
-                  var1, var2, var1.method_24515(), 16, var0 -> var0.method_7909() instanceof class_1787
+         ItemStack var7 = findRodInBag(var1);
+         if (var7.isEmpty()) {
+            if (AddonSkillsData.has(AddonSkill.FISH_STASH) && AddonBoryaState.canAddToMainBag(var1.bag(), new ItemStack(Items.FISHING_ROD))) {
+               BlockPos var5 = AddonBoryaState.findNearestStoragePosContaining(
+                  var1, var2, var1.blockPosition(), 16, var0 -> var0.getItem() instanceof FishingRodItem
                );
                if (var5 != null) {
                   this.storageAction = FishWorkLogic.StorageAction.FETCH_ROD;
@@ -304,14 +304,14 @@ public final class FishWorkLogic {
                   this.approachTicks = 0;
                   this.repathCooldown = 0;
                   this.phase = FishWorkLogic.Phase.WALK_STORAGE;
-                  AddonBoryaState.setStatus(var1, "Идёт за удочкой", class_1802.field_8378);
+                  AddonBoryaState.setStatus(var1, "Идёт за удочкой", Items.FISHING_ROD);
                   return;
                }
             }
 
             if (!this.warnedNoRod) {
                this.warnedNoRod = true;
-               AddonSpeech.speakExact(var1, "мне нужна удочка в мешке! положи удочку и пойдём рыбачить", "вопрос", 8, (String)null, (class_243)null);
+               AddonSpeech.speakExact(var1, "мне нужна удочка в мешке! положи удочку и пойдём рыбачить", "вопрос", 8, (String)null, (Vec3)null);
             }
 
             if (var3) {
@@ -323,8 +323,8 @@ public final class FishWorkLogic {
             && this.waterPos != null
             && isWalkableDrySpot(var2, this.shorePos)
             && isFishableWater(var2, this.waterPos)
-            && var1.method_24515().method_10262(this.shorePos) <= 6.25
-            && var1.method_5707(waterSurfacePos(this.waterPos)) <= 42.0) {
+            && var1.blockPosition().distSqr(this.shorePos) <= 6.25
+            && var1.distanceToSqr(waterSurfacePos(this.waterPos)) <= 42.0) {
             this.holdRod(var1, var7);
             this.beginCast(var1, var2);
          } else {
@@ -333,26 +333,26 @@ public final class FishWorkLogic {
                return;
             }
 
-            class_2338 var8 = var1.method_24515();
+            BlockPos var8 = var1.blockPosition();
             if (this.coopMode) {
-               class_3222 var6 = findNearbyFishingPlayer(var2, var1, 16.0);
+               ServerPlayer var6 = findNearbyFishingPlayer(var2, var1, 16.0);
                if (var6 != null) {
-                  var8 = var6.method_24515();
+                  var8 = var6.blockPosition();
                }
             }
 
-            class_2338[] var10 = findBestFishingSpot(var2, var1, var8, this.coopMode ? 8 : 16);
+            BlockPos[] var10 = findBestFishingSpot(var2, var1, var8, this.coopMode ? 8 : 16);
             if (var10 == null) {
                this.idleTicks++;
                if (this.coopMode) {
-                  AddonBoryaState.of(var1).nextCoopFishRetryTick = var2.method_8510() + 200L;
+                  AddonBoryaState.of(var1).nextCoopFishRetryTick = var2.getGameTime() + 200L;
                   this.finished = true;
                   return;
                }
 
                if (!this.warnedNoWater) {
                   this.warnedNoWater = true;
-                  AddonSpeech.speakExact(var1, "воды рядом не вижу, отведи меня к речке или озеру!", "вопрос", 8, (String)null, (class_243)null);
+                  AddonSpeech.speakExact(var1, "воды рядом не вижу, отведи меня к речке или озеру!", "вопрос", 8, (String)null, (Vec3)null);
                }
 
                if (var3 && this.idleTicks >= 15) {
@@ -370,21 +370,21 @@ public final class FishWorkLogic {
                this.holdRod(var1, var7);
                var1.присесть(false);
                this.phase = FishWorkLogic.Phase.WALK_TO_SHORE;
-               AddonBoryaState.setStatus(var1, this.coopMode ? "Идёт рыбачить с тобой" : "Идёт к берегу", class_1802.field_8378);
+               AddonBoryaState.setStatus(var1, this.coopMode ? "Идёт рыбачить с тобой" : "Идёт к берегу", Items.FISHING_ROD);
             }
          }
       }
    }
 
-   private void tickWalkToShore(BoryaEntity var1, class_3218 var2) {
+   private void tickWalkToShore(BoryaEntity var1, ServerLevel var2) {
       if (this.shorePos != null && this.waterPos != null && isFishableWater(var2, this.waterPos)) {
-         double var3 = this.shorePos.method_10263() + 0.5 - var1.method_23317();
-         double var5 = this.shorePos.method_10260() + 0.5 - var1.method_23321();
+         double var3 = this.shorePos.getX() + 0.5 - var1.getX();
+         double var5 = this.shorePos.getZ() + 0.5 - var1.getZ();
          double var7 = var3 * var3 + var5 * var5;
-         double var9 = Math.abs(this.shorePos.method_10264() - var1.method_23318());
+         double var9 = Math.abs(this.shorePos.getY() - var1.getY());
          if (var7 <= 2.2 && var9 <= 1.5) {
             var1.stop();
-            var1.method_5942().method_6340();
+            var1.getNavigation().stop();
             this.beginCast(var1, var2);
             return;
          }
@@ -402,7 +402,7 @@ public final class FishWorkLogic {
                this.repathCooldown = 10;
             }
 
-            var1.eyes().смотреть(class_243.method_24953(this.waterPos), false);
+            var1.eyes().смотреть(Vec3.atCenterOf(this.waterPos), false);
          } else {
             AddonBoryaState.markBlockUnreachable(var1, this.shorePos);
             this.shorePos = null;
@@ -410,7 +410,7 @@ public final class FishWorkLogic {
             this.lastWalkDistSq = Double.MAX_VALUE;
             this.noProgressTicks = 0;
             var1.stop();
-            var1.method_5942().method_6340();
+            var1.getNavigation().stop();
             this.phase = FishWorkLogic.Phase.FIND_SPOT;
          }
       } else {
@@ -422,50 +422,50 @@ public final class FishWorkLogic {
       }
    }
 
-   private void beginCast(BoryaEntity var1, class_3218 var2) {
+   private void beginCast(BoryaEntity var1, ServerLevel var2) {
       var1.stop();
-      var1.method_5942().method_6340();
-      class_243 var3 = waterSurfacePos(this.waterPos);
-      var1.method_5988().method_6230(var3.field_1352, var3.field_1351, var3.field_1350, 20.0F, 20.0F);
+      var1.getNavigation().stop();
+      Vec3 var3 = waterSurfacePos(this.waterPos);
+      var1.getLookControl().setLookAt(var3.x, var3.y, var3.z, 20.0F, 20.0F);
       var1.eyes().смотреть(var3, false);
       this.phaseTimer = 16;
       this.phase = FishWorkLogic.Phase.CAST_ANIM;
    }
 
-   private void tickCastAnim(BoryaEntity var1, class_3218 var2) {
+   private void tickCastAnim(BoryaEntity var1, ServerLevel var2) {
       if (this.waterPos != null && isFishableWater(var2, this.waterPos)) {
-         class_243 var3 = waterSurfacePos(this.waterPos);
-         var1.method_5988().method_6230(var3.field_1352, var3.field_1351, var3.field_1350, 20.0F, 20.0F);
+         Vec3 var3 = waterSurfacePos(this.waterPos);
+         var1.getLookControl().setLookAt(var3.x, var3.y, var3.z, 20.0F, 20.0F);
          if (--this.phaseTimer <= 0) {
             var1.присесть(false);
-            var1.method_6104(class_1268.field_5808);
-            var2.method_8396(
-               (class_1657)null, var1.method_24515(), class_3417.field_14596, class_3419.field_15254, 0.75F, 0.9F + var2.method_8409().method_43057() * 0.2F
+            var1.swing(InteractionHand.MAIN_HAND);
+            var2.playSound(
+               (Player)null, var1.blockPosition(), SoundEvents.FISHING_BOBBER_THROW, SoundSource.NEUTRAL, 0.75F, 0.9F + var2.getRandom().nextFloat() * 0.2F
             );
-            var2.method_14199(class_2398.field_11202, var3.field_1352, var3.field_1351 + 0.05, var3.field_1350, 8, 0.18, 0.08, 0.18, 0.05);
-            AddonNetworking.broadcastBobber(var2, var1.method_5628(), true, var3.field_1352, var3.field_1351, var3.field_1350, false);
-            class_1799 var4 = findRodInBag(var1);
+            var2.sendParticles(ParticleTypes.SPLASH, var3.x, var3.y + 0.05, var3.z, 8, 0.18, 0.08, 0.18, 0.05);
+            AddonNetworking.broadcastBobber(var2, var1.getId(), true, var3.x, var3.y, var3.z, false);
+            ItemStack var4 = findRodInBag(var1);
             this.waitTicksLeft = this.computeWaitTicks(var2, var4, this.waterPos);
-            this.wakeAngle = var2.method_8409().method_43057() * (float) (Math.PI * 2);
+            this.wakeAngle = var2.getRandom().nextFloat() * (float) (Math.PI * 2);
             this.wakeAngleTicks = 0;
             this.phase = FishWorkLogic.Phase.WAIT_BITE;
-            AddonBoryaState.setStatus(var1, this.coopMode ? "Рыбачит рядом" : "Ждёт поклёвку", class_1802.field_8378);
+            AddonBoryaState.setStatus(var1, this.coopMode ? "Рыбачит рядом" : "Ждёт поклёвку", Items.FISHING_ROD);
          }
       } else {
          this.phase = FishWorkLogic.Phase.FIND_SPOT;
       }
    }
 
-   private void tickWaitBite(BoryaEntity var1, class_3218 var2) {
+   private void tickWaitBite(BoryaEntity var1, ServerLevel var2) {
       if (this.waterPos != null
          && isFishableWater(var2, this.waterPos)
-         && !findRodInBag(var1).method_7960()
-         && var1.method_5707(waterSurfacePos(this.waterPos)) <= 49.0) {
-         class_243 var3 = waterSurfacePos(this.waterPos);
-         var1.method_5988().method_6230(var3.field_1352, var3.field_1351, var3.field_1350, 30.0F, 30.0F);
+         && !findRodInBag(var1).isEmpty()
+         && var1.distanceToSqr(waterSurfacePos(this.waterPos)) <= 49.0) {
+         Vec3 var3 = waterSurfacePos(this.waterPos);
+         var1.getLookControl().setLookAt(var3.x, var3.y, var3.z, 30.0F, 30.0F);
          var1.eyes().смотреть(var3, false);
          if (this.sessionTicks % 20 == 0) {
-            AddonNetworking.broadcastBobber(var2, var1.method_5628(), true, var3.field_1352, var3.field_1351, var3.field_1350, false);
+            AddonNetworking.broadcastBobber(var2, var1.getId(), true, var3.x, var3.y, var3.z, false);
          }
 
          if (this.waitTicksLeft <= 35 && this.waitTicksLeft > 0) {
@@ -477,26 +477,26 @@ public final class FishWorkLogic {
             float var4 = this.waitTicksLeft / 35.0F;
             float var5 = 0.25F + var4 * 1.45F;
             float var6 = this.wakeAngle + (1.0F - var4) * 0.55F;
-            double var7 = var3.field_1352 + Math.cos(var6) * var5;
-            double var9 = var3.field_1350 + Math.sin(var6) * var5;
+            double var7 = var3.x + Math.cos(var6) * var5;
+            double var9 = var3.z + Math.sin(var6) * var5;
             if (this.waitTicksLeft % 3 == 0) {
-               var2.method_14199(class_2398.field_11244, var7, var3.field_1351 + 0.04, var9, 2, 0.06, 0.02, 0.06, 0.01);
+               var2.sendParticles(ParticleTypes.FISHING, var7, var3.y + 0.04, var9, 2, 0.06, 0.02, 0.06, 0.01);
             }
          }
 
          if (--this.waitTicksLeft <= 0) {
-            AddonNetworking.broadcastBobber(var2, var1.method_5628(), true, var3.field_1352, var3.field_1351, var3.field_1350, true);
-            var2.method_8396(
-               (class_1657)null, this.waterPos, class_3417.field_14660, class_3419.field_15254, 0.85F, 1.0F + (var2.method_8409().method_43057() - 0.5F) * 0.2F
+            AddonNetworking.broadcastBobber(var2, var1.getId(), true, var3.x, var3.y, var3.z, true);
+            var2.playSound(
+               (Player)null, this.waterPos, SoundEvents.FISHING_BOBBER_SPLASH, SoundSource.NEUTRAL, 0.85F, 1.0F + (var2.getRandom().nextFloat() - 0.5F) * 0.2F
             );
-            var2.method_14199(class_2398.field_11202, var3.field_1352, var3.field_1351 + 0.08, var3.field_1350, 18, 0.28, 0.12, 0.28, 0.1);
-            var2.method_14199(class_2398.field_11241, var3.field_1352, var3.field_1351 + 0.05, var3.field_1350, 6, 0.22, 0.08, 0.22, 0.04);
+            var2.sendParticles(ParticleTypes.SPLASH, var3.x, var3.y + 0.08, var3.z, 18, 0.28, 0.12, 0.28, 0.1);
+            var2.sendParticles(ParticleTypes.BUBBLE_POP, var3.x, var3.y + 0.05, var3.z, 6, 0.22, 0.08, 0.22, 0.04);
             var1.eyes().лицоРеплики(6, 2.2F);
             this.phaseTimer = 11;
             this.phase = FishWorkLogic.Phase.BITE_SPLASH;
          }
       } else {
-         AddonNetworking.broadcastBobber(var2, var1.method_5628(), false, 0.0, 0.0, 0.0, false);
+         AddonNetworking.broadcastBobber(var2, var1.getId(), false, 0.0, 0.0, 0.0, false);
          var1.присесть(false);
          this.shorePos = null;
          this.waterPos = null;
@@ -504,29 +504,29 @@ public final class FishWorkLogic {
       }
    }
 
-   private void tickBiteSplash(BoryaEntity var1, class_3218 var2) {
-      if (this.waterPos != null && isFishableWater(var2, this.waterPos) && !findRodInBag(var1).method_7960()) {
-         class_243 var3 = waterSurfacePos(this.waterPos).method_1031(0.0, -0.16, 0.0);
-         var1.method_5988().method_6230(var3.field_1352, var3.field_1351, var3.field_1350, 20.0F, 20.0F);
+   private void tickBiteSplash(BoryaEntity var1, ServerLevel var2) {
+      if (this.waterPos != null && isFishableWater(var2, this.waterPos) && !findRodInBag(var1).isEmpty()) {
+         Vec3 var3 = waterSurfacePos(this.waterPos).add(0.0, -0.16, 0.0);
+         var1.getLookControl().setLookAt(var3.x, var3.y, var3.z, 20.0F, 20.0F);
          if (--this.phaseTimer <= 0) {
-            AddonNetworking.broadcastBobber(var2, var1.method_5628(), false, 0.0, 0.0, 0.0, false);
+            AddonNetworking.broadcastBobber(var2, var1.getId(), false, 0.0, 0.0, 0.0, false);
             var1.присесть(false);
-            var1.method_6104(class_1268.field_5808);
-            var2.method_8396((class_1657)null, var1.method_24515(), class_3417.field_15093, class_3419.field_15254, 0.8F, 1.05F);
+            var1.swing(InteractionHand.MAIN_HAND);
+            var2.playSound((Player)null, var1.blockPosition(), SoundEvents.FISHING_BOBBER_RETRIEVE, SoundSource.NEUTRAL, 0.8F, 1.05F);
             this.performCatch(var1, var2);
             this.phaseTimer = 42;
             this.phase = FishWorkLogic.Phase.SHOW_CATCH;
          }
       } else {
-         AddonNetworking.broadcastBobber(var2, var1.method_5628(), false, 0.0, 0.0, 0.0, false);
+         AddonNetworking.broadcastBobber(var2, var1.getId(), false, 0.0, 0.0, 0.0, false);
          this.phase = FishWorkLogic.Phase.FIND_SPOT;
       }
    }
 
-   private void tickShowCatch(BoryaEntity var1, class_3218 var2, boolean var3) {
-      class_3222 var4 = findNearestPlayer(var2, var1, 14.0);
+   private void tickShowCatch(BoryaEntity var1, ServerLevel var2, boolean var3) {
+      ServerPlayer var4 = findNearestPlayer(var2, var1, 14.0);
       if (var4 != null) {
-         var1.method_5988().method_6226(var4, 30.0F, 30.0F);
+         var1.getLookControl().setLookAt(var4, 30.0F, 30.0F);
          var1.eyes().смотреть(var4);
       }
 
@@ -534,7 +534,7 @@ public final class FishWorkLogic {
          var1.показывать(false);
          this.restoreOffHand(var1);
          if (var3 && this.catchesDone >= 24 && AddonSkillsData.has(AddonSkill.FISH_STASH)) {
-            class_2338 var5 = AddonBoryaState.findNearestStorageWithSpace(var1, var2, var1.method_24515(), 16);
+            BlockPos var5 = AddonBoryaState.findNearestStorageWithSpace(var1, var2, var1.blockPosition(), 16);
             if (var5 != null) {
                this.storageAction = FishWorkLogic.StorageAction.STASH_LOOT;
                this.storagePos = var5;
@@ -549,22 +549,22 @@ public final class FishWorkLogic {
       }
    }
 
-   private void tickWalkStorage(BoryaEntity var1, class_3218 var2) {
+   private void tickWalkStorage(BoryaEntity var1, ServerLevel var2) {
       if (this.storagePos != null && AddonBoryaState.resolveStorageContainer(var2, this.storagePos) != null) {
-         class_243 var3 = class_243.method_24953(this.storagePos);
+         Vec3 var3 = Vec3.atCenterOf(this.storagePos);
          if (CoreBugFixHooks.hasDirectBlockReach(var1, var2, this.storagePos, 2.35, 1.8)) {
             var1.stop();
-            var1.method_5942().method_6340();
-            var1.method_5988().method_6230(var3.field_1352, var3.field_1351, var3.field_1350, 20.0F, 20.0F);
-            boolean var4 = var2.method_8320(this.storagePos).method_26204() instanceof class_3708;
-            var2.method_8396((class_1657)null, this.storagePos, var4 ? class_3417.field_17604 : class_3417.field_14982, class_3419.field_15245, 0.6F, 1.0F);
+            var1.getNavigation().stop();
+            var1.getLookControl().setLookAt(var3.x, var3.y, var3.z, 20.0F, 20.0F);
+            boolean var4 = var2.getBlockState(this.storagePos).getBlock() instanceof BarrelBlock;
+            var2.playSound((Player)null, this.storagePos, var4 ? SoundEvents.BARREL_OPEN : SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.6F, 1.0F);
             this.phaseTimer = 14;
             this.phase = FishWorkLogic.Phase.STORAGE_WORK;
          } else if (++this.approachTicks > 110) {
             AddonBoryaState.markBlockUnreachable(var1, this.storagePos);
             this.storagePos = null;
             var1.stop();
-            var1.method_5942().method_6340();
+            var1.getNavigation().stop();
             this.phase = FishWorkLogic.Phase.FIND_SPOT;
          } else if (this.repathCooldown <= 0) {
             CoreBugFixHooks.navigateToWorkTarget(var1, var2, this.storagePos, 1.12);
@@ -576,20 +576,20 @@ public final class FishWorkLogic {
       }
    }
 
-   private void tickStorageWork(BoryaEntity var1, class_3218 var2) {
+   private void tickStorageWork(BoryaEntity var1, ServerLevel var2) {
       if (--this.phaseTimer <= 0) {
          if (this.storagePos != null) {
-            class_1263 var3 = AddonBoryaState.resolveStorageContainer(var2, this.storagePos);
+            Container var3 = AddonBoryaState.resolveStorageContainer(var2, this.storagePos);
             if (var3 != null) {
-               boolean var4 = var2.method_8320(this.storagePos).method_26204() instanceof class_3708;
-               var1.method_6104(class_1268.field_5808);
+               boolean var4 = var2.getBlockState(this.storagePos).getBlock() instanceof BarrelBlock;
+               var1.swing(InteractionHand.MAIN_HAND);
                if (this.storageAction == FishWorkLogic.StorageAction.FETCH_ROD) {
-                  int var5 = AddonBoryaState.pullMatchingFromContainer(var1, var3, var0 -> var0.method_7909() instanceof class_1787, 1);
+                  int var5 = AddonBoryaState.pullMatchingFromContainer(var1, var3, var0 -> var0.getItem() instanceof FishingRodItem, 1);
                   if (var5 > 0) {
-                     AddonSpeech.speakExact(var1, "взял запасную удочку, возвращаюсь к воде!", "радость", 9, (String)null, (class_243)null);
+                     AddonSpeech.speakExact(var1, "взял запасную удочку, возвращаюсь к воде!", "радость", 9, (String)null, (Vec3)null);
                   } else {
                      AddonBoryaState.markBlockUnreachable(var1, this.storagePos);
-                     AddonSpeech.speakExact(var1, "мешок забит, некуда положить удочку!", "вопрос", 8, (String)null, (class_243)null);
+                     AddonSpeech.speakExact(var1, "мешок забит, некуда положить удочку!", "вопрос", 8, (String)null, (Vec3)null);
                      if (!this.coopMode) {
                         AddonBoryaState.stopOrder(var1);
                      }
@@ -600,14 +600,14 @@ public final class FishWorkLogic {
                   int var6 = AddonBoryaState.depositMatchingToContainer(var1.bag(), var3, FishWorkLogic::isFishLoot, 0);
                   if (var6 > 0) {
                      AddonSpeech.speakExact(
-                        var1, var4 ? "сложил улов в бочку, порядок!" : "сложил улов в сундук, порядок!", "спокойно", 9, (String)null, (class_243)null
+                        var1, var4 ? "сложил улов в бочку, порядок!" : "сложил улов в сундук, порядок!", "спокойно", 9, (String)null, (Vec3)null
                      );
                   } else {
                      AddonBoryaState.markBlockUnreachable(var1, this.storagePos);
                   }
                }
 
-               var2.method_8396((class_1657)null, this.storagePos, var4 ? class_3417.field_17603 : class_3417.field_14823, class_3419.field_15245, 0.6F, 1.0F);
+               var2.playSound((Player)null, this.storagePos, var4 ? SoundEvents.BARREL_CLOSE : SoundEvents.CHEST_CLOSE, SoundSource.BLOCKS, 0.6F, 1.0F);
             }
          }
 
@@ -617,145 +617,145 @@ public final class FishWorkLogic {
       }
    }
 
-   private void performCatch(BoryaEntity var1, class_3218 var2) {
-      class_1799 var3 = findRodInBag(var1);
-      if (!var3.method_7960()) {
-         class_5819 var4 = var2.method_8409();
-         int var5 = getEnchantLevel(var2, var3, class_1893.field_9114);
-         int var6 = getEnchantLevel(var2, var3, class_1893.field_9119);
-         int var7 = getEnchantLevel(var2, var3, class_1893.field_9101);
+   private void performCatch(BoryaEntity var1, ServerLevel var2) {
+      ItemStack var3 = findRodInBag(var1);
+      if (!var3.isEmpty()) {
+         RandomSource var4 = var2.getRandom();
+         int var5 = getEnchantLevel(var2, var3, Enchantments.LUCK_OF_THE_SEA);
+         int var6 = getEnchantLevel(var2, var3, Enchantments.UNBREAKING);
+         int var7 = getEnchantLevel(var2, var3, Enchantments.MENDING);
          boolean var8 = isOpenWater(var2, this.waterPos);
          float var9 = var8 ? 0.05F + var5 * 0.022F + (AddonSkillsData.has(AddonSkill.FISH_TREASURE) ? 0.06F : 0.0F) : 0.0F;
          float var10 = Math.max(0.01F, 0.1F - var5 * 0.02F - (AddonSkillsData.has(AddonSkill.FISH_TREASURE) ? 0.04F : 0.0F));
-         float var11 = var4.method_43057();
-         class_5321 var12 = class_39.field_795;
+         float var11 = var4.nextFloat();
+         ResourceKey var12 = BuiltInLootTables.FISHING_FISH;
          String var13;
          if (var11 < var9) {
             var13 = "treasure";
-            var12 = class_39.field_854;
+            var12 = BuiltInLootTables.FISHING_TREASURE;
          } else if (var11 < var9 + var10) {
             var13 = "junk";
-            var12 = class_39.field_266;
+            var12 = BuiltInLootTables.FISHING_JUNK;
          } else {
             var13 = "fish";
-            var12 = class_39.field_795;
+            var12 = BuiltInLootTables.FISHING_FISH;
          }
 
-         class_8567 var14 = new class_8568(var2)
-            .method_51874(class_181.field_24424, waterSurfacePos(this.waterPos))
-            .method_51874(class_181.field_1229, var3)
-            .method_51877(class_181.field_1226, var1)
-            .method_51871(var5 + (AddonSkillsData.has(AddonSkill.FISH_MASTER) ? 1.0F : 0.0F))
-            .method_51875(class_173.field_1176);
-         class_52 var15 = var2.method_8503().method_58576().method_58295(var12);
-         ObjectArrayList var16 = var15.method_51878(var14);
-         class_1799 var17 = var16.isEmpty() ? new class_1799(class_1802.field_8429) : ((class_1799)var16.get(0)).method_7972();
+         LootParams var14 = new Builder(var2)
+            .withParameter(LootContextParams.ORIGIN, waterSurfacePos(this.waterPos))
+            .withParameter(LootContextParams.TOOL, var3)
+            .withOptionalParameter(LootContextParams.THIS_ENTITY, var1)
+            .withLuck(var5 + (AddonSkillsData.has(AddonSkill.FISH_MASTER) ? 1.0F : 0.0F))
+            .create(LootContextParamSets.FISHING);
+         LootTable var15 = var2.getServer().method_58576().getLootTable(var12);
+         ObjectArrayList var16 = var15.getRandomItems(var14);
+         ItemStack var17 = var16.isEmpty() ? new ItemStack(Items.COD) : ((ItemStack)var16.get(0)).copy();
          boolean var18 = false;
-         if (AddonSkillsData.has(AddonSkill.FISH_COOK) && isNearLitCampfire(var2, var1.method_24515(), 12)) {
-            if (var17.method_31574(class_1802.field_8429)) {
-               var17 = new class_1799(class_1802.field_8373, var17.method_7947());
+         if (AddonSkillsData.has(AddonSkill.FISH_COOK) && isNearLitCampfire(var2, var1.blockPosition(), 12)) {
+            if (var17.is(Items.COD)) {
+               var17 = new ItemStack(Items.COOKED_COD, var17.getCount());
                var18 = true;
-            } else if (var17.method_31574(class_1802.field_8209)) {
-               var17 = new class_1799(class_1802.field_8509, var17.method_7947());
+            } else if (var17.is(Items.SALMON)) {
+               var17 = new ItemStack(Items.COOKED_SALMON, var17.getCount());
                var18 = true;
             }
          }
 
          boolean var19 = false;
          if (AddonSkillsData.has(AddonSkill.FISH_MASTER)) {
-            if ("fish".equals(var13) && var4.method_43057() < 0.25F) {
-               var17.method_7933(1);
+            if ("fish".equals(var13) && var4.nextFloat() < 0.25F) {
+               var17.grow(1);
                var19 = true;
             }
 
-            if (var8 && "treasure".equals(var13) && var4.method_43057() < 0.14F) {
-               class_1792 var21 = switch (var4.method_43048(3)) {
-                  case 0 -> class_1802.field_8662;
-                  case 1 -> class_1802.field_8434;
-                  default -> class_1802.field_8554;
+            if (var8 && "treasure".equals(var13) && var4.nextFloat() < 0.14F) {
+               Item var21 = switch (var4.nextInt(3)) {
+                  case 0 -> Items.PRISMARINE_SHARD;
+                  case 1 -> Items.PRISMARINE_CRYSTALS;
+                  default -> Items.WET_SPONGE;
                };
-               AddonBoryaState.stowOrDrop(var1, new class_1799(var21, var21 == class_1802.field_8554 ? 1 : 1 + var4.method_43048(2)));
+               AddonBoryaState.stowOrDrop(var1, new ItemStack(var21, var21 == Items.WET_SPONGE ? 1 : 1 + var4.nextInt(2)));
             }
          }
 
-         class_243 var32 = waterSurfacePos(this.waterPos);
-         class_243 var33 = var1.method_33571();
+         Vec3 var32 = waterSurfacePos(this.waterPos);
+         Vec3 var33 = var1.getEyePosition();
 
          for (int var22 = 1; var22 <= 5; var22++) {
             double var23 = var22 / 6.0;
-            double var25 = class_3532.method_16436(var23, var32.field_1352, var33.field_1352);
-            double var27 = class_3532.method_16436(var23, var32.field_1351, var33.field_1351) + Math.sin(var23 * Math.PI) * 1.1;
-            double var29 = class_3532.method_16436(var23, var32.field_1350, var33.field_1350);
-            var2.method_14199(class_2398.field_11202, var25, var27, var29, 3, 0.08, 0.08, 0.08, 0.02);
+            double var25 = Mth.lerp(var23, var32.x, var33.x);
+            double var27 = Mth.lerp(var23, var32.y, var33.y) + Math.sin(var23 * Math.PI) * 1.1;
+            double var29 = Mth.lerp(var23, var32.z, var33.z);
+            var2.sendParticles(ParticleTypes.SPLASH, var25, var27, var29, 3, 0.08, 0.08, 0.08, 0.02);
          }
 
-         var2.method_14199(new class_2392(class_2398.field_11218, var17), var33.field_1352, var33.field_1351, var33.field_1350, 8, 0.22, 0.22, 0.22, 0.07);
+         var2.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, var17), var33.x, var33.y, var33.z, 8, 0.22, 0.22, 0.22, 0.07);
          if (var18) {
-            var2.method_8396((class_1657)null, var1.method_24515(), class_3417.field_17483, class_3419.field_15245, 0.8F, 1.1F);
-            var2.method_14199(class_2398.field_17430, var1.method_23317(), var1.method_23318() + 1.1, var1.method_23321(), 4, 0.18, 0.15, 0.18, 0.02);
+            var2.playSound((Player)null, var1.blockPosition(), SoundEvents.CAMPFIRE_CRACKLE, SoundSource.BLOCKS, 0.8F, 1.1F);
+            var2.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, var1.getX(), var1.getY() + 1.1, var1.getZ(), 4, 0.18, 0.15, 0.18, 0.02);
          }
 
          boolean var34 = false;
          if (var18) {
-            class_3222 var35 = findNearestPlayer(var2, var1, 8.0);
+            ServerPlayer var35 = findNearestPlayer(var2, var1, 8.0);
             if (var35 != null
-               && var35.method_5805()
-               && !var35.method_7337()
-               && !var35.method_7325()
-               && var35.method_7344().method_7586() <= 15
-               && var17.method_7947() >= 1) {
-               class_1799 var24 = var17.method_7971(1);
-               if (!var35.method_31548().method_7394(var24)) {
-                  var35.method_7328(var24, false);
+               && var35.isAlive()
+               && !var35.isCreative()
+               && !var35.isSpectator()
+               && var35.getFoodData().getFoodLevel() <= 15
+               && var17.getCount() >= 1) {
+               ItemStack var24 = var17.split(1);
+               if (!var35.getInventory().add(var24)) {
+                  var35.drop(var24, false);
                }
 
-               var2.method_8396((class_1657)null, var35.method_24515(), class_3417.field_15197, class_3419.field_15248, 0.6F, 1.2F);
-               AddonSpeech.speakExact(var1, "держи горячую рыбку прямо с костра!", "радость", 9, (String)null, var35.method_33571());
+               var2.playSound((Player)null, var35.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.6F, 1.2F);
+               AddonSpeech.speakExact(var1, "держи горячую рыбку прямо с костра!", "радость", 9, (String)null, var35.getEyePosition());
                var34 = true;
             }
          }
 
-         class_1792 var36 = var17.method_7960() ? class_1802.field_8373 : var17.method_7909();
-         this.holdOffCatch(var1, new class_1799(var36));
-         if (!var17.method_7960()) {
-            AddonBoryaState.stowOrDrop(var1, var17.method_7972());
+         Item var36 = var17.isEmpty() ? Items.COOKED_COD : var17.getItem();
+         this.holdOffCatch(var1, new ItemStack(var36));
+         if (!var17.isEmpty()) {
+            AddonBoryaState.stowOrDrop(var1, var17.copy());
          }
 
-         boolean var37 = AddonSkillsData.has(AddonSkill.FISH_TREASURE) && var4.method_43057() < 0.35F || var6 > 0 && var4.method_43048(var6 + 1) > 0;
-         if (var7 > 0 && var3.method_7986()) {
-            var3.method_7974(Math.max(0, var3.method_7919() - 2));
-         } else if (!var37 && var3.method_7963()) {
-            var3.method_7974(var3.method_7919() + 1);
-            if (var3.method_7919() >= var3.method_7936()) {
-               var3.method_7934(1);
+         boolean var37 = AddonSkillsData.has(AddonSkill.FISH_TREASURE) && var4.nextFloat() < 0.35F || var6 > 0 && var4.nextInt(var6 + 1) > 0;
+         if (var7 > 0 && var3.isDamaged()) {
+            var3.setDamageValue(Math.max(0, var3.getDamageValue() - 2));
+         } else if (!var37 && var3.isDamageableItem()) {
+            var3.setDamageValue(var3.getDamageValue() + 1);
+            if (var3.getDamageValue() >= var3.getMaxDamage()) {
+               var3.shrink(1);
                this.restoreHands(var1);
-               var2.method_8396((class_1657)null, var1.method_24515(), class_3417.field_15075, class_3419.field_15254, 0.8F, 1.0F);
-               AddonSpeech.speakExact(var1, "ой, удочка сломалась!", "испуг", 6, (String)null, (class_243)null);
+               var2.playSound((Player)null, var1.blockPosition(), SoundEvents.ITEM_BREAK, SoundSource.NEUTRAL, 0.8F, 1.0F);
+               AddonSpeech.speakExact(var1, "ой, удочка сломалась!", "испуг", 6, (String)null, (Vec3)null);
             }
          }
 
-         var1.bag().method_5431();
+         var1.bag().setChanged();
          int var38 = "treasure".equals(var13) ? 6 : ("junk".equals(var13) ? 2 : 4);
          if (AddonSkillsData.has(AddonSkill.FISH_MASTER)) {
             var38 = Math.max(var38 + 1, Math.round(var38 * 1.3F));
          }
 
-         AddonSkillsData var26 = AddonSkillsData.get(var2.method_8503());
+         AddonSkillsData var26 = AddonSkillsData.get(var2.getServer());
          if (var26 != null) {
-            var26.addXp(var2.method_8503(), AddonBranch.FISH, var38);
+            var26.addXp(var2.getServer(), AddonBranch.FISH, var38);
          }
 
          this.catchesDone++;
          if (!var34) {
             if ("treasure".equals(var13)) {
-               var2.method_14199(class_2398.field_11220, var1.method_23317(), var1.method_23318() + 1.2, var1.method_23321(), 10, 0.35, 0.35, 0.35, 0.08);
-               AddonSpeech.speak(var1, AddonSpeech.Group.FISH_TREASURE, (class_243)null, true, 220L);
+               var2.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, var1.getX(), var1.getY() + 1.2, var1.getZ(), 10, 0.35, 0.35, 0.35, 0.08);
+               AddonSpeech.speak(var1, AddonSpeech.Group.FISH_TREASURE, (Vec3)null, true, 220L);
             } else if ("junk".equals(var13)) {
-               AddonSpeech.speak(var1, AddonSpeech.Group.FISH_JUNK, (class_243)null, false, 360L);
+               AddonSpeech.speak(var1, AddonSpeech.Group.FISH_JUNK, (Vec3)null, false, 360L);
             } else if (var19) {
-               AddonSpeech.speakExact(var1, "ОГО! сразу две рыбины на один крючок!", "радость", 6, "CELEBRATE_HOP", (class_243)null);
-            } else if (var4.method_43057() < 0.38F) {
-               AddonSpeech.speak(var1, AddonSpeech.Group.FISH_BORYA_CATCH, (class_243)null, false, 340L);
+               AddonSpeech.speakExact(var1, "ОГО! сразу две рыбины на один крючок!", "радость", 6, "CELEBRATE_HOP", (Vec3)null);
+            } else if (var4.nextFloat() < 0.38F) {
+               AddonSpeech.speak(var1, AddonSpeech.Group.FISH_BORYA_CATCH, (Vec3)null, false, 340L);
             } else {
                var1.eyes().лицоРеплики(9, 2.2F);
             }
@@ -763,15 +763,15 @@ public final class FishWorkLogic {
       }
    }
 
-   private int computeWaitTicks(class_3218 var1, class_1799 var2, class_2338 var3) {
-      class_5819 var4 = var1.method_8409();
-      int var5 = getEnchantLevel(var1, var2, class_1893.field_9100);
-      int var6 = 300 + var4.method_43048(260) - var5 * 45;
+   private int computeWaitTicks(ServerLevel var1, ItemStack var2, BlockPos var3) {
+      RandomSource var4 = var1.getRandom();
+      int var5 = getEnchantLevel(var1, var2, Enchantments.LURE);
+      int var6 = 300 + var4.nextInt(260) - var5 * 45;
       if (AddonSkillsData.has(AddonSkill.FISH_QUICK)) {
          var6 = Math.round(var6 * 0.82F);
       }
 
-      if (var1.method_8520(var3.method_10084())) {
+      if (var1.isRainingAt(var3.above())) {
          var6 = Math.round(var6 * 0.88F);
       }
 
@@ -779,47 +779,47 @@ public final class FishWorkLogic {
          var6 = Math.round(var6 * 0.95F);
       }
 
-      return class_3532.method_15340(var6, 150, 620);
+      return Mth.clamp(var6, 150, 620);
    }
 
-   private void holdRod(BoryaEntity var1, class_1799 var2) {
-      if (var2 != var1.method_6047()) {
+   private void holdRod(BoryaEntity var1, ItemStack var2) {
+      if (var2 != var1.getMainHandItem()) {
          if (!this.holdingRodProp) {
-            this.savedMainHand = var1.method_6047().method_7972();
+            this.savedMainHand = var1.getMainHandItem().copy();
          }
 
          this.holdingRodProp = true;
          AddonBoryaState.of(var1).holdingVisualProp = true;
-         var1.method_6122(class_1268.field_5808, var2.method_7972());
+         var1.setItemInHand(InteractionHand.MAIN_HAND, var2.copy());
       }
    }
 
-   private void holdOffCatch(BoryaEntity var1, class_1799 var2) {
+   private void holdOffCatch(BoryaEntity var1, ItemStack var2) {
       var1.показывать(true);
    }
 
    private void restoreOffHand(BoryaEntity var1) {
       if (this.heldOffCatch != null) {
-         if (var1.method_6079().method_31574(this.heldOffCatch)) {
-            var1.method_6122(class_1268.field_5810, this.savedOffHand);
-         } else if (!this.savedOffHand.method_7960()) {
-            AddonBoryaState.stowOrDrop(var1, this.savedOffHand.method_7972());
+         if (var1.getOffhandItem().is(this.heldOffCatch)) {
+            var1.setItemInHand(InteractionHand.OFF_HAND, this.savedOffHand);
+         } else if (!this.savedOffHand.isEmpty()) {
+            AddonBoryaState.stowOrDrop(var1, this.savedOffHand.copy());
          }
 
-         this.savedOffHand = class_1799.field_8037;
+         this.savedOffHand = ItemStack.EMPTY;
          this.heldOffCatch = null;
       }
    }
 
    private void restoreHands(BoryaEntity var1) {
       if (this.holdingRodProp) {
-         if (var1.method_6047().method_7909() instanceof class_1787) {
-            var1.method_6122(class_1268.field_5808, this.savedMainHand);
-         } else if (!this.savedMainHand.method_7960()) {
-            AddonBoryaState.stowOrDrop(var1, this.savedMainHand.method_7972());
+         if (var1.getMainHandItem().getItem() instanceof FishingRodItem) {
+            var1.setItemInHand(InteractionHand.MAIN_HAND, this.savedMainHand);
+         } else if (!this.savedMainHand.isEmpty()) {
+            AddonBoryaState.stowOrDrop(var1, this.savedMainHand.copy());
          }
 
-         this.savedMainHand = class_1799.field_8037;
+         this.savedMainHand = ItemStack.EMPTY;
          this.holdingRodProp = false;
          AddonBoryaState.of(var1).holdingVisualProp = false;
       }
@@ -827,38 +827,38 @@ public final class FishWorkLogic {
       this.restoreOffHand(var1);
    }
 
-   private static class_2338[] findBestFishingSpot(class_3218 var0, BoryaEntity var1, class_2338 var2, int var3) {
-      class_2338 var4 = null;
-      class_2338 var5 = null;
+   private static BlockPos[] findBestFishingSpot(ServerLevel var0, BoryaEntity var1, BlockPos var2, int var3) {
+      BlockPos var4 = null;
+      BlockPos var5 = null;
       double var6 = Double.MAX_VALUE;
       int var8 = 0;
 
       for (int var9 = -var3; var9 <= var3; var9 += 2) {
          for (int var10 = -var3; var10 <= var3; var10 += 2) {
             for (int var11 = -3; var11 <= 2; var11++) {
-               class_2338 var12 = var2.method_10069(var9, var11, var10);
+               BlockPos var12 = var2.offset(var9, var11, var10);
                if (isFishableWater(var0, var12)) {
-                  boolean var13 = !var0.method_8316(var12.method_10069(3, 0, 0)).method_15767(class_3486.field_15517)
-                     || !var0.method_8316(var12.method_10069(-3, 0, 0)).method_15767(class_3486.field_15517)
-                     || !var0.method_8316(var12.method_10069(0, 0, 3)).method_15767(class_3486.field_15517)
-                     || !var0.method_8316(var12.method_10069(0, 0, -3)).method_15767(class_3486.field_15517)
-                     || !var0.method_8316(var12.method_10069(2, 1, 2)).method_15767(class_3486.field_15517)
-                     || !var0.method_8316(var12.method_10069(-2, 1, -2)).method_15767(class_3486.field_15517);
+                  boolean var13 = !var0.getFluidState(var12.offset(3, 0, 0)).is(FluidTags.WATER)
+                     || !var0.getFluidState(var12.offset(-3, 0, 0)).is(FluidTags.WATER)
+                     || !var0.getFluidState(var12.offset(0, 0, 3)).is(FluidTags.WATER)
+                     || !var0.getFluidState(var12.offset(0, 0, -3)).is(FluidTags.WATER)
+                     || !var0.getFluidState(var12.offset(2, 1, 2)).is(FluidTags.WATER)
+                     || !var0.getFluidState(var12.offset(-2, 1, -2)).is(FluidTags.WATER);
                   if (var13) {
-                     class_2338 var14 = findShoreForWater(var0, var1, var12);
+                     BlockPos var14 = findShoreForWater(var0, var1, var12);
                      var8++;
                      if (var14 != null) {
                         boolean var15 = isOpenWater(var0, var12);
-                        double var16 = Math.sqrt(var14.method_10262(var2)) - (var15 ? 6.5 : 0.0);
+                        double var16 = Math.sqrt(var14.distSqr(var2)) - (var15 ? 6.5 : 0.0);
                         if (var16 < var6) {
                            var6 = var16;
                            var4 = var14;
-                           var5 = var12.method_10062();
+                           var5 = var12.immutable();
                         }
                      }
 
                      if (var8 >= 80 && var4 != null) {
-                        return new class_2338[]{var4, var5};
+                        return new BlockPos[]{var4, var5};
                      }
                      break;
                   }
@@ -867,11 +867,11 @@ public final class FishWorkLogic {
          }
       }
 
-      return var4 != null ? new class_2338[]{var4, var5} : null;
+      return var4 != null ? new BlockPos[]{var4, var5} : null;
    }
 
-   private static class_2338 findShoreForWater(class_3218 var0, BoryaEntity var1, class_2338 var2) {
-      class_2338 var3 = null;
+   private static BlockPos findShoreForWater(ServerLevel var0, BoryaEntity var1, BlockPos var2) {
+      BlockPos var3 = null;
       double var4 = Double.MAX_VALUE;
 
       for (int var6 = -4; var6 <= 4; var6++) {
@@ -879,12 +879,12 @@ public final class FishWorkLogic {
             int var8 = var6 * var6 + var7 * var7;
             if (var8 >= 4 && var8 <= 17) {
                for (int var9 = 0; var9 <= 2; var9++) {
-                  class_2338 var10 = var2.method_10069(var6, var9, var7);
+                  BlockPos var10 = var2.offset(var6, var9, var7);
                   if (!AddonBoryaState.isBlockUnreachable(var1, var10) && isWalkableDrySpot(var0, var10)) {
-                     double var11 = var10.method_10262(var1.method_24515());
+                     double var11 = var10.distSqr(var1.blockPosition());
                      if (var11 < var4) {
                         var4 = var11;
-                        var3 = var10.method_10062();
+                        var3 = var10.immutable();
                      }
                   }
                }
@@ -895,27 +895,27 @@ public final class FishWorkLogic {
       return var3;
    }
 
-   private static boolean isWalkableDrySpot(class_3218 var0, class_2338 var1) {
-      if (!var0.method_8477(var1)) {
+   private static boolean isWalkableDrySpot(ServerLevel var0, BlockPos var1) {
+      if (!var0.isLoaded(var1)) {
          return false;
       }
 
-      if (var0.method_8316(var1).method_15769() && var0.method_8316(var1.method_10074()).method_15769()) {
-         class_2680 var2 = var0.method_8320(var1);
-         class_2680 var3 = var0.method_8320(var1.method_10084());
-         class_2680 var4 = var0.method_8320(var1.method_10074());
-         if (!var2.method_26220(var0, var1).method_1110()) {
+      if (var0.getFluidState(var1).isEmpty() && var0.getFluidState(var1.below()).isEmpty()) {
+         BlockState var2 = var0.getBlockState(var1);
+         BlockState var3 = var0.getBlockState(var1.above());
+         BlockState var4 = var0.getBlockState(var1.below());
+         if (!var2.getCollisionShape(var0, var1).isEmpty()) {
             return false;
-         } else if (!var3.method_26220(var0, var1.method_10084()).method_1110()) {
+         } else if (!var3.getCollisionShape(var0, var1.above()).isEmpty()) {
             return false;
-         } else if (var4.method_26220(var0, var1.method_10074()).method_1110()) {
+         } else if (var4.getCollisionShape(var0, var1.below()).isEmpty()) {
             return false;
          } else {
-            return !var4.method_26164(class_3481.field_16584) && !var4.method_26164(class_3481.field_15504) && !var4.method_26164(class_3481.field_25147)
-               ? !var4.method_27852(class_2246.field_10029)
-                  && !var4.method_27852(class_2246.field_10092)
-                  && !var4.method_27852(class_2246.field_17350)
-                  && !var4.method_27852(class_2246.field_23860)
+            return !var4.is(BlockTags.FENCES) && !var4.is(BlockTags.WALLS) && !var4.is(BlockTags.FENCE_GATES)
+               ? !var4.is(Blocks.CACTUS)
+                  && !var4.is(Blocks.MAGMA_BLOCK)
+                  && !var4.is(Blocks.CAMPFIRE)
+                  && !var4.is(Blocks.SOUL_CAMPFIRE)
                : false;
          }
       } else {
@@ -923,30 +923,30 @@ public final class FishWorkLogic {
       }
    }
 
-   public static boolean isFishableWater(class_1937 var0, class_2338 var1) {
-      return var0.method_8477(var1)
-         && var0.method_8316(var1).method_15767(class_3486.field_15517)
-         && var0.method_8320(var1.method_10084()).method_26215()
-         && var0.method_8320(var1.method_10086(2)).method_26215();
+   public static boolean isFishableWater(Level var0, BlockPos var1) {
+      return var0.isLoaded(var1)
+         && var0.getFluidState(var1).is(FluidTags.WATER)
+         && var0.getBlockState(var1.above()).isAir()
+         && var0.getBlockState(var1.above(2)).isAir();
    }
 
-   public static boolean isOpenWater(class_1937 var0, class_2338 var1) {
+   public static boolean isOpenWater(Level var0, BlockPos var1) {
       for (int var2 = -2; var2 <= 2; var2++) {
          for (int var3 = -2; var3 <= 2; var3++) {
-            class_2338 var4 = var1.method_10069(var2, 0, var3);
-            if (!var0.method_8477(var4)) {
+            BlockPos var4 = var1.offset(var2, 0, var3);
+            if (!var0.isLoaded(var4)) {
                return false;
             }
 
-            if (!var0.method_8316(var4).method_15767(class_3486.field_15517)) {
+            if (!var0.getFluidState(var4).is(FluidTags.WATER)) {
                return false;
             }
 
-            if (!var0.method_8316(var4.method_10074()).method_15767(class_3486.field_15517)) {
+            if (!var0.getFluidState(var4.below()).is(FluidTags.WATER)) {
                return false;
             }
 
-            if (!var0.method_8320(var4.method_10084()).method_26215()) {
+            if (!var0.getBlockState(var4.above()).isAir()) {
                return false;
             }
          }
@@ -955,24 +955,24 @@ public final class FishWorkLogic {
       return true;
    }
 
-   private static class_243 waterSurfacePos(class_2338 var0) {
-      return new class_243(var0.method_10263() + 0.5, var0.method_10264() + 0.9, var0.method_10260() + 0.5);
+   private static Vec3 waterSurfacePos(BlockPos var0) {
+      return new Vec3(var0.getX() + 0.5, var0.getY() + 0.9, var0.getZ() + 0.5);
    }
 
-   public static class_1799 findRodInBag(BoryaEntity var0) {
-      class_1263 var1 = var0.bag();
-      class_1799 var2 = class_1799.field_8037;
+   public static ItemStack findRodInBag(BoryaEntity var0) {
+      Container var1 = var0.bag();
+      ItemStack var2 = ItemStack.EMPTY;
 
-      for (int var3 = 0; var3 < var1.method_5439(); var3++) {
-         class_1799 var4 = var1.method_5438(var3);
-         if (!var4.method_7960() && var4.method_7909() instanceof class_1787 && (var2.method_7960() || var4.method_7942())) {
+      for (int var3 = 0; var3 < var1.getContainerSize(); var3++) {
+         ItemStack var4 = var1.getItem(var3);
+         if (!var4.isEmpty() && var4.getItem() instanceof FishingRodItem && (var2.isEmpty() || var4.isEnchanted())) {
             var2 = var4;
          }
       }
 
-      if (var2.method_7960() && !AddonBoryaState.of(var0).holdingVisualProp) {
-         class_1799 var5 = var0.method_6047();
-         if (!var5.method_7960() && var5.method_7909() instanceof class_1787) {
+      if (var2.isEmpty() && !AddonBoryaState.of(var0).holdingVisualProp) {
+         ItemStack var5 = var0.getMainHandItem();
+         if (!var5.isEmpty() && var5.getItem() instanceof FishingRodItem) {
             var2 = var5;
          }
       }
@@ -980,22 +980,22 @@ public final class FishWorkLogic {
       return var2;
    }
 
-   private static int getEnchantLevel(class_3218 var0, class_1799 var1, class_5321<class_1887> var2) {
-      if (var1.method_7960()) {
+   private static int getEnchantLevel(ServerLevel var0, ItemStack var1, ResourceKey<Enchantment> var2) {
+      if (var1.isEmpty()) {
          return 0;
       }
 
-      Optional var3 = var0.method_30349().method_30530(class_7924.field_41265).method_40264(var2);
-      return var3.<Integer>map(var1x -> class_1890.method_8225(var1x, var1)).orElse(0);
+      Optional var3 = var0.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getHolder(var2);
+      return var3.<Integer>map(var1x -> EnchantmentHelper.getItemEnchantmentLevel(var1x, var1)).orElse(0);
    }
 
-   private static boolean isNearLitCampfire(class_3218 var0, class_2338 var1, int var2) {
-      for (class_2338 var4 : class_2338.method_10097(var1.method_10069(-var2, -3, -var2), var1.method_10069(var2, 3, var2))) {
-         if (var0.method_8477(var4)) {
-            class_2680 var5 = var0.method_8320(var4);
-            if ((var5.method_27852(class_2246.field_17350) || var5.method_27852(class_2246.field_23860))
-               && var5.method_28498(class_3922.field_17352)
-               && (Boolean)var5.method_11654(class_3922.field_17352)) {
+   private static boolean isNearLitCampfire(ServerLevel var0, BlockPos var1, int var2) {
+      for (BlockPos var4 : BlockPos.betweenClosed(var1.offset(-var2, -3, -var2), var1.offset(var2, 3, var2))) {
+         if (var0.isLoaded(var4)) {
+            BlockState var5 = var0.getBlockState(var4);
+            if ((var5.is(Blocks.CAMPFIRE) || var5.is(Blocks.SOUL_CAMPFIRE))
+               && var5.hasProperty(CampfireBlock.LIT)
+               && (Boolean)var5.getValue(CampfireBlock.LIT)) {
                return true;
             }
          }
@@ -1005,12 +1005,12 @@ public final class FishWorkLogic {
    }
 
    private static boolean hasMainBagFishLoot(BoryaEntity var0) {
-      class_1263 var1 = var0.bag();
+      Container var1 = var0.bag();
       int var2 = AddonBoryaState.mainBagLimit(var1);
 
       for (int var3 = 0; var3 < var2; var3++) {
-         class_1799 var4 = var1.method_5438(var3);
-         if (!var4.method_7960() && isFishLoot(var4)) {
+         ItemStack var4 = var1.getItem(var3);
+         if (!var4.isEmpty() && isFishLoot(var4)) {
             return true;
          }
       }
@@ -1018,13 +1018,13 @@ public final class FishWorkLogic {
       return false;
    }
 
-   private static class_3222 findNearbyFishingPlayer(class_3218 var0, BoryaEntity var1, double var2) {
+   private static ServerPlayer findNearbyFishingPlayer(ServerLevel var0, BoryaEntity var1, double var2) {
       double var4 = var2 * var2;
-      class_3222 var6 = null;
+      ServerPlayer var6 = null;
 
-      for (class_3222 var8 : var0.method_18456()) {
-         if (var8.method_5805() && !var8.method_7325() && var8.field_7513 != null && BoryaMultiplayerHelper.isOwnedByOrUnowned(var1, var8)) {
-            double var9 = var8.method_5858(var1);
+      for (ServerPlayer var8 : var0.players()) {
+         if (var8.isAlive() && !var8.isSpectator() && var8.fishing != null && BoryaMultiplayerHelper.isOwnedByOrUnowned(var1, var8)) {
+            double var9 = var8.distanceToSqr(var1);
             if (var9 < var4) {
                var4 = var9;
                var6 = var8;
@@ -1035,13 +1035,13 @@ public final class FishWorkLogic {
       return var6;
    }
 
-   private static class_3222 findNearestPlayer(class_3218 var0, BoryaEntity var1, double var2) {
+   private static ServerPlayer findNearestPlayer(ServerLevel var0, BoryaEntity var1, double var2) {
       double var4 = var2 * var2;
-      class_3222 var6 = null;
+      ServerPlayer var6 = null;
 
-      for (class_3222 var8 : var0.method_18456()) {
-         if (var8.method_5805() && !var8.method_7325() && BoryaMultiplayerHelper.isOwnedByOrUnowned(var1, var8)) {
-            double var9 = var8.method_5858(var1);
+      for (ServerPlayer var8 : var0.players()) {
+         if (var8.isAlive() && !var8.isSpectator() && BoryaMultiplayerHelper.isOwnedByOrUnowned(var1, var8)) {
+            double var9 = var8.distanceToSqr(var1);
             if (var9 < var4) {
                var4 = var9;
                var6 = var8;
@@ -1052,37 +1052,37 @@ public final class FishWorkLogic {
       return var6;
    }
 
-   public static boolean isFishLoot(class_1799 var0) {
-      if (var0.method_7960()) {
+   public static boolean isFishLoot(ItemStack var0) {
+      if (var0.isEmpty()) {
          return false;
       }
 
-      class_1792 var1 = var0.method_7909();
-      return var1 instanceof class_1787
+      Item var1 = var0.getItem();
+      return var1 instanceof FishingRodItem
          ? false
-         : var1 == class_1802.field_8429
-            || var1 == class_1802.field_8373
-            || var1 == class_1802.field_8209
-            || var1 == class_1802.field_8509
-            || var1 == class_1802.field_8846
-            || var1 == class_1802.field_8323
-            || var1 == class_1802.field_8864
-            || var1 == class_1802.field_8175
-            || var1 == class_1802.field_8448
-            || var1 == class_1802.field_17524
-            || var1 == class_1802.field_8428
-            || var1 == class_1802.field_8745
-            || var1 == class_1802.field_8370
-            || var1 == class_1802.field_8511
-            || var1 == class_1802.field_8276
-            || var1 == class_1802.field_8794
-            || var1 == class_1802.field_8366
-            || var1 == class_1802.field_8648
-            || var1 == class_1802.field_8606
-            || var1 == class_1802.field_8598
-            || var1 == class_1802.field_8662
-            || var1 == class_1802.field_8434
-            || var1 == class_1802.field_8554;
+         : var1 == Items.COD
+            || var1 == Items.COOKED_COD
+            || var1 == Items.SALMON
+            || var1 == Items.COOKED_SALMON
+            || var1 == Items.TROPICAL_FISH
+            || var1 == Items.PUFFERFISH
+            || var1 == Items.NAUTILUS_SHELL
+            || var1 == Items.SADDLE
+            || var1 == Items.NAME_TAG
+            || var1 == Items.LILY_PAD
+            || var1 == Items.BOWL
+            || var1 == Items.LEATHER
+            || var1 == Items.LEATHER_BOOTS
+            || var1 == Items.ROTTEN_FLESH
+            || var1 == Items.STRING
+            || var1 == Items.INK_SAC
+            || var1 == Items.TRIPWIRE_HOOK
+            || var1 == Items.BAMBOO
+            || var1 == Items.BONE
+            || var1 == Items.ENCHANTED_BOOK
+            || var1 == Items.PRISMARINE_SHARD
+            || var1 == Items.PRISMARINE_CRYSTALS
+            || var1 == Items.WET_SPONGE;
    }
 
    private enum Phase {

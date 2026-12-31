@@ -2,8 +2,8 @@ package net.donila.friend.task;
 
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_243;
-import net.minecraft.class_3218;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.server.level.ServerLevel;
 
 public final class ГрустьОКирке implements Task {
    static final int RANK = 12;
@@ -11,7 +11,7 @@ public final class ГрустьОКирке implements Task {
    static final long НЕ_ДОЛЬШЕ = 120L;
    private long с;
    private boolean кончил;
-   private class_243 рука;
+   private Vec3 рука;
 
    @Override
    public String name() {
@@ -27,12 +27,12 @@ public final class ГрустьОКирке implements Task {
    public boolean claims(BoryaEntity who) {
       return who.tasks().current() == this
          ? !this.кончил
-         : who.method_37908() instanceof class_3218 мир && who.кирка().грустьДо > мир.method_8510() && !who.method_5799();
+         : who.level() instanceof ServerLevel мир && who.кирка().грустьДо > мир.getGameTime() && !who.isInWater();
    }
 
    @Override
    public void begin(BoryaEntity who) {
-      this.с = who.method_37908().method_8510();
+      this.с = who.level().getGameTime();
       this.кончил = false;
       who.stop();
       this.рука = УчитсяКопать.гдеРука(who);
@@ -42,7 +42,7 @@ public final class ГрустьОКирке implements Task {
 
    @Override
    public void tick(BoryaEntity who) {
-      long сейчас = who.method_37908().method_8510();
+      long сейчас = who.level().getGameTime();
       who.stop();
       who.eyes().смотреть(this.рука, false);
       if (сейчас >= who.кирка().грустьДо && (!who.bubble().говорит() || сейчас - this.с >= 120L)) {
@@ -63,6 +63,6 @@ public final class ГрустьОКирке implements Task {
       }
 
       this.рука = null;
-      McFriend.LOGGER.info("Боря: погрустил о кирке хозяйки {} с", (who.method_37908().method_8510() - this.с) / 20L);
+      McFriend.LOGGER.info("Боря: погрустил о кирке хозяйки {} с", (who.level().getGameTime() - this.с) / 20L);
    }
 }

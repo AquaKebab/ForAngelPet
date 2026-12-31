@@ -8,8 +8,8 @@ import java.util.Set;
 import net.donila.friend.skills.SkillTiers;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_3414;
-import net.minecraft.class_3417;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 
 @Environment(EnvType.CLIENT)
 final class SkillHover {
@@ -205,14 +205,14 @@ final class SkillHover {
       if (this.удар && над && this.ударНачало != Long.MIN_VALUE && !this.ударБыл && now >= this.ударНачало + this.моментУдара()) {
          this.ударБыл = true;
          this.всплеск(now);
-         SkillSounds.звук(class_3417.field_15026, 1.0 * this.н.громкостьЗначка(), SkillSounds.случ(0.75, 0.85));
+         SkillSounds.звук(SoundEvents.STONE_BREAK, 1.0 * this.н.громкостьЗначка(), SkillSounds.случ(0.75, 0.85));
          this.тряскаДо = now + 120L;
       }
 
       if (this.корм && над && this.кормНачало != Long.MIN_VALUE && !this.кормБыл && now >= this.кормНачало + 130L) {
          this.кормБыл = true;
          this.всплеск(now + 250L);
-         SkillSounds.звук(class_3417.field_20614, (0.5 + 0.5 * SkillSounds.СЛУЧАЙ.method_43058()) * this.н.громкостьЗначка(), SkillSounds.разброс() * 0.2 + 1.0);
+         SkillSounds.звук(SoundEvents.GENERIC_EAT, (0.5 + 0.5 * SkillSounds.СЛУЧАЙ.nextDouble()) * this.н.громкостьЗначка(), SkillSounds.разброс() * 0.2 + 1.0);
          this.добычаС = now + 250L;
          long t = 0L;
 
@@ -233,7 +233,7 @@ final class SkillHover {
          int стук = (int)((now - this.биениеНачало) / 860L);
          if (стук >= this.ударовСердца) {
             this.ударовСердца = стук + 1;
-            SkillSounds.звук(class_3417.field_38068, 0.7 * this.н.громкостьЗначка(), 1.35);
+            SkillSounds.звук(SoundEvents.WARDEN_HEARTBEAT, 0.7 * this.н.громкостьЗначка(), 1.35);
          }
 
          if (now - this.мурНачало >= 2800L) {
@@ -274,14 +274,14 @@ final class SkillHover {
          case ЗАПЕРТ:
             this.слеш = false;
             this.дёрг = now;
-            SkillSounds.звук((class_3414)class_3417.field_14624.comp_349(), 0.35, 0.7);
+            SkillSounds.звук((SoundEvent)SoundEvents.NOTE_BLOCK_BASS.comp_349(), 0.35, 0.7);
             break;
          case ЛОМАЕТСЯ:
             this.сломан = now;
             this.ударМеча(now);
-            SkillSounds.звук(class_3417.field_15075, 0.3, 1.0);
-            SkillSounds.звук(class_3417.field_22463, 0.4, 1.0);
-            this.отложено.add(new SkillHover.Отложенный(now + 30L, class_3417.field_14627, 0.22, 1.1));
+            SkillSounds.звук(SoundEvents.ITEM_BREAK, 0.3, 1.0);
+            SkillSounds.звук(SoundEvents.SMITHING_TABLE_USE, 0.4, 1.0);
+            this.отложено.add(new SkillHover.Отложенный(now + 30L, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.22, 1.1));
             break;
          default:
             this.ударМеча(now);
@@ -329,11 +329,11 @@ final class SkillHover {
             this.следМорг = now + (long)SkillSounds.случ(900.0, 2200.0);
             if (this.голосБыл == Long.MIN_VALUE || now - this.голосБыл < 0L || now - this.голосБыл >= 2000L) {
                this.голосБыл = now;
-               SkillSounds.звук(class_3417.field_14589, 3.0 * this.н.громкостьЗначка(), SkillSounds.разброс() * 0.2 + 1.0);
+               SkillSounds.звук(SoundEvents.CAT_PURREOW, 3.0 * this.н.громкостьЗначка(), SkillSounds.разброс() * 0.2 + 1.0);
             }
          } else {
             this.всплеск(now);
-            SkillSounds.звук(class_3417.field_14846, 0.8 * this.н.громкостьЗначка(), 1.0);
+            SkillSounds.звук(SoundEvents.HOE_TILL, 0.8 * this.н.громкостьЗначка(), 1.0);
          }
       } else {
          this.отпустить(now);
@@ -347,7 +347,7 @@ final class SkillHover {
    }
 
    private static void тикНаведения() {
-      SkillSounds.звук((class_3414)class_3417.field_15204.comp_349(), 0.15, 1.6 * (SkillSounds.разброс() * 0.05 + 1.0));
+      SkillSounds.звук((SoundEvent)SoundEvents.NOTE_BLOCK_HAT.comp_349(), 0.15, 1.6 * (SkillSounds.разброс() * 0.05 + 1.0));
    }
 
    private void мур() {
@@ -365,7 +365,7 @@ final class SkillHover {
             всего += д.вес();
          }
 
-         double r = SkillSounds.СЛУЧАЙ.method_43058() * всего;
+         double r = SkillSounds.СЛУЧАЙ.nextDouble() * всего;
          int i = 0;
 
          while ((r -= остаток.get(i).вес()) > 0.0 && i < остаток.size() - 1) {
@@ -387,12 +387,12 @@ final class SkillHover {
       }
 
       List<String> набор = сВесом(не, n);
-      if (!кур.isEmpty() && SkillSounds.СЛУЧАЙ.method_43058() < 0.25) {
+      if (!кур.isEmpty() && SkillSounds.СЛУЧАЙ.nextDouble() < 0.25) {
          String к = сВесом(кур, 1).get(0);
          if (набор.size() >= n) {
-            набор.set(SkillSounds.СЛУЧАЙ.method_43048(набор.size()), к);
+            набор.set(SkillSounds.СЛУЧАЙ.nextInt(набор.size()), к);
          } else {
-            набор.add(SkillSounds.СЛУЧАЙ.method_43048(набор.size() + 1), к);
+            набор.add(SkillSounds.СЛУЧАЙ.nextInt(набор.size() + 1), к);
          }
       }
 
@@ -400,10 +400,10 @@ final class SkillHover {
    }
 
    void всплеск(long now) {
-      int n = 5 + SkillSounds.СЛУЧАЙ.method_43048(3);
+      int n = 5 + SkillSounds.СЛУЧАЙ.nextInt(3);
       List<SkillBranches.Доля> список = this.ступень().лут();
       List<String> набор = this.корм ? this.наборСкота(список, n) : сВесом(список, n);
-      if (this.урожай && !набор.isEmpty() && список.stream().anyMatch(д -> д.что().equals("potato")) && SkillSounds.СЛУЧАЙ.method_43058() < 0.08) {
+      if (this.урожай && !набор.isEmpty() && список.stream().anyMatch(д -> д.что().equals("potato")) && SkillSounds.СЛУЧАЙ.nextDouble() < 0.08) {
          набор.set(0, "poisonous_potato");
       }
 
@@ -566,16 +566,16 @@ final class SkillHover {
       if (this.добыча && САМОЦВЕТЫ.contains(ч.имя)) {
          SkillSounds.звук(SkillSounds.АМЕТИСТ, 0.5 * this.н.громкостьЛута(), SkillSounds.случ(0.9, 1.3));
       } else {
-         SkillSounds.звук(class_3417.field_15197, 0.2 * this.н.громкостьЛута(), (SkillSounds.разброс() * 0.7 + 1.0) * 2.0);
+         SkillSounds.звук(SoundEvents.ITEM_PICKUP, 0.2 * this.н.громкостьЛута(), (SkillSounds.разброс() * 0.7 + 1.0) * 2.0);
       }
 
       if (this.корм && КУРИНОЕ.contains(ч.имя)) {
-         SkillSounds.звук(class_3417.field_14871, 1.6 * this.н.громкостьЗначка(), SkillSounds.разброс() * 0.2 + 1.0);
+         SkillSounds.звук(SoundEvents.CHICKEN_AMBIENT, 1.6 * this.н.громкостьЗначка(), SkillSounds.разброс() * 0.2 + 1.0);
       }
    }
 
    void звукУхода() {
-      SkillSounds.звук(class_3417.field_15197, 0.2 * this.н.громкостьЛута(), (SkillSounds.разброс() * 0.4 + 1.0) * 1.1);
+      SkillSounds.звук(SoundEvents.ITEM_PICKUP, 0.2 * this.н.громкостьЛута(), (SkillSounds.разброс() * 0.4 + 1.0) * 1.1);
    }
 
    private void сердце(long t0) {
@@ -596,12 +596,12 @@ final class SkillHover {
       SkillBranches.Ступень с = this.ступень();
 
       SkillSounds.звук(switch (с.звукМеча() == null ? "weak" : с.звукМеча()) {
-         case "strong" -> class_3417.field_14840;
-         case "sweep" -> class_3417.field_14706;
-         default -> class_3417.field_14625;
+         case "strong" -> SoundEvents.PLAYER_ATTACK_STRONG;
+         case "sweep" -> SoundEvents.PLAYER_ATTACK_SWEEP;
+         default -> SoundEvents.PLAYER_ATTACK_WEAK;
       }, this.н.громкостьЗначка(), 1.0);
       if (с.крит()) {
-         SkillSounds.звук(class_3417.field_15016, this.н.громкостьЗначка(), 1.0);
+         SkillSounds.звук(SoundEvents.PLAYER_ATTACK_CRIT, this.н.громкостьЗначка(), 1.0);
 
          for (int i = 0; i < 14; i++) {
             double a = SkillSounds.случ(0.0, 6.283);
@@ -676,7 +676,7 @@ final class SkillHover {
 
    private static double промежуток(double среднее) {
       double пол = Math.max(1.0, Math.floor(среднее * 20.0 * 0.25 + 0.5));
-      double тиков = Math.floor(Math.min(-Math.log(1.0 - SkillSounds.СЛУЧАЙ.method_43058()) * среднее * 20.0, среднее * 20.0 * 5.0) + 0.5);
+      double тиков = Math.floor(Math.min(-Math.log(1.0 - SkillSounds.СЛУЧАЙ.nextDouble()) * среднее * 20.0, среднее * 20.0 * 5.0) + 0.5);
       return Math.max(пол, тиков) / 20.0;
    }
 
@@ -885,7 +885,7 @@ final class SkillHover {
          this.отложено
             .add(
                this.урожай
-                  ? new SkillHover.Отложенный(когда, class_3417.field_14846, (0.9 + 0.3 * k) * 0.15, 0.8 + 0.1 * k)
+                  ? new SkillHover.Отложенный(когда, SoundEvents.HOE_TILL, (0.9 + 0.3 * k) * 0.15, 0.8 + 0.1 * k)
                   : new SkillHover.Отложенный(когда, SkillSounds.СТУК, (0.6 + 0.15 * k) * 0.15, 0.5 + 0.08 * k)
             );
       }
@@ -902,7 +902,7 @@ final class SkillHover {
          for (int y = 0; y < старый.h(); y++) {
             for (int x = 0; x < w; x++) {
                int c = старый.p()[y * w + x];
-               if (c >>> 24 != 0 && !(SkillSounds.СЛУЧАЙ.method_43058() > доля)) {
+               if (c >>> 24 != 0 && !(SkillSounds.СЛУЧАЙ.nextDouble() > доля)) {
                   double ox = (x + 0.5 - w / 2.0) * мз + с.dx();
                   double oy = (y + 0.5 - w / 2.0) * мз + с.dy();
                   double d = Math.hypot(ox, oy);
@@ -925,8 +925,8 @@ final class SkillHover {
          }
       }
 
-      SkillSounds.звук(class_3417.field_15075, 0.8 * this.н.громкостьЗначка(), SkillSounds.случ(0.8, 1.2));
-      SkillSounds.звук(class_3417.field_14709, 0.6 * this.н.громкостьЗначка(), 1.0);
+      SkillSounds.звук(SoundEvents.ITEM_BREAK, 0.8 * this.н.громкостьЗначка(), SkillSounds.случ(0.8, 1.2));
+      SkillSounds.звук(SoundEvents.PLAYER_LEVELUP, 0.6 * this.н.громкостьЗначка(), 1.0);
    }
 
    boolean доиграло(long now) {
@@ -992,7 +992,7 @@ final class SkillHover {
    }
 
    @Environment(EnvType.CLIENT)
-   private record Отложенный(long когда, class_3414 з, double громкость, double высота) {
+   private record Отложенный(long когда, SoundEvent з, double громкость, double высота) {
    }
 
    @Environment(EnvType.CLIENT)

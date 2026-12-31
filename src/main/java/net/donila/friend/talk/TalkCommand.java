@@ -8,11 +8,11 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.List;
 import net.donila.friend.entity.BoryaEntity;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.minecraft.class_124;
-import net.minecraft.class_2168;
-import net.minecraft.class_2170;
-import net.minecraft.class_2561;
-import net.minecraft.class_3222;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 
 public final class TalkCommand {
    private static final double NEAR = 32.0;
@@ -24,33 +24,33 @@ public final class TalkCommand {
       CommandRegistrationCallback.EVENT
          .register(
             (CommandRegistrationCallback)(dispatcher, registry, environment) -> dispatcher.register(
-               (LiteralArgumentBuilder)((LiteralArgumentBuilder)class_2170.method_9247("mcfriend")
+               (LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("mcfriend")
                      .then(
-                        class_2170.method_9247("answer")
+                        Commands.literal("answer")
                            .then(
-                              class_2170.method_9244("line", LongArgumentType.longArg(1L))
-                                 .then(class_2170.method_9244("index", IntegerArgumentType.integer(-1)).executes(TalkCommand::answer))
+                              Commands.argument("line", LongArgumentType.longArg(1L))
+                                 .then(Commands.argument("index", IntegerArgumentType.integer(-1)).executes(TalkCommand::answer))
                            )
                      ))
-                  .then(class_2170.method_9247("talk").executes(TalkCommand::test))
+                  .then(Commands.literal("talk").executes(TalkCommand::test))
             )
          );
    }
 
-   private static int answer(CommandContext<class_2168> context) throws CommandSyntaxException {
-      class_3222 player = ((class_2168)context.getSource()).method_9207();
+   private static int answer(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+      ServerPlayer player = ((CommandSourceStack)context.getSource()).getPlayerOrException();
       Talk.Reply reply = Talk.answer(LongArgumentType.getLong(context, "line"), IntegerArgumentType.getInteger(context, "index"), player);
-      player.method_43496(class_2561.method_43470(reply.taken() ? "→ " + reply.text() : "(" + reply.text() + ")").method_27692(class_124.field_1080));
+      player.sendSystemMessage(Component.literal(reply.taken() ? "→ " + reply.text() : "(" + reply.text() + ")").withStyle(ChatFormatting.GRAY));
       return reply.taken() ? 1 : 0;
    }
 
-   private static int test(CommandContext<class_2168> context) throws CommandSyntaxException {
-      class_3222 player = ((class_2168)context.getSource()).method_9207();
+   private static int test(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+      ServerPlayer player = ((CommandSourceStack)context.getSource()).getPlayerOrException();
       BoryaEntity who = null;
       double best = 1024.0;
 
-      for (BoryaEntity one : player.method_51469().method_18467(BoryaEntity.class, player.method_5829().method_1014(32.0))) {
-         double distance = one.method_5858(player);
+      for (BoryaEntity one : player.level().getEntitiesOfClass(BoryaEntity.class, player.getBoundingBox().inflate(32.0))) {
+         double distance = one.distanceToSqr(player);
          if (distance < best) {
             best = distance;
             who = one;
@@ -58,7 +58,7 @@ public final class TalkCommand {
       }
 
       if (who == null) {
-         player.method_43496(class_2561.method_43470("(Бори рядом нет)").method_27692(class_124.field_1080));
+         player.sendSystemMessage(Component.literal("(Бори рядом нет)").withStyle(ChatFormatting.GRAY));
          return 0;
       } else {
          BoryaEntity speaker = who;
@@ -73,7 +73,7 @@ public final class TalkCommand {
             speaker.switched("говорить через ЛЛМ"),
             null
          );
-         line.then = answer -> player.method_43496(class_2561.method_43470("<" + speaker.method_5477().getString() + "> понял: «" + answer + "»"));
+         line.then = answer -> player.sendSystemMessage(Component.literal("<" + speaker.getName().getString() + "> понял: «" + answer + "»"));
          return 1;
       }
    }

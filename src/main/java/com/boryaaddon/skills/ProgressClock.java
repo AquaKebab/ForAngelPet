@@ -1,28 +1,28 @@
 package com.boryaaddon.skills;
 
-import net.minecraft.class_3218;
-import net.minecraft.class_3222;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 
 public final class ProgressClock {
    private ProgressClock() {
    }
 
-   public static long credit(long delta, class_3218 level) {
+   public static long credit(long delta, ServerLevel level) {
       if (delta <= 1L) {
          return delta;
       }
 
       boolean waking = false;
-      if (delta <= 24001L && Math.floorMod(level.method_8532(), 24000L) <= 1L) {
-         for (class_3222 p : level.method_18456()) {
-            if (p.method_7297() >= 100) {
+      if (delta <= 24001L && Math.floorMod(level.getDayTime(), 24000L) <= 1L) {
+         for (ServerPlayer p : level.players()) {
+            if (p.getSleepTimer() >= 100) {
                waking = true;
                break;
             }
          }
       }
 
-      return accepted(delta, level.method_8532(), waking);
+      return accepted(delta, level.getDayTime(), waking);
    }
 
    static long accepted(long delta, long dayTime, boolean waking) {

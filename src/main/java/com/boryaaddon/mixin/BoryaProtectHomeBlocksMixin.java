@@ -4,70 +4,70 @@ import com.boryaaddon.ai.BoryaFollowHelper;
 import com.boryaaddon.ai.CoreBugFixHooks;
 import com.boryaaddon.compat.BoryaModCompatHelper;
 import net.donila.friend.entity.BoryaEntity;
-import net.minecraft.class_1297;
-import net.minecraft.class_1937;
-import net.minecraft.class_2199;
-import net.minecraft.class_2238;
-import net.minecraft.class_2244;
-import net.minecraft.class_2246;
-import net.minecraft.class_2248;
-import net.minecraft.class_2260;
-import net.minecraft.class_2281;
-import net.minecraft.class_2304;
-import net.minecraft.class_2315;
-import net.minecraft.class_2323;
-import net.minecraft.class_2331;
-import net.minecraft.class_2336;
-import net.minecraft.class_2338;
-import net.minecraft.class_2349;
-import net.minecraft.class_2363;
-import net.minecraft.class_2377;
-import net.minecraft.class_2387;
-import net.minecraft.class_2459;
-import net.minecraft.class_2480;
-import net.minecraft.class_2527;
-import net.minecraft.class_2533;
-import net.minecraft.class_2680;
-import net.minecraft.class_3708;
-import net.minecraft.class_3709;
-import net.minecraft.class_3715;
-import net.minecraft.class_3749;
-import net.minecraft.class_3922;
-import net.minecraft.class_4969;
-import net.minecraft.class_5544;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.AnvilBlock;
+import net.minecraft.world.level.block.BeaconBlock;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.BrewingStandBlock;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.CraftingTableBlock;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.EnchantingTableBlock;
+import net.minecraft.world.level.block.EnderChestBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.AbstractFurnaceBlock;
+import net.minecraft.world.level.block.HopperBlock;
+import net.minecraft.world.level.block.JukeboxBlock;
+import net.minecraft.world.level.block.RedstoneTorchBlock;
+import net.minecraft.world.level.block.ShulkerBoxBlock;
+import net.minecraft.world.level.block.TorchBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.BarrelBlock;
+import net.minecraft.world.level.block.BellBlock;
+import net.minecraft.world.level.block.LecternBlock;
+import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.RespawnAnchorBlock;
+import net.minecraft.world.level.block.CandleBlock;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(value = class_1937.class, priority = 1200, remap = false)
+@Mixin(value = Level.class, priority = 1200, remap = false)
 public abstract class BoryaProtectHomeBlocksMixin {
-   @Inject(method = "method_30093(Lnet/minecraft/class_2338;ZLnet/minecraft/class_1297;I)Z", at = @At("HEAD"), cancellable = true, remap = false)
-   private void boryaaddon$protectHomeStationsAndTorches(class_2338 var1, boolean var2, class_1297 var3, int var4, CallbackInfoReturnable<Boolean> var5) {
+   @Inject(method = "destroyBlock(Lnet/minecraft/core/BlockPos;ZLnet/minecraft/world/entity/Entity;I)Z", at = @At("HEAD"), cancellable = true, remap = false)
+   private void boryaaddon$protectHomeStationsAndTorches(BlockPos var1, boolean var2, Entity var3, int var4, CallbackInfoReturnable<Boolean> var5) {
       if (var3 instanceof BoryaEntity var6 && var1 != null) {
-         class_1937 var7 = (class_1937)this;
+         Level var7 = (Level)this;
          if (BoryaFollowHelper.isComeHereHoldActive(var6)) {
             try {
-               var7.method_8517(var6.method_5628(), var1, -1);
+               var7.destroyBlockProgress(var6.getId(), var1, -1);
             } catch (Throwable var12) {
             }
 
             var5.setReturnValue(false);
          } else {
-            double var8 = var6.method_33571().method_1028(var1.method_10263() + 0.5, var1.method_10264() + 0.5, var1.method_10260() + 0.5);
+            double var8 = var6.getEyePosition().distanceToSqr(var1.getX() + 0.5, var1.getY() + 0.5, var1.getZ() + 0.5);
             if (var8 > 72.25) {
                try {
-                  var7.method_8517(var6.method_5628(), var1, -1);
+                  var7.destroyBlockProgress(var6.getId(), var1, -1);
                } catch (Throwable var13) {
                }
 
                CoreBugFixHooks.abortStaleRemoteBreakTask(var6, var1);
                var5.setReturnValue(false);
             } else {
-               class_2680 var10 = var7.method_8320(var1);
+               BlockState var10 = var7.getBlockState(var1);
                if (isProtectedBlockForBorya(var10) || CoreBugFixHooks.isForbiddenHardBlockForAutoDig(var7, var6, var1)) {
                   try {
-                     var7.method_8517(var6.method_5628(), var1, -1);
+                     var7.destroyBlockProgress(var6.getId(), var1, -1);
                   } catch (Throwable var14) {
                   }
 
@@ -78,48 +78,48 @@ public abstract class BoryaProtectHomeBlocksMixin {
       }
    }
 
-   private static boolean isProtectedBlockForBorya(class_2680 var0) {
-      if (var0 != null && !var0.method_26215()) {
-         class_2248 var1 = var0.method_26204();
-         if (var1 instanceof class_2244
-            || var1 instanceof class_2363
-            || var1 instanceof class_2304
-            || var1 instanceof class_2281
-            || var1 instanceof class_3708
-            || var1 instanceof class_2480
-            || var1 instanceof class_2336
-            || var1 instanceof class_2377
-            || var1 instanceof class_2315
-            || var1 instanceof class_2527
-            || var1 instanceof class_2459
-            || var1 instanceof class_3749
-            || var1 instanceof class_3922
-            || var1 instanceof class_5544
-            || var1 instanceof class_2199
-            || var1 instanceof class_2331
-            || var1 instanceof class_2260
-            || var1 instanceof class_3715
-            || var1 instanceof class_2387
-            || var1 instanceof class_3709
-            || var1 instanceof class_2238
-            || var1 instanceof class_4969
-            || var1 instanceof class_2323
-            || var1 instanceof class_2533
-            || var1 instanceof class_2349) {
+   private static boolean isProtectedBlockForBorya(BlockState var0) {
+      if (var0 != null && !var0.isAir()) {
+         Block var1 = var0.getBlock();
+         if (var1 instanceof BedBlock
+            || var1 instanceof AbstractFurnaceBlock
+            || var1 instanceof CraftingTableBlock
+            || var1 instanceof ChestBlock
+            || var1 instanceof BarrelBlock
+            || var1 instanceof ShulkerBoxBlock
+            || var1 instanceof EnderChestBlock
+            || var1 instanceof HopperBlock
+            || var1 instanceof DispenserBlock
+            || var1 instanceof TorchBlock
+            || var1 instanceof RedstoneTorchBlock
+            || var1 instanceof LanternBlock
+            || var1 instanceof CampfireBlock
+            || var1 instanceof CandleBlock
+            || var1 instanceof AnvilBlock
+            || var1 instanceof EnchantingTableBlock
+            || var1 instanceof BrewingStandBlock
+            || var1 instanceof LecternBlock
+            || var1 instanceof JukeboxBlock
+            || var1 instanceof BellBlock
+            || var1 instanceof BeaconBlock
+            || var1 instanceof RespawnAnchorBlock
+            || var1 instanceof DoorBlock
+            || var1 instanceof TrapDoorBlock
+            || var1 instanceof FenceGateBlock) {
             return true;
          } else {
-            return var1 != class_2246.field_16329
-                  && var1 != class_2246.field_16336
-                  && var1 != class_2246.field_16331
-                  && var1 != class_2246.field_10083
-                  && var1 != class_2246.field_16335
-                  && var1 != class_2246.field_16337
-                  && var1 != class_2246.field_23261
-                  && var1 != class_2246.field_10179
-                  && var1 != class_2246.field_10171
-                  && var1 != class_2246.field_10174
-                  && var1 != class_2246.field_22122
-                  && var1 != class_2246.field_10455
+            return var1 != Blocks.SMITHING_TABLE
+                  && var1 != Blocks.CARTOGRAPHY_TABLE
+                  && var1 != Blocks.FLETCHING_TABLE
+                  && var1 != Blocks.LOOM
+                  && var1 != Blocks.STONECUTTER
+                  && var1 != Blocks.GRINDSTONE
+                  && var1 != Blocks.LODESTONE
+                  && var1 != Blocks.NOTE_BLOCK
+                  && var1 != Blocks.GLOWSTONE
+                  && var1 != Blocks.SEA_LANTERN
+                  && var1 != Blocks.SHROOMLIGHT
+                  && var1 != Blocks.END_ROD
                ? BoryaModCompatHelper.isProtectedModdedBlock(var0)
                : true;
          }

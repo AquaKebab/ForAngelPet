@@ -7,13 +7,13 @@ import java.util.List;
 import net.donila.friend.client.BubbleHud;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Bubble;
-import net.minecraft.class_1297;
-import net.minecraft.class_243;
-import net.minecraft.class_2561;
-import net.minecraft.class_310;
-import net.minecraft.class_327;
-import net.minecraft.class_332;
-import net.minecraft.class_5481;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.network.chat.Component;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.util.FormattedCharSequence;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -25,22 +25,22 @@ public abstract class BoryaBubbleHudColorMixin {
    private static long boryaaddon$lastLosTick = Long.MIN_VALUE;
    private static boolean boryaaddon$lastLosResult = false;
    private static String boryaaddon$lastWrappedText = null;
-   private static class_327 boryaaddon$lastWrappedFont = null;
-   private static List<class_5481> boryaaddon$lastWrappedLines = List.of();
+   private static Font boryaaddon$lastWrappedFont = null;
+   private static List<FormattedCharSequence> boryaaddon$lastWrappedLines = List.of();
    private static int boryaaddon$lastMaxLineW = 0;
 
-   @Inject(method = "draw(Lnet/minecraft/class_332;)V", at = @At("HEAD"), cancellable = true, remap = false)
-   private static void boryaaddon$drawCatColoredHud(class_332 var0, CallbackInfo var1) {
-      class_310 var2 = class_310.method_1551();
-      if (var2 != null && var2.field_1724 != null && var2.field_1687 != null && !var2.field_1690.field_1842 && var2.field_1772 != null) {
+   @Inject(method = "draw(Lnet/minecraft/client/gui/GuiGraphics;)V", at = @At("HEAD"), cancellable = true, remap = false)
+   private static void boryaaddon$drawCatColoredHud(GuiGraphics var0, CallbackInfo var1) {
+      Minecraft var2 = Minecraft.getInstance();
+      if (var2 != null && var2.player != null && var2.level != null && !var2.options.hideGui && var2.font != null) {
          if (BoryaEmoteClient.hasAnyVisibleBubble()) {
-            List var3 = BoryaEmoteClient.getCachedBoryas(var2.field_1687);
+            List var3 = BoryaEmoteClient.getCachedBoryas(var2.level);
             if (!var3.isEmpty()) {
                boolean var4 = var3.size() >= 2;
                boolean var5 = BubbleHud.где() == BubbleHud.Где.НАД_ГОЛОВОЙ;
-               class_243 var6 = null;
-               class_243 var7 = null;
-               long var8 = var2.field_1687.method_8510();
+               Vec3 var6 = null;
+               Vec3 var7 = null;
+               long var8 = var2.level.getGameTime();
                ArrayList var10 = new ArrayList(2);
                ArrayList var11 = new ArrayList(2);
                ArrayList var12 = new ArrayList(2);
@@ -55,13 +55,13 @@ public abstract class BoryaBubbleHudColorMixin {
                            return;
                         }
 
-                        if (var10.size() == 1 && !var4 && BoryaEmoteClient.getFurColor((class_1297)var10.get(0)) == 0) {
+                        if (var10.size() == 1 && !var4 && BoryaEmoteClient.getFurColor((Entity)var10.get(0)) == 0) {
                            return;
                         }
 
-                        class_327 var42 = var2.field_1772;
-                        int var43 = var0.method_51421() / 2;
-                        int var44 = var0.method_51443() - 72;
+                        Font var42 = var2.font;
+                        int var43 = var0.guiWidth() / 2;
+                        int var44 = var0.guiHeight() - 72;
                         byte var45 = 11;
                         int var46 = Math.min(3, var10.size());
 
@@ -75,11 +75,11 @@ public abstract class BoryaBubbleHudColorMixin {
                               var52 = boryaaddon$lastWrappedLines;
                               var23 = boryaaddon$lastMaxLineW;
                            } else {
-                              var52 = var42.method_1728(class_2561.method_43470(var49), 220);
+                              var52 = var42.split(Component.literal(var49), 220);
                               var23 = 0;
 
-                              for (class_5481 var25 : var52) {
-                                 int var26 = var42.method_30880(var25);
+                              for (FormattedCharSequence var25 : var52) {
+                                 int var26 = var42.width(var25);
                                  if (var26 > var23) {
                                     var23 = var26;
                                  }
@@ -98,29 +98,29 @@ public abstract class BoryaBubbleHudColorMixin {
                               int var54 = BoryaEmoteClient.getSpeechAccentColor(var50);
                               int var55 = BoryaEmoteClient.getSpeechBgColor(var50);
                               String var27 = BoryaEmoteClient.getSpeakerLabel(var48);
-                              class_5481 var28 = class_2561.method_43470(var27).method_30937();
-                              int var29 = var42.method_30880(var28);
+                              FormattedCharSequence var28 = Component.literal(var27).getVisualOrderText();
+                              int var29 = var42.width(var28);
                               int var30 = var44 - (var52.size() - 1) * var45;
                               int var31 = var30 - 13;
                               int var32 = var43 - var29 / 2;
-                              var0.method_25294(var32 - 5, var31 - 2, var32 + var29 + 5, var31 + 9, var55);
-                              var0.method_25294(var32 - 5, var31 - 2, var32 - 3, var31 + 9, var54);
-                              var0.method_25294(var32 + var29 + 3, var31 - 2, var32 + var29 + 5, var31 + 9, var54);
-                              var0.method_51430(var42, var28, var32, var31, var54, true);
+                              var0.fill(var32 - 5, var31 - 2, var32 + var29 + 5, var31 + 9, var55);
+                              var0.fill(var32 - 5, var31 - 2, var32 - 3, var31 + 9, var54);
+                              var0.fill(var32 + var29 + 3, var31 - 2, var32 + var29 + 5, var31 + 9, var54);
+                              var0.drawString(var42, var28, var32, var31, var54, true);
                               int var33 = var43 - var23 / 2 - 5;
                               int var34 = var43 + var23 / 2 + 5;
                               int var35 = var30 - 2;
                               int var36 = var44 + 10;
-                              var0.method_25294(var33, var35, var34, var36, var55);
-                              var0.method_25294(var33, var35, var33 + 2, var36, var54);
-                              var0.method_25294(var34 - 2, var35, var34, var36, var54);
+                              var0.fill(var33, var35, var34, var36, var55);
+                              var0.fill(var33, var35, var33 + 2, var36, var54);
+                              var0.fill(var34 - 2, var35, var34, var36, var54);
 
                               for (int var37 = 0; var37 < var52.size(); var37++) {
-                                 class_5481 var38 = (class_5481)var52.get(var37);
-                                 int var39 = var42.method_30880(var38);
+                                 FormattedCharSequence var38 = (FormattedCharSequence)var52.get(var37);
+                                 int var39 = var42.width(var38);
                                  int var40 = var43 - var39 / 2;
                                  int var41 = var30 + var37 * var45;
-                                 var0.method_51430(var42, var38, var40, var41, var53, true);
+                                 var0.drawString(var42, var38, var40, var41, var53, true);
                               }
 
                               var44 = var31 - 18;
@@ -135,34 +135,34 @@ public abstract class BoryaBubbleHudColorMixin {
                      }
 
                      var14 = (BoryaEntity)var13.next();
-                     if (var14 != null && var14.method_5805() && !var14.method_31481() && !var14.method_5767()) {
+                     if (var14 != null && var14.isAlive() && !var14.isRemoved() && !var14.isInvisible()) {
                         Bubble var15 = var14.bubble();
                         if (var15 != null) {
                            var16 = var15.текст();
                            if (var16 != null && !var16.isEmpty()) {
-                              double var17 = var14.method_5858(var2.field_1724);
+                              double var17 = var14.distanceToSqr(var2.player);
                               if (!(var17 > 576.0)) {
                                  if (!var5 || !(var17 <= 144.0)) {
                                     break;
                                  }
 
                                  if (var6 == null) {
-                                    var6 = var2.field_1724.method_5828(1.0F).method_1029();
-                                    var7 = var2.field_1724.method_33571();
+                                    var6 = var2.player.getViewVector(1.0F).normalize();
+                                    var7 = var2.player.getEyePosition();
                                  }
 
-                                 class_243 var19 = var14.method_33571().method_1020(var7);
-                                 double var20 = var19.method_1033();
-                                 if (!(var20 > 0.05) || !(var6.method_1026(var19.method_1021(1.0 / var20)) >= 0.766)) {
+                                 Vec3 var19 = var14.getEyePosition().subtract(var7);
+                                 double var20 = var19.length();
+                                 if (!(var20 > 0.05) || !(var6.dot(var19.scale(1.0 / var20)) >= 0.766)) {
                                     break;
                                  }
 
                                  boolean var22;
-                                 if (var14.method_5628() == boryaaddon$lastLosBoryaId && var8 == boryaaddon$lastLosTick) {
+                                 if (var14.getId() == boryaaddon$lastLosBoryaId && var8 == boryaaddon$lastLosTick) {
                                     var22 = boryaaddon$lastLosResult;
                                  } else {
-                                    var22 = var2.field_1724.method_6057(var14);
-                                    boryaaddon$lastLosBoryaId = var14.method_5628();
+                                    var22 = var2.player.hasLineOfSight(var14);
+                                    boryaaddon$lastLosBoryaId = var14.getId();
                                     boryaaddon$lastLosTick = var8;
                                     boryaaddon$lastLosResult = var22;
                                  }
